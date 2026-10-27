@@ -151,9 +151,12 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   });
 
   Future<void> _customizeDuration() async {
-    final focusController = TextEditingController(text: '$_focusMinutes');
-    final breakController = TextEditingController(text: '$_breakMinutes');
+    // Los campos administran sus propios controladores mientras el diálogo
+    // esté montado. No liberar controladores al resolverse showDialog:
+    // la animación de salida todavía puede estar activa.
     final formKey = GlobalKey<FormState>();
+    var focusText = '$_focusMinutes';
+    var breakText = '$_breakMinutes';
     final selection = await showDialog<(int, int)>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -162,7 +165,8 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           key: formKey,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextFormField(
-              controller: focusController,
+              initialValue: focusText,
+              onChanged: (value) => focusText = value,
               decoration: const InputDecoration(labelText: 'Minutos de enfoque'),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -173,7 +177,8 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
               },
             ),
             TextFormField(
-              controller: breakController,
+              initialValue: breakText,
+              onChanged: (value) => breakText = value,
               decoration: const InputDecoration(labelText: 'Minutos de descanso'),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -186,44 +191,52 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar')),
-          TextButton(onPressed: () {
-            if (!(formKey.currentState?.validate() ?? false)) return;
-            Navigator.pop(dialogContext,
-              (int.parse(focusController.text), int.parse(breakController.text)));
-          }, child: const Text('Guardar')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              Navigator.pop(dialogContext,
+                  (int.parse(focusText), int.parse(breakText)));
+            },
+            child: const Text('Guardar'),
+          ),
         ],
       ),
     );
-    focusController.dispose();
-    breakController.dispose();
-    if (selection == null || !mounted) return;
+    if (!mounted || selection == null) return;
     _selectDuration(selection.$1, selection.$2);
   }
 
   Future<void> _editMessage() async {
-    final controller = TextEditingController(text: _message ?? '');
+    // TextFormField mantiene el controlador durante toda la vida del diálogo.
+    var messageText = _message ?? '';
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Mi mensaje'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: messageText,
+          onChanged: (value) => messageText = value,
           maxLength: 180,
           minLines: 2,
           maxLines: 4,
           decoration: const InputDecoration(hintText: '¿Qué quieres recordarte?'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Guardar')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, messageText.trim()),
+            child: const Text('Guardar'),
+          ),
         ],
       ),
     );
-    controller.dispose();
     if (result == null || !mounted) return;
     try {
       await widget.repository.saveMessage(activity: _activity, message: result);
