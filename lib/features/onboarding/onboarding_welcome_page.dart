@@ -31,7 +31,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
             final horizontalPadding = math.min(
               32.0,
               math.max(16.0, constraints.maxWidth * 0.067),
-            );
+            ).toDouble();
 
             return Padding(
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
