@@ -5,6 +5,7 @@ import 'app/app_dependencies.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/onboarding/onboarding_welcome_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,13 +15,21 @@ void main() {
     systemNavigationBarColor: Color(0xFFF7FAF9),
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
-  runApp(EunoraApp(dependencies: AppDependencies.forEnvironment()));
+  runApp(EunoraApp(
+    dependencies: AppDependencies.forEnvironment(),
+    showOnboarding: true,
+  ));
 }
 
 class EunoraApp extends StatelessWidget {
-  const EunoraApp({super.key, required this.dependencies});
+  const EunoraApp({
+    super.key,
+    required this.dependencies,
+    this.showOnboarding = false,
+  });
 
   final AppDependencies dependencies;
+  final bool showOnboarding;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +45,17 @@ class EunoraApp extends StatelessWidget {
           surface: EunoraTokens.surface,
         ),
       ),
-      home: EunoraShell(dependencies: dependencies),
+      home: showOnboarding
+          ? EunoraOnboardingWelcomePage(
+              onFinished: (context) {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (_) => EunoraShell(dependencies: dependencies),
+                  ),
+                );
+              },
+            )
+          : EunoraShell(dependencies: dependencies),
     );
   }
 }
