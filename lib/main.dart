@@ -74,6 +74,7 @@ class _EunoraShellState extends State<EunoraShell> {
     1 => EunoraFocusPage(
         repository: widget.dependencies.focusRepository,
         preparationRepository: widget.dependencies.focusPreparationRepository,
+        taskCompletionStore: widget.dependencies.taskCompletionStore,
         onTabSelected: _selectTab,
         onGoHome: () => _selectTab(0),
       ),

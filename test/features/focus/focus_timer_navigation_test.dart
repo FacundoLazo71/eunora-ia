@@ -44,6 +44,10 @@ void main() {
     expect(find.text('¿Finalizar sesión?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Finalizar'));
     await tester.pumpAndSettle();
-    expect(find.text('Preparar enfoque'), findsOneWidget);
+    expect(find.text('Sesión finalizada'), findsOneWidget);
+    expect(find.text('0'), findsWidgets); // Sin bloques completos si termina antes.
+    await tester.tap(find.byKey(const ValueKey('result_finish')));
+    await tester.pumpAndSettle();
+    expect(find.text('¿En qué quieres enfocarte?'), findsOneWidget);
   });
 }

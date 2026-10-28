@@ -8,6 +8,8 @@ import '../home/domain/home_dashboard.dart';
 import 'domain/focus_preparation.dart';
 import 'domain/focus_preparation_repository.dart';
 import 'domain/focus_session_plan.dart';
+import 'domain/focus_session_progress.dart';
+import 'domain/focus_task_completion_store.dart';
 import 'focus_timer_page.dart';
 import 'presentation/focus_labels.dart';
 
@@ -20,11 +22,15 @@ class EunoraPrepareFocusPage extends StatefulWidget {
     required this.repository,
     required this.selectedActivity,
     required this.eligibleActivities,
+    this.taskCompletionStore,
+    this.onTabSelected,
   });
 
   final FocusPreparationRepository repository;
   final AgendaActivity? selectedActivity;
   final List<AgendaActivity> eligibleActivities;
+  final FocusTaskCompletionStore? taskCompletionStore;
+  final ValueChanged<int>? onTabSelected;
 
   @override
   State<EunoraPrepareFocusPage> createState() => _EunoraPrepareFocusPageState();
@@ -46,6 +52,16 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   bool _preferQuiet = false;
   int _focusMinutes = 30;
   int _breakMinutes = 10;
+  // Los tres presets mantienen siempre sus valores originales.
+  // La configuración a medida se guarda como cuarta opción independiente.
+  final Map<String, (int, int)> _presets = {
+    'Clásico': (25, 5),
+    'Equilibrado': (30, 10),
+    'Profundo': (45, 15),
+  };
+
+  (int, int)? _customDuration;
+  String _selectedPreset = 'Equilibrado';
   String? _message;
   int _requestVersion = 0;
 
@@ -64,8 +80,13 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       if (!mounted || currentRequest != _requestVersion) return;
       setState(() {
         _data = loaded;
-        _focusMinutes = loaded.suggestedFocusMinutes;
-        _breakMinutes = loaded.suggestedBreakMinutes;
+        // La sugerencia de Eunora se muestra por separado. La duración
+        // configurada por el usuario no se pierde al cambiar actividad.
+        final selectedDuration = _selectedPreset == 'Personalizado'
+            ? _customDuration ?? _presets['Equilibrado']!
+            : _presets[_selectedPreset]!;
+        _focusMinutes = selectedDuration.$1;
+        _breakMinutes = selectedDuration.$2;
         _preferQuiet = loaded.preferQuietNotifications;
         _message = loaded.personalMessage;
         _loading = false;
@@ -89,7 +110,13 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       message: _message,
     );
     await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => EunoraFocusTimerPage(plan: plan),
+      builder: (_) => EunoraFocusTimerPage(
+        plan: plan,
+        progress: FocusSessionProgress(
+          plan, taskCompletionStore: widget.taskCompletionStore,
+        ),
+        onTabSelected: widget.onTabSelected,
+      ),
     ));
   }
 
@@ -145,10 +172,18 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     }
   }
 
-  void _selectDuration(int focus, int rest) => setState(() {
-    _focusMinutes = focus;
-    _breakMinutes = rest;
-  });
+  void _selectDuration(String preset) {
+    final duration = preset == 'Personalizado'
+        ? _customDuration
+        : _presets[preset];
+    if (duration == null) return;
+
+    setState(() {
+      _selectedPreset = preset;
+      _focusMinutes = duration.$1;
+      _breakMinutes = duration.$2;
+    });
+  }
 
   Future<void> _customizeDuration() async {
     // Los campos administran sus propios controladores mientras el diálogo
@@ -207,7 +242,13 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       ),
     );
     if (!mounted || selection == null) return;
-    _selectDuration(selection.$1, selection.$2);
+
+    setState(() {
+      _customDuration = (selection.$1, selection.$2);
+      _selectedPreset = 'Personalizado';
+      _focusMinutes = selection.$1;
+      _breakMinutes = selection.$2;
+    });
   }
 
   Future<void> _editMessage() async {
@@ -283,10 +324,23 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   }
 
   Widget _canvas(FocusPreparation data) {
+    final hasCustomDuration = _customDuration != null;
+    // La cuarta fila se inserta en el espacio indicado sin desplazar el
+    // resto del contenido; solo se ajusta ligeramente la sugerencia.
+    final suggestionShift = hasCustomDuration ? 14.0 : 0.0;
     final activity = _activity;
-    final isCustom = !(_focusMinutes == 25 && _breakMinutes == 5) &&
-        !(_focusMinutes == 30 && _breakMinutes == 10) &&
-        !(_focusMinutes == 45 && _breakMinutes == 15);
+    final activityId = data.activity?.id;
+    bool taskDone(String stepId) => activityId != null &&
+        (widget.taskCompletionStore?.isCompleted(activityId, stepId) ?? false);
+    final pendingSteps = data.steps.where((step) => !taskDone(step.id)).toList();
+    final completedSteps = data.steps.where((step) => taskDone(step.id)).toList();
+    final orderedSteps = [...pendingSteps, ...completedSteps];
+    final pendingCount = pendingSteps.length;
+    final completedCount = completedSteps.length;
+    final pendingLabel = pendingCount == 1
+        ? '1 pendiente' : '$pendingCount pendientes';
+    final completedLabel = completedCount == 1
+        ? '1 completada' : '$completedCount completadas';
     return Stack(children: [
       const Positioned.fill(child: ColoredBox(color: _background)),
       _at(17, 26, 22, 22,
@@ -309,25 +363,30 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           : FocusLabels.category(activity.category),
         55, 136, 11, FontWeight.w400, color: _secondary, width: 255),
 
-      // Presets del frame Figma 1:227, seleccionables.
-      _at(17, 176, 320, 128, _panel()),
+      // Los presets nunca cambian. La opción personalizada aparece debajo
+      // únicamente después de guardar un tiempo a medida.
+      _at(17, 176, 320, hasCustomDuration ? 156 : 128, _panel()),
       _text('Tiempo de sesión', 29, 188, 12, FontWeight.w600),
-      _text(isCustom ? 'A medida ›' : 'Personalizar ›',
-          isCustom ? 258 : 253, 188, 11, FontWeight.w500, color: _green),
+      _text('Personalizar ›',
+          253, 188, 11, FontWeight.w500, color: _green),
       _at(240, 177, 98, 32, _tap(_customizeDuration,
         label: 'Personalizar duración')),
-      _durationRow('Clásico', 25, 5, top: 211),
-      _durationRow('Equilibrado', 30, 10, top: 239),
-      _durationRow('Profundo', 45, 15, top: 267),
+      _durationRow('Clásico', top: 211),
+      _durationRow('Equilibrado', top: 239),
+      _durationRow('Profundo', top: 267),
+      if (hasCustomDuration)
+        _durationRow('Personalizado', top: 295),
 
-      // Resumen recomendado independiente de la selección personal.
-      _text('Eunora te sugiere:', 22, 330, 12, FontWeight.w600),
+      // El texto de recomendación de Eunora NO cambia al personalizar.
+      _text('Eunora te sugiere:', 22, 330 + suggestionShift, 12,
+          FontWeight.w600),
       _text('${data.suggestedFocusMinutes} min de enfoque + '
           '${data.suggestedBreakMinutes} min de descanso',
-        22, 351, 13, FontWeight.w600, width: 262),
+        22, 351 + suggestionShift, 13, FontWeight.w600, width: 262),
       _text(data.suggestionExplanation ?? 'Sugerencia de duración para esta sesión.',
-          22, 373, 10, FontWeight.w400, color: _secondary, width: 264),
-      _at(284, 335, 50, 49,
+          22, 373 + suggestionShift, 10, FontWeight.w400,
+          color: _secondary, width: 264),
+      _at(284, 335 + suggestionShift, 50, 49,
         Image.asset('${_assets}preparar_aura.png', fit: BoxFit.contain)),
       _at(0, 410, 360, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
 
@@ -359,32 +418,47 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
         }, label: 'Preferencia de desactivar notificaciones')),
       _at(0, 459, 360, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
 
-      _text('Tareas para cumplir tu objetivo:', 25, 472, 12, FontWeight.w600,
+      _text('Tareas de tu objetivo', 25, 469, 12, FontWeight.w600,
         width: 290),
-      _at(26, 492, 320, 114, data.steps.isEmpty
-          ? const Align(alignment: Alignment.topLeft, child: Padding(
-              padding: EdgeInsets.only(top: 11, left: 2),
+      if (data.steps.isNotEmpty)
+        _text(pendingCount == 0
+            ? 'Todas las tareas completadas'
+            : '$pendingLabel · $completedLabel',
+          26, 485, 10, FontWeight.w400, color: _secondary, width: 290),
+      _at(26, 506, 320, 100, data.steps.isEmpty
+          ? Align(alignment: Alignment.topLeft, child: Padding(
+              padding: const EdgeInsets.only(top: 5, left: 2),
               child: Text('No hay tareas registradas para esta sesión.',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: _secondary)),
+                style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+                  color: _secondary)),
             ))
           : ListView.builder(
               padding: EdgeInsets.zero,
               physics: const ClampingScrollPhysics(),
-              itemCount: data.steps.length,
-              itemBuilder: (context, index) => SizedBox(
-                height: 29, child: Row(children: [
+              itemCount: orderedSteps.length,
+              itemBuilder: (context, index) {
+                final step = orderedSteps[index];
+                final completed = taskDone(step.id);
+                return SizedBox(height: 29, child: Row(children: [
                   SizedBox(width: 21, height: 21,
-                    child: DecoratedBox(decoration: const BoxDecoration(
-                      shape: BoxShape.circle, color: Color(0xFFBFEBDD)),
-                      child: Center(child: Text('${index + 1}',
-                        style: _style(10, FontWeight.w700, color: _green))),
-                    )),
+                    child: DecoratedBox(decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFFBFEBDD),
+                    ), child: Center(child: completed
+                        ? const Icon(Icons.check, size: 14, color: _green)
+                        : Text('${index + 1}',
+                          style: _style(10, FontWeight.w700, color: _green)))),
+                  ),
                   const SizedBox(width: 11),
-                  Expanded(child: Text(data.steps[index].title,
+                  Expanded(child: Text(step.title,
+                    key: ValueKey('prepare_step_${step.id}'),
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: _style(11, FontWeight.w400))),
-                ]),
-              ),
+                    style: _style(11, FontWeight.w400,
+                      color: completed ? _secondary : _ink)
+                        .copyWith(decoration: completed
+                            ? TextDecoration.lineThrough : null))),
+                ]));
+              },
             )),
       _at(0, 611, 360, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
 
@@ -422,10 +496,18 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     ]);
   }
 
-  Widget _durationRow(String label, int focus, int rest, {required double top}) {
-    final active = focus == _focusMinutes && rest == _breakMinutes;
+  Widget _durationRow(String label, {required double top}) {
+    final duration = label == 'Personalizado'
+        ? _customDuration!
+        : _presets[label]!;
+    final focus = duration.$1;
+    final rest = duration.$2;
+    final active = label == _selectedPreset;
+
     return _at(23, top, 313, 26, Stack(children: [
-      _text(label, 7, 5, 11, FontWeight.w500, color: Colors.black),
+      _text(label, 7, 5, label == 'Personalizado' ? 10 : 11,
+          FontWeight.w500, color: Colors.black,
+          width: label == 'Personalizado' ? 77 : null),
       _at(82, 0, 226, 23, DecoratedBox(decoration: BoxDecoration(
         color: active ? _green : _soft,
         borderRadius: BorderRadius.circular(16),
@@ -435,7 +517,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
         style: _style(11, active ? FontWeight.w600 : FontWeight.w500,
           color: active ? Colors.white : _green),
       ))),
-      Positioned.fill(child: _tap(() => _selectDuration(focus, rest),
+      Positioned.fill(child: _tap(() => _selectDuration(label),
         label: 'Duración $label')),
     ]));
   }

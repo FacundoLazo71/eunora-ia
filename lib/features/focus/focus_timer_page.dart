@@ -4,15 +4,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'domain/focus_session_plan.dart';
+import 'domain/focus_session_progress.dart';
+import 'focus_result_page.dart';
 import 'presentation/focus_timer_controller.dart';
+import 'presentation/focus_ring_painter.dart';
+import 'presentation/focus_task_list.dart';
+import 'presentation/focus_current_task_row.dart';
+import 'focus_break_page.dart';
 
 /// Figma 02.3 · Enfoque / Temporizador (nodo 1:199; 360x800).
 /// Primera iteración del temporizador FUNCIONAL, exclusivamente local.
 /// No persiste sesiones ni activa No molestar en Android.
 class EunoraFocusTimerPage extends StatefulWidget {
-  const EunoraFocusTimerPage({super.key, required this.plan});
+  const EunoraFocusTimerPage({
+    super.key,
+    required this.plan,
+    this.progress,
+    this.onTabSelected,
+  });
 
   final FocusSessionPlan plan;
+  final FocusSessionProgress? progress;
+  final ValueChanged<int>? onTabSelected;
 
   @override
   State<EunoraFocusTimerPage> createState() => _EunoraFocusTimerPageState();
@@ -27,13 +40,18 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   static const _assetDir = 'assets/images/enfoque/';
 
   late final FocusTimerController _timer;
+  late final FocusSessionProgress _progress;
+  bool _blockRecorded = false;
   bool _expandedTasks = false;
   bool _allowPop = false;
+  bool _breakRequested = false;
 
   @override
   void initState() {
     super.initState();
+    _progress = widget.progress ?? FocusSessionProgress(widget.plan);
     _timer = FocusTimerController(widget.plan);
+    _timer.addListener(_onTimerChange);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -47,8 +65,81 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _timer.removeListener(_onTimerChange);
     _timer.dispose();
     super.dispose();
+  }
+
+  // Al completar un bloque, sumarlo una sola vez al resumen. Si hay descanso,
+  // abrir 02.4; al terminarlo, 02.4 pedirá elegir continuar o ver el resumen.
+  void _onTimerChange() {
+    if (!_timer.timeUp || _breakRequested) return;
+    _breakRequested = true;
+    _recordCurrentBlock();
+    if (widget.plan.breakDuration == Duration.zero) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openBreak();
+    });
+  }
+
+  Future<void> _openBreak() async {
+    final outcome = await Navigator.of(context).push<FocusBreakResult>(
+      MaterialPageRoute(
+        builder: (_) => EunoraFocusBreakPage(
+          plan: widget.plan,
+          progress: _progress,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (outcome == FocusBreakResult.nextBlock) {
+      _restartFocus();
+    } else if (outcome == FocusBreakResult.finish) {
+      _timer.finish();
+      _showResult();
+    }
+  }
+
+  void _restartFocus() {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement<void, void>(
+      MaterialPageRoute(builder: (_) => EunoraFocusTimerPage(
+        plan: widget.plan,
+        progress: _progress,
+        onTabSelected: widget.onTabSelected,
+      )),
+    );
+  }
+
+  void _recordCurrentBlock() {
+    if (_blockRecorded) return;
+    _blockRecorded = true;
+    _progress.recordFocusBlock(
+      elapsed: _timer.elapsed,
+      completed: _timer.timeUp,
+    );
+  }
+
+  void _showResult() {
+    if (!mounted) return;
+    _recordCurrentBlock();
+    final plan = widget.plan;
+    final progress = _progress;
+    final onTabSelected = widget.onTabSelected;
+    Navigator.of(context).pushReplacement<void, void>(
+      MaterialPageRoute(builder: (_) => EunoraFocusResultPage(
+        progress: progress,
+        onTabSelected: onTabSelected,
+        onContinue: (resultContext) => Navigator.of(resultContext)
+            .pushReplacement<void, void>(MaterialPageRoute(
+          builder: (_) => EunoraFocusTimerPage(
+            plan: plan,
+            progress: progress,
+            onTabSelected: onTabSelected,
+          ),
+        )),
+      )),
+    );
   }
 
   void _closePage() {
@@ -105,8 +196,9 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
     );
     if (!mounted) return;
     if (finish == true) {
+      _recordCurrentBlock();
       _timer.finish();
-      _closePage();
+      _showResult();
     }
   }
 
@@ -159,7 +251,7 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
 
           // Anillo central: el valor real cambia con el tiempo restante.
           _at(37, 142, 284, 284, CustomPaint(
-            painter: _FocusRingPainter(fraction: _timer.remainingFraction),
+            painter: FocusRingPainter(fraction: _timer.remainingFraction),
           )),
           _text('Tiempo restante', 136, 253, 11, FontWeight.w400,
               color: _secondary),
@@ -177,26 +269,23 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
           _text(plan.title, 26, 548, 14, FontWeight.w600, width: 308),
           _text('Tarea en progreso', 26, 572, 10, FontWeight.w500,
               color: _green),
-          _text(plan.currentTask ?? 'Sin tarea asignada',
-              26, 588, 14, FontWeight.w600, width: 225),
-          if (plan.steps.isNotEmpty)
-            _at(170, 586, 85, 32, _tap(_toggleTasks, 'Ver más tareas')),
-          if (plan.steps.isNotEmpty)
-            _text(_expandedTasks ? 'Ver menos ⌃' : 'Ver más ⌄', 172, 594,
-                10, FontWeight.w500, color: _green),
+          _at(26, 578, 308, 38, FocusCurrentTaskRow(
+            title: _progress.currentStepTitle ??
+                (plan.steps.isEmpty
+                    ? 'Sin tarea asignada'
+                    : 'Todas las tareas completadas'),
+            expanded: _expandedTasks,
+            showToggle: plan.steps.isNotEmpty,
+            onToggle: _toggleTasks,
+            toggleKey: const ValueKey('focus_tasks_toggle'),
+          )),
           if (_expandedTasks && plan.steps.isNotEmpty)
             _at(26, 617, 308, 67, DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: .84),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(9, 5, 9, 5),
-                itemCount: plan.steps.length,
-                itemBuilder: (_, i) => Text('${i + 1}. ${plan.steps[i].title}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: _style(10, FontWeight.w400)),
-              ),
+              child: FocusTaskList(progress: _progress),
             )),
           _at(84, 691, 19, 19, Image.asset(
               '${_assetDir}preparar_campana.png')),
@@ -213,12 +302,17 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
               side: const BorderSide(color: _green),
             ),
             child: InkWell(
-              onTap: status == LocalFocusStatus.timeUp ? null :
-                  (running ? _timer.pause : _timer.resume),
+              onTap: status == LocalFocusStatus.timeUp
+                  ? (widget.plan.breakDuration == Duration.zero
+                      ? _restartFocus
+                      : null)
+                  : (running ? _timer.pause : _timer.resume),
               borderRadius: BorderRadius.circular(16),
               child: Center(child: Text(
                 running ? 'Pausar sesión' : status == LocalFocusStatus.timeUp
-                    ? 'Tiempo cumplido' : 'Reanudar sesión',
+                    ? (widget.plan.breakDuration == Duration.zero
+                        ? 'Otro bloque' : 'Tiempo cumplido')
+                    : 'Reanudar sesión',
                 style: _style(14, FontWeight.w600, color: _green),
               )),
             ),
@@ -290,33 +384,3 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
           fontWeight: weight, color: color, height: height);
 }
 
-class _FocusRingPainter extends CustomPainter {
-  const _FocusRingPainter({required this.fraction});
-
-  final double fraction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const thickness = 16.0;
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) - thickness) / 2;
-    final track = Paint()
-      ..color = const Color(0x33A1C6BE)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = thickness;
-    final progress = Paint()
-      ..color = const Color(0xB8A0C7C1)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = thickness
-      ..strokeCap = StrokeCap.round;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    canvas.drawArc(rect, 0, math.pi * 2, false, track);
-    // Mantiene el pequeño espacio superior original del frame.
-    canvas.drawArc(rect, -math.pi / 2 + 0.10,
-        (math.pi * 2 - 0.2) * fraction, false, progress);
-  }
-
-  @override
-  bool shouldRepaint(covariant _FocusRingPainter oldDelegate) =>
-      oldDelegate.fraction != fraction;
-}

@@ -10,6 +10,7 @@ import '../home/presentation_formatters.dart';
 import 'domain/focus_overview.dart';
 import 'domain/focus_repository.dart';
 import 'domain/focus_preparation_repository.dart';
+import 'domain/focus_task_completion_store.dart';
 import 'presentation/focus_labels.dart';
 import 'prepare_focus_page.dart';
 
@@ -20,12 +21,14 @@ class EunoraFocusPage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.preparationRepository,
+    this.taskCompletionStore,
     required this.onTabSelected,
     required this.onGoHome,
   });
 
   final FocusRepository repository;
   final FocusPreparationRepository preparationRepository;
+  final FocusTaskCompletionStore? taskCompletionStore;
   final ValueChanged<int> onTabSelected;
   final VoidCallback onGoHome;
 
@@ -157,8 +160,10 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
       MaterialPageRoute(
         builder: (_) => EunoraPrepareFocusPage(
           repository: widget.preparationRepository,
+          taskCompletionStore: widget.taskCompletionStore,
           selectedActivity: activity,
           eligibleActivities: overview.eligibleActivities,
+          onTabSelected: widget.onTabSelected,
         ),
       ),
     );
