@@ -103,7 +103,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               backgroundColor: const Color(0xFFF3F7FD),
                               borderColor: const Color(0xFFA9C8F2),
                               iconBackgroundColor: const Color(0xFFE6F0FD),
-                              iconPath: 'assets/images/onboarding/time_focus.png',
+                              iconPath: 'assets/images/onboarding/time_focus_correct.png',
                               title: 'Entiende tu tiempo',
                               description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
                             ),
