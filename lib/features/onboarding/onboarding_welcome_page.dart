@@ -24,9 +24,17 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Es el IMAGE fill del frame 00.1 de Figma: ocupa toda la pantalla.
+          Image.asset(
+            'assets/images/onboarding/background.png',
+            fit: BoxFit.fill,
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
             final compact = constraints.maxHeight < 680;
             final horizontalPadding = math.min(
               32.0,
@@ -148,8 +156,10 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                 ],
               ),
             );
-          },
-        ),
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
