@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class EunoraOnboardingFeaturesPage extends StatelessWidget {
   const EunoraOnboardingFeaturesPage({super.key, this.onFinished, this.onBack});
@@ -39,13 +40,15 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           children: [
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: IconButton(
-                                onPressed: onBack,
+                              child: Transform.translate(
+                                offset: const Offset(-6, 0),
+                                child: IconButton(
+                                  onPressed: onBack,
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                                icon: const Icon(Icons.arrow_back, size: 22, color: titleColor),
+                                  icon: const Icon(Icons.arrow_back, size: 22, color: titleColor),
+                                ),
                               ),
-                            ),
                             const Text(
                               'Eunora',
                               style: TextStyle(
@@ -86,8 +89,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: compact ? 16 : 20),
-                      Expanded(
-                        child: Column(
+                      Column(
                           children: [
                             _FeatureCard(
                               height: cardHeight,
@@ -95,8 +97,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               backgroundColor: const Color(0xFFF3F7FD),
                               borderColor: const Color(0xFFA9C8F2),
                               iconBackgroundColor: const Color(0xFFE6F0FD),
-                              nativeChart: true,
-                              iconPath: '',
+                              iconPath: 'assets/images/onboarding/time_focus.svg',
                               title: 'Entiende tu tiempo',
                               description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
                             ),
@@ -133,10 +134,9 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               title: 'Tú decides qué se registra',
                               description: 'Apps como Eunora o Calculadora pueden quedar fuera del tiempo de distracción.',
                             ),
-                          ],
-                        ),
+                        ],
                       ),
-                      SizedBox(height: compact ? 12 : 16),
+                      SizedBox(height: compact ? 12 : 24),
                       SizedBox(
                         width: double.infinity,
                         height: 48,
@@ -216,7 +216,7 @@ class _FeatureCard extends StatelessWidget {
                     size: iconSize * 0.65,
                     color: const Color(0xFF5B7FC1),
                   )
-                : Image.asset(
+                : SvgPicture.asset(
                     iconPath,
                     width: iconSize * 0.8,
                     height: iconSize * 0.8,
