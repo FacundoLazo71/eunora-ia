@@ -5,6 +5,7 @@ import 'app/app_dependencies.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/onboarding/onboarding_features_page.dart';
 import 'features/onboarding/onboarding_welcome_page.dart';
 
 void main() {
@@ -48,9 +49,18 @@ class EunoraApp extends StatelessWidget {
       home: showOnboarding
           ? EunoraOnboardingWelcomePage(
               onFinished: (context) {
-                Navigator.of(context).pushReplacement(
+                Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => EunoraShell(dependencies: dependencies),
+                    builder: (_) => EunoraOnboardingFeaturesPage(
+                      onBack: () => Navigator.of(context).pop(),
+                      onFinished: (context) {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => EunoraShell(dependencies: dependencies),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 );
               },
