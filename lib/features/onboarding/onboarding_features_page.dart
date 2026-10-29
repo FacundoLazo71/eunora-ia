@@ -47,10 +47,11 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                     minWidth: 22,
                                     minHeight: 22,
                                   ),
-                                  icon: const Icon(
-                                    Icons.arrow_back,
-                                    size: 22,
-                                    color: titleColor,
+                                  icon: Image.asset(
+                                    'assets/images/onboarding/permissions/permissions_back.png',
+                                    width: 22,
+                                    height: 22,
+                                    fit: BoxFit.contain,
                                   ),
                                 ),
                               ),
@@ -287,3 +288,4 @@ class _OnboardingProgress extends StatelessWidget {
     );
   }
 }
+

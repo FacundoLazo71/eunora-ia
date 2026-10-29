@@ -34,7 +34,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                     constraints.maxWidth < 360 ? 18.0 : 24.0;
                 final cardHeight = compact ? 88.0 : 105.0;
                 final cardGap = compact ? 8.0 : 11.0;
-                final footerBottom = compact ? 20.0 : 38.0;
+                final footerBottom = compact ? 38.0 : 50.0;
                 final privacyBottom = footerBottom + 48 + 8;
                 final contentBottomPadding = privacyBottom + 28;
 
@@ -89,6 +89,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                             status: 'Concedido',
                             statusBackground: const Color(0xFFBFEDDD),
                             statusColor: const Color(0xFF146A5C),
+                            iconBackground: const Color(0xFFE7F0FC),
                             iconPath: '$permissionsPath/permissions_chart.png',
                             statusIconPath: '$permissionsPath/status_granted.png',
                           ),
@@ -103,6 +104,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                             status: 'Pendiente',
                             statusBackground: const Color(0xFFFFF4D8),
                             statusColor: const Color(0xFFCA9540),
+                            iconBackground: const Color(0xFFFFF0D4),
                             iconPath: '$permissionsPath/permissions_bell.png',
                             statusIconPath: '$permissionsPath/status_pending.png',
                           ),
@@ -117,6 +119,8 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                             status: 'No conectado',
                             statusBackground: const Color(0xFFFFD6DE),
                             statusColor: const Color(0xFFC96F73),
+                            iconBackground: const Color(0xFFEEE9FF),
+                            iconColor: purple,
                             iconPath: '$permissionsPath/permissions_calendar.png',
                             statusIconPath:
                                 '$permissionsPath/status_not_connected.png',
@@ -234,6 +238,8 @@ class _PermissionCard extends StatelessWidget {
     required this.status,
     required this.statusBackground,
     required this.statusColor,
+    required this.iconBackground,
+    this.iconColor,
     required this.iconPath,
     required this.statusIconPath,
   });
@@ -246,6 +252,8 @@ class _PermissionCard extends StatelessWidget {
   final String status;
   final Color statusBackground;
   final Color statusColor;
+  final Color iconBackground;
+  final Color? iconColor;
   final String iconPath;
   final String statusIconPath;
 
@@ -265,19 +273,32 @@ class _PermissionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: SizedBox(
+            child: Container(
               width: 36,
               height: 36,
-              child: Image.asset(
-                iconPath,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: iconBackground,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Image.asset(
+                  iconPath,
+                  fit: BoxFit.contain,
+                  color: iconColor,
+                  colorBlendMode:
+                      iconColor == null ? null : BlendMode.srcIn,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -289,7 +310,6 @@ class _PermissionCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
                 Text(
                   description,
                   maxLines: 2,
@@ -301,7 +321,6 @@ class _PermissionCard extends StatelessWidget {
                     height: 1.05,
                   ),
                 ),
-                const Spacer(),
                 _StatusPill(
                   label: status,
                   background: statusBackground,
