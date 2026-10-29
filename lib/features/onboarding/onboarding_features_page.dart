@@ -23,7 +23,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                 final compact = constraints.maxHeight < 700;
                 final pad = constraints.maxWidth < 360 ? 18.0 : 24.0;
                 final cardHeight = compact ? 82.0 : 100.0;
-                final gap = compact ? 8.0 : 14.0;
+                final gap = compact ? 14.0 : 20.0;
                 final iconSize = compact ? 46.0 : 56.0;
 
                 return Padding(
@@ -69,7 +69,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 10 : 16),
                       const _OnboardingProgress(currentPage: 2),
-                      SizedBox(height: compact ? 38 : 52),
+                      SizedBox(height: compact ? 34 : 48),
                       const Text(
                         'Así puede acompañarte',
                         textAlign: TextAlign.center,
@@ -80,7 +80,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: compact ? 8 : 10),
+                      SizedBox(height: compact ? 12 : 14),
                       const SizedBox(
                         width: 312,
                         child: Text(
