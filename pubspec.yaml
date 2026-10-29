@@ -24,6 +24,7 @@ flutter:
     - assets/images/enfoque/
     - assets/images/shared/
     - assets/images/onboarding/
+    - assets/images/onboarding/permissions/
   fonts:
     - family: Inter
       fonts:
