@@ -66,7 +66,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'Inter',
-                          color: titleColor,
+                          color: EunoraOnboardingFeaturesPage.titleColor,
                           fontSize: 25,
                           fontWeight: FontWeight.w700,
                         ),
@@ -79,7 +79,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'Inter',
-                            color: secondary,
+                            color: EunoraOnboardingFeaturesPage.secondary,
                             fontSize: 14,
                             height: 1.05,
                           ),
@@ -221,7 +221,7 @@ class _FeatureCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    color: titleColor,
+                    color: EunoraOnboardingFeaturesPage.titleColor,
                     fontSize: height < 90 ? 13 : 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -233,7 +233,7 @@ class _FeatureCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    color: secondary,
+                    color: EunoraOnboardingFeaturesPage.secondary,
                     fontSize: height < 90 ? 11 : 12,
                     height: 1.05,
                   ),
@@ -262,7 +262,7 @@ class _OnboardingProgress extends StatelessWidget {
             width: index == currentPage ? 20 : 7,
             height: 7,
             decoration: BoxDecoration(
-              color: index == currentPage ? purple : const Color(0xFFE3E5E8),
+              color: index == currentPage ? EunoraOnboardingFeaturesPage.purple : const Color(0xFFE3E5E8),
               borderRadius: BorderRadius.circular(8),
             ),
           ),
