@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
 class EunoraOnboardingFeaturesPage extends StatelessWidget {
   const EunoraOnboardingFeaturesPage({super.key, this.onFinished, this.onBack});
 
@@ -41,7 +39,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Transform.translate(
-                                offset: const Offset(-6, 0),
+                                offset: const Offset(-10, 0),
                                 child: IconButton(
                                   onPressed: onBack,
                                   padding: EdgeInsets.zero,
@@ -71,7 +69,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 10 : 16),
                       const _OnboardingProgress(currentPage: 2),
-                      SizedBox(height: compact ? 18 : 24),
+                      SizedBox(height: compact ? 30 : 40),
                       const Text(
                         'Así puede acompañarte',
                         textAlign: TextAlign.center,
@@ -105,7 +103,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               backgroundColor: const Color(0xFFF3F7FD),
                               borderColor: const Color(0xFFA9C8F2),
                               iconBackgroundColor: const Color(0xFFE6F0FD),
-                              iconPath: 'assets/images/onboarding/time_focus.svg',
+                              iconPath: 'assets/images/onboarding/time_focus.png',
                               title: 'Entiende tu tiempo',
                               description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
                             ),
@@ -144,7 +142,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                             ),
                         ],
                       ),
-                      SizedBox(height: compact ? 12 : 24),
+                      const Spacer(),
                       SizedBox(
                         width: double.infinity,
                         height: 48,
@@ -185,7 +183,6 @@ class _FeatureCard extends StatelessWidget {
     required this.borderColor,
     required this.iconBackgroundColor,
     required this.iconPath,
-    this.nativeChart = false,
     required this.title,
     required this.description,
   });
@@ -196,7 +193,6 @@ class _FeatureCard extends StatelessWidget {
   final Color borderColor;
   final Color iconBackgroundColor;
   final String iconPath;
-  final bool nativeChart;
   final String title;
   final String description;
 
@@ -218,18 +214,12 @@ class _FeatureCard extends StatelessWidget {
             height: iconSize,
             decoration: BoxDecoration(color: iconBackgroundColor, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: nativeChart
-                ? Icon(
-                    Icons.bar_chart_rounded,
-                    size: iconSize * 0.65,
-                    color: const Color(0xFF5B7FC1),
-                  )
-                : SvgPicture.asset(
-                    iconPath,
-                    width: iconSize * 0.8,
-                    height: iconSize * 0.8,
-                    fit: BoxFit.contain,
-                  ),
+            child: Image.asset(
+              iconPath,
+              width: iconSize * 0.8,
+              height: iconSize * 0.8,
+              fit: BoxFit.contain,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
