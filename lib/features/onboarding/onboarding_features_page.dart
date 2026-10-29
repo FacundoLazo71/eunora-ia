@@ -44,11 +44,19 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                 offset: const Offset(-6, 0),
                                 child: IconButton(
                                   onPressed: onBack,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                                  icon: const Icon(Icons.arrow_back, size: 22, color: titleColor),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 22,
+                                    minHeight: 22,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.arrow_back,
+                                    size: 22,
+                                    color: titleColor,
+                                  ),
                                 ),
                               ),
+                            ),
                             const Text(
                               'Eunora',
                               style: TextStyle(
