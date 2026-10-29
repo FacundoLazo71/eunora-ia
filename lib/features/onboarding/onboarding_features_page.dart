@@ -104,6 +104,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               borderColor: const Color(0xFFA9C8F2),
                               iconBackgroundColor: const Color(0xFFE6F0FD),
                               iconPath: 'assets/images/onboarding/time_focus_final.png',
+                              iconScale: 0.62,
                               title: 'Entiende tu tiempo',
                               description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
                             ),
@@ -183,6 +184,7 @@ class _FeatureCard extends StatelessWidget {
     required this.borderColor,
     required this.iconBackgroundColor,
     required this.iconPath,
+    this.iconScale = 0.8,
     required this.title,
     required this.description,
   });
@@ -193,6 +195,7 @@ class _FeatureCard extends StatelessWidget {
   final Color borderColor;
   final Color iconBackgroundColor;
   final String iconPath;
+  final double iconScale;
   final String title;
   final String description;
 
@@ -216,8 +219,8 @@ class _FeatureCard extends StatelessWidget {
             alignment: Alignment.center,
             child: Image.asset(
               iconPath,
-              width: iconSize * 0.8,
-              height: iconSize * 0.8,
+              width: iconSize * iconScale,
+              height: iconSize * iconScale,
               fit: BoxFit.contain,
             ),
           ),
