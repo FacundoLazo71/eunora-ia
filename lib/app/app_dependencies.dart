@@ -15,12 +15,13 @@ class AppDependencies {
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
     FocusTaskCompletionStore? taskCompletionStore,
-  })  : focusRepository = focusRepository ??
-            HomeBackedFocusRepository(homeRepository: homeRepository),
-        focusPreparationRepository = focusPreparationRepository ??
-            EmptyFocusPreparationRepository(),
-        taskCompletionStore = taskCompletionStore ??
-            InMemoryFocusTaskCompletionStore();
+  }) : focusRepository =
+           focusRepository ??
+           HomeBackedFocusRepository(homeRepository: homeRepository),
+       focusPreparationRepository =
+           focusPreparationRepository ?? EmptyFocusPreparationRepository(),
+       taskCompletionStore =
+           taskCompletionStore ?? InMemoryFocusTaskCompletionStore();
 
   final HomeRepository homeRepository;
   final FocusRepository focusRepository;
@@ -48,7 +49,9 @@ class AppDependencies {
           focusPreparationRepository: EmptyFocusPreparationRepository(),
         );
       default:
-        throw StateError('EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}');
+        throw StateError(
+          'EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}',
+        );
     }
   }
 }

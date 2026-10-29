@@ -11,9 +11,13 @@ enum LocalFocusStatus { running, paused, timeUp, finished }
 /// incluso si el refresco visual de los segundos es demorado por el sistema.
 class FocusTimerController extends ChangeNotifier {
   FocusTimerController(this.plan, {Duration? duration})
-      : _duration = duration ?? plan.focusDuration {
+    : _duration = duration ?? plan.focusDuration {
     if (_duration <= Duration.zero) {
-      throw ArgumentError.value(_duration, 'duration', 'La duración debe ser positiva');
+      throw ArgumentError.value(
+        _duration,
+        'duration',
+        'La duración debe ser positiva',
+      );
     }
     _clock.start();
     _startTick();
@@ -44,7 +48,8 @@ class FocusTimerController extends ChangeNotifier {
 
   double get remainingFraction =>
       (remaining.inMilliseconds / _duration.inMilliseconds)
-          .clamp(0.0, 1.0).toDouble();
+          .clamp(0.0, 1.0)
+          .toDouble();
 
   String get clockLabel {
     final seconds = (remaining.inMilliseconds / 1000).ceil();

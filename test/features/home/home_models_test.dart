@@ -29,19 +29,23 @@ void main() {
     expect(HomeFormatters.greeting('Alex'), 'Hola, Alex');
   });
 
-  test('Las actividades mantienen IDs estables y actualización de estado',
-      () async {
-    final repository = DemoHomeRepository(date: DateTime(2026, 10, 26));
-    final before = await repository.loadToday();
-    expect(before.activities.length, 4);
-    expect(before.activities.first.id, 'demo-rutina');
-    await repository.setActivityCompleted(
-      activityId: 'demo-proyecto', completed: true);
-    final after = await repository.loadToday();
-    expect(after.activities[1].completed, isTrue);
-    expect(before.activities[1].completed, isFalse);
-    expect(HomeFormatters.time(after.activities[1].startsAt), '09:00');
-  });
+  test(
+    'Las actividades mantienen IDs estables y actualización de estado',
+    () async {
+      final repository = DemoHomeRepository(date: DateTime(2026, 10, 26));
+      final before = await repository.loadToday();
+      expect(before.activities.length, 4);
+      expect(before.activities.first.id, 'demo-rutina');
+      await repository.setActivityCompleted(
+        activityId: 'demo-proyecto',
+        completed: true,
+      );
+      final after = await repository.loadToday();
+      expect(after.activities[1].completed, isTrue);
+      expect(before.activities[1].completed, isFalse);
+      expect(HomeFormatters.time(after.activities[1].startsAt), '09:00');
+    },
+  );
 
   test('El repositorio vacío no atribuye intenciones o métricas', () async {
     final result = await EmptyHomeRepository().loadToday();

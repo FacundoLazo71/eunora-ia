@@ -73,7 +73,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
 
   Future<void> _load() async {
     final currentRequest = ++_requestVersion;
-    setState(() { _loading = true; _error = false; });
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
     try {
       final loaded = await widget.repository.load(activity: _activity);
       if (!mounted || currentRequest != _requestVersion) return;
@@ -92,7 +95,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       });
     } catch (_) {
       if (!mounted || currentRequest != _requestVersion) return;
-      setState(() { _error = true; _loading = false; });
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
     }
   }
 
@@ -108,15 +114,18 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       quietNotificationsRequested: _preferQuiet,
       message: _message,
     );
-    await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => EunoraFocusTimerPage(
-        plan: plan,
-        progress: FocusSessionProgress(
-          plan, taskCompletionStore: widget.taskCompletionStore,
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => EunoraFocusTimerPage(
+          plan: plan,
+          progress: FocusSessionProgress(
+            plan,
+            taskCompletionStore: widget.taskCompletionStore,
+          ),
+          onTabSelected: widget.onTabSelected,
         ),
-        onTabSelected: widget.onTabSelected,
       ),
-    ));
+    );
     // Re-read the shared task store when Android Back returns to 02.2.
     if (!mounted) return;
     setState(() {});
@@ -125,8 +134,9 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   void _notice(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message),
-        duration: const Duration(seconds: 3)));
+      ..showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+      );
   }
 
   Future<void> _changeActivity() async {
@@ -143,14 +153,22 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const ListTile(title: Text('Cambiar actividad de enfoque',
-                style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600))),
+              const ListTile(
+                title: Text(
+                  'Cambiar actividad de enfoque',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
               for (final item in activities)
                 ListTile(
                   title: Text(item.title),
                   subtitle: Text(FocusLabels.category(item.category)),
                   trailing: _activity?.id == item.id
-                    ? const Icon(Icons.check_circle_outline, color: _green) : null,
+                      ? const Icon(Icons.check_circle_outline, color: _green)
+                      : null,
                   onTap: () => Navigator.of(sheetContext).pop(item.id),
                 ),
               ListTile(
@@ -200,32 +218,41 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
         title: const Text('Personalizar sesión'),
         content: Form(
           key: formKey,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextFormField(
-              initialValue: focusText,
-              onChanged: (value) => focusText = value,
-              decoration: const InputDecoration(labelText: 'Minutos de enfoque'),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (text) {
-                final n = int.tryParse(text ?? '');
-                return n == null || n < 1 || n > 180
-                    ? 'Elige entre 1 y 180 minutos' : null;
-              },
-            ),
-            TextFormField(
-              initialValue: breakText,
-              onChanged: (value) => breakText = value,
-              decoration: const InputDecoration(labelText: 'Minutos de descanso'),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (text) {
-                final n = int.tryParse(text ?? '');
-                return n == null || n < 0 || n > 60
-                    ? 'Elige entre 0 y 60 minutos' : null;
-              },
-            ),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: focusText,
+                onChanged: (value) => focusText = value,
+                decoration: const InputDecoration(
+                  labelText: 'Minutos de enfoque',
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (text) {
+                  final n = int.tryParse(text ?? '');
+                  return n == null || n < 1 || n > 180
+                      ? 'Elige entre 1 y 180 minutos'
+                      : null;
+                },
+              ),
+              TextFormField(
+                initialValue: breakText,
+                onChanged: (value) => breakText = value,
+                decoration: const InputDecoration(
+                  labelText: 'Minutos de descanso',
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (text) {
+                  final n = int.tryParse(text ?? '');
+                  return n == null || n < 0 || n > 60
+                      ? 'Elige entre 0 y 60 minutos'
+                      : null;
+                },
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -235,8 +262,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           TextButton(
             onPressed: () {
               if (!(formKey.currentState?.validate() ?? false)) return;
-              Navigator.pop(dialogContext,
-                  (int.parse(focusText), int.parse(breakText)));
+              Navigator.pop(dialogContext, (
+                int.parse(focusText),
+                int.parse(breakText),
+              ));
             },
             child: const Text('Guardar'),
           ),
@@ -266,7 +295,9 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           maxLength: 180,
           minLines: 2,
           maxLines: 4,
-          decoration: const InputDecoration(hintText: '¿Qué quieres recordarte?'),
+          decoration: const InputDecoration(
+            hintText: '¿Qué quieres recordarte?',
+          ),
         ),
         actions: [
           TextButton(
@@ -293,25 +324,35 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(backgroundColor: _background,
-        body: SafeArea(child: Center(child: CircularProgressIndicator(color: _green))));
+      return const Scaffold(
+        backgroundColor: _background,
+        body: SafeArea(
+          child: Center(child: CircularProgressIndicator(color: _green)),
+        ),
+      );
     }
     if (_error || _data == null) {
-      return Scaffold(backgroundColor: _background, body: SafeArea(
-        child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('No pudimos preparar la sesión.'),
-          TextButton(onPressed: _load, child: const Text('Reintentar')),
-          TextButton(onPressed: _back, child: const Text('Volver')),
-        ])),
-      ));
+      return Scaffold(
+        backgroundColor: _background,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('No pudimos preparar la sesión.'),
+                TextButton(onPressed: _load, child: const Text('Reintentar')),
+                TextButton(onPressed: _back, child: const Text('Volver')),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     return Scaffold(
       backgroundColor: _background,
-      body: SafeArea(child: FocusCanvasViewport(
-      designHeight: 800 + (_customDuration != null ? 28.0 : 0.0) +
-          _extraTaskHeight(_data!.steps.length),
-      child: _canvas(_data!),
-    )),
+      body: SafeArea(
+        child: FocusIntrinsicCanvasViewport(child: _canvas(_data!)),
+      ),
     );
   }
 
@@ -323,65 +364,142 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     final belowDurationShift = hasCustomDuration ? 28.0 : 0.0;
     final activity = _activity;
     final activityId = data.activity?.id;
-    bool taskDone(String stepId) => activityId != null &&
+    bool taskDone(String stepId) =>
+        activityId != null &&
         (widget.taskCompletionStore?.isCompleted(activityId, stepId) ?? false);
-    final pendingSteps = data.steps.where((step) => !taskDone(step.id)).toList();
-    final completedSteps = data.steps.where((step) => taskDone(step.id)).toList();
+    final pendingSteps = data.steps
+        .where((step) => !taskDone(step.id))
+        .toList();
+    final completedSteps = data.steps
+        .where((step) => taskDone(step.id))
+        .toList();
     final orderedSteps = [...pendingSteps, ...completedSteps];
     final pendingCount = pendingSteps.length;
     final completedCount = completedSteps.length;
     final pendingLabel = pendingCount == 1
-        ? '1 pendiente' : '$pendingCount pendientes';
+        ? '1 pendiente'
+        : '$pendingCount pendientes';
     final completedLabel = completedCount == 1
-        ? '1 completada' : '$completedCount completadas';
-    return Stack(children: [
-      const Positioned.fill(child: ColoredBox(color: _background)),
-      _at(17, 26, 22, 22,
-        SvgPicture.asset('${_assets}volver.svg', fit: BoxFit.contain)),
-      _at(9, 12, 43, 48, _tap(_back, label: 'Volver a Elegir actividad')),
-      _text('Preparar enfoque', 62, 26, 18, FontWeight.w600),
-      _text('Vuelve a tu intención. Tú decides.', 62, 51, 11,
-        FontWeight.w400, color: _secondary, width: 285),
+        ? '1 completada'
+        : '$completedCount completadas';
+    return Column(
+      key: const ValueKey('prepare_adaptive_content'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 330 + belowDurationShift,
+          child: Stack(
+            children: [
+              const Positioned.fill(child: ColoredBox(color: _background)),
+              _at(
+                17,
+                26,
+                22,
+                22,
+                SvgPicture.asset('${_assets}volver.svg', fit: BoxFit.contain),
+              ),
+              _at(
+                9,
+                12,
+                43,
+                48,
+                _tap(_back, label: 'Volver a Elegir actividad'),
+              ),
+              _text('Preparar enfoque', 62, 26, 18, FontWeight.w600),
+              _text(
+                'Vuelve a tu intención. Tú decides.',
+                62,
+                51,
+                11,
+                FontWeight.w400,
+                color: _secondary,
+                width: 285,
+              ),
 
-      // Actividad u objetivo elegido en 02.1 (no fija en el widget).
-      _at(19, 73, 320, 94, _panel()),
-      _at(22, 81, 29, 27,
-        Image.asset('${_assets}opcion_objetivo.png', fit: BoxFit.contain)),
-      _text('Objetivo de esta sesión', 53, 88, 11, FontWeight.w500,
-        color: _green, width: 210),
-      _text('Cambiar ›', 276, 88, 11, FontWeight.w500, color: _green),
-      _at(267, 75, 72, 40, _tap(_changeActivity, label: 'Cambiar objetivo')),
-      _at(51, 110, 276, 22, Tooltip(
-        message: data.title,
-        child: Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: _style(16, FontWeight.w600)),
-      )),
-      _text(activity == null ? 'Sin actividad de agenda'
-          : FocusLabels.category(activity.category),
-        55, 136, 11, FontWeight.w400, color: _secondary, width: 255),
+              // Actividad u objetivo elegido en 02.1 (no fija en el widget).
+              _at(19, 73, 320, 94, _panel()),
+              _at(
+                22,
+                81,
+                29,
+                27,
+                Image.asset(
+                  '${_assets}opcion_objetivo.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
+              _text(
+                'Objetivo de esta sesión',
+                53,
+                88,
+                11,
+                FontWeight.w500,
+                color: _green,
+                width: 210,
+              ),
+              _text('Cambiar ›', 276, 88, 11, FontWeight.w500, color: _green),
+              _at(
+                267,
+                75,
+                72,
+                40,
+                _tap(_changeActivity, label: 'Cambiar objetivo'),
+              ),
+              _at(
+                51,
+                110,
+                276,
+                22,
+                Tooltip(
+                  message: data.title,
+                  child: Text(
+                    data.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _style(16, FontWeight.w600),
+                  ),
+                ),
+              ),
+              _text(
+                activity == null
+                    ? 'Sin actividad de agenda'
+                    : FocusLabels.category(activity.category),
+                55,
+                136,
+                11,
+                FontWeight.w400,
+                color: _secondary,
+                width: 255,
+              ),
 
-      // Los presets nunca cambian. La opción personalizada aparece debajo
-      // únicamente después de guardar un tiempo a medida.
-      _at(17, 176, 320, hasCustomDuration ? 156 : 128, _panel()),
-      _text('Tiempo de sesión', 29, 188, 12, FontWeight.w600),
-      _text('Personalizar ›',
-          253, 188, 11, FontWeight.w500, color: _green),
-      _at(240, 177, 98, 32, _tap(_customizeDuration,
-        label: 'Personalizar duración')),
-      _durationRow('Clásico', top: 211),
-      _durationRow('Equilibrado', top: 239),
-      _durationRow('Profundo', top: 267),
-      if (hasCustomDuration)
-        _durationRow('Personalizado', top: 295),
-
-      // Las secciones posteriores son una sola columna con altura intrínseca.
-      // Nada queda superpuesto por separadores absolutos ni por la opción
-      // Personalizado: las secciones siguientes siguen la altura anterior.
-      Positioned(
-        left: 0,
-        right: 0,
-        top: 330 + belowDurationShift,
-        child: _belowDurationContent(
+              // Los presets nunca cambian. La opción personalizada aparece debajo
+              // únicamente después de guardar un tiempo a medida.
+              _at(17, 176, 320, hasCustomDuration ? 156 : 128, _panel()),
+              _text('Tiempo de sesión', 29, 188, 12, FontWeight.w600),
+              _text(
+                'Personalizar ›',
+                253,
+                188,
+                11,
+                FontWeight.w500,
+                color: _green,
+              ),
+              _at(
+                240,
+                177,
+                98,
+                32,
+                _tap(_customizeDuration, label: 'Personalizar duración'),
+              ),
+              _durationRow('Clásico', top: 211),
+              _durationRow('Equilibrado', top: 239),
+              _durationRow('Profundo', top: 267),
+              if (hasCustomDuration) _durationRow('Personalizado', top: 295),
+            ],
+          ),
+        ),
+        // Desde aquí las alturas reales de cada tarjeta determinan la siguiente.
+        _belowDurationContent(
           data: data,
           pendingCount: pendingCount,
           pendingLabel: pendingLabel,
@@ -389,17 +507,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           orderedSteps: orderedSteps,
           taskDone: taskDone,
         ),
-      ),
-    ]);
+        const SizedBox(height: 16),
+      ],
+    );
   }
-
-  // Un listado con muchas tareas puede crecer sin tapar el mensaje ni el CTA.
-  // El máximo conserva desplazamiento interno para listas extensas.
-  static double _taskListHeight(int count) => count <= 4
-      ? 100.0
-      : (100.0 + (count - 4) * 29.0).clamp(100.0, 216.0).toDouble();
-
-  static double _extraTaskHeight(int count) => _taskListHeight(count) - 100.0;
 
   Widget _belowDurationContent({
     required FocusPreparation data,
@@ -425,8 +536,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Eunora te sugiere:',
-                          style: _style(12, FontWeight.w600)),
+                      Text(
+                        'Eunora te sugiere:',
+                        style: _style(12, FontWeight.w600),
+                      ),
                       const SizedBox(height: 5),
                       Text(
                         '${data.suggestedFocusMinutes} min de enfoque + '
@@ -448,8 +561,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                 SizedBox(
                   width: 50,
                   height: 49,
-                  child: Image.asset('${_assets}preparar_aura.png',
-                      fit: BoxFit.contain),
+                  child: Image.asset(
+                    '${_assets}preparar_aura.png',
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ],
             ),
@@ -471,25 +586,36 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                 borderRadius: BorderRadius.circular(16),
                 onTap: () {
                   setState(() => _preferQuiet = !_preferQuiet);
-                  _notice('Preferencia de demostración: todavía no cambia '
-                      'las notificaciones de Android.');
+                  _notice(
+                    'Preferencia de demostración: todavía no cambia '
+                    'las notificaciones de Android.',
+                  );
                 },
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 7),
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
                     child: Row(
                       children: [
-                        Image.asset('${_assets}preparar_campana.png',
-                            width: 19, height: 19, fit: BoxFit.contain),
+                        Image.asset(
+                          '${_assets}preparar_campana.png',
+                          width: 19,
+                          height: 19,
+                          fit: BoxFit.contain,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             '¿Desactivar notificaciones?',
                             softWrap: true,
-                            style: _style(11, FontWeight.w400,
-                                color: Colors.black),
+                            style: _style(
+                              11,
+                              FontWeight.w400,
+                              color: Colors.black,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -517,8 +643,11 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: _preferQuiet
-                                      ? const Icon(Icons.check,
-                                          color: _green, size: 16)
+                                      ? const Icon(
+                                          Icons.check,
+                                          color: _green,
+                                          size: 16,
+                                        )
                                       : const SizedBox.shrink(),
                                 ),
                               ),
@@ -541,8 +670,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tareas de tu objetivo',
-                  style: _style(12, FontWeight.w600)),
+              Text('Tareas de tu objetivo', style: _style(12, FontWeight.w600)),
               const SizedBox(height: 2),
               if (data.steps.isNotEmpty)
                 Padding(
@@ -559,8 +687,8 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
               const SizedBox(height: 9),
               Padding(
                 padding: const EdgeInsets.only(left: 1),
-                child: SizedBox(
-                  height: _taskListHeight(orderedSteps.length),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 100),
                   child: data.steps.isEmpty
                       ? Align(
                           alignment: Alignment.topLeft,
@@ -568,63 +696,28 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                             padding: const EdgeInsets.only(top: 5, left: 2),
                             child: Text(
                               'No hay tareas registradas para esta sesión.',
-                              style: _style(11, FontWeight.w400,
-                                  color: _secondary),
+                              style: _style(
+                                11,
+                                FontWeight.w400,
+                                color: _secondary,
+                              ),
                             ),
                           ),
                         )
-                      : ListView.builder(
-                          padding: EdgeInsets.zero,
-                          physics: const ClampingScrollPhysics(),
-                          itemCount: orderedSteps.length,
-                          itemBuilder: (context, index) {
-                            final step = orderedSteps[index];
-                            final completed = taskDone(step.id);
-                            return SizedBox(
-                              height: 29,
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 21,
-                                    height: 21,
-                                    child: DecoratedBox(
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Color(0xFFBFEBDD),
-                                      ),
-                                      child: Center(
-                                        child: completed
-                                            ? const Icon(Icons.check,
-                                                size: 14, color: _green)
-                                            : Text('${index + 1}',
-                                                style: _style(10,
-                                                    FontWeight.w700,
-                                                    color: _green)),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 11),
-                                  Expanded(
-                                    child: Text(
-                                      step.title,
-                                      key: ValueKey('prepare_step_${step.id}'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: _style(11, FontWeight.w400,
-                                              color: completed
-                                                  ? _secondary
-                                                  : _ink)
-                                          .copyWith(
-                                        decoration: completed
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (
+                              var index = 0;
+                              index < orderedSteps.length;
+                              index++
+                            )
+                              _preparationStepRow(
+                                orderedSteps[index],
+                                index,
+                                taskDone(orderedSteps[index].id),
                               ),
-                            );
-                          },
+                          ],
                         ),
                 ),
               ),
@@ -634,66 +727,70 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
         const SizedBox(height: 11),
         Padding(
           padding: const EdgeInsets.only(left: 4, right: 6),
-          child: SizedBox(
+          child: Container(
             key: const ValueKey('prepare_message_section'),
-            height: 87,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset('${_assets}preparar_mensaje_fondo.png',
-                        fit: BoxFit.cover),
-                  ),
+            constraints: const BoxConstraints(minHeight: 87),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              image: DecorationImage(
+                image: const AssetImage(
+                  'assets/images/enfoque/preparar_mensaje_fondo.png',
                 ),
-                Positioned(
-                  left: 9,
-                  top: 9,
-                  child: Text('Mi mensaje',
-                      style: _style(11, FontWeight.w500)),
-                ),
-                Positioned(
-                  left: 9,
-                  right: 77,
-                  top: 32,
-                  child: Tooltip(
-                    message: _message?.trim().isNotEmpty == true
-                        ? _message!
-                        : 'Aún no tienes un mensaje.',
-                    child: Text(
-                      _message?.trim().isNotEmpty == true
-                          ? '“$_message”'
-                          : 'Aún no tienes un mensaje.',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: _style(12, FontWeight.w400, height: 1.25),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 4,
-                  bottom: 3,
-                  width: 68,
-                  height: 31,
-                  child: Semantics(
-                    button: true,
-                    label: 'Editar mi mensaje',
-                    child: Material(
-                      color: _background,
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        onTap: _editMessage,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Center(
-                          child: Text('Editar ›',
-                              style: _style(11, FontWeight.w500,
-                                  color: _green)),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(9),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Mi mensaje', style: _style(11, FontWeight.w500)),
+                  const SizedBox(height: 7),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _message?.trim().isNotEmpty == true
+                              ? '“$_message”'
+                              : 'Aún no tienes un mensaje.',
+                          style: _style(12, FontWeight.w400, height: 1.25),
+                          softWrap: true,
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      Semantics(
+                        button: true,
+                        label: 'Editar mi mensaje',
+                        child: Material(
+                          color: _background,
+                          borderRadius: BorderRadius.circular(16),
+                          child: InkWell(
+                            onTap: _editMessage,
+                            borderRadius: BorderRadius.circular(16),
+                            child: const SizedBox(
+                              width: 68,
+                              height: 36,
+                              child: Center(
+                                child: Text(
+                                  'Editar ›',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: _green,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -710,9 +807,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                 key: const ValueKey('prepare_start_focus'),
                 onTap: _startFocus,
                 child: Center(
-                  child: Text('Iniciar enfoque',
-                      style: _style(14, FontWeight.w600,
-                          color: Colors.white)),
+                  child: Text(
+                    'Iniciar enfoque',
+                    style: _style(14, FontWeight.w600, color: Colors.white),
+                  ),
                 ),
               ),
             ),
@@ -722,6 +820,56 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     );
   }
 
+  Widget _preparationStepRow(FocusStep step, int index, bool completed) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 21,
+              height: 21,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFBFEBDD),
+                ),
+                child: Center(
+                  child: completed
+                      ? const Icon(Icons.check, size: 14, color: _green)
+                      : Text(
+                          '${index + 1}',
+                          style: _style(10, FontWeight.w700, color: _green),
+                        ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Tooltip(
+                message: step.title,
+                child: Text(
+                  step.title,
+                  key: ValueKey('prepare_step_${step.id}'),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      _style(
+                        11,
+                        FontWeight.w400,
+                        color: completed ? _secondary : _ink,
+                      ).copyWith(
+                        decoration: completed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
   Widget _durationRow(String label, {required double top}) {
     final duration = label == 'Personalizado'
         ? _customDuration!
@@ -730,69 +878,123 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     final rest = duration.$2;
     final active = label == _selectedPreset;
 
-    return _at(23, top, 313, 26, Semantics(
-      // Un único nodo accesible: evita que InkWell y los Text internos
-      // se fusionen con la etiqueta que utilizan lectores y widget tests.
-      container: true,
-      excludeSemantics: true,
-      label: 'Duración $label',
-      value: '$focus min de enfoque y $rest min de descanso',
-      button: true,
-      selected: active,
-      onTap: () => _selectDuration(label),
-      child: Material(color: Colors.transparent, child: InkWell(
+    return _at(
+      23,
+      top,
+      313,
+      26,
+      Semantics(
+        // Mantener una única etiqueta accesible estable para los tres presets.
+        container: true,
+        excludeSemantics: true,
+        label: 'Duración $label',
+        value: '$focus min de enfoque y $rest min de descanso',
+        button: true,
+        selected: active,
         onTap: () => _selectDuration(label),
-        borderRadius: BorderRadius.circular(12),
-        child: Row(children: [
-          SizedBox(width: 82, child: Padding(
-            padding: const EdgeInsets.only(left: 7),
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: _style(label == 'Personalizado' ? 10 : 11,
-                FontWeight.w500, color: Colors.black)),
-          )),
-          Expanded(child: Container(
-            height: 23,
-            decoration: BoxDecoration(
-              color: active ? _green : _soft,
-              borderRadius: BorderRadius.circular(16),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _selectDuration(label),
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 82,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 7),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _style(
+                        label == 'Personalizado' ? 10 : 11,
+                        FontWeight.w500,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    height: 23,
+                    decoration: BoxDecoration(
+                      color: active ? _green : _soft,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '$focus min + $rest min de descanso',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _style(
+                          11,
+                          active ? FontWeight.w600 : FontWeight.w500,
+                          color: active ? Colors.white : _green,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+              ],
             ),
-            child: Center(child: Text(
-              '$focus min + $rest min de descanso',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _style(11, active ? FontWeight.w600 : FontWeight.w500,
-                color: active ? Colors.white : _green),
-            )),
-          )),
-          const SizedBox(width: 5),
-        ]),
-      )),
-    ));
+          ),
+        ),
+      ),
+    );
   }
 
   static Widget _at(double x, double y, double w, double h, Widget child) =>
       Positioned(left: x, top: y, width: w, height: h, child: child);
 
-  static Widget _panel() => DecoratedBox(decoration: BoxDecoration(
-    color: _background, border: Border.all(color: _border),
-    borderRadius: BorderRadius.circular(16),
-  ));
+  static Widget _panel() => DecoratedBox(
+    decoration: BoxDecoration(
+      color: _background,
+      border: Border.all(color: _border),
+      borderRadius: BorderRadius.circular(16),
+    ),
+  );
 
-  static Widget _text(String value, double left, double top,
-      double size, FontWeight weight, {Color color = _ink, double? width}) =>
-      Positioned(left: left, top: top, width: width,
-        child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: _style(size, weight, color: color)));
+  static Widget _text(
+    String value,
+    double left,
+    double top,
+    double size,
+    FontWeight weight, {
+    Color color = _ink,
+    double? width,
+  }) => Positioned(
+    left: left,
+    top: top,
+    width: width,
+    child: Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: _style(size, weight, color: color),
+    ),
+  );
 
-  static TextStyle _style(double size, FontWeight weight,
-      {Color color = _ink, double height = 1.17}) => TextStyle(
-        fontFamily: 'Inter', fontSize: size, fontWeight: weight,
-        color: color, height: height,
-      );
+  static TextStyle _style(
+    double size,
+    FontWeight weight, {
+    Color color = _ink,
+    double height = 1.17,
+  }) => TextStyle(
+    fontFamily: 'Inter',
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+  );
 
-  static Widget _tap(VoidCallback callback, {String? label}) =>
-      Semantics(label: label, button: true, child: Material(
-        color: Colors.transparent,
-        child: InkWell(onTap: callback),
-      ));
+  static Widget _tap(VoidCallback callback, {String? label}) => Semantics(
+    label: label,
+    button: true,
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(onTap: callback),
+    ),
+  );
 }

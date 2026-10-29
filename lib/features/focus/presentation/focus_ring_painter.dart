@@ -25,8 +25,13 @@ class FocusRingPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius);
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
     // Mantiene el pequeño espacio superior original del frame.
-    canvas.drawArc(rect, -math.pi / 2 + 0.10,
-        (math.pi * 2 - 0.2) * fraction, false, progress);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2 + 0.10,
+      (math.pi * 2 - 0.2) * fraction,
+      false,
+      progress,
+    );
   }
 
   @override

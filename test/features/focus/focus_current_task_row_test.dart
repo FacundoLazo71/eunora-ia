@@ -6,19 +6,25 @@ void main() {
   const toggleKey = ValueKey('focus_tasks_toggle');
 
   Future<void> showRow(WidgetTester tester, String task) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: Center(child: SizedBox(
-        width: 308,
-        height: 38,
-        child: FocusCurrentTaskRow(
-          title: task,
-          expanded: false,
-          showToggle: true,
-          onToggle: () {},
-          toggleKey: toggleKey,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 308,
+              height: 38,
+              child: FocusCurrentTaskRow(
+                title: task,
+                expanded: false,
+                showToggle: true,
+                onToggle: () {},
+                toggleKey: toggleKey,
+              ),
+            ),
+          ),
         ),
-      ))),
-    ));
+      ),
+    );
   }
 
   testWidgets('Ver más queda después del título sin taparlo', (tester) async {
@@ -37,8 +43,11 @@ void main() {
     expect(longX, greaterThan(shortX));
   });
 
-  testWidgets('Una tarea muy larga no desborda ni tapa el botón', (tester) async {
-    const task = 'Preparar la presentación del proyecto final y enviar el documento al equipo';
+  testWidgets('Una tarea muy larga no desborda ni tapa el botón', (
+    tester,
+  ) async {
+    const task =
+        'Preparar la presentación del proyecto final y enviar el documento al equipo';
     await showRow(tester, task);
     final taskRect = tester.getRect(find.text(task));
     final buttonRect = tester.getRect(find.byKey(toggleKey));
@@ -50,19 +59,27 @@ void main() {
 
   testWidgets('Ver más y Ver menos siguen respondiendo', (tester) async {
     var expanded = false;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: Center(child: SizedBox(
-        width: 308,
-        height: 38,
-        child: StatefulBuilder(builder: (_, setInnerState) => FocusCurrentTaskRow(
-          title: 'Preparar la presentación',
-          expanded: expanded,
-          showToggle: true,
-          onToggle: () => setInnerState(() => expanded = !expanded),
-          toggleKey: toggleKey,
-        )),
-      ))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 308,
+              height: 38,
+              child: StatefulBuilder(
+                builder: (_, setInnerState) => FocusCurrentTaskRow(
+                  title: 'Preparar la presentación',
+                  expanded: expanded,
+                  showToggle: true,
+                  onToggle: () => setInnerState(() => expanded = !expanded),
+                  toggleKey: toggleKey,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     expect(find.text('Ver más ⌄'), findsOneWidget);
     await tester.tap(find.byKey(toggleKey));
     await tester.pump();

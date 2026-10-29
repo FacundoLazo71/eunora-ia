@@ -45,9 +45,13 @@ void main() {
   test('Cuenta solo bloques terminados y acumula tiempo real local', () {
     final progress = example();
     progress.recordFocusBlock(
-        elapsed: const Duration(minutes: 30), completed: true);
+      elapsed: const Duration(minutes: 30),
+      completed: true,
+    );
     progress.recordFocusBlock(
-        elapsed: const Duration(minutes: 12), completed: false);
+      elapsed: const Duration(minutes: 12),
+      completed: false,
+    );
     expect(progress.completedBlocks, 1);
     expect(progress.focusMinutes, 42);
     expect(progress.stepPercentage, 0);
@@ -74,18 +78,24 @@ void main() {
     // Los descansos no se suman: recordFocusBlock registra solo enfoque.
   });
 
-  testWidgets('02.5 muestra estadísticas y permite marcar tareas',
-      (tester) async {
+  testWidgets('02.5 muestra estadísticas y permite marcar tareas', (
+    tester,
+  ) async {
     viewport(tester);
     final progress = example();
     progress.recordFocusBlock(
-        elapsed: const Duration(minutes: 30), completed: true);
+      elapsed: const Duration(minutes: 30),
+      completed: true,
+    );
     progress.recordFocusBlock(
-        elapsed: const Duration(minutes: 30), completed: true);
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusResultPage(
-      progress: progress,
-      onContinue: (_) {},
-    )));
+      elapsed: const Duration(minutes: 30),
+      completed: true,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraFocusResultPage(progress: progress, onContinue: (_) {}),
+      ),
+    );
     await tester.pump();
     expect(find.text('Sesión finalizada'), findsOneWidget);
     expect(find.text('Trabajo proyecto'), findsOneWidget);
@@ -106,17 +116,22 @@ void main() {
     expect(find.text('1 de 4 tareas'), findsOneWidget);
   });
 
-  testWidgets('Botones permiten continuar o terminar en Enfoque',
-      (tester) async {
+  testWidgets('Botones permiten continuar o terminar en Enfoque', (
+    tester,
+  ) async {
     viewport(tester);
     final progress = example();
     var continued = 0;
     int? destination;
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusResultPage(
-      progress: progress,
-      onContinue: (_) => continued++,
-      onTabSelected: (tab) => destination = tab,
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraFocusResultPage(
+          progress: progress,
+          onContinue: (_) => continued++,
+          onTabSelected: (tab) => destination = tab,
+        ),
+      ),
+    );
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('result_continue')));
     expect(continued, 1);
@@ -135,35 +150,50 @@ void main() {
     expect(progress.currentStepTitle, 'Preparar la presentación');
     expect(progress.pendingSteps.map((step) => step.id), ['p3', 'p4']);
     expect(progress.completedStepList.map((step) => step.id), ['p1', 'p2']);
-    expect(progress.orderedSteps.map((step) => step.id),
-        ['p3', 'p4', 'p1', 'p2']);
+    expect(progress.orderedSteps.map((step) => step.id), [
+      'p3',
+      'p4',
+      'p1',
+      'p2',
+    ]);
 
     // Desmarcar en el resultado debe devolver la tarea a pendientes.
     progress.toggleStep('p1');
     expect(progress.currentStepId, 'p1');
-    expect(progress.orderedSteps.map((step) => step.id),
-        ['p1', 'p3', 'p4', 'p2']);
+    expect(progress.orderedSteps.map((step) => step.id), [
+      'p1',
+      'p3',
+      'p4',
+      'p2',
+    ]);
   });
 
-  testWidgets('Al continuar desde el resumen se priorizan tareas pendientes',
-      (tester) async {
+  testWidgets('Al continuar desde el resumen se priorizan tareas pendientes', (
+    tester,
+  ) async {
     viewport(tester);
     final progress = example();
     progress.recordFocusBlock(
       elapsed: const Duration(minutes: 30),
       completed: true,
     );
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusResultPage(
-      progress: progress,
-      onContinue: (resultContext) {
-        Navigator.of(resultContext).pushReplacement<void, void>(
-          MaterialPageRoute(builder: (_) => EunoraFocusTimerPage(
-            plan: progress.plan,
-            progress: progress,
-          )),
-        );
-      },
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraFocusResultPage(
+          progress: progress,
+          onContinue: (resultContext) {
+            Navigator.of(resultContext).pushReplacement<void, void>(
+              MaterialPageRoute(
+                builder: (_) => EunoraFocusTimerPage(
+                  plan: progress.plan,
+                  progress: progress,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.byKey(const ValueKey('result_step_p1')));
@@ -183,32 +213,54 @@ void main() {
     // Se muestran primero pendientes, luego completadas tachadas.
     expect(find.text('1. Preparar la presentación'), findsOneWidget);
     expect(find.text('2. Enviar a revisión'), findsOneWidget);
-    final done = tester.widget<Text>(find.byKey(const ValueKey('focus_task_p1')));
-    expect(done.style?.decoration, TextDecoration.lineThrough);
-    final pending = tester.widget<Text>(find.byKey(const ValueKey('focus_task_p3')));
+    // La primera pendiente aparece al abrir la lista.
+    final pending = tester.widget<Text>(
+      find.byKey(const ValueKey('focus_task_p3')),
+    );
     expect(pending.style?.decoration, isNull);
+
+    // Las completadas quedan al final y ListView.builder las crea al bajar.
+    final doneFinder = find.byKey(const ValueKey('focus_task_p1'));
+    final taskList = find.byType(ListView).last;
+    for (
+      var attempt = 0;
+      attempt < 12 && doneFinder.evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.drag(taskList, const Offset(0, -45));
+      await tester.pump();
+    }
+    expect(doneFinder, findsOneWidget);
+    final done = tester.widget<Text>(doneFinder);
+    expect(done.style?.decoration, TextDecoration.lineThrough);
     expect(progress.completedBlocks, 1);
     expect(progress.focusMinutes, 30);
   });
 
-  testWidgets('Si todas las tareas están realizadas, el reloj lo informa',
-      (tester) async {
+  testWidgets('Si todas las tareas están realizadas, el reloj lo informa', (
+    tester,
+  ) async {
     viewport(tester);
     final progress = example();
     for (final step in progress.plan.steps) {
       progress.toggleStep(step.id);
     }
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusTimerPage(
-      plan: progress.plan,
-      progress: progress,
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraFocusTimerPage(plan: progress.plan, progress: progress),
+      ),
+    );
     await tester.pump();
     expect(find.text('Todas las tareas completadas'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('focus_tasks_toggle')));
     await tester.pump();
     expect(find.text('1. Revisar el borrador'), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('focus_task_p1')))
-        .style?.decoration, TextDecoration.lineThrough);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('focus_task_p1')))
+          .style
+          ?.decoration,
+      TextDecoration.lineThrough,
+    );
   });
-
 }

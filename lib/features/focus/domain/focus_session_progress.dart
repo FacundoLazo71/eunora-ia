@@ -35,20 +35,18 @@ class FocusSessionProgress {
   /// Una sola fuente de verdad para 02.3, 02.4 y 02.5.
   /// No se eliminan tareas completadas: se muestran después de las pendientes.
   List<FocusStep> get pendingSteps => List<FocusStep>.unmodifiable(
-        plan.steps.where((step) => !isStepCompleted(step.id)),
-      );
+    plan.steps.where((step) => !isStepCompleted(step.id)),
+  );
 
   List<FocusStep> get completedStepList => List<FocusStep>.unmodifiable(
-        plan.steps.where((step) => isStepCompleted(step.id)),
-      );
+    plan.steps.where((step) => isStepCompleted(step.id)),
+  );
 
-  List<FocusStep> get orderedSteps => List<FocusStep>.unmodifiable(
-        [...pendingSteps, ...completedStepList],
-      );
+  List<FocusStep> get orderedSteps =>
+      List<FocusStep>.unmodifiable([...pendingSteps, ...completedStepList]);
 
   String? get currentStepTitle =>
       pendingSteps.isEmpty ? null : pendingSteps.first.title;
-
 
   /// Finalizar anticipadamente suma tiempo, pero no un bloque completo.
   /// Se invoca una sola vez por instancia del temporizador.
@@ -66,7 +64,9 @@ class FocusSessionProgress {
     final activityId = plan.activityId;
     if (activityId != null && taskCompletionStore != null) {
       taskCompletionStore!.setCompleted(
-        activityId, stepId, !isStepCompleted(stepId),
+        activityId,
+        stepId,
+        !isStepCompleted(stepId),
       );
       return;
     }

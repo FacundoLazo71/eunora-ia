@@ -11,13 +11,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(MaterialApp(
-      home: EunoraPrepareFocusPage(
-        repository: DemoFocusPreparationRepository(),
-        selectedActivity: null,
-        eligibleActivities: const [],
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraPrepareFocusPage(
+          repository: DemoFocusPreparationRepository(),
+          selectedActivity: null,
+          eligibleActivities: const [],
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
@@ -30,8 +32,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('La duración a medida aparece sin alterar los 3 presets',
-      (tester) async {
+  testWidgets('La duración a medida aparece sin alterar los 3 presets', (
+    tester,
+  ) async {
     await openPreparation(tester);
     expect(find.text('Personalizado'), findsNothing);
 
@@ -61,8 +64,9 @@ void main() {
     expect(timer.plan.breakMinutes, 8);
   });
 
-  testWidgets('Personalizar de nuevo actualiza solo la cuarta opción',
-      (tester) async {
+  testWidgets('Personalizar de nuevo actualiza solo la cuarta opción', (
+    tester,
+  ) async {
     await openPreparation(tester);
     await customize(tester, 42, 8);
     await customize(tester, 18, 3);

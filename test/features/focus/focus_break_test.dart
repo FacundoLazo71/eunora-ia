@@ -49,12 +49,13 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('02.4 muestra objetivo, duración y tareas expandibles',
-      (tester) async {
+  testWidgets('02.4 muestra objetivo, duración y tareas expandibles', (
+    tester,
+  ) async {
     viewport(tester);
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusBreakPage(
-      plan: makePlan(),
-    )));
+    await tester.pumpWidget(
+      MaterialApp(home: EunoraFocusBreakPage(plan: makePlan())),
+    );
     await tester.pump();
     expect(find.text('Descanso entre bloques'), findsOneWidget);
     expect(find.text('10:00'), findsOneWidget);
@@ -79,22 +80,31 @@ void main() {
     expect(find.text('Pausar descanso'), findsOneWidget);
   });
 
-  testWidgets('Saltar descanso devuelve nextBlock a la pantalla anterior',
-      (tester) async {
+  testWidgets('Saltar descanso devuelve nextBlock a la pantalla anterior', (
+    tester,
+  ) async {
     viewport(tester);
     FocusBreakResult? response;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(
-      body: Builder(builder: (context) => Center(child: ElevatedButton(
-        onPressed: () async {
-          response = await Navigator.of(context).push<FocusBreakResult>(
-            MaterialPageRoute(builder: (_) => EunoraFocusBreakPage(
-              plan: makePlan(),
-            )),
-          );
-        },
-        child: const Text('Abrir descanso'),
-      ))),
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  response = await Navigator.of(context).push<FocusBreakResult>(
+                    MaterialPageRoute(
+                      builder: (_) => EunoraFocusBreakPage(plan: makePlan()),
+                    ),
+                  );
+                },
+                child: const Text('Abrir descanso'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('Abrir descanso'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -105,50 +115,69 @@ void main() {
     expect(find.text('Abrir descanso'), findsOneWidget);
   });
 
-  testWidgets('Descanso terminado espera una decisión, sin iniciar otro bloque',
-      (tester) async {
-    viewport(tester);
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusBreakPage(
-      plan: makePlan(breakMinutes: 1),
-      debugBreakDuration: const Duration(milliseconds: 100),
-    )));
+  testWidgets(
+    'Descanso terminado espera una decisión, sin iniciar otro bloque',
+    (tester) async {
+      viewport(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EunoraFocusBreakPage(
+            plan: makePlan(breakMinutes: 1),
+            debugBreakDuration: const Duration(milliseconds: 100),
+          ),
+        ),
+      );
 
-    // Reloj real acortado únicamente para esta prueba.
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 450));
-    });
-    // Ejecutar el tick periódico en el reloj de pruebas.
-    await tester.pump(const Duration(milliseconds: 300));
+      // Reloj real acortado únicamente para esta prueba.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+      });
+      // Ejecutar el tick periódico en el reloj de pruebas.
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Descanso entre bloques'), findsOneWidget);
-    expect(find.text('Otro bloque'), findsOneWidget);
-    expect(find.text('Ver resumen'), findsOneWidget);
-    expect(find.text('Descanso terminado. ¿Quieres realizar otro bloque de enfoque?'),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey('break_skip')), findsNothing);
+      expect(find.text('Descanso entre bloques'), findsOneWidget);
+      expect(find.text('Otro bloque'), findsOneWidget);
+      expect(find.text('Ver resumen'), findsOneWidget);
+      expect(
+        find.text(
+          'Descanso terminado. ¿Quieres realizar otro bloque de enfoque?',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('break_skip')), findsNothing);
 
-    // El fin del descanso no navega automáticamente, aunque pasen más frames.
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Descanso entre bloques'), findsOneWidget);
-  });
+      // El fin del descanso no navega automáticamente, aunque pasen más frames.
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Descanso entre bloques'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Tras completar descanso, la persona elige siguiente bloque',
-      (tester) async {
+  testWidgets('Tras completar descanso, la persona elige siguiente bloque', (
+    tester,
+  ) async {
     viewport(tester);
     FocusBreakResult? response;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(
-      body: Builder(builder: (context) => ElevatedButton(
-        onPressed: () async {
-          response = await Navigator.of(context).push<FocusBreakResult>(
-            MaterialPageRoute(builder: (_) => EunoraFocusBreakPage(
-              plan: makePlan(breakMinutes: 1),
-              debugBreakDuration: const Duration(milliseconds: 100),
-            )),
-          );
-        },
-        child: const Text('Abrir descanso'),
-      )),
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                response = await Navigator.of(context).push<FocusBreakResult>(
+                  MaterialPageRoute(
+                    builder: (_) => EunoraFocusBreakPage(
+                      plan: makePlan(breakMinutes: 1),
+                      debugBreakDuration: const Duration(milliseconds: 100),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Abrir descanso'),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('Abrir descanso'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -165,55 +194,72 @@ void main() {
     expect(response, FocusBreakResult.nextBlock);
   });
 
-  testWidgets('Tras completar descanso, Ver resumen finaliza sin nuevo enfoque',
-      (tester) async {
+  testWidgets(
+    'Tras completar descanso, Ver resumen finaliza sin nuevo enfoque',
+    (tester) async {
+      viewport(tester);
+      FocusBreakResult? response;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  response = await Navigator.of(context).push<FocusBreakResult>(
+                    MaterialPageRoute(
+                      builder: (_) => EunoraFocusBreakPage(
+                        plan: makePlan(breakMinutes: 1),
+                        debugBreakDuration: const Duration(milliseconds: 100),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Abrir descanso'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Abrir descanso'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+      });
+      // Ejecutar el tick periódico en el reloj de pruebas.
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(response, isNull);
+      await tester.tap(find.byKey(const ValueKey('break_finish')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(response, FocusBreakResult.finish);
+    },
+  );
+
+  testWidgets('Terminar por hoy pide confirmación y devuelve finish', (
+    tester,
+  ) async {
     viewport(tester);
     FocusBreakResult? response;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(
-      body: Builder(builder: (context) => ElevatedButton(
-        onPressed: () async {
-          response = await Navigator.of(context).push<FocusBreakResult>(
-            MaterialPageRoute(builder: (_) => EunoraFocusBreakPage(
-              plan: makePlan(breakMinutes: 1),
-              debugBreakDuration: const Duration(milliseconds: 100),
-            )),
-          );
-        },
-        child: const Text('Abrir descanso'),
-      )),
-    )));
-    await tester.tap(find.text('Abrir descanso'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 450));
-    });
-    // Ejecutar el tick periódico en el reloj de pruebas.
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(response, isNull);
-    await tester.tap(find.byKey(const ValueKey('break_finish')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(response, FocusBreakResult.finish);
-  });
-
-  testWidgets('Terminar por hoy pide confirmación y devuelve finish',
-      (tester) async {
-    viewport(tester);
-    FocusBreakResult? response;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(
-      body: Builder(builder: (context) => ElevatedButton(
-        onPressed: () async {
-          response = await Navigator.of(context).push<FocusBreakResult>(
-            MaterialPageRoute(builder: (_) => EunoraFocusBreakPage(
-              plan: makePlan(),
-            )),
-          );
-        },
-        child: const Text('Abrir descanso'),
-      )),
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                response = await Navigator.of(context).push<FocusBreakResult>(
+                  MaterialPageRoute(
+                    builder: (_) => EunoraFocusBreakPage(plan: makePlan()),
+                  ),
+                );
+              },
+              child: const Text('Abrir descanso'),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('Abrir descanso'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -228,38 +274,43 @@ void main() {
     expect(find.text('Abrir descanso'), findsOneWidget);
   });
 
-testWidgets('Cancelar Terminar por hoy reanuda descanso que estaba corriendo',
+  testWidgets(
+    'Cancelar Terminar por hoy reanuda descanso que estaba corriendo',
     (tester) async {
-  viewport(tester);
-  await tester.pumpWidget(MaterialApp(home: EunoraFocusBreakPage(
-    plan: makePlan(),
-  )));
-  await tester.pump();
-  await tester.tap(find.byKey(const ValueKey('break_finish')));
-  await tester.pump();
-  expect(find.text('¿Terminar por hoy?'), findsOneWidget);
-  await tester.tap(find.text('Seguir aquí'));
-  await tester.pump();
-  expect(find.text('Pausar descanso'), findsOneWidget);
-});
+      viewport(tester);
+      await tester.pumpWidget(
+        MaterialApp(home: EunoraFocusBreakPage(plan: makePlan())),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('break_finish')));
+      await tester.pump();
+      expect(find.text('¿Terminar por hoy?'), findsOneWidget);
+      await tester.tap(find.text('Seguir aquí'));
+      await tester.pump();
+      expect(find.text('Pausar descanso'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Descanso conserva completadas y prioriza pendientes',
-      (tester) async {
+  testWidgets('Descanso conserva completadas y prioriza pendientes', (
+    tester,
+  ) async {
     viewport(tester);
     final plan = makePlan();
     final progress = FocusSessionProgress(plan);
     progress.toggleStep('1');
-    await tester.pumpWidget(MaterialApp(home: EunoraFocusBreakPage(
-      plan: plan,
-      progress: progress,
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraFocusBreakPage(plan: plan, progress: progress),
+      ),
+    );
     await tester.pump();
     expect(find.text('Preparar la presentación'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('break_tasks_toggle')));
     await tester.pump();
     expect(find.text('1. Preparar la presentación'), findsOneWidget);
-    final done = tester.widget<Text>(find.byKey(const ValueKey('focus_task_1')));
+    final done = tester.widget<Text>(
+      find.byKey(const ValueKey('focus_task_1')),
+    );
     expect(done.style?.decoration, TextDecoration.lineThrough);
   });
-
 }

@@ -13,11 +13,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('Inicio -> Enfoque -> Inicio con navegación inferior', (tester) async {
+  testWidgets('Inicio -> Enfoque -> Inicio con navegación inferior', (
+    tester,
+  ) async {
     setDesignViewport(tester);
-    await tester.pumpWidget(EunoraApp(
-      dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
-    ));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
@@ -33,9 +37,11 @@ void main() {
 
   testWidgets('Flecha superior vuelve de Enfoque a Inicio', (tester) async {
     setDesignViewport(tester);
-    await tester.pumpWidget(EunoraApp(
-      dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
-    ));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();

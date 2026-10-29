@@ -24,57 +24,57 @@ class FocusCurrentTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Flexible(
-            fit: FlexFit.loose,
-            child: Tooltip(
-              message: title,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: _ink,
-                  height: 1.17,
-                ),
-              ),
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      Flexible(
+        fit: FlexFit.loose,
+        child: Tooltip(
+          message: title,
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: _ink,
+              height: 1.17,
             ),
           ),
-          if (showToggle) ...[
-            const SizedBox(width: 8),
-            Semantics(
-              label: expanded ? 'Ver menos tareas' : 'Ver más tareas',
-              button: true,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  key: toggleKey,
-                  onTap: onToggle,
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 88,
-                    height: 36,
-                    child: Center(
-                      child: Text(
-                        expanded ? 'Ver menos ⌃' : 'Ver más ⌄',
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: _green,
-                          height: 1.17,
-                        ),
-                      ),
+        ),
+      ),
+      if (showToggle) ...[
+        const SizedBox(width: 8),
+        Semantics(
+          label: expanded ? 'Ver menos tareas' : 'Ver más tareas',
+          button: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: toggleKey,
+              onTap: onToggle,
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 88,
+                height: 36,
+                child: Center(
+                  child: Text(
+                    expanded ? 'Ver menos ⌃' : 'Ver más ⌄',
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: _green,
+                      height: 1.17,
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ],
-      );
+          ),
+        ),
+      ],
+    ],
+  );
 }

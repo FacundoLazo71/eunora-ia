@@ -14,12 +14,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(EunoraApp(
-      dependencies: AppDependencies(
-        homeRepository: DemoHomeRepository(),
-        focusPreparationRepository: DemoFocusPreparationRepository(),
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(
+          homeRepository: DemoHomeRepository(),
+          focusPreparationRepository: DemoFocusPreparationRepository(),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
@@ -28,8 +30,9 @@ void main() {
     expect(find.text('Preparar enfoque'), findsOneWidget);
   }
 
-  testWidgets('Personalizado aparece sin reemplazar los presets originales',
-      (tester) async {
+  testWidgets('Personalizado aparece sin reemplazar los presets originales', (
+    tester,
+  ) async {
     await openPreparation(tester);
     await tester.tap(find.bySemanticsLabel('Personalizar duración'));
     await tester.pumpAndSettle();
@@ -51,7 +54,12 @@ void main() {
     await tester.pump();
     expect(find.text('42 min + 8 min de descanso'), findsOneWidget);
 
-    await tester.tap(find.text('Iniciar enfoque'));
+    final startButton = find.byKey(const ValueKey('prepare_start_focus'));
+
+    await tester.ensureVisible(startButton);
+    await tester.pumpAndSettle();
+    await tester.tap(startButton);
+
     // No usar pumpAndSettle con el temporizador activo.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -74,8 +82,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('02.3 permite ver más tareas y volver a ocultarlas',
-      (tester) async {
+  testWidgets('02.3 permite ver más tareas y volver a ocultarlas', (
+    tester,
+  ) async {
     await openPreparation(tester);
     await tester.tap(find.text('Iniciar enfoque'));
     await tester.pump();

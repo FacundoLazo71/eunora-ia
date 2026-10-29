@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../domain/focus_session_progress.dart';
 
-/// Lista visual compartida por Enfoque (02.3) y Descanso (02.4).
-/// Las pendientes se priorizan y las completadas permanecen visibles con check.
+/// Lista compartida por Enfoque (02.3) y Descanso (02.4).
+/// Las tareas pendientes se muestran primero y las completadas conservan
+/// el tachado. Cada fila crece según el texto y la escala de fuente de Android;
+/// la lista se desplaza dentro del espacio asignado por la pantalla.
 class FocusTaskList extends StatelessWidget {
   const FocusTaskList({super.key, required this.progress});
 
@@ -19,31 +21,46 @@ class FocusTaskList extends StatelessWidget {
       itemBuilder: (_, index) {
         final step = steps[index];
         final done = progress.isStepCompleted(step.id);
-        return SizedBox(
-          height: 19,
-          child: Semantics(
-            label: '${done ? 'Completada' : 'Pendiente'}: ${step.title}',
-            child: Row(children: [
-              Icon(
-                done ? Icons.check_circle_outline : Icons.radio_button_unchecked,
-                size: 12,
-                color: done ? const Color(0xFF176B66) : const Color(0xFF667980),
+        return Semantics(
+          container: true,
+          excludeSemantics: true,
+          label: '${done ? 'Completada' : 'Pendiente'}: ${step.title}',
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    done
+                        ? Icons.check_circle_outline
+                        : Icons.radio_button_unchecked,
+                    size: 14,
+                    color: done
+                        ? const Color(0xFF176B66)
+                        : const Color(0xFF667980),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${index + 1}. ${step.title}',
+                      key: ValueKey('focus_task_${step.id}'),
+                      softWrap: true,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w400,
+                        color: done
+                            ? const Color(0xFF667980)
+                            : const Color(0xFF102A31),
+                        decoration: done ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
-              Expanded(child: Tooltip(message: step.title, child: Text(
-                '${index + 1}. ${step.title}',
-                key: ValueKey('focus_task_${step.id}'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                  color: done ? const Color(0xFF667980) : const Color(0xFF102A31),
-                  decoration: done ? TextDecoration.lineThrough : null,
-                ),
-              ))),
-            ]),
+            ),
           ),
         );
       },

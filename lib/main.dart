@@ -8,12 +8,14 @@ import 'features/home/home_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFFF0F6F8),
-    statusBarIconBrightness: Brightness.dark,
-    systemNavigationBarColor: Color(0xFFF7FAF9),
-    systemNavigationBarIconBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Color(0xFFF0F6F8),
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Color(0xFFF7FAF9),
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
   runApp(EunoraApp(dependencies: AppDependencies.forEnvironment()));
 }
 
@@ -62,25 +64,29 @@ class _EunoraShellState extends State<EunoraShell> {
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text('${['Inicio', 'Enfoque', 'Analítica', 'Perfil'][index]}: pantalla pendiente.'),
-          duration: const Duration(seconds: 2),
-        ));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${['Inicio', 'Enfoque', 'Analítica', 'Perfil'][index]}: pantalla pendiente.',
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) => switch (_selectedIndex) {
     1 => EunoraFocusPage(
-        repository: widget.dependencies.focusRepository,
-        preparationRepository: widget.dependencies.focusPreparationRepository,
-        taskCompletionStore: widget.dependencies.taskCompletionStore,
-        onTabSelected: _selectTab,
-        onGoHome: () => _selectTab(0),
-      ),
+      repository: widget.dependencies.focusRepository,
+      preparationRepository: widget.dependencies.focusPreparationRepository,
+      taskCompletionStore: widget.dependencies.taskCompletionStore,
+      onTabSelected: _selectTab,
+      onGoHome: () => _selectTab(0),
+    ),
     _ => EunoraHomePage(
-        repository: widget.dependencies.homeRepository,
-        onTabSelected: _selectTab,
-      ),
+      repository: widget.dependencies.homeRepository,
+      onTabSelected: _selectTab,
+    ),
   };
 }

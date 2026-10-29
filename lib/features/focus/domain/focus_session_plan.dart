@@ -11,10 +11,18 @@ class FocusSessionPlan {
     this.message,
   }) {
     if (focusMinutes < 1 || focusMinutes > 180) {
-      throw ArgumentError.value(focusMinutes, 'focusMinutes', 'Debe estar entre 1 y 180');
+      throw ArgumentError.value(
+        focusMinutes,
+        'focusMinutes',
+        'Debe estar entre 1 y 180',
+      );
     }
     if (breakMinutes < 0 || breakMinutes > 60) {
-      throw ArgumentError.value(breakMinutes, 'breakMinutes', 'Debe estar entre 0 y 60');
+      throw ArgumentError.value(
+        breakMinutes,
+        'breakMinutes',
+        'Debe estar entre 0 y 60',
+      );
     }
   }
 

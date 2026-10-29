@@ -12,7 +12,11 @@ import 'presentation_formatters.dart';
 /// Toda la información del usuario llega por [HomeRepository]. La UI no conoce
 /// datos de demostración ni construye respuestas del backend.
 class EunoraHomePage extends StatefulWidget {
-  const EunoraHomePage({super.key, required this.repository, this.onTabSelected});
+  const EunoraHomePage({
+    super.key,
+    required this.repository,
+    this.onTabSelected,
+  });
 
   final HomeRepository repository;
   final ValueChanged<int>? onTabSelected;
@@ -168,7 +172,10 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final scale = width / 360;
-            final canvasHeight = math.max(744.0, 506 + activities.length * 54.0 + 22);
+            final canvasHeight = math.max(
+              744.0,
+              506 + activities.length * 54.0 + 22,
+            );
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -209,7 +216,10 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
                       height: 56 * scale,
                       child: FittedBox(
                         fit: BoxFit.fill,
-                        child: EunoraBottomNav(selectedIndex: 0, onDestinationSelected: _selectTab),
+                        child: EunoraBottomNav(
+                          selectedIndex: 0,
+                          onDestinationSelected: _selectTab,
+                        ),
                       ),
                     ),
                   ],
@@ -230,229 +240,429 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
       children: [
         // Encabezado del diseño original; el nombre puede ser anónimo.
         _at(10, 24, 40, 40, Image.asset('${_imageDir}logo_eunora.png')),
-        _text(HomeFormatters.greeting(dashboard.displayName), 57, 26, 18,
-            FontWeight.w600, width: 285),
-        _text('Hoy es un buen día para elegir.', 57, 46, 11,
-            FontWeight.w400, color: _secondary),
+        _text(
+          HomeFormatters.greeting(dashboard.displayName),
+          57,
+          26,
+          18,
+          FontWeight.w600,
+          width: 285,
+        ),
+        _text(
+          'Hoy es un buen día para elegir.',
+          57,
+          46,
+          11,
+          FontWeight.w400,
+          color: _secondary,
+        ),
 
         // Intención activa. Una ausencia real muestra un estado vacío.
         _at(17, 79, 324, 96, _card(radius: 18)),
         _at(30, 96, 38, 38, _circle(const Color(0xFFDDF4EC), radius: 19)),
-        _at(37, 104, 25, 25,
-            Image.asset('${_imageDir}intencion_brujula.png')),
-        _text('Tu intención actual', 78, 94, 11, FontWeight.w500,
-            color: _green),
-        _text(intention?.title ?? 'Aún no tienes una intención',
-            78, 110, 14, FontWeight.w600, width: 245),
+        _at(37, 104, 25, 25, Image.asset('${_imageDir}intencion_brujula.png')),
+        _text(
+          'Tu intención actual',
+          78,
+          94,
+          11,
+          FontWeight.w500,
+          color: _green,
+        ),
+        _text(
+          intention?.title ?? 'Aún no tienes una intención',
+          78,
+          110,
+          14,
+          FontWeight.w600,
+          width: 245,
+        ),
         _text(
           HomeFormatters.labelOrEmpty(intention?.supportingMessage) == '—'
               ? (intention == null
-                  ? 'Puedes crear una cuando quieras'
-                  : 'Tu intención te acompaña durante el día')
+                    ? 'Puedes crear una cuando quieras'
+                    : 'Tu intención te acompaña durante el día')
               : intention!.supportingMessage!.trim(),
-          78, 128, 12, FontWeight.w400,
-          color: _secondary, width: 246, maxLines: 2, height: 1.15,
+          78,
+          128,
+          12,
+          FontWeight.w400,
+          color: _secondary,
+          width: 246,
+          maxLines: 2,
+          height: 1.15,
         ),
         _at(17, 79, 324, 96, _hitTarget(() => _unavailable('Intenciones'))),
 
-        _text('Menos prisa.\nMás intención.', 17, 207, 22,
-            FontWeight.w600, height: 1.13),
+        _text(
+          'Menos prisa.\nMás intención.',
+          17,
+          207,
+          22,
+          FontWeight.w600,
+          height: 1.13,
+        ),
 
-        _metric(8, 297, HomeFormatters.habits(metrics), 'Hábitos clave',
-            'indicador_habitos.png',
-            iconX: 12, iconY: 14, iconW: 22, iconH: 20),
-        _metric(184, 297, HomeFormatters.focus(metrics), 'Enfoque total',
-            'indicador_tiempo.png',
-            iconX: 13, iconY: 14, iconW: 20, iconH: 20),
-        _metric(8, 357, HomeFormatters.labelOrEmpty(metrics.energyLabel),
-            'Tu energía', 'indicador_energia.png',
-            iconX: 14, iconY: 15, iconW: 18, iconH: 18),
-        _metric(184, 357,
-            HomeFormatters.labelOrEmpty(metrics.consciousUseLabel),
-            'Uso consciente', 'indicador_uso_consciente.png',
-            iconX: 12, iconY: 13, iconW: 23, iconH: 22, textX: 45),
+        _metric(
+          8,
+          297,
+          HomeFormatters.habits(metrics),
+          'Hábitos clave',
+          'indicador_habitos.png',
+          iconX: 12,
+          iconY: 14,
+          iconW: 22,
+          iconH: 20,
+        ),
+        _metric(
+          184,
+          297,
+          HomeFormatters.focus(metrics),
+          'Enfoque total',
+          'indicador_tiempo.png',
+          iconX: 13,
+          iconY: 14,
+          iconW: 20,
+          iconH: 20,
+        ),
+        _metric(
+          8,
+          357,
+          HomeFormatters.labelOrEmpty(metrics.energyLabel),
+          'Tu energía',
+          'indicador_energia.png',
+          iconX: 14,
+          iconY: 15,
+          iconW: 18,
+          iconH: 18,
+        ),
+        _metric(
+          184,
+          357,
+          HomeFormatters.labelOrEmpty(metrics.consciousUseLabel),
+          'Uso consciente',
+          'indicador_uso_consciente.png',
+          iconX: 12,
+          iconY: 13,
+          iconW: 23,
+          iconH: 22,
+          textX: 45,
+        ),
 
-        _at(8, 417, 341, 50, _card(
-          background: EunoraTokens.purple50,
-          border: EunoraTokens.purple300,
-          radius: 14,
-        )),
+        _at(
+          8,
+          417,
+          341,
+          50,
+          _card(
+            background: EunoraTokens.purple50,
+            border: EunoraTokens.purple300,
+            radius: 14,
+          ),
+        ),
         _at(17, 427, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
         _at(20, 430, 22, 22, Image.asset('${_imageDir}loto_pausa.png')),
         _text('Pausa consciente', 55, 425, 14, FontWeight.w600),
-        _text('¿Necesitas un momento?', 55, 444, 10,
-            FontWeight.w400, color: _secondary),
-        _at(218, 430, 113, 22, DecoratedBox(
-          decoration: BoxDecoration(
-            color: EunoraTokens.purple200,
-            borderRadius: BorderRadius.circular(12),
+        _text(
+          '¿Necesitas un momento?',
+          55,
+          444,
+          10,
+          FontWeight.w400,
+          color: _secondary,
+        ),
+        _at(
+          218,
+          430,
+          113,
+          22,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: EunoraTokens.purple200,
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
-        )),
-        _text('Reconectar contigo', 228, 435, 10,
-            FontWeight.w400, color: EunoraTokens.purple700),
-        _at(8, 417, 341, 50,
-            _hitTarget(() => _unavailable('Pausa consciente'))),
+        ),
+        _text(
+          'Reconectar contigo',
+          228,
+          435,
+          10,
+          FontWeight.w400,
+          color: EunoraTokens.purple700,
+        ),
+        _at(
+          8,
+          417,
+          341,
+          50,
+          _hitTarget(() => _unavailable('Pausa consciente')),
+        ),
 
         _text('Mi agenda de hoy', 17, 482, 14, FontWeight.w600),
         _text('Ver todo', 289, 483, 11, FontWeight.w500, color: _green),
         _at(279, 476, 68, 27, _hitTarget(() => _unavailable('Agenda'))),
         if (activities.isEmpty)
-          _at(17, 506, 324, 86, Material(
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: _border),
-            ),
-            child: const Center(
-              child: Text('No tienes actividades programadas para hoy',
+          _at(
+            17,
+            506,
+            324,
+            86,
+            Material(
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: _border),
+              ),
+              child: const Center(
+                child: Text(
+                  'No tienes actividades programadas para hoy',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Inter', color: _secondary,
-                      fontSize: 12)),
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    color: _secondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
             ),
-          )),
+          ),
         for (var i = 0; i < activities.length; i++)
           _agendaRow(activities[i], 506 + i * 54.0),
       ],
     );
   }
 
-  Widget _metric(double x, double y, String value, String label,
-      String iconName, {
+  Widget _metric(
+    double x,
+    double y,
+    String value,
+    String label,
+    String iconName, {
     required double iconX,
     required double iconY,
     required double iconW,
     required double iconH,
     double textX = 47,
   }) => Positioned(
-        left: x,
-        top: y,
-        width: 165,
-        height: 50,
-        child: Stack(children: [
-          Positioned.fill(child: _card(radius: 14)),
-          Positioned(left: 9, top: 10,
-              child: _circle(const Color(0xFFDDF4EC), radius: 14)),
-          Positioned(
-            left: iconX, top: iconY, width: iconW, height: iconH,
-            child: Image.asset('$_imageDir$iconName', fit: BoxFit.fill),
+    left: x,
+    top: y,
+    width: 165,
+    height: 50,
+    child: Stack(
+      children: [
+        Positioned.fill(child: _card(radius: 14)),
+        Positioned(
+          left: 9,
+          top: 10,
+          child: _circle(const Color(0xFFDDF4EC), radius: 14),
+        ),
+        Positioned(
+          left: iconX,
+          top: iconY,
+          width: iconW,
+          height: iconH,
+          child: Image.asset('$_imageDir$iconName', fit: BoxFit.fill),
+        ),
+        Positioned(
+          left: textX,
+          top: value == 'En equilibrio' ? 10 : 8,
+          width: 165 - textX - 5,
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _style(14, FontWeight.w600),
           ),
-          Positioned(
-            left: textX, top: value == 'En equilibrio' ? 10 : 8,
-            width: 165 - textX - 5,
-            child: Text(value,
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: _style(14, FontWeight.w600)),
+        ),
+        Positioned(
+          left: textX,
+          top: 27,
+          width: 165 - textX - 5,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _style(10, FontWeight.w400, color: _secondary),
           ),
-          Positioned(
-            left: textX, top: 27, width: 165 - textX - 5,
-            child: Text(label,
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: _style(10, FontWeight.w400, color: _secondary)),
-          ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
   Widget _agendaRow(AgendaActivity activity, double top) {
     final busy = _savingActivityIds.contains(activity.id);
-    return Stack(children: [
-      _text(HomeFormatters.time(activity.startsAt), 15, top + 8,
-          11, FontWeight.w500, color: _secondary),
-      _at(61, top, 280, 48, Material(
-        color: Colors.white,
-        shape: const RoundedRectangleBorder(
-          side: BorderSide(color: _border),
-          borderRadius: BorderRadius.only(
-            topRight: Radius.circular(10),
-            bottomRight: Radius.circular(10),
-          ),
+    return Stack(
+      children: [
+        _text(
+          HomeFormatters.time(activity.startsAt),
+          15,
+          top + 8,
+          11,
+          FontWeight.w500,
+          color: _secondary,
         ),
-        child: InkWell(
-          onTap: busy ? null : () => _toggleActivity(activity),
-          child: Stack(children: [
-            Positioned(left: 0, top: 0, bottom: 0, width: 4,
-                child: ColoredBox(color: _stripeColor(activity.category))),
-            Positioned(left: 13, top: 7, width: 221,
-              child: Text(activity.title, maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _style(12, FontWeight.w600))),
-            Positioned(left: 13, top: 25, width: 221,
-              child: Text(HomeFormatters.category(activity.category),
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: _style(10, FontWeight.w400, color: _secondary))),
-            Positioned(right: 10, top: 13,
-              child: SizedBox(width: 20, height: 20,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white, shape: BoxShape.circle,
-                    border: Border.all(color: _green, width: 1),
-                  ),
-                  child: busy
-                      ? const Padding(
-                          padding: EdgeInsets.all(3),
-                          child: CircularProgressIndicator(strokeWidth: 1,
-                              color: _green),
-                        )
-                      : activity.completed
-                          ? const Icon(Icons.check, size: 14, color: _green)
-                          : null,
-                ),
+        _at(
+          61,
+          top,
+          280,
+          48,
+          Material(
+            color: Colors.white,
+            shape: const RoundedRectangleBorder(
+              side: BorderSide(color: _border),
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(10),
+                bottomRight: Radius.circular(10),
               ),
             ),
-          ]),
+            child: InkWell(
+              onTap: busy ? null : () => _toggleActivity(activity),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 4,
+                    child: ColoredBox(color: _stripeColor(activity.category)),
+                  ),
+                  Positioned(
+                    left: 13,
+                    top: 7,
+                    width: 221,
+                    child: Text(
+                      activity.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _style(12, FontWeight.w600),
+                    ),
+                  ),
+                  Positioned(
+                    left: 13,
+                    top: 25,
+                    width: 221,
+                    child: Text(
+                      HomeFormatters.category(activity.category),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _style(10, FontWeight.w400, color: _secondary),
+                    ),
+                  ),
+                  Positioned(
+                    right: 10,
+                    top: 13,
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _green, width: 1),
+                        ),
+                        child: busy
+                            ? const Padding(
+                                padding: EdgeInsets.all(3),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1,
+                                  color: _green,
+                                ),
+                              )
+                            : activity.completed
+                            ? const Icon(Icons.check, size: 14, color: _green)
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-      )),
-    ]);
+      ],
+    );
   }
 
   static Color _stripeColor(AgendaCategory category) => switch (category) {
-        AgendaCategory.personal => EunoraTokens.pink300,
-        AgendaCategory.study => EunoraTokens.blue400,
-        AgendaCategory.wellbeing => const Color(0xFFA9A1F6),
-        AgendaCategory.habits => EunoraTokens.teal400,
-        AgendaCategory.other => EunoraTokens.neutral400,
-      };
+    AgendaCategory.personal => EunoraTokens.pink300,
+    AgendaCategory.study => EunoraTokens.blue400,
+    AgendaCategory.wellbeing => const Color(0xFFA9A1F6),
+    AgendaCategory.habits => EunoraTokens.teal400,
+    AgendaCategory.other => EunoraTokens.neutral400,
+  };
 
-  static Widget _at(double left, double top, double width, double height,
-          Widget child) =>
-      Positioned(left: left, top: top, width: width, height: height,
-          child: child);
+  static Widget _at(
+    double left,
+    double top,
+    double width,
+    double height,
+    Widget child,
+  ) => Positioned(
+    left: left,
+    top: top,
+    width: width,
+    height: height,
+    child: child,
+  );
 
-  static Widget _text(String text, double left, double top, double size,
-      FontWeight weight, {
+  static Widget _text(
+    String text,
+    double left,
+    double top,
+    double size,
+    FontWeight weight, {
     Color color = _ink,
     double height = 1.17,
     double? width,
     int? maxLines,
   }) => Positioned(
-        left: left, top: top, width: width,
-        child: Text(text, maxLines: maxLines,
-          overflow: width == null ? null : TextOverflow.ellipsis,
-          style: _style(size, weight, color: color, height: height)),
-      );
+    left: left,
+    top: top,
+    width: width,
+    child: Text(
+      text,
+      maxLines: maxLines,
+      overflow: width == null ? null : TextOverflow.ellipsis,
+      style: _style(size, weight, color: color, height: height),
+    ),
+  );
 
-  static TextStyle _style(double size, FontWeight weight, {
+  static TextStyle _style(
+    double size,
+    FontWeight weight, {
     Color color = _ink,
     double height = 1.17,
-  }) => TextStyle(color: color, fontFamily: 'Inter', fontSize: size,
-      fontWeight: weight, height: height);
+  }) => TextStyle(
+    color: color,
+    fontFamily: 'Inter',
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+  );
 
-  static Widget _card({Color background = Colors.white, Color border = _border,
-      double radius = 14}) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: background, border: Border.all(color: border, width: 1),
-          borderRadius: BorderRadius.circular(radius),
-        ),
-      );
+  static Widget _card({
+    Color background = Colors.white,
+    Color border = _border,
+    double radius = 14,
+  }) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: background,
+      border: Border.all(color: border, width: 1),
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
 
   static Widget _circle(Color color, {double radius = 14}) => SizedBox(
-        height: radius * 2, width: radius * 2,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-      );
+    height: radius * 2,
+    width: radius * 2,
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    ),
+  );
 
   static Widget _hitTarget(VoidCallback onTap) => Material(
-        color: Colors.transparent,
-        child: InkWell(onTap: onTap),
-      );
+    color: Colors.transparent,
+    child: InkWell(onTap: onTap),
+  );
 }

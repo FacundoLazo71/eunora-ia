@@ -13,11 +13,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('Inicio con datos demo reproduce los textos del frame Figma',
-      (tester) async {
+  testWidgets('Inicio con datos demo reproduce los textos del frame Figma', (
+    tester,
+  ) async {
     setDesignViewport(tester);
-    await tester.pumpWidget(EunoraApp(
-        dependencies: AppDependencies(homeRepository: DemoHomeRepository())));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Hola, Alex'), findsOneWidget);
@@ -30,32 +34,41 @@ void main() {
 
   testWidgets('Inicio vacío no muestra valores inventados', (tester) async {
     setDesignViewport(tester);
-    await tester.pumpWidget(EunoraApp(
-        dependencies: AppDependencies(homeRepository: EmptyHomeRepository())));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(homeRepository: EmptyHomeRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Hola'), findsOneWidget);
     expect(find.text('Aún no tienes una intención'), findsOneWidget);
-    expect(find.text('No tienes actividades programadas para hoy'),
-        findsOneWidget);
+    expect(
+      find.text('No tienes actividades programadas para hoy'),
+      findsOneWidget,
+    );
     expect(find.text('4.5 h'), findsNothing);
     expect(find.text('3/3'), findsNothing);
     expect(find.text('Reducir mi tiempo en redes'), findsNothing);
     expect(find.text('—'), findsNWidgets(4));
   });
 
-  testWidgets('Marcar actividad actualiza repositorio y el widget',
-      (tester) async {
+  testWidgets('Marcar actividad actualiza repositorio y el widget', (
+    tester,
+  ) async {
     setDesignViewport(tester);
     final repository = DemoHomeRepository();
-    await tester.pumpWidget(EunoraApp(
-        dependencies: AppDependencies(homeRepository: repository)));
+    await tester.pumpWidget(
+      EunoraApp(dependencies: AppDependencies(homeRepository: repository)),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Trabajo proyecto'));
     await tester.pumpAndSettle();
     final after = await repository.loadToday();
-    expect(after.activities.singleWhere((a) => a.id == 'demo-proyecto').completed,
-        isTrue);
+    expect(
+      after.activities.singleWhere((a) => a.id == 'demo-proyecto').completed,
+      isTrue,
+    );
   });
 }

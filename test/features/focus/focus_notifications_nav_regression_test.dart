@@ -13,24 +13,29 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('Los iconos de la barra utilizan los assets compartidos reales',
-      (tester) async {
+  testWidgets('Los iconos de la barra utilizan los assets compartidos reales', (
+    tester,
+  ) async {
     useDesignViewport(tester);
     Future<List<String>> iconsFor(int selectedIndex) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          bottomNavigationBar: EunoraBottomNav(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (_) {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: EunoraBottomNav(
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (_) {},
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       return tester
-          .widgetList<Image>(find.descendant(
-            of: find.byType(EunoraBottomNav),
-            matching: find.byType(Image),
-          ))
+          .widgetList<Image>(
+            find.descendant(
+              of: find.byType(EunoraBottomNav),
+              matching: find.byType(Image),
+            ),
+          )
           .map((image) => (image.image as AssetImage).assetName)
           .toList();
     }
@@ -58,16 +63,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Personalizado desplaza notificaciones y secciones inferiores',
-      (tester) async {
+  testWidgets('Personalizado desplaza notificaciones y secciones inferiores', (
+    tester,
+  ) async {
     useDesignViewport(tester);
-    await tester.pumpWidget(MaterialApp(
-      home: EunoraPrepareFocusPage(
-        repository: DemoFocusPreparationRepository(),
-        selectedActivity: null,
-        eligibleActivities: const [],
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraPrepareFocusPage(
+          repository: DemoFocusPreparationRepository(),
+          selectedActivity: null,
+          eligibleActivities: const [],
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     final notification = find.byKey(
@@ -87,12 +95,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Personalizado'), findsOneWidget);
-    expect(tester.getTopLeft(notification).dy - originalNotificationY,
-        closeTo(28, 0.5));
-    expect(tester.getTopLeft(start).dy - originalStartY,
-        closeTo(28, 0.5));
-    expect(tester.getBottomLeft(notification).dy,
-        lessThan(tester.getTopLeft(find.text('Tareas de tu objetivo')).dy));
+    expect(
+      tester.getTopLeft(notification).dy - originalNotificationY,
+      closeTo(28, 0.5),
+    );
+    expect(tester.getTopLeft(start).dy - originalStartY, closeTo(28, 0.5));
+    expect(
+      tester.getBottomLeft(notification).dy,
+      lessThan(tester.getTopLeft(find.text('Tareas de tu objetivo')).dy),
+    );
 
     // El repositorio demo comienza con las notificaciones silenciadas
     // (preferQuietNotifications: true), por lo que el check ya está visible.
@@ -113,16 +124,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('02.2 no cruza notificaciones con separadores absolutos',
-      (tester) async {
+  testWidgets('02.2 no cruza notificaciones con separadores absolutos', (
+    tester,
+  ) async {
     useDesignViewport(tester);
-    await tester.pumpWidget(MaterialApp(
-      home: EunoraPrepareFocusPage(
-        repository: DemoFocusPreparationRepository(),
-        selectedActivity: null,
-        eligibleActivities: const [],
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraPrepareFocusPage(
+          repository: DemoFocusPreparationRepository(),
+          selectedActivity: null,
+          eligibleActivities: const [],
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     final notification = find.byKey(
@@ -133,18 +147,24 @@ void main() {
     final start = find.byKey(const ValueKey('prepare_start_focus'));
 
     void expectSeparated() {
-      expect(tester.getBottomLeft(notification).dy,
-          lessThan(tester.getTopLeft(tasks).dy));
-      expect(tester.getBottomLeft(tasks).dy,
-          lessThan(tester.getTopLeft(message).dy));
-      expect(tester.getBottomLeft(message).dy,
-          lessThan(tester.getTopLeft(start).dy));
+      expect(
+        tester.getBottomLeft(notification).dy,
+        lessThan(tester.getTopLeft(tasks).dy),
+      );
+      expect(
+        tester.getBottomLeft(tasks).dy,
+        lessThan(tester.getTopLeft(message).dy),
+      );
+      expect(
+        tester.getBottomLeft(message).dy,
+        lessThan(tester.getTopLeft(start).dy),
+      );
       // Eliminar los trazos horizontales antiguos en coordenadas absolutas:
       // se cruzaban visualmente con la tarjeta de notificaciones.
       expect(
-        tester.widgetList<ColoredBox>(find.byType(ColoredBox)).where(
-          (box) => box.color == const Color(0xFFD7E4E0),
-        ),
+        tester
+            .widgetList<ColoredBox>(find.byType(ColoredBox))
+            .where((box) => box.color == const Color(0xFFD7E4E0)),
         isEmpty,
       );
     }
@@ -159,5 +179,4 @@ void main() {
     expectSeparated();
     expect(tester.takeException(), isNull);
   });
-
 }
