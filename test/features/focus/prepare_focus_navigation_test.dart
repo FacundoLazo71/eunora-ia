@@ -21,7 +21,7 @@ void main() {
       focusPreparationRepository: DemoFocusPreparationRepository(),
     )));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Usar esta tarea'));
     await tester.pumpAndSettle();
@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Volver a Elegir actividad'));
     await tester.pumpAndSettle();
     expect(find.text('¿En qué quieres enfocarte?'), findsOneWidget);
-    await tester.tap(find.text('Inicio'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_0')));
     await tester.pumpAndSettle();
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
   });
@@ -45,7 +45,7 @@ void main() {
       focusPreparationRepository: DemoFocusPreparationRepository(),
     )));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Usar esta tarea'));
     await tester.pumpAndSettle();

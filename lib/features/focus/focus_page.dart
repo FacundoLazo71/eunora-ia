@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -12,6 +10,7 @@ import 'domain/focus_repository.dart';
 import 'domain/focus_preparation_repository.dart';
 import 'domain/focus_task_completion_store.dart';
 import 'presentation/focus_labels.dart';
+import 'presentation/focus_canvas_viewport.dart';
 import 'prepare_focus_page.dart';
 
 /// Figma > 02 · Enfoque > 02.1 · Elegir actividad (nodo 1:292, 360x800).
@@ -200,43 +199,16 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF9),
-      body: SafeArea(
-        child: LayoutBuilder(builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final scale = width / 360;
-          final canvasHeight = math.max(744.0, constraints.maxHeight / scale - 56);
-          return Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: SizedBox(
-                    width: width, height: canvasHeight * scale,
-                    child: FittedBox(
-                      fit: BoxFit.fill,
-                      child: SizedBox(
-                        width: 360, height: canvasHeight,
-                        child: _focusCanvas(overview, suggested),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 56 * scale,
-                width: width,
-                child: FittedBox(
-                  fit: BoxFit.fill,
-                  child: EunoraBottomNav(
-                    selectedIndex: 1,
-                    onDestinationSelected: widget.onTabSelected,
-                  ),
-                ),
-              ),
-            ],
-          );
-        }),
-      ),
+      body: SafeArea(child: Column(children: [
+        Expanded(child: FocusCanvasViewport(
+          designHeight: 744,
+          child: _focusCanvas(overview, suggested),
+        )),
+        SizedBox(height: 56, child: EunoraBottomNav(
+          selectedIndex: 1,
+          onDestinationSelected: widget.onTabSelected,
+        )),
+      ])),
     );
   }
 

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -10,6 +8,8 @@ import 'presentation/focus_timer_controller.dart';
 import 'presentation/focus_ring_painter.dart';
 import 'presentation/focus_task_list.dart';
 import 'presentation/focus_current_task_row.dart';
+import 'presentation/focus_activity_task_section.dart';
+import 'presentation/focus_canvas_viewport.dart';
 import 'focus_break_page.dart';
 
 /// Figma 02.3 · Enfoque / Temporizador (nodo 1:199; 360x800).
@@ -150,6 +150,11 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   }
 
   Future<void> _leave() async {
+    if (_timer.timeUp) {
+      // A completed block should never be discarded by Android Back.
+      _showResult();
+      return;
+    }
     if (_timer.finished) {
       if (mounted) _closePage();
       return;
@@ -264,12 +269,9 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
             maxLines: 2,
             style: _style(14, FontWeight.w300, height: 1.2),
           ))),
-          _text('Objetivo de esta sesión', 26, 532, 10, FontWeight.w500,
-              color: _green),
-          _text(plan.title, 26, 548, 14, FontWeight.w600, width: 308),
-          _text('Tarea en progreso', 26, 572, 10, FontWeight.w500,
-              color: _green),
-          _at(26, 578, 308, 38, FocusCurrentTaskRow(
+          _at(26, 526, 308, 90, FocusActivityTaskSection(
+            activityTitle: plan.title,
+            currentTaskRow: FocusCurrentTaskRow(
             title: _progress.currentStepTitle ??
                 (plan.steps.isEmpty
                     ? 'Sin tarea asignada'
@@ -278,7 +280,7 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
             showToggle: plan.steps.isNotEmpty,
             onToggle: _toggleTasks,
             toggleKey: const ValueKey('focus_tasks_toggle'),
-          )),
+          ))),
           if (_expandedTasks && plan.steps.isNotEmpty)
             _at(26, 617, 308, 67, DecoratedBox(
               decoration: BoxDecoration(
@@ -339,28 +341,13 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _bg,
-    body: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
-      final scale = constraints.maxWidth / 360;
-      final canvasHeight = math.max(800.0, constraints.maxHeight / scale);
-      return PopScope(
-        canPop: _allowPop,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _leave();
-        },
-        child: SingleChildScrollView(
-          child: SizedBox(
-            width: constraints.maxWidth,
-            height: canvasHeight * scale,
-            child: FittedBox(
-              fit: BoxFit.fill,
-              alignment: Alignment.topCenter,
-              child: SizedBox(width: 360, height: canvasHeight,
-                  child: _canvas()),
-            ),
-          ),
-        ),
-      );
-    })),
+    body: SafeArea(child: PopScope(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: FocusCanvasViewport(designHeight: 800, child: _canvas()),
+    )),
   );
 
   static Widget _tap(VoidCallback callback, String label) =>

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -7,6 +5,8 @@ import 'domain/focus_session_plan.dart';
 import 'domain/focus_session_progress.dart';
 import 'presentation/focus_task_list.dart';
 import 'presentation/focus_current_task_row.dart';
+import 'presentation/focus_activity_task_section.dart';
+import 'presentation/focus_canvas_viewport.dart';
 import 'presentation/focus_ring_painter.dart';
 import 'presentation/focus_timer_controller.dart';
 
@@ -45,6 +45,7 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
   late final FocusSessionProgress _progress;
   bool _showTasks = false;
   bool _closing = false;
+  bool _confirmingFinish = false;
 
   @override
   void initState() {
@@ -86,7 +87,9 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
   void _showSummary() => _resolveBreak(FocusBreakResult.finish);
 
   Future<void> _finishDay() async {
-    if (_closing) return;
+    if (_closing || _confirmingFinish) return;
+    _confirmingFinish = true;
+    final wasRunning = _timer.running;
     _timer.pause();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -108,7 +111,12 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
         ],
       ),
     );
-    if (!mounted || confirmed != true) return;
+    _confirmingFinish = false;
+    if (!mounted) return;
+    if (confirmed != true) {
+      if (wasRunning) _timer.resume();
+      return;
+    }
     _showSummary();
   }
 
@@ -177,12 +185,9 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
             maxLines: 3,
             style: _style(14, FontWeight.w300, height: 1.2),
           ))),
-          _text('Objetivo de esta sesión', 26, 532, 10, FontWeight.w500,
-              color: _green),
-          _text(plan.title, 26, 548, 14, FontWeight.w600, width: 308),
-          _text('Tarea en progreso', 26, 572, 10, FontWeight.w500,
-              color: _green),
-          _at(26, 578, 308, 38, FocusCurrentTaskRow(
+          _at(26, 526, 308, 90, FocusActivityTaskSection(
+            activityTitle: plan.title,
+            currentTaskRow: FocusCurrentTaskRow(
             title: _progress.currentStepTitle ??
                 (plan.steps.isEmpty
                     ? 'Sin tarea asignada'
@@ -191,7 +196,7 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
             showToggle: plan.steps.isNotEmpty,
             onToggle: _toggleTasks,
             toggleKey: const ValueKey('break_tasks_toggle'),
-          )),
+          ))),
           if (_showTasks && plan.steps.isNotEmpty)
             _at(26, 617, 308, 57, DecoratedBox(
               decoration: BoxDecoration(
@@ -264,30 +269,13 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _background,
-    body: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
-      final scale = constraints.maxWidth / 360;
-      final canvasHeight = math.max(800.0, constraints.maxHeight / scale);
-      return PopScope(
-        canPop: _closing,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && !_closing) _finishDay();
-        },
-        child: SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: SizedBox(
-            width: constraints.maxWidth,
-            height: canvasHeight * scale,
-            child: FittedBox(
-              fit: BoxFit.fill,
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: 360, height: canvasHeight, child: _canvas(),
-              ),
-            ),
-          ),
-        ),
-      );
-    })),
+    body: SafeArea(child: PopScope(
+      canPop: _closing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_closing) _finishDay();
+      },
+      child: FocusCanvasViewport(designHeight: 800, child: _canvas()),
+    )),
   );
 
   static Widget _tap(VoidCallback callback, String label,

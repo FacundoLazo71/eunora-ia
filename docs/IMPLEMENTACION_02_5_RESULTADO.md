@@ -1,57 +1,30 @@
-# 02.5 · Enfoque · Resultado (Figma nodo 1:125)
+# 02.5 · Enfoque · Resultado (MVP Flutter)
 
-## Propósito
+Diseño: Figma nodo `1:125`. La pantalla resume una sesión local; todavía no existe persistencia del ciclo en FastAPI/PostgreSQL.
 
-Mostrar un resumen **local y verificable** después de que el usuario elija finalizar
-la sesión. No sustituye todavía la persistencia en FastAPI ni registra métricas reales
-en PostgreSQL. No se guarda progreso si se cierra la aplicación.
+## Navegación vigente
 
-## Flujo con 02.3 y 02.4
+1. 02.2 prepara `FocusSessionPlan` con actividad, duraciones y mensaje.
+2. 02.3 mide el enfoque y registra cada bloque una sola vez en `FocusSessionProgress`.
+3. Si termina un bloque y existe descanso, se abre 02.4. Al concluir el descanso, el usuario decide **Otro bloque** o **Ver resumen**. NO se encadenan bloques automáticamente.
+4. Finalizar anticipadamente 02.3 cuenta el tiempo empleado, pero no suma un bloque completo.
+5. 02.5 muestra bloques completos, minutos reales acumulados, tareas realizadas y porcentaje calculado por tareas marcadas.
+6. Marcar/desmarcar una tarea actualiza `FocusTaskCompletionStore` para esa actividad. Se conserva mientras vive el proceso de la aplicación, también entre nuevas sesiones de la misma actividad.
+7. **Continuar con otro bloque** inicia 02.3 conservando `FocusSessionProgress` del ciclo actual.
+8. **Terminar por hoy**, la flecha superior y **Atrás de Android** llevan a la vista principal de Enfoque, sin volver a una pantalla de sesión obsoleta.
 
-- 02.2 crea `FocusSessionPlan` (duración, objetivo/actividad, tareas, mensaje).
-- 02.3 crea `FocusSessionProgress` al iniciar; registra el tiempo al finalizar
-  cada bloque, una sola vez. Solo suma un bloque **completo** cuando el temporizador
-  llega a cero; al finalizar antes, suma tiempo pero no un bloque completo.
-- Al llegar a cero, 02.3 sigue abriendo 02.4, si existe descanso configurado.
-  02.4 sigue regresando automáticamente al siguiente bloque cuando termina el
-  descanso. **Este comportamiento existente no se modifica.**
-- Al elegir `Finalizar sesión` en 02.3 o `Terminar por hoy` en 02.4, se abre 02.5.
-- `Continuar con otro bloque` inicia otro 02.3 con el mismo `FocusSessionProgress`
-  (mantiene minutos, bloques y estados locales de tareas).
-- `Terminar por hoy` cierra la navegación hasta la pestaña Enfoque.
+## Adaptación visual
 
-## Archivos y responsabilidades
+`FocusCanvasViewport` conserva la relación de aspecto del lienzo y mantiene la barra de navegación como componente nativo en vez de estirarla. Los títulos largos se truncan con puntos suspensivos y disponen de Tooltip cuando corresponde. El contenido de tareas es desplazable dentro de su sección.
 
-| Ruta | Responsabilidad |
-| --- | --- |
-| `domain/focus_session_progress.dart` | Modelo acumulador local de minutos, bloques y tareas marcadas |
-| `focus_result_page.dart` | UI de 02.5, selección de tareas y navegación |
-| `focus_timer_page.dart` | Añade registro de cada bloque y abre 02.5 |
-| `focus_page.dart` y `prepare_focus_page.dart` | Transmiten callback de la navegación inferior |
-| `test/features/focus/focus_result_test.dart` | Pruebas de datos, tareas y acciones de resultado |
-| `test/features/focus/focus_timer_navigation_test.dart` | Ajuste del recorrido tras finalizar sesión |
-| `tools/descargar_recursos_resultado.ps1` | Obtiene PNG/SVG originales del frame de Figma |
+## Archivos y pruebas
 
-## Datos, precisión y limitaciones
+- `domain/focus_session_progress.dart`: acumulación local de enfoque y estado de tareas.
+- `focus_result_page.dart`: resumen, marcas y navegación.
+- `focus_timer_page.dart`: registro y transición al resumen.
+- `test/features/focus/focus_result_test.dart`: cálculos y navegación.
+- `test/features/focus/focus_review_regressions_test.dart`: regresiones del PR.
 
-- Los números `2`, `60` y `50%` en Figma son ilustrativos, **no datos del usuario**.
-- Los minutos en el resultado derivan de `Stopwatch` mediante los bloques que
-  han terminado; se muestran minutos enteros (`Duration.inMinutes`).
-- El porcentaje del objetivo **no** es el progreso verdadero del objetivo en el
-  backend: en esta etapa solo indica el porcentaje de tareas marcadas localmente
-  en 02.5. Se evita afirmar que se sincronizaron con un objetivo real.
-- No hay detección por IA, sincronización, actualización de agenda ni historial.
-- Se respetan estados vacíos: si no hay tareas, se presenta texto, sin inventarlas.
-- La barra inferior reutiliza `EunoraBottomNav` y el icono volver reutiliza `volver.svg`.
-- Los nuevos recursos de `assets/images/enfoque/` son los PNG/SVG exportados de
-  Figma. El script usa URLs temporales y deben descargarse al instalar.
+## Fuera del alcance
 
-## Qué comprobar
-
-1. 02.3 → 02.4 sigue funcionando con 1 min de enfoque + 1 min de descanso.
-2. Tras terminar por hoy en 02.4, aparece 02.5 con **1 bloque** completado.
-3. Marcar tareas cambia contador y porcentaje y se puede desmarcar.
-4. Continuar con otro bloque vuelve a 02.3; al cerrar la sesión más tarde,
-   el resumen conserva el conteo acumulado.
-5. Finalizar 02.3 anticipadamente muestra 02.5 y no cuenta un bloque completo.
-6. Terminar por hoy vuelve a Enfoque; la barra inferior funciona igual que en 02.1.
+Los valores representan solo el ciclo local, no indicadores persistidos del usuario. No hay integración con Android No molestar, objetivos persistentes, analítica, IA, historial ni autorización del backend. Los recursos visuales PNG/SVG del resultado se versionan en el repositorio.

@@ -228,6 +228,21 @@ void main() {
     expect(find.text('Abrir descanso'), findsOneWidget);
   });
 
+testWidgets('Cancelar Terminar por hoy reanuda descanso que estaba corriendo',
+    (tester) async {
+  viewport(tester);
+  await tester.pumpWidget(MaterialApp(home: EunoraFocusBreakPage(
+    plan: makePlan(),
+  )));
+  await tester.pump();
+  await tester.tap(find.byKey(const ValueKey('break_finish')));
+  await tester.pump();
+  expect(find.text('¿Terminar por hoy?'), findsOneWidget);
+  await tester.tap(find.text('Seguir aquí'));
+  await tester.pump();
+  expect(find.text('Pausar descanso'), findsOneWidget);
+});
+
   testWidgets('Descanso conserva completadas y prioriza pendientes',
       (tester) async {
     viewport(tester);

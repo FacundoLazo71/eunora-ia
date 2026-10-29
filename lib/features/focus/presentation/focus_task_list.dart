@@ -30,7 +30,7 @@ class FocusTaskList extends StatelessWidget {
                 color: done ? const Color(0xFF176B66) : const Color(0xFF667980),
               ),
               const SizedBox(width: 6),
-              Expanded(child: Text(
+              Expanded(child: Tooltip(message: step.title, child: Text(
                 '${index + 1}. ${step.title}',
                 key: ValueKey('focus_task_${step.id}'),
                 maxLines: 1,
@@ -42,7 +42,7 @@ class FocusTaskList extends StatelessWidget {
                   color: done ? const Color(0xFF667980) : const Color(0xFF102A31),
                   decoration: done ? TextDecoration.lineThrough : null,
                 ),
-              )),
+              ))),
             ]),
           ),
         );

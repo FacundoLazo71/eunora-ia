@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,6 +10,7 @@ import 'domain/focus_session_progress.dart';
 import 'domain/focus_task_completion_store.dart';
 import 'focus_timer_page.dart';
 import 'presentation/focus_labels.dart';
+import 'presentation/focus_canvas_viewport.dart';
 
 /// Figma 02.2 · Preparar sesión (nodo 1:222; lienzo de 360 x 800).
 /// Los textos personales/tareas no se definen aquí, sino en el repositorio.
@@ -118,6 +117,9 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
         onTabSelected: widget.onTabSelected,
       ),
     ));
+    // Re-read the shared task store when Android Back returns to 02.2.
+    if (!mounted) return;
+    setState(() {});
   }
 
   void _notice(String message) {
@@ -305,29 +307,20 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     }
     return Scaffold(
       backgroundColor: _background,
-      body: SafeArea(child: LayoutBuilder(
-        builder: (context, size) {
-          final scale = size.maxWidth / 360;
-          final canvasHeight = math.max(800.0, size.maxHeight / scale);
-          return SingleChildScrollView(
-            physics: const ClampingScrollPhysics(),
-            child: SizedBox(
-              width: size.maxWidth, height: canvasHeight * scale,
-              child: FittedBox(fit: BoxFit.fill, alignment: Alignment.topCenter,
-                child: SizedBox(width: 360, height: canvasHeight,
-                  child: _canvas(_data!))),
-            ),
-          );
-        },
-      )),
+      body: SafeArea(child: FocusCanvasViewport(
+      designHeight: 800 + (_customDuration != null ? 28.0 : 0.0) +
+          _extraTaskHeight(_data!.steps.length),
+      child: _canvas(_data!),
+    )),
     );
   }
 
   Widget _canvas(FocusPreparation data) {
     final hasCustomDuration = _customDuration != null;
-    // La cuarta fila se inserta en el espacio indicado sin desplazar el
-    // resto del contenido; solo se ajusta ligeramente la sugerencia.
-    final suggestionShift = hasCustomDuration ? 14.0 : 0.0;
+    // Cuando aparece Personalizado, la zona de duraciones crece 28 px.
+    // Desplazamos todas las secciones que vienen después, incluidos los
+    // botones y sus zonas táctiles. El lienzo crece para permitir scroll.
+    final belowDurationShift = hasCustomDuration ? 28.0 : 0.0;
     final activity = _activity;
     final activityId = data.activity?.id;
     bool taskDone(String stepId) => activityId != null &&
@@ -358,7 +351,11 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
         color: _green, width: 210),
       _text('Cambiar ›', 276, 88, 11, FontWeight.w500, color: _green),
       _at(267, 75, 72, 40, _tap(_changeActivity, label: 'Cambiar objetivo')),
-      _text(data.title, 51, 110, 16, FontWeight.w600, width: 276),
+      _at(51, 110, 276, 22, Tooltip(
+        message: data.title,
+        child: Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: _style(16, FontWeight.w600)),
+      )),
       _text(activity == null ? 'Sin actividad de agenda'
           : FocusLabels.category(activity.category),
         55, 136, 11, FontWeight.w400, color: _secondary, width: 255),
@@ -377,123 +374,352 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       if (hasCustomDuration)
         _durationRow('Personalizado', top: 295),
 
-      // El texto de recomendación de Eunora NO cambia al personalizar.
-      _text('Eunora te sugiere:', 22, 330 + suggestionShift, 12,
-          FontWeight.w600),
-      _text('${data.suggestedFocusMinutes} min de enfoque + '
-          '${data.suggestedBreakMinutes} min de descanso',
-        22, 351 + suggestionShift, 13, FontWeight.w600, width: 262),
-      _text(data.suggestionExplanation ?? 'Sugerencia de duración para esta sesión.',
-          22, 373 + suggestionShift, 10, FontWeight.w400,
-          color: _secondary, width: 264),
-      _at(284, 335 + suggestionShift, 50, 49,
-        Image.asset('${_assets}preparar_aura.png', fit: BoxFit.contain)),
-      _at(0, 410, 360, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
-
-      // Interruptor visual; no altera las notificaciones del sistema.
-      _at(19, 407, 320, 35, DecoratedBox(decoration: BoxDecoration(
-        color: const Color(0x33667980),
-        borderRadius: BorderRadius.circular(16),
-      ))),
-      _at(39, 415, 19, 19,
-        Image.asset('${_assets}preparar_campana.png', fit: BoxFit.contain)),
-      _text('¿Desactivar notificaciones?', 79, 417, 11,
-        FontWeight.w400, color: Colors.black, width: 184),
-      _at(266, 412, 68, 25, DecoratedBox(decoration: BoxDecoration(
-        color: _preferQuiet ? const Color(0x9C667980) : const Color(0xFFCED9D7),
-        borderRadius: BorderRadius.circular(10),
-      ))),
-      _at(_preferQuiet ? 301 : 267, 413, 32, 23,
-        DecoratedBox(decoration: BoxDecoration(
-          color: _background, borderRadius: BorderRadius.circular(10)),
-          child: _preferQuiet
-              ? const Icon(Icons.check, color: _green, size: 16)
-              : const SizedBox.shrink(),
-        )),
-      _at(19, 405, 320, 40,
-        _tap(() {
-          setState(() => _preferQuiet = !_preferQuiet);
-          _notice('Preferencia de demostración: todavía no cambia '
-              'las notificaciones de Android.');
-        }, label: 'Preferencia de desactivar notificaciones')),
-      _at(0, 459, 360, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
-
-      _text('Tareas de tu objetivo', 25, 469, 12, FontWeight.w600,
-        width: 290),
-      if (data.steps.isNotEmpty)
-        _text(pendingCount == 0
-            ? 'Todas las tareas completadas'
-            : '$pendingLabel · $completedLabel',
-          26, 485, 10, FontWeight.w400, color: _secondary, width: 290),
-      _at(26, 506, 320, 100, data.steps.isEmpty
-          ? Align(alignment: Alignment.topLeft, child: Padding(
-              padding: const EdgeInsets.only(top: 5, left: 2),
-              child: Text('No hay tareas registradas para esta sesión.',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11,
-                  color: _secondary)),
-            ))
-          : ListView.builder(
-              padding: EdgeInsets.zero,
-              physics: const ClampingScrollPhysics(),
-              itemCount: orderedSteps.length,
-              itemBuilder: (context, index) {
-                final step = orderedSteps[index];
-                final completed = taskDone(step.id);
-                return SizedBox(height: 29, child: Row(children: [
-                  SizedBox(width: 21, height: 21,
-                    child: DecoratedBox(decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFFBFEBDD),
-                    ), child: Center(child: completed
-                        ? const Icon(Icons.check, size: 14, color: _green)
-                        : Text('${index + 1}',
-                          style: _style(10, FontWeight.w700, color: _green)))),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(child: Text(step.title,
-                    key: ValueKey('prepare_step_${step.id}'),
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: _style(11, FontWeight.w400,
-                      color: completed ? _secondary : _ink)
-                        .copyWith(decoration: completed
-                            ? TextDecoration.lineThrough : null))),
-                ]));
-              },
-            )),
-      _at(0, 611, 360, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
-
-      // Banner de Figma: imagen de fondo exclusiva; texto dinámico editable.
-      _at(4, 617, 350, 87, ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Image.asset('${_assets}preparar_mensaje_fondo.png',
-          fit: BoxFit.cover),
-      )),
-      _text('Mi mensaje', 13, 626, 11, FontWeight.w500),
-      _at(13, 649, 274, 34, Text(
-        _message?.trim().isNotEmpty == true ? '“$_message”' : 'Aún no tienes un mensaje.',
-        maxLines: 2, overflow: TextOverflow.ellipsis,
-        style: _style(12, FontWeight.w400, height: 1.25),
-      )),
-      _at(289, 676, 56, 19, DecoratedBox(decoration: BoxDecoration(
-        color: _background,
-        border: Border.all(color: const Color(0xFFD7E4E0)),
-        borderRadius: BorderRadius.circular(16),
-      ))),
-      _text('Editar ›', 297, 678, 11, FontWeight.w500),
-      _at(285, 670, 68, 31, _tap(_editMessage, label: 'Editar mi mensaje')),
-
-      _at(4, 715, 350, 54, Material(
-        color: _green,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: _startFocus,
-          child: const Center(child: Text('Iniciar enfoque',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 14,
-              fontWeight: FontWeight.w600, color: Colors.white))),
+      // Las secciones posteriores son una sola columna con altura intrínseca.
+      // Nada queda superpuesto por separadores absolutos ni por la opción
+      // Personalizado: las secciones siguientes siguen la altura anterior.
+      Positioned(
+        left: 0,
+        right: 0,
+        top: 330 + belowDurationShift,
+        child: _belowDurationContent(
+          data: data,
+          pendingCount: pendingCount,
+          pendingLabel: pendingLabel,
+          completedLabel: completedLabel,
+          orderedSteps: orderedSteps,
+          taskDone: taskDone,
         ),
-      )),
+      ),
     ]);
+  }
+
+  // Un listado con muchas tareas puede crecer sin tapar el mensaje ni el CTA.
+  // El máximo conserva desplazamiento interno para listas extensas.
+  static double _taskListHeight(int count) => count <= 4
+      ? 100.0
+      : (100.0 + (count - 4) * 29.0).clamp(100.0, 216.0).toDouble();
+
+  static double _extraTaskHeight(int count) => _taskListHeight(count) - 100.0;
+
+  Widget _belowDurationContent({
+    required FocusPreparation data,
+    required int pendingCount,
+    required String pendingLabel,
+    required String completedLabel,
+    required List<FocusStep> orderedSteps,
+    required bool Function(String) taskDone,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // El texto de la recomendación puede ocupar más de una línea.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 65),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Eunora te sugiere:',
+                          style: _style(12, FontWeight.w600)),
+                      const SizedBox(height: 5),
+                      Text(
+                        '${data.suggestedFocusMinutes} min de enfoque + '
+                        '${data.suggestedBreakMinutes} min de descanso',
+                        style: _style(13, FontWeight.w600),
+                        softWrap: true,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.suggestionExplanation ??
+                            'Sugerencia de duración para esta sesión.',
+                        style: _style(10, FontWeight.w400, color: _secondary),
+                        softWrap: true,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 50,
+                  height: 49,
+                  child: Image.asset('${_assets}preparar_aura.png',
+                      fit: BoxFit.contain),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        // No hay divisores de ancho completo flotando sobre los módulos.
+        // La tarjeta es una pieza autónoma y su altura se adapta al texto.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 19),
+          child: Semantics(
+            label: 'Preferencia de desactivar notificaciones',
+            toggled: _preferQuiet,
+            child: Material(
+              color: const Color(0x33667980),
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                key: const ValueKey('prepare_notifications_toggle'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () {
+                  setState(() => _preferQuiet = !_preferQuiet);
+                  _notice('Preferencia de demostración: todavía no cambia '
+                      'las notificaciones de Android.');
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 7),
+                    child: Row(
+                      children: [
+                        Image.asset('${_assets}preparar_campana.png',
+                            width: 19, height: 19, fit: BoxFit.contain),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            '¿Desactivar notificaciones?',
+                            softWrap: true,
+                            style: _style(11, FontWeight.w400,
+                                color: Colors.black),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 68,
+                          height: 25,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: _preferQuiet
+                                  ? const Color(0x9C667980)
+                                  : const Color(0xFFCED9D7),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: AnimatedAlign(
+                              alignment: _preferQuiet
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              duration: const Duration(milliseconds: 160),
+                              child: SizedBox(
+                                width: 32,
+                                height: 23,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: _background,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: _preferQuiet
+                                      ? const Icon(Icons.check,
+                                          color: _green, size: 16)
+                                      : const SizedBox.shrink(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Padding(
+          padding: const EdgeInsets.only(left: 25, right: 14),
+          child: Column(
+            key: const ValueKey('prepare_tasks_section'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Tareas de tu objetivo',
+                  style: _style(12, FontWeight.w600)),
+              const SizedBox(height: 2),
+              if (data.steps.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 1),
+                  child: Text(
+                    pendingCount == 0
+                        ? 'Todas las tareas completadas'
+                        : '$pendingLabel · $completedLabel',
+                    style: _style(10, FontWeight.w400, color: _secondary),
+                  ),
+                )
+              else
+                const SizedBox(height: 12),
+              const SizedBox(height: 9),
+              Padding(
+                padding: const EdgeInsets.only(left: 1),
+                child: SizedBox(
+                  height: _taskListHeight(orderedSteps.length),
+                  child: data.steps.isEmpty
+                      ? Align(
+                          alignment: Alignment.topLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 5, left: 2),
+                            child: Text(
+                              'No hay tareas registradas para esta sesión.',
+                              style: _style(11, FontWeight.w400,
+                                  color: _secondary),
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: EdgeInsets.zero,
+                          physics: const ClampingScrollPhysics(),
+                          itemCount: orderedSteps.length,
+                          itemBuilder: (context, index) {
+                            final step = orderedSteps[index];
+                            final completed = taskDone(step.id);
+                            return SizedBox(
+                              height: 29,
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 21,
+                                    height: 21,
+                                    child: DecoratedBox(
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Color(0xFFBFEBDD),
+                                      ),
+                                      child: Center(
+                                        child: completed
+                                            ? const Icon(Icons.check,
+                                                size: 14, color: _green)
+                                            : Text('${index + 1}',
+                                                style: _style(10,
+                                                    FontWeight.w700,
+                                                    color: _green)),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                    child: Text(
+                                      step.title,
+                                      key: ValueKey('prepare_step_${step.id}'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: _style(11, FontWeight.w400,
+                                              color: completed
+                                                  ? _secondary
+                                                  : _ink)
+                                          .copyWith(
+                                        decoration: completed
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 11),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, right: 6),
+          child: SizedBox(
+            key: const ValueKey('prepare_message_section'),
+            height: 87,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset('${_assets}preparar_mensaje_fondo.png',
+                        fit: BoxFit.cover),
+                  ),
+                ),
+                Positioned(
+                  left: 9,
+                  top: 9,
+                  child: Text('Mi mensaje',
+                      style: _style(11, FontWeight.w500)),
+                ),
+                Positioned(
+                  left: 9,
+                  right: 77,
+                  top: 32,
+                  child: Tooltip(
+                    message: _message?.trim().isNotEmpty == true
+                        ? _message!
+                        : 'Aún no tienes un mensaje.',
+                    child: Text(
+                      _message?.trim().isNotEmpty == true
+                          ? '“$_message”'
+                          : 'Aún no tienes un mensaje.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: _style(12, FontWeight.w400, height: 1.25),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 4,
+                  bottom: 3,
+                  width: 68,
+                  height: 31,
+                  child: Semantics(
+                    button: true,
+                    label: 'Editar mi mensaje',
+                    child: Material(
+                      color: _background,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        onTap: _editMessage,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: Text('Editar ›',
+                              style: _style(11, FontWeight.w500,
+                                  color: _green)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 11),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, right: 6),
+          child: SizedBox(
+            height: 54,
+            child: Material(
+              color: _green,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                key: const ValueKey('prepare_start_focus'),
+                onTap: _startFocus,
+                child: Center(
+                  child: Text('Iniciar enfoque',
+                      style: _style(14, FontWeight.w600,
+                          color: Colors.white)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _durationRow(String label, {required double top}) {
@@ -504,22 +730,44 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     final rest = duration.$2;
     final active = label == _selectedPreset;
 
-    return _at(23, top, 313, 26, Stack(children: [
-      _text(label, 7, 5, label == 'Personalizado' ? 10 : 11,
-          FontWeight.w500, color: Colors.black,
-          width: label == 'Personalizado' ? 77 : null),
-      _at(82, 0, 226, 23, DecoratedBox(decoration: BoxDecoration(
-        color: active ? _green : _soft,
-        borderRadius: BorderRadius.circular(16),
-      ))),
-      _at(82, 4, 226, 16, Center(child: Text(
-        '$focus min + $rest min de descanso',
-        style: _style(11, active ? FontWeight.w600 : FontWeight.w500,
-          color: active ? Colors.white : _green),
-      ))),
-      Positioned.fill(child: _tap(() => _selectDuration(label),
-        label: 'Duración $label')),
-    ]));
+    return _at(23, top, 313, 26, Semantics(
+      // Un único nodo accesible: evita que InkWell y los Text internos
+      // se fusionen con la etiqueta que utilizan lectores y widget tests.
+      container: true,
+      excludeSemantics: true,
+      label: 'Duración $label',
+      value: '$focus min de enfoque y $rest min de descanso',
+      button: true,
+      selected: active,
+      onTap: () => _selectDuration(label),
+      child: Material(color: Colors.transparent, child: InkWell(
+        onTap: () => _selectDuration(label),
+        borderRadius: BorderRadius.circular(12),
+        child: Row(children: [
+          SizedBox(width: 82, child: Padding(
+            padding: const EdgeInsets.only(left: 7),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: _style(label == 'Personalizado' ? 10 : 11,
+                FontWeight.w500, color: Colors.black)),
+          )),
+          Expanded(child: Container(
+            height: 23,
+            decoration: BoxDecoration(
+              color: active ? _green : _soft,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Center(child: Text(
+              '$focus min + $rest min de descanso',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _style(11, active ? FontWeight.w600 : FontWeight.w500,
+                color: active ? Colors.white : _green),
+            )),
+          )),
+          const SizedBox(width: 5),
+        ]),
+      )),
+    ));
   }
 
   static Widget _at(double x, double y, double w, double h, Widget child) =>

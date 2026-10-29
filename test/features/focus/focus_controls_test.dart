@@ -21,7 +21,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Usar esta tarea'));
     await tester.pumpAndSettle();

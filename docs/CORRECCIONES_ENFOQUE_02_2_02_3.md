@@ -1,17 +1,26 @@
-# Correcciones — Enfoque 02.2 y 02.3
+# Correcciones actuales de Enfoque 02.2 y 02.3
 
-## 02.2 · Preparar sesión
-- Los tiempos de Clásico, Equilibrado y Profundo se almacenan en un mapa local editable por nombre del preset.
-- Al personalizar un preset se actualizan los minutos seleccionados **y** su texto visible; otros presets conservan sus propios valores.
-- Al cambiar la actividad dentro de 02.2 se conserva la duración que el usuario eligió mientras la pantalla esté abierta.
-- La recomendación «Eunora te sugiere» sigue siendo independiente del tiempo seleccionado (proviene del repositorio).
-- Se completó la función `_customizeDuration`, que había quedado sin una llave de cierre tras una edición parcial.
+## Preparación 02.2
 
-## 02.3 · Temporizador
-- «Ver más» y «Ver menos» usan un único control `InkWell` que incluye el texto y está por encima de la lista desplegada.
-- La lista solo aparece cuando hay tareas y el usuario la expande; no se cambia la lógica de cronometraje.
+- **Clásico (25+5), Equilibrado (30+10) y Profundo (45+15)** conservan valores fijos.
+- «Personalizar» crea o actualiza una **cuarta opción Personalizado**, sin mutar los tres presets.
+- Se validan 1–180 minutos de enfoque y 0–60 minutos de descanso.
+- Al cambiar la actividad se mantiene la duración elegida durante la vida de 02.2; no existe almacenamiento persistente de la preferencia.
+- «Eunora te sugiere» es independiente y proviene del repositorio.
+- Las tareas se consultan mediante `FocusTaskCompletionStore` compartido. Al regresar de un temporizador se reconstruye el listado si la preparación sigue montada.
 
-## Alcance y límites
-- Los presets se mantienen durante la vida de la pantalla; **no** quedan guardados tras reiniciar la aplicación ni al volver a crear 02.2.
-- La sesión es local; no se registra en FastAPI/PostgreSQL.
-- La validación con `flutter analyze`, `flutter test` y el emulador debe ejecutarse en el entorno Flutter local antes del commit.
+## Temporizador 02.3
+
+- `FocusTimerController` administra pausa, reanudación y tiempo local medido mediante Stopwatch.
+- El contador de bloques completos solo incrementa cuando se agota un bloque de enfoque.
+- Si el descanso > 0, 02.4 espera una decisión explícita tras concluirlo.
+- `FocusCurrentTaskRow` mantiene un único control accesible para expandir tareas; el texto largo no se superpone con «Ver más».
+- `FocusActivityTaskSection` usa un layout flexible para objetivo y tarea actual.
+
+## Adaptación de pantalla
+
+Se elimina el estiramiento vertical del lienzo 360×800 mediante `FocusCanvasViewport`; en tamaños pequeños aparece scroll. La barra de navegación inferior utiliza objetivos táctiles nativos en un `Row` flexible. Queda pendiente una refactorización progresiva del resto de pantallas para un soporte completo de contenido dinámico y tamaños de texto de accesibilidad.
+
+## Límites
+
+La lógica sigue siendo local, con repositorios demo/empty cuando corresponda. No se registran sesiones, tareas ni duraciones en FastAPI/PostgreSQL. El modo No molestar no está implementado.
