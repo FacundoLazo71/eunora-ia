@@ -52,6 +52,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                     'PRIMERA VEZ EN EUNORA',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: 'Inter',
                       color: _purple,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -74,26 +75,29 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: compact ? 8 : 12),
-                  const Text(
-                    'Vuelve a lo que importa para ti.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _titleColor,
-                      fontSize: 27,
-                      height: 1.03,
-                      fontWeight: FontWeight.w700,
+                  SizedBox(
+                    width: 306,
+                    child: const Text(
+                      'Vuelve a lo que importa para ti.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: _titleColor,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   SizedBox(height: compact ? 10 : 16),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 300),
+                  SizedBox(
+                    width: 262,
                     child: Text(
                       'Eunora te ayuda a observar tu día, entender lo que necesitas y elegir con más intención',
                       textAlign: TextAlign.center,
                       style: TextStyle(
+                        fontFamily: 'Inter',
                         color: _secondaryColor,
                         fontSize: 15,
-                        height: 1.18,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -112,6 +116,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                     'Sin juicios. A tu ritmo.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: 'Inter',
                       color: _secondaryColor,
                       fontSize: 15,
                       fontWeight: FontWeight.w400,
@@ -131,6 +136,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(18),
                         ),
                         textStyle: const TextStyle(
+                          fontFamily: 'Inter',
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -138,21 +144,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       child: const Text('Comenzar'),
                     ),
                   ),
-                  SizedBox(
-                    height: compact ? 34 : 40,
-                    child: TextButton(
-                      onPressed: () => _finish(context),
-                      style: TextButton.styleFrom(
-                        foregroundColor: _secondaryColor,
-                        padding: EdgeInsets.zero,
-                        textStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      child: const Text('Omitir por ahora'),
-                    ),
-                  ),
+                  SizedBox(height: compact ? 18 : 28),
                 ],
               ),
             );
@@ -217,9 +209,11 @@ class _OnboardingArtwork extends StatelessWidget {
         FractionallySizedBox(
           widthFactor: 0.77,
           heightFactor: 0.77,
-          child: Image.asset(
-            'assets/images/onboarding/aura.png',
-            fit: BoxFit.contain,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0xFFF0EBFF),
+              shape: BoxShape.circle,
+            ),
           ),
         ),
         FractionallySizedBox(
