@@ -69,7 +69,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 10 : 16),
                       const _OnboardingProgress(currentPage: 2),
-                      SizedBox(height: compact ? 30 : 40),
+                      SizedBox(height: compact ? 38 : 52),
                       const Text(
                         'Así puede acompañarte',
                         textAlign: TextAlign.center,
