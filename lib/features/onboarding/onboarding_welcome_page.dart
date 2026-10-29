@@ -61,8 +61,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                   ),
                   SizedBox(height: compact ? 4 : 8),
                   Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
+                    child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: 280,
@@ -123,7 +122,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  SizedBox(height: compact ? 12 : 20),
+                  SizedBox(height: compact ? 28 : 56),
                   SizedBox(
                     width: double.infinity,
                     height: 48,
