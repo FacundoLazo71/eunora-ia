@@ -77,7 +77,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: compact ? 10 : 16),
-                  const ConstrainedBox(
+                  ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: 300),
                     child: Text(
                       'Eunora te ayuda a observar tu día, entender lo que necesitas y elegir con más intención',
