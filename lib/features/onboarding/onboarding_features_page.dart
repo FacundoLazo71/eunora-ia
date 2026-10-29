@@ -60,7 +60,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 10 : 16),
                       const _OnboardingProgress(currentPage: 2),
-                      SizedBox(height: compact ? 14 : 20),
+                      SizedBox(height: compact ? 18 : 24),
                       const Text(
                         'Así puede acompañarte',
                         textAlign: TextAlign.center,
@@ -71,7 +71,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: compact ? 4 : 6),
+                      SizedBox(height: compact ? 8 : 10),
                       const SizedBox(
                         width: 312,
                         child: Text(
@@ -85,7 +85,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: compact ? 12 : 16),
+                      SizedBox(height: compact ? 16 : 20),
                       Expanded(
                         child: Column(
                           children: [
@@ -95,7 +95,8 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               backgroundColor: const Color(0xFFF3F7FD),
                               borderColor: const Color(0xFFA9C8F2),
                               iconBackgroundColor: const Color(0xFFE6F0FD),
-                              iconPath: 'assets/images/onboarding/time_focus.png',
+                              nativeChart: true,
+                              iconPath: '',
                               title: 'Entiende tu tiempo',
                               description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
                             ),
@@ -155,7 +156,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           child: const Text('Continuar'),
                         ),
                       ),
-                      SizedBox(height: compact ? 12 : 18),
+                      SizedBox(height: compact ? 38 : 50),
                     ],
                   ),
                 );
@@ -176,6 +177,7 @@ class _FeatureCard extends StatelessWidget {
     required this.borderColor,
     required this.iconBackgroundColor,
     required this.iconPath,
+    this.nativeChart = false,
     required this.title,
     required this.description,
   });
@@ -186,6 +188,7 @@ class _FeatureCard extends StatelessWidget {
   final Color borderColor;
   final Color iconBackgroundColor;
   final String iconPath;
+  final bool nativeChart;
   final String title;
   final String description;
 
@@ -207,7 +210,18 @@ class _FeatureCard extends StatelessWidget {
             height: iconSize,
             decoration: BoxDecoration(color: iconBackgroundColor, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Image.asset(iconPath, width: iconSize * 0.8, height: iconSize * 0.8, fit: BoxFit.contain),
+            child: nativeChart
+                ? Icon(
+                    Icons.bar_chart_rounded,
+                    size: iconSize * 0.65,
+                    color: const Color(0xFF5B7FC1),
+                  )
+                : Image.asset(
+                    iconPath,
+                    width: iconSize * 0.8,
+                    height: iconSize * 0.8,
+                    fit: BoxFit.contain,
+                  ),
           ),
           const SizedBox(width: 10),
           Expanded(
