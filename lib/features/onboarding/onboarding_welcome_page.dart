@@ -59,7 +59,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       letterSpacing: 0.1,
                     ),
                   ),
-                  SizedBox(height: compact ? 4 : 8),
+                  SizedBox(height: compact ? 16 : 20),
                   Expanded(
                     child: Center(
                       child: ConstrainedBox(
@@ -122,7 +122,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  SizedBox(height: compact ? 28 : 56),
+                  SizedBox(height: compact ? 80 : 108),
                   SizedBox(
                     width: double.infinity,
                     height: 48,
@@ -144,7 +144,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       child: const Text('Comenzar'),
                     ),
                   ),
-                  SizedBox(height: compact ? 18 : 28),
+                  SizedBox(height: compact ? 38 : 50),
                 ],
               ),
             );
@@ -200,12 +200,6 @@ class _OnboardingArtwork extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        Positioned.fill(
-          child: Image.asset(
-            'assets/images/onboarding/botanical.png',
-            fit: BoxFit.contain,
-          ),
-        ),
         FractionallySizedBox(
           widthFactor: 0.77,
           heightFactor: 0.77,
@@ -214,6 +208,12 @@ class _OnboardingArtwork extends StatelessWidget {
               color: Color(0xFFF0EBFF),
               shape: BoxShape.circle,
             ),
+          ),
+        ),
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/onboarding/botanical.png',
+            fit: BoxFit.contain,
           ),
         ),
         FractionallySizedBox(
