@@ -37,10 +37,10 @@ abstract final class HomeFormatters {
   }
 
   static String category(AgendaCategory category) => switch (category) {
-        AgendaCategory.personal => 'Personal',
-        AgendaCategory.study => 'Estudio',
-        AgendaCategory.wellbeing => 'Bienestar',
-        AgendaCategory.habits => 'Hábitos',
-        AgendaCategory.other => 'Otra',
-      };
+    AgendaCategory.personal => 'Personal',
+    AgendaCategory.study => 'Estudio',
+    AgendaCategory.wellbeing => 'Bienestar',
+    AgendaCategory.habits => 'Hábitos',
+    AgendaCategory.other => 'Otra',
+  };
 }

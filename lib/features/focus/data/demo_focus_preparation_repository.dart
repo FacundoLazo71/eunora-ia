@@ -16,17 +16,22 @@ class DemoFocusPreparationRepository implements FocusPreparationRepository {
       activity: activity,
       suggestedFocusMinutes: 30,
       suggestedBreakMinutes: 10,
-      suggestionExplanation: 'Considerando tu actividad y el tiempo disponible.',
+      suggestionExplanation:
+          'Considerando tu actividad y el tiempo disponible.',
       preferQuietNotifications: true,
       steps: isProject
           ? const [
               FocusStep(id: 'paso-borrador', title: 'Revisar el borrador'),
               FocusStep(id: 'paso-documento', title: 'Completar el documento'),
-              FocusStep(id: 'paso-presentacion', title: 'Preparar la presentación'),
+              FocusStep(
+                id: 'paso-presentacion',
+                title: 'Preparar la presentación',
+              ),
               FocusStep(id: 'paso-revision', title: 'Enviar a revisión'),
             ]
           : const [],
-      personalMessage: _messages[_key(activity)] ??
+      personalMessage:
+          _messages[_key(activity)] ??
           (isProject
               ? 'Quiero avanzar un poco y sentirme más tranquilo después.'
               : null),
@@ -34,7 +39,10 @@ class DemoFocusPreparationRepository implements FocusPreparationRepository {
   }
 
   @override
-  Future<void> saveMessage({AgendaActivity? activity, required String message}) async {
+  Future<void> saveMessage({
+    AgendaActivity? activity,
+    required String message,
+  }) async {
     _messages[_key(activity)] = message;
   }
 }
@@ -51,5 +59,8 @@ class EmptyFocusPreparationRepository implements FocusPreparationRepository {
       );
 
   @override
-  Future<void> saveMessage({AgendaActivity? activity, required String message}) async {}
+  Future<void> saveMessage({
+    AgendaActivity? activity,
+    required String message,
+  }) async {}
 }

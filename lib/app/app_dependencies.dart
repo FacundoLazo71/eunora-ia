@@ -3,22 +3,30 @@ import '../features/focus/data/home_backed_focus_repository.dart';
 import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/data/demo_focus_preparation_repository.dart';
 import '../features/focus/domain/focus_preparation_repository.dart';
+import '../features/focus/data/in_memory_focus_task_completion_store.dart';
+import '../features/focus/domain/focus_task_completion_store.dart';
 import '../features/home/data/demo_home_repository.dart';
 import '../features/home/domain/home_repository.dart';
 
-/// Inyección centralizada: la UI nunca instancia datos demo ni HTTP.
+/// Dependencias compartidas por todas las pantallas de una ejecución.
 class AppDependencies {
   AppDependencies({
     required this.homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
-  }) : focusRepository = focusRepository ??
-            HomeBackedFocusRepository(homeRepository: homeRepository),
-       focusPreparationRepository = focusPreparationRepository ?? EmptyFocusPreparationRepository();
+    FocusTaskCompletionStore? taskCompletionStore,
+  }) : focusRepository =
+           focusRepository ??
+           HomeBackedFocusRepository(homeRepository: homeRepository),
+       focusPreparationRepository =
+           focusPreparationRepository ?? EmptyFocusPreparationRepository(),
+       taskCompletionStore =
+           taskCompletionStore ?? InMemoryFocusTaskCompletionStore();
 
   final HomeRepository homeRepository;
   final FocusRepository focusRepository;
   final FocusPreparationRepository focusPreparationRepository;
+  final FocusTaskCompletionStore taskCompletionStore;
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
@@ -41,7 +49,9 @@ class AppDependencies {
           focusPreparationRepository: EmptyFocusPreparationRepository(),
         );
       default:
-        throw StateError('EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}');
+        throw StateError(
+          'EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}',
+        );
     }
   }
 }

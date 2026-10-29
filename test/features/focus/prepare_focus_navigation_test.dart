@@ -16,12 +16,16 @@ void main() {
 
   testWidgets('Inicio → 02.1 → 02.2 → 02.1 → Inicio', (tester) async {
     setViewport(tester);
-    await tester.pumpWidget(EunoraApp(dependencies: AppDependencies(
-      homeRepository: DemoHomeRepository(),
-      focusPreparationRepository: DemoFocusPreparationRepository(),
-    )));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(
+          homeRepository: DemoHomeRepository(),
+          focusPreparationRepository: DemoFocusPreparationRepository(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Usar esta tarea'));
     await tester.pumpAndSettle();
@@ -33,19 +37,25 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Volver a Elegir actividad'));
     await tester.pumpAndSettle();
     expect(find.text('¿En qué quieres enfocarte?'), findsOneWidget);
-    await tester.tap(find.text('Inicio'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_0')));
     await tester.pumpAndSettle();
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
   });
 
-  testWidgets('Cambiar objetivo no arrastra tareas de otro objetivo', (tester) async {
+  testWidgets('Cambiar objetivo no arrastra tareas de otro objetivo', (
+    tester,
+  ) async {
     setViewport(tester);
-    await tester.pumpWidget(EunoraApp(dependencies: AppDependencies(
-      homeRepository: DemoHomeRepository(),
-      focusPreparationRepository: DemoFocusPreparationRepository(),
-    )));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(
+          homeRepository: DemoHomeRepository(),
+          focusPreparationRepository: DemoFocusPreparationRepository(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Usar esta tarea'));
     await tester.pumpAndSettle();
@@ -55,6 +65,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Reunión de equipo'), findsOneWidget);
     expect(find.text('Revisar el borrador'), findsNothing);
-    expect(find.text('No hay tareas registradas para esta sesión.'), findsOneWidget);
+    expect(
+      find.text('No hay tareas registradas para esta sesión.'),
+      findsOneWidget,
+    );
   });
 }

@@ -22,9 +22,15 @@ class HomeBackedFocusRepository implements FocusRepository {
   @override
   Future<FocusOverview> loadOverview() async {
     final home = await homeRepository.loadToday();
-    final eligible = home.activities.where((activity) =>
-        !activity.completed && activity.category == AgendaCategory.study).toList()
-      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    final eligible =
+        home.activities
+            .where(
+              (activity) =>
+                  !activity.completed &&
+                  activity.category == AgendaCategory.study,
+            )
+            .toList()
+          ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     return FocusOverview(
       eligibleActivities: eligible,
       completedGoals: previewCompletedGoals,
