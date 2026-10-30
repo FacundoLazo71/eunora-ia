@@ -1,0 +1,95 @@
+import 'package:eunora/features/onboarding/onboarding_accompaniment_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('permite elegir preferencias y las entrega al continuar', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    EunoraAccompanimentPreferences? submitted;
+    final changes = <EunoraAccompanimentPreferences>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraOnboardingAccompanimentPage(
+          onPreferencesChanged: changes.add,
+          onFinished: (context, preferences) => submitted = preferences,
+        ),
+      ),
+    );
+
+    expect(find.text('¿Cómo quieres que te\nacompañe?'), findsOneWidget);
+    expect(find.text('Equilibrada'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('frequency-frequent')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('intention-sleep')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('emotion-toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('accompaniment-continue-button')),
+    );
+
+    expect(changes, hasLength(3));
+    expect(submitted, isNotNull);
+    expect(
+      submitted!.frequency,
+      EunoraSuggestionFrequency.frequent,
+    );
+    expect(submitted!.intention, EunoraCareIntention.sleep);
+    expect(submitted!.emotionLoggingEnabled, isFalse);
+  });
+
+  testWidgets('se adapta a una pantalla compacta sin desbordarse', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const MaterialApp(home: EunoraOnboardingAccompanimentPage()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byKey(const Key('accompaniment-continue-button')),
+      findsOneWidget,
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Registro emocional diario'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la flecha ejecuta la acción de volver', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var wentBack = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraOnboardingAccompanimentPage(
+          onBack: () => wentBack = true,
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.byKey(const Key('accompaniment-back-button')),
+    );
+
+    expect(wentBack, isTrue);
+  });
+}

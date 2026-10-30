@@ -5,6 +5,7 @@ import 'app/app_dependencies.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/onboarding/onboarding_accompaniment_page.dart';
 import 'features/onboarding/onboarding_features_page.dart';
 import 'features/onboarding/onboarding_permissions_page.dart';
 import 'features/onboarding/onboarding_welcome_page.dart';
@@ -60,9 +61,24 @@ class EunoraApp extends StatelessWidget {
                             builder: (_) => EunoraOnboardingPermissionsPage(
                               onBack: () => Navigator.of(context).pop(),
                               onFinished: (context) {
-                                Navigator.of(context).pushReplacement(
+                                Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (_) => EunoraShell(dependencies: dependencies),
+                                    builder: (_) =>
+                                        EunoraOnboardingAccompanimentPage(
+                                      onBack: () =>
+                                          Navigator.of(context).pop(),
+                                      onFinished: (context, _) {
+                                        Navigator.of(context)
+                                            .pushAndRemoveUntil(
+                                          MaterialPageRoute(
+                                            builder: (_) => EunoraShell(
+                                              dependencies: dependencies,
+                                            ),
+                                          ),
+                                          (route) => false,
+                                        );
+                                      },
+                                    ),
                                   ),
                                 );
                               },
@@ -102,7 +118,10 @@ class _EunoraShellState extends State<EunoraShell> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: Text('${['Inicio', 'Enfoque', 'Analítica', 'Perfil'][index]}: pantalla pendiente.'),
+          content: Text(
+            '${['Inicio', 'Enfoque', 'Analítica', 'Perfil'][index]}: '
+            'pantalla pendiente.',
+          ),
           duration: const Duration(seconds: 2),
         ));
     }
@@ -112,7 +131,8 @@ class _EunoraShellState extends State<EunoraShell> {
   Widget build(BuildContext context) => switch (_selectedIndex) {
     1 => EunoraFocusPage(
         repository: widget.dependencies.focusRepository,
-        preparationRepository: widget.dependencies.focusPreparationRepository,
+        preparationRepository:
+            widget.dependencies.focusPreparationRepository,
         onTabSelected: _selectTab,
         onGoHome: () => _selectTab(0),
       ),
