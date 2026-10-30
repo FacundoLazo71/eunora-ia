@@ -96,7 +96,7 @@ class EunoraAccountPrimaryButton extends StatelessWidget {
           elevation: 0,
           backgroundColor: backgroundColor,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: backgroundColor.withOpacity(0.55),
+          disabledBackgroundColor: backgroundColor.withValues(alpha: 0.55),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -160,7 +160,7 @@ class EunoraAccountField extends StatelessWidget {
             fontSize: 14,
           ),
           filled: true,
-          fillColor: Colors.white.withOpacity(0.92),
+          fillColor: Colors.white.withValues(alpha: 0.92),
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           prefixIcon: Padding(
             padding: const EdgeInsets.fromLTRB(15, 13, 12, 13),

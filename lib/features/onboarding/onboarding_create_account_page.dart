@@ -225,7 +225,7 @@ class _EunoraOnboardingCreateAccountPageState
                             decoration: BoxDecoration(
                               color: _acceptedTerms
                                   ? EunoraAccountColors.tealButton
-                                  : Colors.white.withOpacity(0.9),
+                                  : Colors.white.withValues(alpha: 0.9),
                               border: Border.all(
                                 color: _acceptedTerms
                                     ? EunoraAccountColors.tealButton
@@ -333,7 +333,7 @@ class _EunoraOnboardingCreateAccountPageState
                       style: OutlinedButton.styleFrom(
                         foregroundColor: EunoraAccountColors.title,
                         side: const BorderSide(color: EunoraAccountColors.border),
-                        backgroundColor: Colors.white.withOpacity(0.9),
+                        backgroundColor: Colors.white.withValues(alpha: 0.9),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),

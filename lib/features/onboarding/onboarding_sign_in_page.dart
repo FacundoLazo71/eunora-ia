@@ -124,21 +124,32 @@ class _EunoraOnboardingSignInPageState
                   SizedBox(height: compact ? 25 : 42),
                   SizedBox(
                     height: 50,
-                    child: OutlinedButton.icon(
+                    child: OutlinedButton(
                       key: const Key('sign-in-google'),
                       onPressed: _finishWithGoogle,
-                      icon: Image.asset(
-                        '${EunoraAccountAssets.root}/google.png',
-                        width: 24,
-                        height: 24,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Image.asset(
+                              '${EunoraAccountAssets.root}/google.png',
+                              width: 24,
+                              height: 24,
+                              filterQuality: FilterQuality.high,
+                            ),
+                          ),
+                          const Center(child: Text('Continuar con Google')),
+                        ],
                       ),
-                      label: const Text('Continuar con Google'),
                       style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         foregroundColor: EunoraAccountColors.title,
                         side: const BorderSide(
                           color: EunoraAccountColors.border,
                         ),
-                        backgroundColor: Colors.white.withOpacity(0.92),
+                        backgroundColor:
+                            Colors.white.withValues(alpha: 0.92),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -151,23 +162,27 @@ class _EunoraOnboardingSignInPageState
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: Divider(color: EunoraAccountColors.border),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: constraints.maxWidth < 340 ? 6 : 12,
+                        ),
                         child: Text(
-                          'o ingresa con tu correo',
-                          style: TextStyle(
+                          constraints.maxWidth < 340
+                              ? 'o usa tu correo'
+                              : 'o ingresa con tu correo',
+                          style: const TextStyle(
                             fontFamily: 'Inter',
                             color: EunoraAccountColors.secondary,
                             fontSize: 12,
                           ),
                         ),
                       ),
-                      Expanded(
+                      const Expanded(
                         child: Divider(color: EunoraAccountColors.border),
                       ),
                     ],
