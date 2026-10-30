@@ -59,18 +59,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: EunoraOnboardingProgress(currentStep: 3),
-        ),
+        home: Scaffold(body: EunoraOnboardingProgress(currentStep: 3)),
       ),
     );
 
-    final previous = find.byKey(
-      const ValueKey('onboarding-progress-step-2'),
-    );
-    final current = find.byKey(
-      const ValueKey('onboarding-progress-step-3'),
-    );
+    final previous = find.byKey(const ValueKey('onboarding-progress-step-2'));
+    final current = find.byKey(const ValueKey('onboarding-progress-step-3'));
 
     expect(tester.getSize(previous).width, 20);
     expect(tester.getSize(current).width, 7);
@@ -104,9 +98,7 @@ void main() {
         (widget) =>
             widget is Image &&
             widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName.endsWith(
-              'background.png',
-            ),
+            (widget.image as AssetImage).assetName.endsWith('background.png'),
       ),
     );
     expect(background.fit, BoxFit.cover);

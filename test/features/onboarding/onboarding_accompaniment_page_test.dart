@@ -46,16 +46,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(emotionFinder);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('accompaniment-continue-button')),
-    );
+    await tester.tap(find.byKey(const Key('accompaniment-continue-button')));
 
     expect(changes, hasLength(3));
     expect(submitted, isNotNull);
-    expect(
-      submitted!.frequency,
-      EunoraSuggestionFrequency.frequent,
-    );
+    expect(submitted!.frequency, EunoraSuggestionFrequency.frequent);
     expect(submitted!.intention, EunoraCareIntention.sleep);
     expect(submitted!.emotionLoggingEnabled, isFalse);
   });
@@ -94,15 +89,11 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: EunoraOnboardingAccompanimentPage(
-          onBack: () => wentBack = true,
-        ),
+        home: EunoraOnboardingAccompanimentPage(onBack: () => wentBack = true),
       ),
     );
 
-    await tester.tap(
-      find.byKey(const Key('accompaniment-back-button')),
-    );
+    await tester.tap(find.byKey(const Key('accompaniment-back-button')));
 
     expect(wentBack, isTrue);
   });

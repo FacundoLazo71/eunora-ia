@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 /// La pantalla nueva aparece con una transición corta de opacidad, escala y
 /// desplazamiento. El movimiento lateral es intencionalmente pequeño: el
 /// cambio de etapa se comunica principalmente mediante el indicador superior.
-PageRoute<T> eunoraOnboardingRoute<T>({
-  required WidgetBuilder builder,
-}) {
+PageRoute<T> eunoraOnboardingRoute<T>({required WidgetBuilder builder}) {
   return PageRouteBuilder<T>(
     transitionDuration: const Duration(milliseconds: 420),
     reverseTransitionDuration: const Duration(milliseconds: 320),
@@ -18,7 +16,6 @@ PageRoute<T> eunoraOnboardingRoute<T>({
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
-
 
       return FadeTransition(
         opacity: Tween<double>(begin: 0, end: 1).animate(incoming),

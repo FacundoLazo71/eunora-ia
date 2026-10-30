@@ -17,4 +17,3 @@ class EunoraOnboardingAccountResult {
 /// los datos que el onboarding necesita para continuar.
 typedef EunoraGoogleSignInHandler =
     Future<EunoraOnboardingAccountResult?> Function();
-

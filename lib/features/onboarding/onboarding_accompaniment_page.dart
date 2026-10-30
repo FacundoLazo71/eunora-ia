@@ -18,14 +18,14 @@ class EunoraAccompanimentPreferences {
   final bool emotionLoggingEnabled;
 }
 
-typedef EunoraAccompanimentFinished =
-    void Function(
-      BuildContext context,
-      EunoraAccompanimentPreferences preferences,
-    );
+typedef EunoraAccompanimentFinished = void Function(
+  BuildContext context,
+  EunoraAccompanimentPreferences preferences,
+);
 
-typedef EunoraAccompanimentChanged =
-    void Function(EunoraAccompanimentPreferences preferences);
+typedef EunoraAccompanimentChanged = void Function(
+  EunoraAccompanimentPreferences preferences,
+);
 
 class EunoraOnboardingAccompanimentPage extends StatefulWidget {
   const EunoraOnboardingAccompanimentPage({
@@ -51,8 +51,7 @@ class EunoraOnboardingAccompanimentPage extends StatefulWidget {
 
 class _EunoraOnboardingAccompanimentPageState
     extends State<EunoraOnboardingAccompanimentPage> {
-  EunoraSuggestionFrequency _frequency =
-      EunoraSuggestionFrequency.balanced;
+  EunoraSuggestionFrequency _frequency = EunoraSuggestionFrequency.balanced;
   EunoraCareIntention _intention = EunoraCareIntention.focus;
   bool _emotionLoggingEnabled = true;
 
@@ -97,8 +96,9 @@ class _EunoraOnboardingAccompanimentPageState
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final compact = constraints.maxHeight < 700;
-                final horizontalPadding =
-                    constraints.maxWidth < 360 ? 18.0 : 24.0;
+                final horizontalPadding = constraints.maxWidth < 360
+                    ? 18.0
+                    : 24.0;
                 final footerBottom = compact ? 38.0 : 50.0;
                 final contentBottomPadding = footerBottom + 48 + 20;
 
@@ -115,107 +115,106 @@ class _EunoraOnboardingAccompanimentPageState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                              _Header(onBack: widget.onBack),
-                              SizedBox(height: compact ? 9 : 16),
-                              const Center(
-                                child: EunoraOnboardingProgress(currentStep: 4),
+                          _Header(onBack: widget.onBack),
+                          SizedBox(height: compact ? 9 : 16),
+                          const Center(
+                            child: EunoraOnboardingProgress(currentStep: 4),
+                          ),
+                          SizedBox(height: compact ? 24 : 36),
+                          const SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              '¿Cómo quieres que te\nacompañe?',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                color: EunoraOnboardingAccompanimentPage.title,
+                                fontSize: 26,
+                                height: 1.08,
+                                fontWeight: FontWeight.w700,
                               ),
-                              SizedBox(height: compact ? 24 : 36),
-                              const SizedBox(
-                                width: double.infinity,
-                                child: Text(
-                                  '¿Cómo quieres que te\nacompañe?',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    color: EunoraOnboardingAccompanimentPage
-                                        .title,
-                                    fontSize: 26,
-                                    height: 1.08,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                            ),
+                          ),
+                          SizedBox(height: compact ? 8 : 12),
+                          const SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              'Elige la frecuencia y una intención: la dirección '
+                              'que quieres cuidar. Podrás cambiarla más adelante.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                color:
+                                    EunoraOnboardingAccompanimentPage.secondary,
+                                fontSize: 15,
+                                height: 1.25,
                               ),
-                              SizedBox(height: compact ? 8 : 12),
-                              const SizedBox(
-                                width: double.infinity,
-                                child: Text(
-                                  'Elige la frecuencia y una intención: la dirección '
-                                  'que quieres cuidar. Podrás cambiarla más adelante.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    color: EunoraOnboardingAccompanimentPage
-                                        .secondary,
-                                    fontSize: 15,
-                                    height: 1.25,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: compact ? 14 : 28),
-                              const _SectionTitle(
-                                'Frecuencia de sugerencias',
-                              ),
-                              SizedBox(height: compact ? 8 : 14),
-                              _FrequencyCard(
-                                key: const Key('frequency-frequent'),
-                                value: EunoraSuggestionFrequency.frequent,
-                                selected: _frequency ==
-                                    EunoraSuggestionFrequency.frequent,
-                                title: 'Más frecuente',
-                                subtitle: 'Varias veces al día',
-                                iconPath:
-                                    '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_frequent.png',
-                                iconColor: const Color(0xFF8A78C7),
-                                iconBackground: const Color(0xFFEEE9FF),
-                                onPressed: _selectFrequency,
-                                compact: compact,
-                              ),
-                              SizedBox(height: compact ? 7 : 12),
-                              _FrequencyCard(
-                                key: const Key('frequency-balanced'),
-                                value: EunoraSuggestionFrequency.balanced,
-                                selected: _frequency ==
-                                    EunoraSuggestionFrequency.balanced,
-                                title: 'Equilibrada',
-                                subtitle: 'Unas pocas veces al día',
-                                iconPath:
-                                    '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_balanced.png',
-                                iconColor: const Color(0xFF8A78C7),
-                                iconBackground: const Color(0xFFEEE9FF),
-                                onPressed: _selectFrequency,
-                                compact: compact,
-                              ),
-                              SizedBox(height: compact ? 7 : 12),
-                              _FrequencyCard(
-                                key: const Key('frequency-calm'),
-                                value: EunoraSuggestionFrequency.calm,
-                                selected: _frequency ==
-                                    EunoraSuggestionFrequency.calm,
-                                title: 'Más tranquila',
-                                subtitle: 'Solo cuando sea importante',
-                                iconPath:
-                                    '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_calm.png',
-                                iconColor: const Color(0xFF8A78C7),
-                                iconBackground: const Color(0xFFEEE9FF),
-                                onPressed: _selectFrequency,
-                                compact: compact,
-                              ),
-                              SizedBox(height: compact ? 14 : 26),
-                              const _SectionTitle(
-                                'Tu intención: ¿qué quieres cuidar primero?',
-                              ),
-                              SizedBox(height: compact ? 8 : 14),
-                              _IntentionPicker(
-                                selected: _intention,
-                                onSelected: _selectIntention,
-                              ),
-                              SizedBox(height: compact ? 13 : 26),
-                              _EmotionLoggingCard(
-                                enabled: _emotionLoggingEnabled,
-                                compact: compact,
-                                onPressed: _toggleEmotionLogging,
-                              ),
+                            ),
+                          ),
+                          SizedBox(height: compact ? 14 : 28),
+                          const _SectionTitle('Frecuencia de sugerencias'),
+                          SizedBox(height: compact ? 8 : 14),
+                          _FrequencyCard(
+                            key: const Key('frequency-frequent'),
+                            value: EunoraSuggestionFrequency.frequent,
+                            selected:
+                                _frequency ==
+                                EunoraSuggestionFrequency.frequent,
+                            title: 'Más frecuente',
+                            subtitle: 'Varias veces al día',
+                            iconPath:
+                                '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_frequent.png',
+                            iconColor: const Color(0xFF8A78C7),
+                            iconBackground: const Color(0xFFEEE9FF),
+                            onPressed: _selectFrequency,
+                            compact: compact,
+                          ),
+                          SizedBox(height: compact ? 7 : 12),
+                          _FrequencyCard(
+                            key: const Key('frequency-balanced'),
+                            value: EunoraSuggestionFrequency.balanced,
+                            selected:
+                                _frequency ==
+                                EunoraSuggestionFrequency.balanced,
+                            title: 'Equilibrada',
+                            subtitle: 'Unas pocas veces al día',
+                            iconPath:
+                                '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_balanced.png',
+                            iconColor: const Color(0xFF8A78C7),
+                            iconBackground: const Color(0xFFEEE9FF),
+                            onPressed: _selectFrequency,
+                            compact: compact,
+                          ),
+                          SizedBox(height: compact ? 7 : 12),
+                          _FrequencyCard(
+                            key: const Key('frequency-calm'),
+                            value: EunoraSuggestionFrequency.calm,
+                            selected:
+                                _frequency == EunoraSuggestionFrequency.calm,
+                            title: 'Más tranquila',
+                            subtitle: 'Solo cuando sea importante',
+                            iconPath:
+                                '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_calm.png',
+                            iconColor: const Color(0xFF8A78C7),
+                            iconBackground: const Color(0xFFEEE9FF),
+                            onPressed: _selectFrequency,
+                            compact: compact,
+                          ),
+                          SizedBox(height: compact ? 14 : 26),
+                          const _SectionTitle(
+                            'Tu intención: ¿qué quieres cuidar primero?',
+                          ),
+                          SizedBox(height: compact ? 8 : 14),
+                          _IntentionPicker(
+                            selected: _intention,
+                            onSelected: _selectIntention,
+                          ),
+                          SizedBox(height: compact ? 13 : 26),
+                          _EmotionLoggingCard(
+                            enabled: _emotionLoggingEnabled,
+                            compact: compact,
+                            onPressed: _toggleEmotionLogging,
+                          ),
                         ],
                       ),
                     ),
@@ -224,32 +223,28 @@ class _EunoraOnboardingAccompanimentPageState
                       right: horizontalPadding,
                       bottom: footerBottom,
                       child: SizedBox(
-                            key: const Key(
-                              'accompaniment-continue-button',
+                        key: const Key('accompaniment-continue-button'),
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              widget.onFinished?.call(context, _preferences),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                EunoraOnboardingAccompanimentPage.purple,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
                             ),
-                            width: double.infinity,
-                            height: 48,
-                            child: ElevatedButton(
-                              onPressed: () => widget.onFinished?.call(
-                                context,
-                                _preferences,
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    EunoraOnboardingAccompanimentPage.purple,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                textStyle: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              child: const Text('Continuar'),
+                            textStyle: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                             ),
+                          ),
+                          child: const Text('Continuar'),
+                        ),
                       ),
                     ),
                   ],
@@ -283,10 +278,7 @@ class _Header extends StatelessWidget {
                 key: const Key('accompaniment-back-button'),
                 onPressed: onBack,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 22,
-                  minHeight: 22,
-                ),
+                constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                 icon: Image.asset(
                   'assets/images/onboarding/permissions/permissions_back.png',
                   width: 22,
@@ -368,9 +360,7 @@ class _FrequencyCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFF7F5FF) : Colors.white,
           border: Border.all(
-            color: selected
-                ? const Color(0xFFC8BFFF)
-                : const Color(0xFFDDE2E8),
+            color: selected ? const Color(0xFFC8BFFF) : const Color(0xFFDDE2E8),
           ),
           borderRadius: BorderRadius.circular(18),
         ),
@@ -413,8 +403,7 @@ class _FrequencyCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontFamily: 'Inter',
-                            color:
-                                EunoraOnboardingAccompanimentPage.title,
+                            color: EunoraOnboardingAccompanimentPage.title,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -426,8 +415,7 @@ class _FrequencyCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontFamily: 'Inter',
-                            color:
-                                EunoraOnboardingAccompanimentPage.secondary,
+                            color: EunoraOnboardingAccompanimentPage.secondary,
                             fontSize: 12,
                             height: 1.2,
                           ),
@@ -483,10 +471,7 @@ class _SelectionRadio extends StatelessWidget {
 }
 
 class _IntentionPicker extends StatelessWidget {
-  const _IntentionPicker({
-    required this.selected,
-    required this.onSelected,
-  });
+  const _IntentionPicker({required this.selected, required this.onSelected});
 
   final EunoraCareIntention selected;
   final ValueChanged<EunoraCareIntention> onSelected;
@@ -646,14 +631,9 @@ class _EmotionLoggingCard extends StatelessWidget {
           key: const Key('emotion-toggle'),
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: compact ? 70 : 76,
-            ),
+            constraints: BoxConstraints(minHeight: compact ? 70 : 76),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 17,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
               child: Row(
                 children: [
                   const Expanded(
@@ -666,8 +646,7 @@ class _EmotionLoggingCard extends StatelessWidget {
                           'Registro emocional diario',
                           style: TextStyle(
                             fontFamily: 'Inter',
-                            color:
-                                EunoraOnboardingAccompanimentPage.title,
+                            color: EunoraOnboardingAccompanimentPage.title,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -678,8 +657,7 @@ class _EmotionLoggingCard extends StatelessWidget {
                           maxLines: 2,
                           style: TextStyle(
                             fontFamily: 'Inter',
-                            color:
-                                EunoraOnboardingAccompanimentPage.secondary,
+                            color: EunoraOnboardingAccompanimentPage.secondary,
                             fontSize: 12,
                             height: 1.25,
                           ),
@@ -730,4 +708,3 @@ class _EmotionSwitch extends StatelessWidget {
     );
   }
 }
-

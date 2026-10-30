@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'onboarding_progress.dart';
+
 class EunoraOnboardingFeaturesPage extends StatelessWidget {
   const EunoraOnboardingFeaturesPage({super.key, this.onFinished, this.onBack});
 
@@ -48,122 +49,125 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                      SizedBox(height: compact ? 4 : 10),
-                      SizedBox(
-                        height: 22,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Transform.translate(
-                                offset: const Offset(-10, 0),
-                                child: IconButton(
-                                  onPressed: onBack,
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(
-                                    minWidth: 22,
-                                    minHeight: 22,
-                                  ),
-                                  icon: Image.asset(
-                                    'assets/images/onboarding/permissions/permissions_back.png',
-                                    width: 22,
-                                    height: 22,
-                                    fit: BoxFit.contain,
+                          SizedBox(height: compact ? 4 : 10),
+                          SizedBox(
+                            height: 22,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Transform.translate(
+                                    offset: const Offset(-10, 0),
+                                    child: IconButton(
+                                      onPressed: onBack,
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 22,
+                                        minHeight: 22,
+                                      ),
+                                      icon: Image.asset(
+                                        'assets/images/onboarding/permissions/permissions_back.png',
+                                        width: 22,
+                                        height: 22,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                                const Text(
+                                  'Eunora',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    color: purple,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const Text(
-                              'Eunora',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: purple,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: compact ? 10 : 16),
-                      const EunoraOnboardingProgress(currentStep: 2),
-                      SizedBox(height: compact ? 34 : 48),
-                      const Text(
-                        'Así puede acompañarte',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: EunoraOnboardingFeaturesPage.titleColor,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: compact ? 12 : 14),
-                      const Center(
-                        child: SizedBox(
-                          width: 312,
-                          child: Text(
-                            'Pequeños cambios pueden ayudarte a recuperar tu tiempo, foco y bienestar.',
+                          ),
+                          SizedBox(height: compact ? 10 : 16),
+                          const EunoraOnboardingProgress(currentStep: 2),
+                          SizedBox(height: compact ? 34 : 48),
+                          const Text(
+                            'Así puede acompañarte',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'Inter',
-                              color: EunoraOnboardingFeaturesPage.secondary,
-                              fontSize: 15,
-                              height: 1.25,
+                              color: EunoraOnboardingFeaturesPage.titleColor,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ),
-                      ),
-                      SizedBox(height: compact ? 16 : 20),
-                      Column(
-                          children: [
-                            _FeatureCard(
-                              height: cardHeight,
-                              iconSize: iconSize,
-                              backgroundColor: const Color(0xFFF3F7FD),
-                              borderColor: const Color(0xFFA9C8F2),
-                              iconBackgroundColor: const Color(0xFFE6F0FD),
-                              iconPath: 'assets/images/onboarding/time_focus_final.png',
-                              iconScale: 0.62,
-                              title: 'Entiende tu tiempo',
-                              description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
+                          SizedBox(height: compact ? 12 : 14),
+                          const Center(
+                            child: SizedBox(
+                              width: 312,
+                              child: Text(
+                                'Pequeños cambios pueden ayudarte a recuperar tu tiempo, foco y bienestar.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  color: EunoraOnboardingFeaturesPage.secondary,
+                                  fontSize: 15,
+                                  height: 1.25,
+                                ),
+                              ),
                             ),
-                            SizedBox(height: gap),
-                            _FeatureCard(
-                              height: cardHeight,
-                              iconSize: iconSize,
-                              backgroundColor: const Color(0xFFF0FBF8),
-                              borderColor: const Color(0xFF9ADAC8),
-                              iconBackgroundColor: const Color(0xFFE3F7F0),
-                              iconPath: 'assets/images/onboarding/objectives.png',
-                              title: 'Avanza con intención',
-                              description: 'Crea objetivos, tareas e intenciones personales.',
-                            ),
-                            SizedBox(height: gap),
-                            _FeatureCard(
-                              height: cardHeight,
-                              iconSize: iconSize,
-                              backgroundColor: const Color(0xFFFFF7FC),
-                              borderColor: const Color(0xFFF1B7D8),
-                              iconBackgroundColor: const Color(0xFFFDE8F3),
-                              iconPath: 'assets/images/onboarding/wellbeing.png',
-                              title: 'Cuida tu bienestar',
-                              description: 'Registra emociones, hábitos e intervenciones para descubrir patrones.',
-                            ),
-                            SizedBox(height: gap),
-                            _FeatureCard(
-                              height: cardHeight,
-                              iconSize: iconSize,
-                              backgroundColor: const Color(0xFFF7F5FF),
-                              borderColor: const Color(0xFFC8BFFF),
-                              iconBackgroundColor: const Color(0xFFEEE8FF),
-                              iconPath: 'assets/images/onboarding/privacy.png',
-                              title: 'Tú decides qué se registra',
-                              description: 'Apps como Eunora o Calculadora pueden quedar fuera del tiempo de distracción.',
-                            ),
-                        ],
-                      ),
+                          ),
+                          SizedBox(height: compact ? 16 : 20),
+                          Column(
+                            children: [
+                              _FeatureCard(
+                                height: cardHeight,
+                                iconSize: iconSize,
+                                backgroundColor: const Color(0xFFF3F7FD),
+                                borderColor: const Color(0xFFA9C8F2),
+                                iconBackgroundColor: const Color(0xFFE6F0FD),
+                                iconPath: 'assets/images/onboarding/time_focus_final.png',
+                                iconScale: 0.62,
+                                title: 'Entiende tu tiempo',
+                                description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
+                              ),
+                              SizedBox(height: gap),
+                              _FeatureCard(
+                                height: cardHeight,
+                                iconSize: iconSize,
+                                backgroundColor: const Color(0xFFF0FBF8),
+                                borderColor: const Color(0xFF9ADAC8),
+                                iconBackgroundColor: const Color(0xFFE3F7F0),
+                                iconPath:
+                                    'assets/images/onboarding/objectives.png',
+                                title: 'Avanza con intención',
+                                description: 'Crea objetivos, tareas e intenciones personales.',
+                              ),
+                              SizedBox(height: gap),
+                              _FeatureCard(
+                                height: cardHeight,
+                                iconSize: iconSize,
+                                backgroundColor: const Color(0xFFFFF7FC),
+                                borderColor: const Color(0xFFF1B7D8),
+                                iconBackgroundColor: const Color(0xFFFDE8F3),
+                                iconPath:
+                                    'assets/images/onboarding/wellbeing.png',
+                                title: 'Cuida tu bienestar',
+                                description: 'Registra emociones, hábitos e intervenciones para descubrir patrones.',
+                              ),
+                              SizedBox(height: gap),
+                              _FeatureCard(
+                                height: cardHeight,
+                                iconSize: iconSize,
+                                backgroundColor: const Color(0xFFF7F5FF),
+                                borderColor: const Color(0xFFC8BFFF),
+                                iconBackgroundColor: const Color(0xFFEEE8FF),
+                                iconPath:
+                                    'assets/images/onboarding/privacy.png',
+                                title: 'Tú decides qué se registra',
+                                description: 'Apps como Eunora o Calculadora pueden quedar fuera del tiempo de distracción.',
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -233,7 +237,10 @@ class _FeatureCard extends StatelessWidget {
     return Container(
       height: height,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 9, vertical: height < 90 ? 12 : 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: height < 90 ? 12 : 20,
+      ),
       decoration: BoxDecoration(
         color: backgroundColor,
         border: Border.all(color: borderColor),
@@ -244,7 +251,10 @@ class _FeatureCard extends StatelessWidget {
           Container(
             width: iconSize,
             height: iconSize,
-            decoration: BoxDecoration(color: iconBackgroundColor, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: iconBackgroundColor,
+              shape: BoxShape.circle,
+            ),
             alignment: Alignment.center,
             child: Image.asset(
               iconPath,
@@ -291,4 +301,3 @@ class _FeatureCard extends StatelessWidget {
     );
   }
 }
-

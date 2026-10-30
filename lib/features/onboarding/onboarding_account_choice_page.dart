@@ -28,7 +28,9 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
           return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 24),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 24,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -57,9 +59,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Center(
-                    child: EunoraOnboardingProgress(currentStep: 5),
-                  ),
+                  const Center(child: EunoraOnboardingProgress(currentStep: 5)),
                   SizedBox(height: compact ? 14 : 19),
                   const Text(
                     'Tu progreso puede\nacompañarte',
@@ -92,8 +92,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     background: EunoraAccountColors.tealSurface,
                     border: EunoraAccountColors.tealBorder,
                     iconBackground: const Color(0xFFDDF4EC),
-                    iconPath:
-                        '${EunoraAccountAssets.root}/profile_card.png',
+                    iconPath: '${EunoraAccountAssets.root}/profile_card.png',
                     iconColor: EunoraAccountColors.teal,
                     title: 'Seguir sin cuenta',
                     description:
@@ -111,8 +110,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                         '${EunoraAccountAssets.root}/account_cloud_small.png',
                     iconColor: EunoraAccountColors.purple,
                     title: 'Crear una cuenta',
-                    description:
-                        'Respalda tu progreso y accede desde otros dispositivos.',
+                    description: 'Respalda tu progreso y accede desde otros dispositivos.',
                   ),
                   SizedBox(height: compact ? 12 : 15),
                   Center(
@@ -285,10 +283,7 @@ class _AccountOptionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 8),
-                  trailing!,
-                ],
+                if (trailing != null) ...[const SizedBox(width: 8), trailing!],
               ],
             ),
           ),

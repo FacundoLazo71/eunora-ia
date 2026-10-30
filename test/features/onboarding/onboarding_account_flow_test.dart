@@ -32,8 +32,9 @@ void main() {
     expect(selected, 'anonymous');
   });
 
-  testWidgets('crear cuenta valida y entrega los datos simulados',
-      (tester) async {
+  testWidgets('crear cuenta valida y entrega los datos simulados', (
+    tester,
+  ) async {
     EunoraOnboardingAccountResult? result;
     await tester.pumpWidget(
       MaterialApp(
@@ -67,14 +68,13 @@ void main() {
     expect(result?.email, 'tania@eunora.cl');
   });
 
-  testWidgets('el inicio con correo abre el formulario y devuelve la sesión',
-      (tester) async {
+  testWidgets('el inicio con correo abre el formulario y devuelve la sesión', (
+    tester,
+  ) async {
     EunoraOnboardingAccountResult? result;
     await tester.pumpWidget(
       MaterialApp(
-        home: EunoraOnboardingSignInPage(
-          onFinished: (value) => result = value,
-        ),
+        home: EunoraOnboardingSignInPage(onFinished: (value) => result = value),
       ),
     );
 
@@ -93,14 +93,13 @@ void main() {
     expect(result?.email, 'cuenta@eunora.cl');
   });
 
-  testWidgets('Google confirma la sesión simulada antes de continuar',
-      (tester) async {
+  testWidgets('Google confirma la sesión simulada antes de continuar', (
+    tester,
+  ) async {
     EunoraOnboardingAccountResult? result;
     await tester.pumpWidget(
       MaterialApp(
-        home: EunoraOnboardingSignInPage(
-          onFinished: (value) => result = value,
-        ),
+        home: EunoraOnboardingSignInPage(onFinished: (value) => result = value),
       ),
     );
 
@@ -114,8 +113,9 @@ void main() {
     expect(result?.mode, EunoraAccountMode.google);
   });
 
-  testWidgets('el perfil anónimo actualiza su inicial y entrega el apodo',
-      (tester) async {
+  testWidgets('el perfil anónimo actualiza su inicial y entrega el apodo', (
+    tester,
+  ) async {
     EunoraOnboardingAccountResult? result;
     await tester.pumpWidget(
       MaterialApp(
@@ -135,8 +135,9 @@ void main() {
     expect(result?.displayName, 'Luna');
   });
 
-  testWidgets('las pantallas de cuenta no desbordan en 320 por 640',
-      (tester) async {
+  testWidgets('las pantallas de cuenta no desbordan en 320 por 640', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -152,8 +153,9 @@ void main() {
         onAnonymous: () {},
       ),
       'iniciar sesión': EunoraOnboardingSignInPage(onFinished: (_) {}),
-      'perfil anónimo':
-          EunoraOnboardingAnonymousProfilePage(onFinished: (_) {}),
+      'perfil anónimo': EunoraOnboardingAnonymousProfilePage(
+        onFinished: (_) {},
+      ),
     };
 
     for (final entry in pages.entries) {

@@ -86,7 +86,9 @@ class _EunoraOnboardingSignInPageState
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 28),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 28,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -94,9 +96,7 @@ class _EunoraOnboardingSignInPageState
                     offset: const Offset(-11, 0),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: EunoraAccountBackButton(
-                        onPressed: widget.onBack,
-                      ),
+                      child: EunoraAccountBackButton(onPressed: widget.onBack),
                     ),
                   ),
                   SizedBox(height: compact ? 18 : 38),
@@ -133,8 +133,7 @@ class _EunoraOnboardingSignInPageState
                         side: const BorderSide(
                           color: EunoraAccountColors.border,
                         ),
-                        backgroundColor:
-                            Colors.white.withValues(alpha: 0.92),
+                        backgroundColor: Colors.white.withValues(alpha: 0.92),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -207,9 +206,8 @@ class _EunoraOnboardingSignInPageState
                     onSubmitted: (_) => _submitEmail(),
                     suffix: EunoraPasswordEye(
                       eyeKey: const Key('sign-in-toggle-password'),
-                      onPressed: () => setState(
-                        () => _obscurePassword = !_obscurePassword,
-                      ),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
                   if (_error != null) ...[

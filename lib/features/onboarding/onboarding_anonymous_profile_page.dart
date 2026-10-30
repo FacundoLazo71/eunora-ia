@@ -71,7 +71,9 @@ class _EunoraOnboardingAnonymousProfilePageState
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 28),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 28,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -109,7 +111,9 @@ class _EunoraOnboardingAnonymousProfilePageState
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
                     decoration: BoxDecoration(
                       color: EunoraAccountColors.purpleSurface,
-                      border: Border.all(color: EunoraAccountColors.purpleBorder),
+                      border: Border.all(
+                        color: EunoraAccountColors.purpleBorder,
+                      ),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(

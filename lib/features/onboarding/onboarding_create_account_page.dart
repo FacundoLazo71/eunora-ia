@@ -53,7 +53,10 @@ class _EunoraOnboardingCreateAccountPageState
     final confirmation = _confirmController.text;
 
     String? validationError;
-    if (name.isEmpty || email.isEmpty || password.isEmpty || confirmation.isEmpty) {
+    if (name.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmation.isEmpty) {
       validationError = 'Completa todos los campos para continuar.';
     } else if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       validationError = 'Ingresa un correo electrónico válido.';
@@ -126,7 +129,9 @@ class _EunoraOnboardingCreateAccountPageState
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 28),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 28,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -164,8 +169,7 @@ class _EunoraOnboardingCreateAccountPageState
                     fieldKey: const Key('create-name'),
                     controller: _nameController,
                     hint: 'Nombre o apodo',
-                    iconPath:
-                        '${EunoraAccountAssets.root}/profile_input.png',
+                    iconPath: '${EunoraAccountAssets.root}/profile_input.png',
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 10),
@@ -303,7 +307,9 @@ class _EunoraOnboardingCreateAccountPageState
                   const SizedBox(height: 16),
                   const Row(
                     children: [
-                      Expanded(child: Divider(color: EunoraAccountColors.border)),
+                      Expanded(
+                        child: Divider(color: EunoraAccountColors.border),
+                      ),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
@@ -315,7 +321,9 @@ class _EunoraOnboardingCreateAccountPageState
                           ),
                         ),
                       ),
-                      Expanded(child: Divider(color: EunoraAccountColors.border)),
+                      Expanded(
+                        child: Divider(color: EunoraAccountColors.border),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -332,7 +340,9 @@ class _EunoraOnboardingCreateAccountPageState
                       label: const Text('Continuar con Google'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: EunoraAccountColors.title,
-                        side: const BorderSide(color: EunoraAccountColors.border),
+                        side: const BorderSide(
+                          color: EunoraAccountColors.border,
+                        ),
                         backgroundColor: Colors.white.withValues(alpha: 0.9),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),

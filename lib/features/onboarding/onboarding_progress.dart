@@ -20,8 +20,7 @@ class EunoraOnboardingProgress extends StatefulWidget {
       _EunoraOnboardingProgressState();
 }
 
-class _EunoraOnboardingProgressState
-    extends State<EunoraOnboardingProgress> {
+class _EunoraOnboardingProgressState extends State<EunoraOnboardingProgress> {
   static const _active = Color(0xFF8A78C7);
   static const _inactive = Color(0xFFE3E5E8);
 

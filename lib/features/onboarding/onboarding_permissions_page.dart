@@ -6,17 +6,15 @@ enum EunoraPermissionType { appUsage, notifications, calendar }
 
 enum EunoraPermissionStatus { granted, pending, notConnected }
 
-typedef EunoraPermissionRequester =
-    Future<EunoraPermissionStatus?> Function(
-      EunoraPermissionType permission,
-      EunoraPermissionStatus currentStatus,
-    );
+typedef EunoraPermissionRequester = Future<EunoraPermissionStatus?> Function(
+  EunoraPermissionType permission,
+  EunoraPermissionStatus currentStatus,
+);
 
-typedef EunoraPermissionStatusChanged =
-    void Function(
-      EunoraPermissionType permission,
-      EunoraPermissionStatus status,
-    );
+typedef EunoraPermissionStatusChanged = void Function(
+  EunoraPermissionType permission,
+  EunoraPermissionStatus status,
+);
 
 class EunoraOnboardingPermissionsPage extends StatefulWidget {
   const EunoraOnboardingPermissionsPage({
@@ -91,9 +89,7 @@ class _EunoraOnboardingPermissionsPageState
     }
 
     final resolvedStatus = newStatus;
-    if (!mounted ||
-        resolvedStatus == null ||
-        resolvedStatus == currentStatus) {
+    if (!mounted || resolvedStatus == null || resolvedStatus == currentStatus) {
       return;
     }
 
@@ -145,8 +141,9 @@ class _EunoraOnboardingPermissionsPageState
                 details.iconPath,
                 fit: BoxFit.contain,
                 color: details.iconColor,
-                colorBlendMode:
-                    details.iconColor == null ? null : BlendMode.srcIn,
+                colorBlendMode: details.iconColor == null
+                    ? null
+                    : BlendMode.srcIn,
               ),
             ),
             const SizedBox(height: 14),
@@ -188,9 +185,9 @@ class _EunoraOnboardingPermissionsPageState
               height: 46,
               child: ElevatedButton(
                 key: const Key('permission-allow-button'),
-                onPressed: () => Navigator.of(sheetContext).pop(
-                  EunoraPermissionStatus.granted,
-                ),
+                onPressed: () =>
+                    Navigator.of(sheetContext)
+                        .pop(EunoraPermissionStatus.granted),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: purple,
                   foregroundColor: Colors.white,
@@ -215,9 +212,9 @@ class _EunoraOnboardingPermissionsPageState
               height: 42,
               child: TextButton(
                 key: const Key('permission-deny-button'),
-                onPressed: () => Navigator.of(sheetContext).pop(
-                  EunoraPermissionStatus.notConnected,
-                ),
+                onPressed: () =>
+                    Navigator.of(sheetContext)
+                        .pop(EunoraPermissionStatus.notConnected),
                 style: TextButton.styleFrom(foregroundColor: secondary),
                 child: const Text(
                   'No permitir',
@@ -252,8 +249,9 @@ class _EunoraOnboardingPermissionsPageState
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final compact = constraints.maxHeight < 700;
-                final horizontalPadding =
-                    constraints.maxWidth < 360 ? 18.0 : 24.0;
+                final horizontalPadding = constraints.maxWidth < 360
+                    ? 18.0
+                    : 24.0;
                 final cardHeight = compact ? 88.0 : 105.0;
                 final cardGap = compact ? 14.0 : 20.0;
                 final footerBottom = compact ? 38.0 : 50.0;
@@ -308,12 +306,12 @@ class _EunoraOnboardingPermissionsPageState
                             background: const Color(0xFFF3F7FD),
                             border: const Color(0xFFA9C8F2),
                             title: 'Uso de apps',
-                            description:
-                                'Compara tu tiempo en pantalla y tus momentos de foco.',
+                            description: 'Compara tu tiempo en pantalla y tus momentos de foco.',
                             status: _statuses[EunoraPermissionType.appUsage]!,
                             iconBackground: const Color(0xFFE7F0FC),
                             iconPath: '$permissionsPath/permissions_chart.png',
-                            isBusy: _requestingPermission ==
+                            isBusy:
+                                _requestingPermission ==
                                 EunoraPermissionType.appUsage,
                             onPressed: () => _requestPermission(
                               EunoraPermissionType.appUsage,
@@ -332,7 +330,8 @@ class _EunoraOnboardingPermissionsPageState
                                 _statuses[EunoraPermissionType.notifications]!,
                             iconBackground: const Color(0xFFFFF0D4),
                             iconPath: '$permissionsPath/permissions_bell.png',
-                            isBusy: _requestingPermission ==
+                            isBusy:
+                                _requestingPermission ==
                                 EunoraPermissionType.notifications,
                             onPressed: () => _requestPermission(
                               EunoraPermissionType.notifications,
@@ -345,13 +344,14 @@ class _EunoraOnboardingPermissionsPageState
                             background: const Color(0xFFF7F5FF),
                             border: const Color(0xFFC8BFFF),
                             title: 'Calendario',
-                            description:
-                                'Ayuda a considerar tus actividades y adaptar tus sugerencias.',
+                            description: 'Ayuda a considerar tus actividades y adaptar tus sugerencias.',
                             status: _statuses[EunoraPermissionType.calendar]!,
                             iconBackground: const Color(0xFFEEE9FF),
                             iconColor: purple,
-                            iconPath: '$permissionsPath/permissions_calendar.png',
-                            isBusy: _requestingPermission ==
+                            iconPath:
+                                '$permissionsPath/permissions_calendar.png',
+                            isBusy:
+                                _requestingPermission ==
                                 EunoraPermissionType.calendar,
                             onPressed: () => _requestPermission(
                               EunoraPermissionType.calendar,
@@ -432,29 +432,24 @@ class _PermissionDetails {
 _PermissionDetails _permissionDetails(EunoraPermissionType permission) {
   return switch (permission) {
     EunoraPermissionType.appUsage => const _PermissionDetails(
-        title: 'Uso de apps',
-        prompt:
-            '¿Quieres permitir que Eunora compare tu tiempo en pantalla con tus momentos de foco?',
-        iconBackground: Color(0xFFE7F0FC),
-        iconPath:
-            'assets/images/onboarding/permissions/permissions_chart.png',
-      ),
+      title: 'Uso de apps',
+      prompt: '¿Quieres permitir que Eunora compare tu tiempo en pantalla con tus momentos de foco?',
+      iconBackground: Color(0xFFE7F0FC),
+      iconPath: 'assets/images/onboarding/permissions/permissions_chart.png',
+    ),
     EunoraPermissionType.notifications => const _PermissionDetails(
-        title: 'Notificaciones',
-        prompt:
-            '¿Quieres recibir recordatorios y sugerencias suaves de Eunora?',
-        iconBackground: Color(0xFFFFF0D4),
-        iconPath: 'assets/images/onboarding/permissions/permissions_bell.png',
-      ),
+      title: 'Notificaciones',
+      prompt: '¿Quieres recibir recordatorios y sugerencias suaves de Eunora?',
+      iconBackground: Color(0xFFFFF0D4),
+      iconPath: 'assets/images/onboarding/permissions/permissions_bell.png',
+    ),
     EunoraPermissionType.calendar => const _PermissionDetails(
-        title: 'Calendario',
-        prompt:
-            '¿Quieres permitir que Eunora considere tus actividades para adaptar sus sugerencias?',
-        iconBackground: Color(0xFFEEE9FF),
-        iconPath:
-            'assets/images/onboarding/permissions/permissions_calendar.png',
-        iconColor: EunoraOnboardingPermissionsPage.purple,
-      ),
+      title: 'Calendario',
+      prompt: '¿Quieres permitir que Eunora considere tus actividades para adaptar sus sugerencias?',
+      iconBackground: Color(0xFFEEE9FF),
+      iconPath: 'assets/images/onboarding/permissions/permissions_calendar.png',
+      iconColor: EunoraOnboardingPermissionsPage.purple,
+    ),
   };
 }
 
@@ -472,29 +467,26 @@ class _PermissionStatusStyle {
   final String iconPath;
 }
 
-_PermissionStatusStyle _permissionStatusStyle(
-  EunoraPermissionStatus status,
-) {
+_PermissionStatusStyle _permissionStatusStyle(EunoraPermissionStatus status) {
   return switch (status) {
     EunoraPermissionStatus.granted => const _PermissionStatusStyle(
-        label: 'Concedido',
-        background: Color(0xFFBFEDDD),
-        color: Color(0xFF146A5C),
-        iconPath: 'assets/images/onboarding/permissions/status_granted.png',
-      ),
+      label: 'Concedido',
+      background: Color(0xFFBFEDDD),
+      color: Color(0xFF146A5C),
+      iconPath: 'assets/images/onboarding/permissions/status_granted.png',
+    ),
     EunoraPermissionStatus.pending => const _PermissionStatusStyle(
-        label: 'Pendiente',
-        background: Color(0xFFFFF4D8),
-        color: Color(0xFFA8792F),
-        iconPath: 'assets/images/onboarding/permissions/status_pending.png',
-      ),
+      label: 'Pendiente',
+      background: Color(0xFFFFF4D8),
+      color: Color(0xFFA8792F),
+      iconPath: 'assets/images/onboarding/permissions/status_pending.png',
+    ),
     EunoraPermissionStatus.notConnected => const _PermissionStatusStyle(
-        label: 'No conectado',
-        background: Color(0xFFFFD6DE),
-        color: Color(0xFFB45F71),
-        iconPath:
-            'assets/images/onboarding/permissions/status_not_connected.png',
-      ),
+      label: 'No conectado',
+      background: Color(0xFFFFD6DE),
+      color: Color(0xFFB45F71),
+      iconPath: 'assets/images/onboarding/permissions/status_not_connected.png',
+    ),
   };
 }
 
@@ -517,10 +509,7 @@ class _Header extends StatelessWidget {
               child: IconButton(
                 onPressed: onBack,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 22,
-                  minHeight: 22,
-                ),
+                constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                 icon: Image.asset(
                   '${EunoraOnboardingPermissionsPage.permissionsPath}/permissions_back.png',
                   width: 22,
@@ -619,8 +608,9 @@ class _PermissionCard extends StatelessWidget {
                         height: 28,
                         fit: BoxFit.contain,
                         color: iconColor,
-                        colorBlendMode:
-                            iconColor == null ? null : BlendMode.srcIn,
+                        colorBlendMode: iconColor == null
+                            ? null
+                            : BlendMode.srcIn,
                         filterQuality: FilterQuality.high,
                       ),
                     ),
@@ -681,8 +671,7 @@ class _PermissionCard extends StatelessWidget {
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
-                                  color:
-                                      EunoraOnboardingPermissionsPage.title,
+                                  color: EunoraOnboardingPermissionsPage.title,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -826,4 +815,3 @@ class _PermissionNote extends StatelessWidget {
     );
   }
 }
-

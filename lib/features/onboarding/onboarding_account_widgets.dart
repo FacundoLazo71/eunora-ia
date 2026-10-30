@@ -14,8 +14,7 @@ abstract final class EunoraAccountColors {
 }
 
 abstract final class EunoraAccountAssets {
-  static const background =
-      'assets/images/onboarding/background.png';
+  static const background = 'assets/images/onboarding/background.png';
   static const back =
       'assets/images/onboarding/permissions/permissions_back.png';
   static const root = 'assets/images/onboarding/account';
@@ -195,11 +194,7 @@ class EunoraAccountField extends StatelessWidget {
 }
 
 class EunoraPasswordEye extends StatelessWidget {
-  const EunoraPasswordEye({
-    super.key,
-    required this.onPressed,
-    this.eyeKey,
-  });
+  const EunoraPasswordEye({super.key, required this.onPressed, this.eyeKey});
 
   final VoidCallback onPressed;
   final Key? eyeKey;
@@ -230,9 +225,7 @@ Future<bool> showEunoraGoogleSessionDialog(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text(
         'Sesión iniciada',
         textAlign: TextAlign.center,
@@ -264,7 +257,7 @@ Future<bool> showEunoraGoogleSessionDialog(
           Text(
             simulated
                 ? 'El inicio con Google se completó de forma simulada. '
-                    'Este mismo botón quedará conectado al backend más adelante.'
+                      'Este mismo botón quedará conectado al backend más adelante.'
                 : 'Tu cuenta de Google se vinculó correctamente con Eunora.',
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -299,4 +292,3 @@ Future<bool> showEunoraGoogleSessionDialog(
   );
   return shouldContinue ?? false;
 }
-

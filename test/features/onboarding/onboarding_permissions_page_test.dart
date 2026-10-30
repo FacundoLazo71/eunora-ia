@@ -25,12 +25,15 @@ void main() {
 
     expect(find.text('Pendiente'), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const Key('permission-card-notifications')),
-    );
+    await tester.tap(find.byKey(const Key('permission-card-notifications')));
     await tester.pumpAndSettle();
 
-    expect(find.text('¿Quieres recibir recordatorios y sugerencias suaves de Eunora?'), findsOneWidget);
+    expect(
+      find.text(
+        '¿Quieres recibir recordatorios y sugerencias suaves de Eunora?',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('permission-allow-button')));
     await tester.pumpAndSettle();
