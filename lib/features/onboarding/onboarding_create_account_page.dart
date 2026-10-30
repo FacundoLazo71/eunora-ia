@@ -140,6 +140,7 @@ class _EunoraOnboardingCreateAccountPageState
                   SizedBox(height: compact ? 10 : 23),
                   const Text(
                     'Crear cuenta',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.title,
@@ -150,6 +151,7 @@ class _EunoraOnboardingCreateAccountPageState
                   const SizedBox(height: 8),
                   const Text(
                     'Guarda tu progreso y continúa en cualquier dispositivo.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,

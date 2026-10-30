@@ -85,6 +85,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                   SizedBox(height: compact ? 18 : 39),
                   const Text(
                     'Tu nombre en Eunora',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.title,
@@ -95,6 +96,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                   const SizedBox(height: 6),
                   const Text(
                     'No tiene que ser tu nombre real.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,

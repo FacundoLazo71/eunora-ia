@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'onboarding_account_models.dart';
 import 'onboarding_account_widgets.dart';
 
-class EunoraOnboardingSignInPage extends StatelessWidget {
+class EunoraOnboardingSignInPage extends StatefulWidget {
   const EunoraOnboardingSignInPage({
     super.key,
     this.onBack,
@@ -15,138 +15,13 @@ class EunoraOnboardingSignInPage extends StatelessWidget {
   final ValueChanged<EunoraOnboardingAccountResult> onFinished;
   final EunoraGoogleSignInHandler? onGoogleSignIn;
 
-  Future<void> _finishWithGoogle(BuildContext context) async {
-    final handler = onGoogleSignIn;
-    final result = handler == null
-        ? const EunoraOnboardingAccountResult(mode: EunoraAccountMode.google)
-        : await handler();
-    if (!context.mounted || result == null) return;
-
-    final shouldContinue = await showEunoraGoogleSessionDialog(
-      context,
-      simulated: handler == null,
-    );
-    if (context.mounted && shouldContinue) onFinished(result);
-  }
-
-  Future<void> _openEmailSignIn(BuildContext context) async {
-    final result = await showModalBottomSheet<EunoraOnboardingAccountResult>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => const _EmailSignInSheet(),
-    );
-
-    if (result != null) onFinished(result);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return EunoraAccountBackdrop(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final horizontal = constraints.maxWidth < 360 ? 18.0 : 22.0;
-          final compact = constraints.maxHeight < 680;
-
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 28),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Transform.translate(
-                    offset: const Offset(-11, 0),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: EunoraAccountBackButton(onPressed: onBack),
-                    ),
-                  ),
-                  SizedBox(height: compact ? 18 : 39),
-                  const Text(
-                    'Iniciar sesión',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      color: EunoraAccountColors.title,
-                      fontSize: 25,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Guarda tu progreso y accede desde otros dispositivos.',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      color: EunoraAccountColors.secondary,
-                      fontSize: 14,
-                      height: 1.3,
-                    ),
-                  ),
-                  SizedBox(height: compact ? 28 : 43),
-                  Container(
-                    padding: const EdgeInsets.all(13),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
-                      border: Border.all(color: EunoraAccountColors.border),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Column(
-                      children: [
-                        _SignInOption(
-                          optionKey: const Key('sign-in-google'),
-                          label: 'Continuar con Google',
-                          iconPath: '${EunoraAccountAssets.root}/google.png',
-                          onTap: () => _finishWithGoogle(context),
-                        ),
-                        const SizedBox(height: 14),
-                        _SignInOption(
-                          optionKey: const Key('sign-in-email'),
-                          label: 'Continuar con correo',
-                          iconPath: '${EunoraAccountAssets.root}/email.png',
-                          tint: EunoraAccountColors.purple,
-                          onTap: () => _openEmailSignIn(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Center(
-                    child: TextButton(
-                      key: const Key('sign-in-existing'),
-                      onPressed: () => _openEmailSignIn(context),
-                      style: TextButton.styleFrom(
-                        foregroundColor: EunoraAccountColors.purple,
-                        textStyle: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      child: const Text('Ya tengo una cuenta'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  State<EunoraOnboardingSignInPage> createState() =>
+      _EunoraOnboardingSignInPageState();
 }
 
-class _EmailSignInSheet extends StatefulWidget {
-  const _EmailSignInSheet();
-
-  @override
-  State<_EmailSignInSheet> createState() => _EmailSignInSheetState();
-}
-
-class _EmailSignInSheetState extends State<_EmailSignInSheet> {
+class _EunoraOnboardingSignInPageState
+    extends State<EunoraOnboardingSignInPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
@@ -159,9 +34,26 @@ class _EmailSignInSheetState extends State<_EmailSignInSheet> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _finishWithGoogle() async {
+    FocusScope.of(context).unfocus();
+    final handler = widget.onGoogleSignIn;
+    final result = handler == null
+        ? const EunoraOnboardingAccountResult(mode: EunoraAccountMode.google)
+        : await handler();
+    if (!mounted || result == null) return;
+
+    final shouldContinue = await showEunoraGoogleSessionDialog(
+      context,
+      simulated: handler == null,
+    );
+    if (mounted && shouldContinue) widget.onFinished(result);
+  }
+
+  void _submitEmail() {
+    FocusScope.of(context).unfocus();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       setState(() => _error = 'Ingresa un correo electrónico válido.');
       return;
@@ -172,8 +64,9 @@ class _EmailSignInSheetState extends State<_EmailSignInSheet> {
       );
       return;
     }
-    Navigator.pop(
-      context,
+
+    setState(() => _error = null);
+    widget.onFinished(
       EunoraOnboardingAccountResult(
         mode: EunoraAccountMode.email,
         email: email,
@@ -183,170 +76,152 @@ class _EmailSignInSheetState extends State<_EmailSignInSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        12,
-        24,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 42,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD8DDE6),
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 22),
-          const Text(
-            'Ingresa con tu correo',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: EunoraAccountColors.title,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Por ahora validaremos el flujo de forma simulada.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: EunoraAccountColors.secondary,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 22),
-          EunoraAccountField(
-            fieldKey: const Key('sign-in-email-field'),
-            controller: _emailController,
-            hint: 'Correo electrónico',
-            iconPath: '${EunoraAccountAssets.root}/email.png',
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 12),
-          EunoraAccountField(
-            fieldKey: const Key('sign-in-password-field'),
-            controller: _passwordController,
-            hint: 'Contraseña',
-            iconPath: '${EunoraAccountAssets.root}/lock.png',
-            obscureText: _obscurePassword,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            suffix: EunoraPasswordEye(
-              eyeKey: const Key('sign-in-toggle-password'),
-              onPressed: () => setState(
-                () => _obscurePassword = !_obscurePassword,
-              ),
-            ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              key: const Key('sign-in-error'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                color: Color(0xFFC75C6B),
-                fontSize: 11,
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          EunoraAccountPrimaryButton(
-            label: 'Iniciar sesión',
-            buttonKey: const Key('sign-in-submit'),
-            backgroundColor: EunoraAccountColors.tealButton,
-            onPressed: _submit,
-          ),
-        ],
-      ),
-    );
-  }
-}
+    return EunoraAccountBackdrop(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final horizontal = constraints.maxWidth < 360 ? 18.0 : 22.0;
+          final compact = constraints.maxHeight < 700;
 
-class _SignInOption extends StatelessWidget {
-  const _SignInOption({
-    required this.optionKey,
-    required this.label,
-    required this.iconPath,
-    required this.onTap,
-    this.tint,
-  });
-
-  final Key optionKey;
-  final String label;
-  final String iconPath;
-  final VoidCallback onTap;
-  final Color? tint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      key: optionKey,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        side: const BorderSide(color: EunoraAccountColors.border),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 53,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF5F6F9),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Image.asset(
-                    iconPath,
-                    fit: BoxFit.contain,
-                    color: tint,
-                    colorBlendMode: tint == null ? null : BlendMode.srcIn,
-                  ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      color: EunoraAccountColors.title,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+          return SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 28),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Transform.translate(
+                    offset: const Offset(-11, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: EunoraAccountBackButton(
+                        onPressed: widget.onBack,
+                      ),
                     ),
                   ),
-                ),
-                const Text(
-                  '›',
-                  style: TextStyle(
-                    color: EunoraAccountColors.secondary,
-                    fontSize: 21,
+                  SizedBox(height: compact ? 18 : 38),
+                  const Text(
+                    'Iniciar sesión',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: EunoraAccountColors.title,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Guarda tu progreso y accede desde otros dispositivos.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: EunoraAccountColors.secondary,
+                      fontSize: 14,
+                      height: 1.3,
+                    ),
+                  ),
+                  SizedBox(height: compact ? 25 : 42),
+                  SizedBox(
+                    height: 50,
+                    child: OutlinedButton.icon(
+                      key: const Key('sign-in-google'),
+                      onPressed: _finishWithGoogle,
+                      icon: Image.asset(
+                        '${EunoraAccountAssets.root}/google.png',
+                        width: 24,
+                        height: 24,
+                      ),
+                      label: const Text('Continuar con Google'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: EunoraAccountColors.title,
+                        side: const BorderSide(
+                          color: EunoraAccountColors.border,
+                        ),
+                        backgroundColor: Colors.white.withOpacity(0.92),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        textStyle: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const Row(
+                    children: [
+                      Expanded(
+                        child: Divider(color: EunoraAccountColors.border),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'o ingresa con tu correo',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            color: EunoraAccountColors.secondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Divider(color: EunoraAccountColors.border),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  EunoraAccountField(
+                    fieldKey: const Key('sign-in-email-field'),
+                    controller: _emailController,
+                    hint: 'Correo electrónico',
+                    iconPath: '${EunoraAccountAssets.root}/email.png',
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: 12),
+                  EunoraAccountField(
+                    fieldKey: const Key('sign-in-password-field'),
+                    controller: _passwordController,
+                    hint: 'Contraseña',
+                    iconPath: '${EunoraAccountAssets.root}/lock.png',
+                    obscureText: _obscurePassword,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submitEmail(),
+                    suffix: EunoraPasswordEye(
+                      eyeKey: const Key('sign-in-toggle-password'),
+                      onPressed: () => setState(
+                        () => _obscurePassword = !_obscurePassword,
+                      ),
+                    ),
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _error!,
+                      key: const Key('sign-in-error'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        color: Color(0xFFC75C6B),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  EunoraAccountPrimaryButton(
+                    label: 'Iniciar sesión',
+                    buttonKey: const Key('sign-in-submit'),
+                    backgroundColor: EunoraAccountColors.tealButton,
+                    onPressed: _submitEmail,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

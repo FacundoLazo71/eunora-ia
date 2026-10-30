@@ -78,8 +78,6 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const Key('sign-in-email')));
-    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('sign-in-email-field')),
       'cuenta@eunora.cl',

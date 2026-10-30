@@ -60,6 +60,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                   SizedBox(height: compact ? 14 : 19),
                   const Text(
                     'Tu progreso puede\nacompañarte',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.title,
@@ -71,6 +72,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                   const SizedBox(height: 10),
                   const Text(
                     'Puedes comenzar sin cuenta y crear una más adelante.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,
@@ -327,6 +329,8 @@ class _ActiveBadge extends StatelessWidget {
           '${EunoraAccountAssets.root}/active.png',
           width: 11,
           height: 11,
+          color: EunoraAccountColors.teal,
+          colorBlendMode: BlendMode.srcIn,
         ),
         const SizedBox(width: 4),
         const Text(
