@@ -127,21 +127,6 @@ class _EunoraOnboardingSignInPageState
                     child: OutlinedButton(
                       key: const Key('sign-in-google'),
                       onPressed: _finishWithGoogle,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Image.asset(
-                              '${EunoraAccountAssets.root}/google.png',
-                              width: 24,
-                              height: 24,
-                              filterQuality: FilterQuality.high,
-                            ),
-                          ),
-                          const Center(child: Text('Continuar con Google')),
-                        ],
-                      ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         foregroundColor: EunoraAccountColors.title,
@@ -158,6 +143,21 @@ class _EunoraOnboardingSignInPageState
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Image.asset(
+                              '${EunoraAccountAssets.root}/google.png',
+                              width: 24,
+                              height: 24,
+                              filterQuality: FilterQuality.high,
+                            ),
+                          ),
+                          const Center(child: Text('Continuar con Google')),
+                        ],
                       ),
                     ),
                   ),

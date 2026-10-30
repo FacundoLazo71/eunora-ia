@@ -105,7 +105,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                   ),
                   const SizedBox(height: 22),
                   Container(
-                    height: 219,
+                    constraints: const BoxConstraints(minHeight: 219),
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
                     decoration: BoxDecoration(
                       color: EunoraAccountColors.purpleSurface,
@@ -113,6 +113,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Align(
