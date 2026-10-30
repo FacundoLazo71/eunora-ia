@@ -144,7 +144,7 @@ class _EunoraOnboardingCreateAccountPageState
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.title,
-                      fontSize: 25,
+                      fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -155,7 +155,7 @@ class _EunoraOnboardingCreateAccountPageState
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.3,
                     ),
                   ),
@@ -270,7 +270,7 @@ class _EunoraOnboardingCreateAccountPageState
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   color: EunoraAccountColors.secondary,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   height: 1.35,
                                 ),
                               ),
@@ -289,7 +289,7 @@ class _EunoraOnboardingCreateAccountPageState
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         color: Color(0xFFC75C6B),
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -311,7 +311,7 @@ class _EunoraOnboardingCreateAccountPageState
                           style: TextStyle(
                             fontFamily: 'Inter',
                             color: EunoraAccountColors.secondary,
-                            fontSize: 12,
+                            fontSize: 13,
                           ),
                         ),
                       ),
@@ -339,7 +339,7 @@ class _EunoraOnboardingCreateAccountPageState
                         ),
                         textStyle: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -356,7 +356,7 @@ class _EunoraOnboardingCreateAccountPageState
                         style: TextStyle(
                           fontFamily: 'Inter',
                           color: EunoraAccountColors.secondary,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                       TextButton(
@@ -379,7 +379,7 @@ class _EunoraOnboardingCreateAccountPageState
                         visualDensity: VisualDensity.compact,
                         textStyle: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

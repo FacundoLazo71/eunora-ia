@@ -48,7 +48,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Inter',
                             color: EunoraAccountColors.purple,
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -64,7 +64,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.title,
-                      fontSize: 25,
+                      fontSize: 26,
                       height: 1.08,
                       fontWeight: FontWeight.w700,
                     ),
@@ -76,7 +76,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.25,
                     ),
                   ),
@@ -124,7 +124,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                         ),
                         textStyle: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -144,7 +144,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -154,7 +154,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                   ),
                 ],
@@ -206,11 +206,13 @@ class _CloudIllustration extends StatelessWidget {
             '${EunoraAccountAssets.root}/account_aura.png',
             width: 100,
             height: 97,
+            filterQuality: FilterQuality.high,
           ),
           Image.asset(
             '${EunoraAccountAssets.root}/account_cloud.png',
             width: 55,
             height: 52,
+            filterQuality: FilterQuality.high,
           ),
         ],
       ),
@@ -274,6 +276,7 @@ class _AccountOptionCard extends StatelessWidget {
                     fit: BoxFit.contain,
                     color: iconColor,
                     colorBlendMode: BlendMode.srcIn,
+                    filterQuality: FilterQuality.high,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -287,7 +290,7 @@ class _AccountOptionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           color: EunoraAccountColors.title,
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -297,7 +300,7 @@ class _AccountOptionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           color: Color(0xFF5F708F),
-                          fontSize: 11,
+                          fontSize: 12,
                           height: 1.25,
                         ),
                       ),
@@ -325,12 +328,13 @@ class _ActiveBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(
-          '${EunoraAccountAssets.root}/active.png',
+        Container(
           width: 11,
           height: 11,
-          color: EunoraAccountColors.teal,
-          colorBlendMode: BlendMode.srcIn,
+          decoration: const BoxDecoration(
+            color: EunoraAccountColors.teal,
+            shape: BoxShape.circle,
+          ),
         ),
         const SizedBox(width: 4),
         const Text(
@@ -338,7 +342,7 @@ class _ActiveBadge extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Inter',
             color: EunoraAccountColors.teal,
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),

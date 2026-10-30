@@ -14,7 +14,8 @@ abstract final class EunoraAccountColors {
 }
 
 abstract final class EunoraAccountAssets {
-  static const background = 'assets/images/onboarding/background.png';
+  static const background =
+      'assets/images/onboarding/background_subtle_3x.png';
   static const back =
       'assets/images/onboarding/permissions/permissions_back.png';
   static const root = 'assets/images/onboarding/account';
@@ -32,7 +33,11 @@ class EunoraAccountBackdrop extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(EunoraAccountAssets.background, fit: BoxFit.fill),
+          Image.asset(
+            EunoraAccountAssets.background,
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.high,
+          ),
           SafeArea(child: child),
         ],
       ),
@@ -97,7 +102,7 @@ class EunoraAccountPrimaryButton extends StatelessWidget {
           ),
           textStyle: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -145,14 +150,14 @@ class EunoraAccountField extends StatelessWidget {
         style: const TextStyle(
           fontFamily: 'Inter',
           color: EunoraAccountColors.title,
-          fontSize: 13,
+          fontSize: 14,
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
             fontFamily: 'Inter',
             color: EunoraAccountColors.secondary,
-            fontSize: 13,
+            fontSize: 14,
           ),
           filled: true,
           fillColor: Colors.white.withOpacity(0.92),
@@ -166,6 +171,7 @@ class EunoraAccountField extends StatelessWidget {
               fit: BoxFit.contain,
               color: EunoraAccountColors.secondary,
               colorBlendMode: BlendMode.srcIn,
+              filterQuality: FilterQuality.high,
             ),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 50),
@@ -209,6 +215,7 @@ class EunoraPasswordEye extends StatelessWidget {
         height: 16,
         color: EunoraAccountColors.secondary,
         colorBlendMode: BlendMode.srcIn,
+        filterQuality: FilterQuality.high,
       ),
     );
   }
@@ -231,7 +238,7 @@ Future<bool> showEunoraGoogleSessionDialog(
         style: TextStyle(
           fontFamily: 'Inter',
           color: EunoraAccountColors.title,
-          fontSize: 19,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -249,6 +256,7 @@ Future<bool> showEunoraGoogleSessionDialog(
             child: Image.asset(
               '${EunoraAccountAssets.root}/google.png',
               fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
             ),
           ),
           const SizedBox(height: 14),
@@ -261,7 +269,7 @@ Future<bool> showEunoraGoogleSessionDialog(
             style: const TextStyle(
               fontFamily: 'Inter',
               color: EunoraAccountColors.secondary,
-              fontSize: 12,
+              fontSize: 13,
               height: 1.4,
             ),
           ),

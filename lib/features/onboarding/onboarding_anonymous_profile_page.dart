@@ -89,7 +89,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.title,
-                      fontSize: 25,
+                      fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -100,7 +100,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: EunoraAccountColors.secondary,
-                      fontSize: 14,
+                      fontSize: 15,
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -131,7 +131,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 color: EunoraAccountColors.purple,
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -157,7 +157,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                                     style: const TextStyle(
                                       fontFamily: 'Inter',
                                       color: Colors.white,
-                                      fontSize: 25,
+                                      fontSize: 26,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -177,6 +177,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                                       '${EunoraAccountAssets.root}/profile_card.png',
                                       color: EunoraAccountColors.purple,
                                       colorBlendMode: BlendMode.srcIn,
+                                      filterQuality: FilterQuality.high,
                                     ),
                                   ),
                                 ),
@@ -190,7 +191,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                           style: TextStyle(
                             fontFamily: 'Inter',
                             color: EunoraAccountColors.title,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -205,7 +206,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                             style: const TextStyle(
                               fontFamily: 'Inter',
                               color: EunoraAccountColors.title,
-                              fontSize: 13,
+                              fontSize: 14,
                             ),
                             decoration: InputDecoration(
                               filled: true,
@@ -239,7 +240,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                             color: _error == null
                                 ? EunoraAccountColors.secondary
                                 : const Color(0xFFC75C6B),
-                            fontSize: 10,
+                            fontSize: 12,
                           ),
                         ),
                       ],
@@ -271,6 +272,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                             '${EunoraAccountAssets.root}/profile_card.png',
                             color: EunoraAccountColors.teal,
                             colorBlendMode: BlendMode.srcIn,
+                            filterQuality: FilterQuality.high,
                           ),
                         ),
                         const SizedBox(width: 13),
@@ -284,7 +286,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   color: EunoraAccountColors.title,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -294,7 +296,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   color: Color(0xFF5F708F),
-                                  fontSize: 10,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],

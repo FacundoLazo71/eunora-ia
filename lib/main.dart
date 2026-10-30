@@ -13,6 +13,7 @@ import 'features/onboarding/onboarding_create_account_page.dart';
 import 'features/onboarding/onboarding_features_page.dart';
 import 'features/onboarding/onboarding_permissions_page.dart';
 import 'features/onboarding/onboarding_sign_in_page.dart';
+import 'features/onboarding/onboarding_transition.dart';
 import 'features/onboarding/onboarding_welcome_page.dart';
 
 void main() {
@@ -44,7 +45,7 @@ class EunoraApp extends StatelessWidget {
     EunoraOnboardingAccountResult _,
   ) {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
+      eunoraOnboardingRoute(
         builder: (_) => EunoraShell(dependencies: dependencies),
       ),
       (route) => false,
@@ -52,7 +53,7 @@ class EunoraApp extends StatelessWidget {
   }
 
   void _openSignIn(BuildContext context, {bool replace = false}) {
-    final route = MaterialPageRoute<void>(
+    final route = eunoraOnboardingRoute<void>(
       builder: (pageContext) => EunoraOnboardingSignInPage(
         onBack: () => Navigator.of(pageContext).pop(),
         onFinished: (result) => _finishOnboarding(pageContext, result),
@@ -66,7 +67,7 @@ class EunoraApp extends StatelessWidget {
   }
 
   void _openAnonymousProfile(BuildContext context, {bool replace = false}) {
-    final route = MaterialPageRoute<void>(
+    final route = eunoraOnboardingRoute<void>(
       builder: (pageContext) => EunoraOnboardingAnonymousProfilePage(
         onBack: () => Navigator.of(pageContext).pop(),
         onFinished: (result) => _finishOnboarding(pageContext, result),
@@ -81,7 +82,7 @@ class EunoraApp extends StatelessWidget {
 
   void _openCreateAccount(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingCreateAccountPage(
           onBack: () => Navigator.of(pageContext).pop(),
           onFinished: (result) => _finishOnboarding(pageContext, result),
@@ -95,13 +96,46 @@ class EunoraApp extends StatelessWidget {
 
   void _openAccountChoice(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingAccountChoicePage(
           onBack: () => Navigator.of(pageContext).pop(),
           onCreateAccount: () => _openCreateAccount(pageContext),
           onSignIn: () => _openSignIn(pageContext),
           onContinueWithoutAccount: () =>
               _openAnonymousProfile(pageContext),
+        ),
+      ),
+    );
+  }
+
+  void _openAccompaniment(BuildContext context) {
+    Navigator.of(context).push(
+      eunoraOnboardingRoute<void>(
+        builder: (pageContext) => EunoraOnboardingAccompanimentPage(
+          onBack: () => Navigator.of(pageContext).pop(),
+          onFinished: (pageContext, _) => _openAccountChoice(pageContext),
+        ),
+      ),
+    );
+  }
+
+  void _openPermissions(BuildContext context) {
+    Navigator.of(context).push(
+      eunoraOnboardingRoute<void>(
+        builder: (pageContext) => EunoraOnboardingPermissionsPage(
+          onBack: () => Navigator.of(pageContext).pop(),
+          onFinished: _openAccompaniment,
+        ),
+      ),
+    );
+  }
+
+  void _openFeatures(BuildContext context) {
+    Navigator.of(context).push(
+      eunoraOnboardingRoute<void>(
+        builder: (pageContext) => EunoraOnboardingFeaturesPage(
+          onBack: () => Navigator.of(pageContext).pop(),
+          onFinished: _openPermissions,
         ),
       ),
     );
@@ -123,38 +157,7 @@ class EunoraApp extends StatelessWidget {
       ),
       home: showOnboarding
           ? EunoraOnboardingWelcomePage(
-              onFinished: (context) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => EunoraOnboardingFeaturesPage(
-                      onBack: () => Navigator.of(context).pop(),
-                      onFinished: (context) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => EunoraOnboardingPermissionsPage(
-                              onBack: () => Navigator.of(context).pop(),
-                              onFinished: (context) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        EunoraOnboardingAccompanimentPage(
-                                      onBack: () =>
-                                          Navigator.of(context).pop(),
-                                      onFinished: (context, _) {
-                                        _openAccountChoice(context);
-                                      },
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                );
-              },
+              onFinished: _openFeatures,
             )
           : EunoraShell(dependencies: dependencies),
     );

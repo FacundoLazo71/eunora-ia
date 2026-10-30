@@ -154,7 +154,7 @@ class _EunoraOnboardingPermissionsPageState
               style: const TextStyle(
                 fontFamily: 'Inter',
                 color: title,
-                fontSize: 19,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -165,7 +165,7 @@ class _EunoraOnboardingPermissionsPageState
               style: const TextStyle(
                 fontFamily: 'Inter',
                 color: secondary,
-                fontSize: 13,
+                fontSize: 14,
                 height: 1.35,
               ),
             ),
@@ -176,7 +176,7 @@ class _EunoraOnboardingPermissionsPageState
               style: TextStyle(
                 fontFamily: 'Inter',
                 color: Color(0xFF9AA4B5),
-                fontSize: 11,
+                fontSize: 12,
                 height: 1.3,
               ),
             ),
@@ -201,7 +201,7 @@ class _EunoraOnboardingPermissionsPageState
                   'Permitir',
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -221,7 +221,7 @@ class _EunoraOnboardingPermissionsPageState
                   'No permitir',
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -241,8 +241,9 @@ class _EunoraOnboardingPermissionsPageState
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background.png',
+            'assets/images/onboarding/background_subtle_3x.png',
             fit: BoxFit.fill,
+            filterQuality: FilterQuality.high,
           ),
           SafeArea(
             child: LayoutBuilder(
@@ -278,7 +279,7 @@ class _EunoraOnboardingPermissionsPageState
                             style: TextStyle(
                               fontFamily: 'Inter',
                               color: title,
-                              fontSize: 25,
+                              fontSize: 26,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -292,7 +293,7 @@ class _EunoraOnboardingPermissionsPageState
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 color: secondary,
-                                fontSize: 14,
+                                fontSize: 15,
                                 height: 1.1,
                               ),
                             ),
@@ -368,7 +369,7 @@ class _EunoraOnboardingPermissionsPageState
                         style: TextStyle(
                           fontFamily: 'Inter',
                           color: secondary,
-                          fontSize: 11,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -390,7 +391,7 @@ class _EunoraOnboardingPermissionsPageState
                             ),
                             textStyle: const TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 14,
+                              fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -531,7 +532,7 @@ class _Header extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Inter',
               color: EunoraOnboardingPermissionsPage.purple,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -632,7 +633,7 @@ class _PermissionCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Inter',
                             color: EunoraOnboardingPermissionsPage.title,
-                            fontSize: compact ? 13.5 : 14,
+                            fontSize: compact ? 14 : 15,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -644,7 +645,7 @@ class _PermissionCard extends StatelessWidget {
                             fontFamily: 'Inter',
                             color:
                                 EunoraOnboardingPermissionsPage.cardSecondary,
-                            fontSize: compact ? 11.5 : 12.5,
+                            fontSize: compact ? 12 : 13,
                             height: 1.08,
                           ),
                         ),
@@ -665,7 +666,7 @@ class _PermissionCard extends StatelessWidget {
                             const SizedBox(width: 8),
                             ConstrainedBox(
                               constraints: BoxConstraints(
-                                maxWidth: compact ? 60 : 72,
+                                maxWidth: compact ? 68 : 80,
                               ),
                               child: Text(
                                 isBusy ? 'Procesando…' : '$actionLabel ›',
@@ -679,7 +680,7 @@ class _PermissionCard extends StatelessWidget {
                                   fontFamily: 'Inter',
                                   color:
                                       EunoraOnboardingPermissionsPage.title,
-                                  fontSize: compact ? 9 : 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -717,7 +718,7 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: compact ? 22 : 26,
+      height: compact ? 24 : 27,
       padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
       decoration: BoxDecoration(
         color: background,
@@ -744,7 +745,7 @@ class _StatusPill extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Inter',
                 color: color,
-                fontSize: compact ? 9 : 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.1,
               ),
@@ -797,7 +798,7 @@ class _PermissionNote extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: EunoraOnboardingPermissionsPage.title,
-                    fontSize: 13,
+                    fontSize: 14,
                     height: 1.05,
                     fontWeight: FontWeight.w600,
                   ),
@@ -810,7 +811,7 @@ class _PermissionNote extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: EunoraOnboardingPermissionsPage.secondary,
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.05,
                   ),
                 ),

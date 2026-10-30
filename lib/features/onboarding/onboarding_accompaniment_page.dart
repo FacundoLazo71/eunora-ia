@@ -86,8 +86,9 @@ class _EunoraOnboardingAccompanimentPageState
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background.png',
+            'assets/images/onboarding/background_subtle_3x.png',
             fit: BoxFit.fill,
+            filterQuality: FilterQuality.high,
           ),
           SafeArea(
             child: LayoutBuilder(
@@ -124,7 +125,7 @@ class _EunoraOnboardingAccompanimentPageState
                                     fontFamily: 'Inter',
                                     color: EunoraOnboardingAccompanimentPage
                                         .title,
-                                    fontSize: 25,
+                                    fontSize: 26,
                                     height: 1.08,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -141,7 +142,7 @@ class _EunoraOnboardingAccompanimentPageState
                                     fontFamily: 'Inter',
                                     color: EunoraOnboardingAccompanimentPage
                                         .secondary,
-                                    fontSize: 14,
+                                    fontSize: 15,
                                     height: 1.25,
                                   ),
                                 ),
@@ -238,7 +239,7 @@ class _EunoraOnboardingAccompanimentPageState
                                 ),
                                 textStyle: const TextStyle(
                                   fontFamily: 'Inter',
-                                  fontSize: 14,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -295,7 +296,7 @@ class _Header extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Inter',
               color: EunoraOnboardingAccompanimentPage.purple,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -348,7 +349,7 @@ class _SectionTitle extends StatelessWidget {
       style: const TextStyle(
         fontFamily: 'Inter',
         color: EunoraOnboardingAccompanimentPage.title,
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -440,7 +441,7 @@ class _FrequencyCard extends StatelessWidget {
                             fontFamily: 'Inter',
                             color:
                                 EunoraOnboardingAccompanimentPage.title,
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -453,7 +454,8 @@ class _FrequencyCard extends StatelessWidget {
                             fontFamily: 'Inter',
                             color:
                                 EunoraOnboardingAccompanimentPage.secondary,
-                            fontSize: 11,
+                            fontSize: 12,
+                            height: 1.2,
                           ),
                         ),
                       ],
@@ -630,7 +632,7 @@ class _IntentionChip extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Inter',
                   color: foreground,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -692,7 +694,7 @@ class _EmotionLoggingCard extends StatelessWidget {
                             fontFamily: 'Inter',
                             color:
                                 EunoraOnboardingAccompanimentPage.title,
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -704,8 +706,8 @@ class _EmotionLoggingCard extends StatelessWidget {
                             fontFamily: 'Inter',
                             color:
                                 EunoraOnboardingAccompanimentPage.secondary,
-                            fontSize: 11,
-                            height: 1.18,
+                            fontSize: 12,
+                            height: 1.25,
                           ),
                         ),
                       ],
@@ -754,3 +756,4 @@ class _EmotionSwitch extends StatelessWidget {
     );
   }
 }
+

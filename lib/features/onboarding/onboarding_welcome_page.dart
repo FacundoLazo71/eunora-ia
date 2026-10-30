@@ -54,7 +54,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: _purple,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.1,
                     ),
@@ -83,7 +83,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Inter',
                         color: _titleColor,
-                        fontSize: 27,
+                        fontSize: 28,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -97,8 +97,9 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Inter',
                         color: _secondaryColor,
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w400,
+                        height: 1.35,
                       ),
                     ),
                   ),
@@ -118,8 +119,9 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       color: _secondaryColor,
-                      fontSize: 15,
+                      fontSize: 16,
                       fontWeight: FontWeight.w400,
+                      height: 1.3,
                     ),
                   ),
                   SizedBox(height: compact ? 80 : 108),
@@ -137,7 +139,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                         ),
                         textStyle: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 14,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -228,3 +230,4 @@ class _OnboardingArtwork extends StatelessWidget {
     );
   }
 }
+

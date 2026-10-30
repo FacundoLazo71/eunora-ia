@@ -16,7 +16,11 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/onboarding/background.png', fit: BoxFit.fill),
+          Image.asset(
+            'assets/images/onboarding/background_subtle_3x.png',
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.high,
+          ),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -26,10 +30,21 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                 final gap = compact ? 14.0 : 20.0;
                 final iconSize = compact ? 46.0 : 56.0;
 
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: pad),
-                  child: Column(
-                    children: [
+                final footerBottom = compact ? 38.0 : 50.0;
+                final contentBottomPadding = footerBottom + 48 + 20;
+
+                return Stack(
+                  children: [
+                    SingleChildScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        pad,
+                        0,
+                        pad,
+                        contentBottomPadding,
+                      ),
+                      child: Column(
+                        children: [
                       SizedBox(height: compact ? 4 : 10),
                       SizedBox(
                         height: 22,
@@ -61,7 +76,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 color: purple,
-                                fontSize: 14,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -77,21 +92,23 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: 'Inter',
                           color: EunoraOnboardingFeaturesPage.titleColor,
-                          fontSize: 25,
+                          fontSize: 26,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       SizedBox(height: compact ? 12 : 14),
-                      const SizedBox(
-                        width: 312,
-                        child: Text(
-                          'Pequeños cambios pueden ayudarte a recuperar tu tiempo, foco y bienestar.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: EunoraOnboardingFeaturesPage.secondary,
-                            fontSize: 14,
-                            height: 1.05,
+                      const Center(
+                        child: SizedBox(
+                          width: 312,
+                          child: Text(
+                            'Pequeños cambios pueden ayudarte a recuperar tu tiempo, foco y bienestar.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              color: EunoraOnboardingFeaturesPage.secondary,
+                              fontSize: 15,
+                              height: 1.25,
+                            ),
                           ),
                         ),
                       ),
@@ -144,8 +161,15 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                             ),
                         ],
                       ),
-                      const Spacer(),
-                      SizedBox(
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      left: pad,
+                      right: pad,
+                      bottom: footerBottom,
+                      child: SizedBox(
+                        key: const Key('features-continue-button'),
                         width: double.infinity,
                         height: 48,
                         child: ElevatedButton(
@@ -154,19 +178,20 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                             backgroundColor: purple,
                             foregroundColor: Colors.white,
                             elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
                             textStyle: const TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 14,
+                              fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           child: const Text('Continuar'),
                         ),
                       ),
-                      SizedBox(height: compact ? 38 : 50),
-                    ],
-                  ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -223,6 +248,7 @@ class _FeatureCard extends StatelessWidget {
               width: iconSize * iconScale,
               height: iconSize * iconScale,
               fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
             ),
           ),
           const SizedBox(width: 10),
@@ -238,7 +264,7 @@ class _FeatureCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: EunoraOnboardingFeaturesPage.titleColor,
-                    fontSize: height < 90 ? 13 : 14,
+                    fontSize: height < 90 ? 14 : 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -250,8 +276,8 @@ class _FeatureCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: EunoraOnboardingFeaturesPage.secondary,
-                    fontSize: height < 90 ? 11 : 12,
-                    height: 1.05,
+                    fontSize: height < 90 ? 12 : 13,
+                    height: 1.2,
                   ),
                 ),
               ],
