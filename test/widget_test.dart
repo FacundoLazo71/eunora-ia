@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:eunora/app/app_dependencies.dart';
+import 'package:eunora/features/analytics/habits/data/demo_habit_repository.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
 import 'package:eunora/main.dart';
 
@@ -17,16 +18,22 @@ void main() {
     tester,
   ) async {
     setDesignViewport(tester);
+    final today = DateTime(2026, 10, 30);
+    final habits = DemoHabitRepository(today: today);
+    final home = DemoHomeRepository(date: today, habitRepository: habits);
     await tester.pumpWidget(
       EunoraApp(
-        dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
+        dependencies: AppDependencies(
+          homeRepository: home,
+          habitRepository: habits,
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Hola, Alex'), findsOneWidget);
     expect(find.text('Reducir mi tiempo en redes'), findsOneWidget);
-    expect(find.text('3/3'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
     expect(find.text('4.5 h'), findsOneWidget);
     expect(find.text('Rutina de mañana'), findsOneWidget);
     expect(find.text('Mi agenda de hoy'), findsOneWidget);

@@ -100,11 +100,12 @@ class _EditorState extends State<EunoraGoalEditorPage> {
       firstDate: DateTime(now.year - 10),
       lastDate: DateTime(now.year + 10),
     );
-    if (date != null && mounted)
+    if (date != null && mounted) {
       setState(() {
         _date = date;
         _duration = GoalDuration.date;
       });
+    }
   }
 
   Future<void> _save() async {
@@ -209,9 +210,20 @@ class _EditorState extends State<EunoraGoalEditorPage> {
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 440),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
-                              child: _body(),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final horizontalPadding =
+                                    constraints.maxWidth < 360 ? 10.0 : 18.0;
+                                return Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    horizontalPadding,
+                                    4,
+                                    horizontalPadding,
+                                    20,
+                                  ),
+                                  child: _body(),
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -411,10 +423,11 @@ class _EditorState extends State<EunoraGoalEditorPage> {
         border: const Color(0xFF9ADAC8),
       ),
       const SizedBox(height: 17),
-      Row(
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 7,
         children: [
           _label('Apoyo emocional'),
-          const SizedBox(width: 7),
           Text('· Opcional', style: _t(9, color: _muted)),
         ],
       ),

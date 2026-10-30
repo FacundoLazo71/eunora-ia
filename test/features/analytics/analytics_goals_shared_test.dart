@@ -1,4 +1,5 @@
 import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
+import 'package:eunora/features/analytics/habits/data/demo_habit_repository.dart';
 import 'package:eunora/features/analytics/data/goals_backed_progress_repository.dart';
 import 'package:eunora/features/analytics/data/demo_progress_repository.dart';
 import 'package:eunora/features/focus/data/demo_focus_preparation_repository.dart';
@@ -18,7 +19,13 @@ void main() {
         taskCompletionStore: store,
         seedDemo: true,
       );
-      final home = DemoHomeRepository(goalsRepository: goals);
+      final today = DateTime(2026, 10, 30);
+      final habits = DemoHabitRepository(today: today);
+      final home = DemoHomeRepository(
+        date: today,
+        goalsRepository: goals,
+        habitRepository: habits,
+      );
       final prep = DemoFocusPreparationRepository(goalsRepository: goals);
       final activity = (await home.loadToday()).activities.firstWhere(
         (a) => a.id == 'demo-proyecto',
@@ -72,7 +79,7 @@ void main() {
             .completedTasks,
         4,
       );
-      expect(analytics.habitsCompletedToday, 3);
+      expect(analytics.habitsCompletedToday, 1);
     },
   );
 

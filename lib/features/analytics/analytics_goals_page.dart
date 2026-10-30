@@ -79,11 +79,12 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
         });
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _loading = false;
           _error = true;
         });
+      }
     }
   }
 
@@ -216,16 +217,18 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
   );
 
   Widget _body() {
-    if (_loading)
+    if (_loading) {
       return const Padding(
         padding: EdgeInsets.all(50),
         child: Center(child: CircularProgressIndicator()),
       );
-    if (_error)
+    }
+    if (_error) {
       return TextButton(
         onPressed: _load,
         child: const Text('No pudimos cargar tus objetivos. Reintentar'),
       );
+    }
     final advanced = _goals.where((g) => g.completedSteps > 0).length;
     final completedTasks = _goals.fold<int>(0, (n, g) => n + g.completedSteps);
     return Column(

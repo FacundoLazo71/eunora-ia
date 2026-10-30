@@ -112,7 +112,6 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
       targetPerWeek: result.targetPerWeek,
       completedDates: const {},
       scheduledDays: result.days,
-      scheduledTime: result.time,
       agendaLinked: result.agendaLinked,
     );
     await widget.repository.saveHabit(habit);
@@ -632,14 +631,12 @@ class _NewHabitData {
     required this.targetPerWeek,
     required this.days,
     required this.agendaLinked,
-    this.time,
   });
   final String title, category;
   final HabitFrequency frequency;
   final int targetPerWeek;
   final List<int> days;
   final bool agendaLinked;
-  final String? time;
 }
 
 class _CreateHabitSheet extends StatefulWidget {

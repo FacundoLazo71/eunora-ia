@@ -82,8 +82,9 @@ class SharedGoalsRepository extends GoalsRepository {
   Future<void> saveGoal(EunoraGoal goal) async {
     if (goal.title.trim().isEmpty) throw ArgumentError('Objetivo sin título');
     final uniqueIds = goal.steps.map((step) => step.id).toSet();
-    if (uniqueIds.length != goal.steps.length)
+    if (uniqueIds.length != goal.steps.length) {
       throw ArgumentError('IDs repetidos');
+    }
     final previous = _goals[goal.id];
     if (previous != null) {
       for (final step in previous.steps.where(

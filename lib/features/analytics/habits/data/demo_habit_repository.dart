@@ -1,5 +1,4 @@
 import '../domain/habit.dart';
-import '../domain/habit_repository.dart';
 import 'in_memory_habit_repository.dart';
 
 /// Datos exclusivamente demostrativos, inspirados en la pantalla 03.10 de Figma.
