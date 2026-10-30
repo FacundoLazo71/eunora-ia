@@ -9,6 +9,7 @@ import 'analytics_wellbeing_page.dart';
 import 'data/demo_wellbeing_repository.dart';
 import 'domain/wellbeing_data.dart';
 import 'presentation/analytics_section_header.dart';
+import 'analytics_patterns_page.dart';
 
 /// Pantalla Figma 03.1 · Estadísticas · Resumen (360 × 800 de referencia).
 /// El tamaño del contenido determina el scroll: sin alturas vacías ni fondos
@@ -403,7 +404,19 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
       ),
       TextButton(
         key: const ValueKey('analytics_patterns_all'),
-        onPressed: () => _comingSoon('Ver todos los patrones'),
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => EunoraAnalyticsPatternsPage(
+                repository: _wellbeingRepository,
+                onTabSelected: (index) {
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  widget.onTabSelected(index);
+                },
+              ),
+            ),
+          );
+        },
         style: TextButton.styleFrom(
           foregroundColor: _teal,
           minimumSize: const Size(58, 30),

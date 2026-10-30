@@ -212,14 +212,10 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
                       ),
                     ),
                     SizedBox(
-                      width: width,
-                      height: 56 * scale,
-                      child: FittedBox(
-                        fit: BoxFit.fill,
-                        child: EunoraBottomNav(
-                          selectedIndex: 0,
-                          onDestinationSelected: _selectTab,
-                        ),
+                      height: 56,
+                      child: EunoraBottomNav(
+                        selectedIndex: 0,
+                        onDestinationSelected: _selectTab,
                       ),
                     ),
                   ],
