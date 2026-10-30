@@ -13,6 +13,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
   static const purple = Color(0xFF8A78C7);
   static const title = Color(0xFF26385A);
   static const secondary = Color(0xFF7C879A);
+  static const cardSecondary = Color(0xFF5F708F);
   static const permissionsPath = 'assets/images/onboarding/permissions';
 
   @override
@@ -68,7 +69,8 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                           const SizedBox(
                             width: 312,
                             child: Text(
-                              'Eunora puede pedir algunos permisos para acompañarte mejor. Puedes cambiarlos después.',
+                              'Eunora puede pedir algunos permisos para acompañarte mejor.\n'
+                              'Puedes cambiarlos después.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -103,7 +105,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                                 'Recibe recordatorios y sugerencias suaves.',
                             status: 'Pendiente',
                             statusBackground: const Color(0xFFFFF4D8),
-                            statusColor: const Color(0xFFCA9540),
+                            statusColor: const Color(0xFFA8792F),
                             iconBackground: const Color(0xFFFFF0D4),
                             iconPath: '$permissionsPath/permissions_bell.png',
                             statusIconPath: '$permissionsPath/status_pending.png',
@@ -118,7 +120,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                                 'Ayuda a considerar tus actividades y adaptar tus sugerencias.',
                             status: 'No conectado',
                             statusBackground: const Color(0xFFFFD6DE),
-                            statusColor: const Color(0xFFC96F73),
+                            statusColor: const Color(0xFFB45F71),
                             iconBackground: const Color(0xFFEEE9FF),
                             iconColor: purple,
                             iconPath: '$permissionsPath/permissions_calendar.png',
@@ -259,6 +261,8 @@ class _PermissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = height < 100;
+
     return Container(
       height: height,
       width: double.infinity,
@@ -273,25 +277,32 @@ class _PermissionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Container(
+            child: SizedBox(
               width: 36,
               height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: iconBackground,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox(
-                width: 36,
-                height: 36,
-                child: Image.asset(
-                  iconPath,
-                  fit: BoxFit.contain,
-                  color: iconColor,
-                  colorBlendMode:
-                      iconColor == null ? null : BlendMode.srcIn,
-                  filterQuality: FilterQuality.high,
-                ),
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: iconBackground,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  Image.asset(
+                    iconPath,
+                    width: 36,
+                    height: 36,
+                    fit: BoxFit.contain,
+                    color: iconColor,
+                    colorBlendMode:
+                        iconColor == null ? null : BlendMode.srcIn,
+                    filterQuality: FilterQuality.high,
+                  ),
+                ],
               ),
             ),
           ),
@@ -303,22 +314,22 @@ class _PermissionCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Inter',
                     color: EunoraOnboardingPermissionsPage.title,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: compact ? 13.5 : 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Inter',
-                    color: EunoraOnboardingPermissionsPage.secondary,
-                    fontSize: 12,
-                    height: 1.05,
+                    color: EunoraOnboardingPermissionsPage.cardSecondary,
+                    fontSize: compact ? 11.5 : 12.5,
+                    height: 1.08,
                   ),
                 ),
                 _StatusPill(
@@ -326,6 +337,7 @@ class _PermissionCard extends StatelessWidget {
                   background: statusBackground,
                   color: statusColor,
                   iconPath: statusIconPath,
+                  compact: compact,
                 ),
               ],
             ),
@@ -342,40 +354,46 @@ class _StatusPill extends StatelessWidget {
     required this.background,
     required this.color,
     required this.iconPath,
+    required this.compact,
   });
 
   final String label;
   final Color background;
   final Color color;
   final String iconPath;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 87,
-      height: 22,
+      height: compact ? 22 : 26,
+      padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Image.asset(
             iconPath,
-            width: 18,
-            height: 18,
+            width: compact ? 17 : 20,
+            height: compact ? 17 : 20,
             fit: BoxFit.contain,
+            color: color,
+            colorBlendMode: BlendMode.srcIn,
             filterQuality: FilterQuality.high,
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: compact ? 4 : 5),
           Text(
             label,
             maxLines: 1,
             style: TextStyle(
               fontFamily: 'Inter',
               color: color,
-              fontSize: 8,
+              fontSize: compact ? 9 : 10,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.1,
             ),
           ),
         ],
