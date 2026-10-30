@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
@@ -172,10 +170,9 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final scale = width / 360;
-            final canvasHeight = math.max(
-              744.0,
-              506 + activities.length * 54.0 + 22,
-            );
+            final canvasHeight = activities.isEmpty
+                ? 549.0
+                : 445.0 + activities.length * 54.0 + 22.0;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -254,13 +251,13 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         ),
 
         // Intención activa. Una ausencia real muestra un estado vacío.
-        _at(17, 79, 324, 96, _card(radius: 18)),
-        _at(30, 96, 38, 38, _circle(const Color(0xFFDDF4EC), radius: 19)),
-        _at(37, 104, 25, 25, Image.asset('${_imageDir}intencion_brujula.png')),
+        _at(17, 72, 324, 96, _card(radius: 18)),
+        _at(30, 89, 38, 38, _circle(const Color(0xFFDDF4EC), radius: 19)),
+        _at(37, 97, 25, 25, Image.asset('${_imageDir}intencion_brujula.png')),
         _text(
           'Tu intención actual',
           78,
-          94,
+          97,
           11,
           FontWeight.w500,
           color: _green,
@@ -268,7 +265,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         _text(
           intention?.title ?? 'Aún no tienes una intención',
           78,
-          110,
+          103,
           14,
           FontWeight.w600,
           width: 245,
@@ -280,7 +277,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
                     : 'Tu intención te acompaña durante el día')
               : intention!.supportingMessage!.trim(),
           78,
-          128,
+          121,
           12,
           FontWeight.w400,
           color: _secondary,
@@ -288,12 +285,12 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           maxLines: 2,
           height: 1.15,
         ),
-        _at(17, 79, 324, 96, _hitTarget(() => _unavailable('Intenciones'))),
+        _at(17, 72, 324, 96, _hitTarget(() => _unavailable('Intenciones'))),
 
         _text(
           'Menos prisa.\nMás intención.',
           17,
-          207,
+          181,
           22,
           FontWeight.w600,
           height: 1.13,
@@ -301,7 +298,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
 
         _metric(
           8,
-          297,
+          243,
           HomeFormatters.habits(metrics),
           'Hábitos clave',
           'indicador_habitos.png',
@@ -312,7 +309,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         ),
         _metric(
           184,
-          297,
+          243,
           HomeFormatters.focus(metrics),
           'Enfoque total',
           'indicador_tiempo.png',
@@ -323,7 +320,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         ),
         _metric(
           8,
-          357,
+          301,
           HomeFormatters.labelOrEmpty(metrics.energyLabel),
           'Tu energía',
           'indicador_energia.png',
@@ -334,7 +331,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         ),
         _metric(
           184,
-          357,
+          301,
           HomeFormatters.labelOrEmpty(metrics.consciousUseLabel),
           'Uso consciente',
           'indicador_uso_consciente.png',
@@ -347,7 +344,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
 
         _at(
           8,
-          417,
+          359,
           341,
           50,
           _card(
@@ -356,20 +353,20 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
             radius: 14,
           ),
         ),
-        _at(17, 427, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
-        _at(20, 430, 22, 22, Image.asset('${_imageDir}loto_pausa.png')),
-        _text('Pausa consciente', 55, 425, 14, FontWeight.w600),
+        _at(17, 369, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
+        _at(20, 372, 22, 22, Image.asset('${_imageDir}loto_pausa.png')),
+        _text('Pausa consciente', 55, 367, 14, FontWeight.w600),
         _text(
           '¿Necesitas un momento?',
           55,
-          444,
+          386,
           10,
           FontWeight.w400,
           color: _secondary,
         ),
         _at(
           218,
-          430,
+          372,
           113,
           22,
           DecoratedBox(
@@ -382,26 +379,26 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         _text(
           'Reconectar contigo',
           228,
-          435,
+          377,
           10,
           FontWeight.w400,
           color: EunoraTokens.purple700,
         ),
         _at(
           8,
-          417,
+          359,
           341,
           50,
           _hitTarget(() => _unavailable('Pausa consciente')),
         ),
 
-        _text('Mi agenda de hoy', 17, 482, 14, FontWeight.w600),
-        _text('Ver todo', 289, 483, 11, FontWeight.w500, color: _green),
-        _at(279, 476, 68, 27, _hitTarget(() => _unavailable('Agenda'))),
+        _text('Mi agenda de hoy', 17, 421, 14, FontWeight.w600),
+        _text('Ver todo', 289, 422, 11, FontWeight.w500, color: _green),
+        _at(279, 415, 68, 27, _hitTarget(() => _unavailable('Agenda'))),
         if (activities.isEmpty)
           _at(
             17,
-            506,
+            445,
             324,
             86,
             Material(
@@ -424,7 +421,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
             ),
           ),
         for (var i = 0; i < activities.length; i++)
-          _agendaRow(activities[i], 506 + i * 54.0),
+          _agendaRow(activities[i], 445 + i * 54.0),
       ],
     );
   }
