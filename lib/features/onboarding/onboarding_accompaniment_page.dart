@@ -670,9 +670,9 @@ class _EmotionLoggingCard extends StatelessWidget {
           key: const Key('emotion-toggle'),
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: compact
-                ? const BoxConstraints(minHeight: 70)
-                : const BoxConstraints.tightFor(height: 76),
+            constraints: BoxConstraints(
+              minHeight: compact ? 70 : 76,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 17,
