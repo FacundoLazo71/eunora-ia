@@ -30,6 +30,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('intention-sleep')));
     await tester.pumpAndSettle();
+    final selectedIntention = tester.widget<Text>(find.text('Sueño'));
+    expect(selectedIntention.style?.fontWeight, FontWeight.w500);
     await tester.tap(find.byKey(const Key('emotion-toggle')));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -91,5 +93,26 @@ void main() {
     );
 
     expect(wentBack, isTrue);
+  });
+
+  testWidgets('aprovecha el ancho y centra el encabezado', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(393, 852));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const MaterialApp(home: EunoraOnboardingAccompanimentPage()),
+    );
+
+    final continueFinder = find.byKey(
+      const Key('accompaniment-continue-button'),
+    );
+    expect(tester.getTopLeft(continueFinder).dx, 24);
+    expect(tester.getSize(continueFinder).width, 345);
+
+    final heading = tester.widget<Text>(
+      find.text('¿Cómo quieres que te\nacompañe?'),
+    );
+    expect(heading.textAlign, TextAlign.center);
+    expect(tester.takeException(), isNull);
   });
 }

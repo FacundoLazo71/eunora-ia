@@ -108,44 +108,49 @@ class _EunoraOnboardingAccompanimentPageState
                         horizontalPadding,
                         contentBottomPadding,
                       ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 312),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                               _Header(onBack: widget.onBack),
                               SizedBox(height: compact ? 9 : 16),
                               const Center(child: _Progress()),
-                              SizedBox(height: compact ? 16 : 22),
-                              const Text(
-                                '¿Cómo quieres que te\nacompañe?',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color:
-                                      EunoraOnboardingAccompanimentPage.title,
-                                  fontSize: 25,
-                                  height: 1.08,
-                                  fontWeight: FontWeight.w700,
+                              SizedBox(height: compact ? 16 : 28),
+                              const SizedBox(
+                                width: double.infinity,
+                                child: Text(
+                                  '¿Cómo quieres que te\nacompañe?',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    color: EunoraOnboardingAccompanimentPage
+                                        .title,
+                                    fontSize: 25,
+                                    height: 1.08,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
-                              SizedBox(height: compact ? 6 : 9),
-                              const Text(
-                                'Elige la frecuencia y una intención: la dirección '
-                                'que quieres cuidar. Podrás cambiarla más adelante.',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color: EunoraOnboardingAccompanimentPage
-                                      .secondary,
-                                  fontSize: 14,
-                                  height: 1.25,
+                              SizedBox(height: compact ? 6 : 10),
+                              const SizedBox(
+                                width: double.infinity,
+                                child: Text(
+                                  'Elige la frecuencia y una intención: la dirección '
+                                  'que quieres cuidar. Podrás cambiarla más adelante.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    color: EunoraOnboardingAccompanimentPage
+                                        .secondary,
+                                    fontSize: 14,
+                                    height: 1.25,
+                                  ),
                                 ),
                               ),
-                              SizedBox(height: compact ? 14 : 18),
+                              SizedBox(height: compact ? 14 : 28),
                               const _SectionTitle(
                                 'Frecuencia de sugerencias',
                               ),
-                              SizedBox(height: compact ? 8 : 12),
+                              SizedBox(height: compact ? 8 : 14),
                               _FrequencyCard(
                                 key: const Key('frequency-frequent'),
                                 value: EunoraSuggestionFrequency.frequent,
@@ -160,7 +165,7 @@ class _EunoraOnboardingAccompanimentPageState
                                 onPressed: _selectFrequency,
                                 compact: compact,
                               ),
-                              SizedBox(height: compact ? 7 : 8),
+                              SizedBox(height: compact ? 7 : 12),
                               _FrequencyCard(
                                 key: const Key('frequency-balanced'),
                                 value: EunoraSuggestionFrequency.balanced,
@@ -170,12 +175,12 @@ class _EunoraOnboardingAccompanimentPageState
                                 subtitle: 'Unas pocas veces al día',
                                 iconPath:
                                     '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_balanced.png',
-                                iconColor: const Color(0xFFC9869B),
-                                iconBackground: const Color(0xFFF8DCE4),
+                                iconColor: const Color(0xFF8A78C7),
+                                iconBackground: const Color(0xFFEEE9FF),
                                 onPressed: _selectFrequency,
                                 compact: compact,
                               ),
-                              SizedBox(height: compact ? 7 : 8),
+                              SizedBox(height: compact ? 7 : 12),
                               _FrequencyCard(
                                 key: const Key('frequency-calm'),
                                 value: EunoraSuggestionFrequency.calm,
@@ -190,34 +195,29 @@ class _EunoraOnboardingAccompanimentPageState
                                 onPressed: _selectFrequency,
                                 compact: compact,
                               ),
-                              SizedBox(height: compact ? 14 : 18),
+                              SizedBox(height: compact ? 14 : 26),
                               const _SectionTitle(
                                 'Tu intención: ¿qué quieres cuidar primero?',
                               ),
-                              SizedBox(height: compact ? 8 : 12),
+                              SizedBox(height: compact ? 8 : 14),
                               _IntentionPicker(
                                 selected: _intention,
                                 onSelected: _selectIntention,
                               ),
-                              SizedBox(height: compact ? 13 : 18),
+                              SizedBox(height: compact ? 13 : 26),
                               _EmotionLoggingCard(
                                 enabled: _emotionLoggingEnabled,
                                 compact: compact,
                                 onPressed: _toggleEmotionLogging,
                               ),
-                            ],
-                          ),
-                        ),
+                        ],
                       ),
                     ),
                     Positioned(
                       left: horizontalPadding,
                       right: horizontalPadding,
                       bottom: footerBottom,
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 312),
-                          child: SizedBox(
+                      child: SizedBox(
                             key: const Key(
                               'accompaniment-continue-button',
                             ),
@@ -244,8 +244,6 @@ class _EunoraOnboardingAccompanimentPageState
                               ),
                               child: const Text('Continuar'),
                             ),
-                          ),
-                        ),
                       ),
                     ),
                   ],
@@ -633,7 +631,7 @@ class _IntentionChip extends StatelessWidget {
                   fontFamily: 'Inter',
                   color: foreground,
                   fontSize: 11,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
