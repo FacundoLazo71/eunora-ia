@@ -19,9 +19,12 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background_subtle.png',
+            // Usar la variante 3x evita que el fondo botánico se pixele al
+            // escalarlo a la densidad real del teléfono. Cover conserva la
+            // proporción y el centrado evita que parezca desplazado hacia un lado.
+            'assets/images/onboarding/background_subtle_3x.png',
             fit: BoxFit.cover,
-            alignment: const Alignment(0.6, 0),
+            alignment: Alignment.center,
             filterQuality: FilterQuality.high,
           ),
           SafeArea(
