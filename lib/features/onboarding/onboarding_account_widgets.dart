@@ -15,7 +15,7 @@ abstract final class EunoraAccountColors {
 
 abstract final class EunoraAccountAssets {
   static const background =
-      'assets/images/onboarding/background_subtle.png';
+      'assets/images/onboarding/background.png';
   static const back =
       'assets/images/onboarding/permissions/permissions_back.png';
   static const root = 'assets/images/onboarding/account';
@@ -36,7 +36,7 @@ class EunoraAccountBackdrop extends StatelessWidget {
           Image.asset(
             EunoraAccountAssets.background,
             fit: BoxFit.cover,
-            alignment: const Alignment(0.6, 0),
+            alignment: Alignment.center,
             filterQuality: FilterQuality.high,
           ),
           SafeArea(child: child),
