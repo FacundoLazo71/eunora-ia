@@ -34,7 +34,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                 final horizontalPadding =
                     constraints.maxWidth < 360 ? 18.0 : 24.0;
                 final cardHeight = compact ? 88.0 : 105.0;
-                final cardGap = compact ? 8.0 : 11.0;
+                final cardGap = compact ? 14.0 : 20.0;
                 final footerBottom = compact ? 38.0 : 50.0;
                 final privacyBottom = footerBottom + 48 + 8;
                 final contentBottomPadding = privacyBottom + 28;
@@ -278,8 +278,8 @@ class _PermissionCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Container(
-              width: 36,
-              height: 36,
+              width: 42,
+              height: 42,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: iconBackground,
