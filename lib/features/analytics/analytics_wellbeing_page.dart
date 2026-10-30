@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../shared/widgets/eunora_bottom_nav.dart';
 import 'analytics_patterns_page.dart';
+import 'analytics_progress_page.dart';
+import 'data/demo_progress_repository.dart';
+import 'data/demo_wellbeing_repository.dart';
+import 'domain/progress_data.dart';
+import 'analytics_focus_pattern_page.dart';
 import 'domain/wellbeing_data.dart';
 import 'presentation/analytics_section_header.dart';
 
@@ -114,6 +119,17 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
       widget.onSelectSection!(tab);
     } else if (tab == 'Resumen') {
       Navigator.of(context).maybePop();
+    } else if (tab == 'Progreso') {
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => EunoraAnalyticsProgressPage(
+            repository: widget.repository is DemoWellbeingRepository
+                ? DemoProgressRepository()
+                : EmptyProgressRepository(),
+            onTabSelected: widget.onTabSelected,
+          ),
+        ),
+      );
     } else {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('$tab: pantalla pendiente.')));
@@ -653,57 +669,79 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   }
 
   Widget _pattern(WellbeingPattern pattern) {
-    return Container(
-      key: ValueKey('wellbeing_pattern_${pattern.id}'),
-      constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: _border),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: pattern.id == 'best-focus-hours'
+            ? () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EunoraAnalyticsFocusPatternPage(
+                    records: _all,
+                    onTabSelected: (index) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      widget.onTabSelected(index);
+                    },
+                  ),
+                ),
+              )
+            : null,
         borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _patternColor(pattern.id),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Image.asset(
-                pattern.iconAsset,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) =>
-                    Icon(_patternFallback(pattern.id), color: _ink, size: 22),
+        child: Container(
+          key: ValueKey('wellbeing_pattern_${pattern.id}'),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: _border),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _patternColor(pattern.id),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Image.asset(
+                    pattern.iconAsset,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => Icon(
+                      _patternFallback(pattern.id),
+                      color: _ink,
+                      size: 22,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  pattern.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _style(10, weight: FontWeight.w600),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      pattern.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _style(10, weight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      pattern.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: _style(9, color: _muted),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  pattern.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: _style(9, color: _muted),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

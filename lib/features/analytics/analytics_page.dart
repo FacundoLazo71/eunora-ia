@@ -6,6 +6,12 @@ import 'domain/analytics_repository.dart';
 import 'domain/analytics_summary.dart';
 import 'analytics_times_page.dart';
 import 'analytics_wellbeing_page.dart';
+import 'analytics_progress_page.dart';
+import 'data/demo_progress_repository.dart';
+import 'domain/progress_data.dart';
+import 'domain/goals_data.dart';
+import '../home/domain/home_repository.dart';
+import 'habits/domain/habit_repository.dart';
 import 'data/demo_wellbeing_repository.dart';
 import 'domain/wellbeing_data.dart';
 import 'presentation/analytics_section_header.dart';
@@ -19,10 +25,18 @@ class EunoraAnalyticsPage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.onTabSelected,
+    this.goalsRepository,
+    this.progressRepository,
+    this.homeRepository,
+    this.habitRepository,
   });
 
   final AnalyticsRepository repository;
   final ValueChanged<int> onTabSelected;
+  final GoalsRepository? goalsRepository;
+  final ProgressRepository? progressRepository;
+  final HomeRepository? homeRepository;
+  final HabitRepository? habitRepository;
 
   @override
   State<EunoraAnalyticsPage> createState() => _EunoraAnalyticsPageState();
@@ -89,6 +103,8 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
               Navigator.of(context).popUntil((route) => route.isFirst);
             } else if (tab == 'Bienestar') {
               _openWellbeing();
+            } else if (tab == 'Progreso') {
+              _openProgress();
             } else {
               _comingSoon(tab);
             }
@@ -101,6 +117,37 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
   WellbeingRepository get _wellbeingRepository => (_summary?.isDemo ?? false)
       ? DemoWellbeingRepository()
       : EmptyWellbeingRepository();
+
+  ProgressRepository get _progressRepository =>
+      widget.progressRepository ??
+      ((_summary?.isDemo ?? false)
+          ? DemoProgressRepository()
+          : EmptyProgressRepository());
+
+  void _openProgress() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsProgressPage(
+          repository: _progressRepository,
+          goalsRepository: widget.goalsRepository,
+          homeRepository: widget.homeRepository,
+          habitRepository: widget.habitRepository,
+          onTabSelected: (index) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            widget.onTabSelected(index);
+          },
+          onSelectSection: (tab) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            if (tab == 'Tiempos') {
+              _openTimes();
+            } else if (tab == 'Bienestar') {
+              _openWellbeing();
+            }
+          },
+        ),
+      ),
+    );
+  }
 
   void _openWellbeing() {
     Navigator.of(context).push<void>(
@@ -117,6 +164,8 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
             } else if (tab == 'Tiempos') {
               Navigator.of(context).popUntil((route) => route.isFirst);
               _openTimes();
+            } else if (tab == 'Progreso') {
+              _openProgress();
             } else {
               _comingSoon(tab);
             }
@@ -180,6 +229,8 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
                             _openTimes();
                           } else if (tab == 'Bienestar') {
                             _openWellbeing();
+                          } else if (tab == 'Progreso') {
+                            _openProgress();
                           } else {
                             _comingSoon(tab);
                           }

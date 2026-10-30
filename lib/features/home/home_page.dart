@@ -14,10 +14,12 @@ class EunoraHomePage extends StatefulWidget {
     super.key,
     required this.repository,
     this.onTabSelected,
+    this.onOpenHabits,
   });
 
   final HomeRepository repository;
   final ValueChanged<int>? onTabSelected;
+  final Future<void> Function()? onOpenHabits;
 
   @override
   State<EunoraHomePage> createState() => _EunoraHomePageState();
@@ -76,6 +78,14 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         _loadFailed = true;
       });
     }
+  }
+
+  Future<void> _openHabits() async {
+    final open = widget.onOpenHabits;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _loadToday(showLoading: false);
   }
 
   Future<void> _toggleActivity(AgendaActivity activity) async {
@@ -257,7 +267,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         _text(
           'Tu intención actual',
           78,
-          97,
+          87,
           11,
           FontWeight.w500,
           color: _green,
@@ -306,6 +316,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconY: 14,
           iconW: 22,
           iconH: 20,
+          onTap: _openHabits,
         ),
         _metric(
           184,
@@ -437,6 +448,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     required double iconW,
     required double iconH,
     double textX = 47,
+    VoidCallback? onTap,
   }) => Positioned(
     left: x,
     top: y,
@@ -479,6 +491,18 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
             style: _style(10, FontWeight.w400, color: _secondary),
           ),
         ),
+        if (onTap != null)
+          Positioned.fill(
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(14),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
       ],
     ),
   );

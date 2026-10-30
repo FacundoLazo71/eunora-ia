@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../shared/widgets/eunora_bottom_nav.dart';
 import 'domain/wellbeing_data.dart';
+import 'analytics_focus_pattern_page.dart';
 
 /// Figma 03.4 · Patrones. Muestra todos los patrones detectados y permite
 /// filtrarlos por Foco, Bienestar o Hábitos.
@@ -324,7 +325,23 @@ class _EunoraAnalyticsPatternsPageState
       child: InkWell(
         key: ValueKey('patterns_card_${pattern.id}'),
         borderRadius: BorderRadius.circular(14),
-        onTap: () => _showPatternDetails(pattern),
+        onTap: () {
+          if (pattern.id == 'best-focus-hours') {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => EunoraAnalyticsFocusPatternPage(
+                  records: _records,
+                  onTabSelected: (index) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    widget.onTabSelected(index);
+                  },
+                ),
+              ),
+            );
+          } else {
+            _showPatternDetails(pattern);
+          }
+        },
         child: Container(
           constraints: const BoxConstraints(minHeight: 68),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),

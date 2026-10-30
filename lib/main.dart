@@ -6,6 +6,7 @@ import 'core/theme/eunora_tokens.dart';
 import 'features/analytics/analytics_page.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/analytics/mis_habitos_page.dart';
 import 'features/onboarding/onboarding_account_choice_page.dart';
 import 'features/onboarding/onboarding_account_models.dart';
 import 'features/onboarding/onboarding_accompaniment_page.dart';
@@ -208,11 +209,29 @@ class _EunoraShellState extends State<EunoraShell> {
     ),
     2 => EunoraAnalyticsPage(
       repository: widget.dependencies.analyticsRepository,
+      goalsRepository: widget.dependencies.goalsRepository,
+      progressRepository: widget.dependencies.progressRepository,
+      homeRepository: widget.dependencies.homeRepository,
+      habitRepository: widget.dependencies.habitRepository,
       onTabSelected: _selectTab,
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
       onTabSelected: _selectTab,
+      onOpenHabits: () async {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (pageContext) => EunoraMisHabitosPage(
+              repository: widget.dependencies.habitRepository,
+              onTabSelected: (index) {
+                Navigator.of(pageContext).popUntil((route) => route.isFirst);
+                _selectTab(index);
+              },
+              onBack: () => Navigator.of(pageContext).pop(),
+            ),
+          ),
+        );
+      },
     ),
   };
 }

@@ -1,10 +1,13 @@
+import '../../analytics/domain/goals_data.dart';
 import '../../home/domain/home_dashboard.dart';
 import '../domain/focus_preparation.dart';
 import '../domain/focus_preparation_repository.dart';
 
-/// Único lugar con datos de prueba para la pantalla 02.2.
-/// No registra sesiones, no modifica Android y no guarda nada en PostgreSQL.
+/// Demo de preparación de enfoque. Las tareas del proyecto proceden del mismo
+/// repositorio de Objetivos, para que sus títulos e IDs no se dupliquen.
 class DemoFocusPreparationRepository implements FocusPreparationRepository {
+  DemoFocusPreparationRepository({this.goalsRepository});
+  final GoalsRepository? goalsRepository;
   final Map<String, String> _messages = {};
 
   String _key(AgendaActivity? activity) => activity?.id ?? '__free__';
@@ -12,6 +15,27 @@ class DemoFocusPreparationRepository implements FocusPreparationRepository {
   @override
   Future<FocusPreparation> load({AgendaActivity? activity}) async {
     final isProject = activity?.id == 'demo-proyecto';
+    final goal = activity == null
+        ? null
+        : await goalsRepository?.loadGoal(activity.id);
+    final steps = goal != null
+        ? [
+            for (final step in goal.steps)
+              FocusStep(id: step.id, title: step.title),
+          ]
+        : goalsRepository != null
+        ? const <FocusStep>[]
+        : isProject
+        ? const [
+            FocusStep(id: 'paso-borrador', title: 'Revisar el borrador'),
+            FocusStep(id: 'paso-documento', title: 'Completar el documento'),
+            FocusStep(
+              id: 'paso-presentacion',
+              title: 'Preparar la presentación',
+            ),
+            FocusStep(id: 'paso-revision', title: 'Enviar a revisión'),
+          ]
+        : const <FocusStep>[];
     return FocusPreparation(
       activity: activity,
       suggestedFocusMinutes: 30,
@@ -19,19 +43,10 @@ class DemoFocusPreparationRepository implements FocusPreparationRepository {
       suggestionExplanation:
           'Considerando tu actividad y el tiempo disponible.',
       preferQuietNotifications: true,
-      steps: isProject
-          ? const [
-              FocusStep(id: 'paso-borrador', title: 'Revisar el borrador'),
-              FocusStep(id: 'paso-documento', title: 'Completar el documento'),
-              FocusStep(
-                id: 'paso-presentacion',
-                title: 'Preparar la presentación',
-              ),
-              FocusStep(id: 'paso-revision', title: 'Enviar a revisión'),
-            ]
-          : const [],
+      steps: steps,
       personalMessage:
           _messages[_key(activity)] ??
+          goal?.supportMessage ??
           (isProject
               ? 'Quiero avanzar un poco y sentirme más tranquilo después.'
               : null),
@@ -47,7 +62,6 @@ class DemoFocusPreparationRepository implements FocusPreparationRepository {
   }
 }
 
-/// Repositorio sin contenido personal para comprobar estados vacíos.
 class EmptyFocusPreparationRepository implements FocusPreparationRepository {
   @override
   Future<FocusPreparation> load({AgendaActivity? activity}) async =>

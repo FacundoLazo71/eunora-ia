@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/eunora_bottom_nav.dart';
 import 'presentation/analytics_section_header.dart';
 import 'analytics_wellbeing_page.dart';
+import 'analytics_progress_page.dart';
+import 'data/demo_progress_repository.dart';
+import 'domain/progress_data.dart';
 import 'data/demo_wellbeing_repository.dart';
 import 'domain/wellbeing_data.dart';
 
@@ -54,6 +57,23 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
       ..showSnackBar(
         SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
       );
+  }
+
+  void _openProgress() {
+    if (widget.onSelectSection != null) {
+      widget.onSelectSection!('Progreso');
+      return;
+    }
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsProgressPage(
+          repository: widget.isDemo
+              ? DemoProgressRepository()
+              : EmptyProgressRepository(),
+          onTabSelected: widget.onTabSelected,
+        ),
+      ),
+    );
   }
 
   bool get _showWeeklyDemo => widget.isDemo && _period == 1;
@@ -111,6 +131,9 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                                     } else if (nextTab == 'Resumen') {
                                       Navigator.of(context)
                                           .popUntil((route) => route.isFirst);
+                                    } else if (nextTab == 'Progreso') {
+                                      Navigator.of(context).pop();
+                                      _openProgress();
                                     } else {
                                       _notice('$nextTab: pantalla pendiente.');
                                     }
@@ -119,6 +142,8 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                               ),
                             );
                           }
+                        } else if (tab == 'Progreso') {
+                          _openProgress();
                         } else {
                           _notice('$tab: pantalla pendiente.');
                         }
