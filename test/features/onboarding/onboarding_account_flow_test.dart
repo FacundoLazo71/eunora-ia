@@ -121,25 +121,30 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    final pages = <Widget>[
-      EunoraOnboardingAccountChoicePage(
+    final pages = <String, Widget>{
+      'selección de cuenta': EunoraOnboardingAccountChoicePage(
         onCreateAccount: () {},
         onSignIn: () {},
         onContinueWithoutAccount: () {},
       ),
-      EunoraOnboardingCreateAccountPage(
+      'crear cuenta': EunoraOnboardingCreateAccountPage(
         onFinished: (_) {},
         onSignIn: () {},
         onAnonymous: () {},
       ),
-      EunoraOnboardingSignInPage(onFinished: (_) {}),
-      EunoraOnboardingAnonymousProfilePage(onFinished: (_) {}),
-    ];
+      'iniciar sesión': EunoraOnboardingSignInPage(onFinished: (_) {}),
+      'perfil anónimo':
+          EunoraOnboardingAnonymousProfilePage(onFinished: (_) {}),
+    };
 
-    for (final page in pages) {
-      await tester.pumpWidget(MaterialApp(home: page));
+    for (final entry in pages.entries) {
+      await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump();
-      expect(tester.takeException(), isNull);
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'La pantalla "${entry.key}" se desbordó en 320 x 640.',
+      );
     }
   });
 }

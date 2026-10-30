@@ -334,8 +334,10 @@ class _EunoraOnboardingCreateAccountPageState
                     ),
                   ),
                   const SizedBox(height: 13),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 2,
                     children: [
                       const Text(
                         '¿Ya tienes una cuenta?',
