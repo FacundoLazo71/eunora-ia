@@ -51,7 +51,7 @@ class EunoraAnalyticsSectionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
+              constraints: const BoxConstraints(minHeight: 44),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -88,12 +88,16 @@ class EunoraAnalyticsSectionHeader extends StatelessWidget {
                       children: [
                         Text(
                           title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: _style(16, FontWeight.w600),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           subtitle,
-                          softWrap: true,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
                           style: _style(11, FontWeight.w400, color: _muted),
                         ),
                       ],

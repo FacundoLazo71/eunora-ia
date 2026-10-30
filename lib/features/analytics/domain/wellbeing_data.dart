@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 /// Registros de origen: nunca almacenar una conclusión o gráfico como imagen.
-/// Los registros pueden venir del backend, almacenamiento local o una demo.
+/// [day] identifica el día calendario; [recordedAt] conserva la hora exacta
+/// cuando el registro corresponde a una observación horaria.
 class WellbeingRecord {
   const WellbeingRecord({
     required this.day,
+    this.recordedAt,
     this.mood,
     this.energy,
     this.focusMinutes,
@@ -14,6 +18,8 @@ class WellbeingRecord {
   });
 
   final DateTime day;
+  final DateTime? recordedAt;
+
   /// Escala 1..5. null significa no registrado; jamás equivale a cero.
   final int? mood;
   final int? energy;
@@ -38,25 +44,42 @@ enum WellbeingPeriod { today, week, month, custom }
 
 enum WellbeingMetric { mood, energy }
 
+enum WellbeingPatternCategory { focus, wellbeing, habits }
+
 class WellbeingPattern {
-  const WellbeingPattern(this.id, this.title, this.description, this.iconAsset);
+  const WellbeingPattern(
+    this.id,
+    this.title,
+    this.description,
+    this.iconAsset,
+    this.category,
+  );
+
   final String id;
   final String title;
   final String description;
   final String iconAsset;
+  final WellbeingPatternCategory category;
 }
 
 /// Las conclusiones son descriptivas, no causales; se omiten con evidencia insuficiente.
 class WellbeingAnalysis {
-  WellbeingAnalysis(List<WellbeingRecord> input) : records = List.unmodifiable(input);
+  WellbeingAnalysis(List<WellbeingRecord> input)
+    : records = List.unmodifiable(input);
+
   final List<WellbeingRecord> records;
 
-  static DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
+  static DateTime _date(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
 
-  List<WellbeingRecord> between(DateTime from, DateTime to) => records.where((r) {
-    final d = _date(r.day);
-    return !d.isBefore(_date(from)) && !d.isAfter(_date(to));
-  }).toList()..sort((a, b) => a.day.compareTo(b.day));
+  static int _dateKey(DateTime value) =>
+      value.year * 10000 + value.month * 100 + value.day;
+
+  List<WellbeingRecord> between(DateTime from, DateTime to) =>
+      records.where((record) {
+        final date = _date(record.day);
+        return !date.isBefore(_date(from)) && !date.isAfter(_date(to));
+      }).toList()..sort((a, b) => a.day.compareTo(b.day));
 
   static double? mean(Iterable<int?> values) {
     final valid = values.whereType<int>().toList();
@@ -64,53 +87,222 @@ class WellbeingAnalysis {
     return valid.reduce((a, b) => a + b) / valid.length;
   }
 
+  static double? _standardDeviation(Iterable<int?> values) {
+    final valid = values.whereType<int>().toList();
+    if (valid.length < 2) return null;
+    final average = valid.reduce((a, b) => a + b) / valid.length;
+    final variance =
+        valid
+            .map((value) => math.pow(value - average, 2))
+            .reduce((a, b) => a + b) /
+        valid.length;
+    return math.sqrt(variance);
+  }
+
   List<WellbeingPattern> patterns(List<WellbeingRecord> period) {
     const root = 'assets/images/analitica/';
+
+    // Los registros horarios alimentan el gráfico de 24 horas. Para patrones
+    // diarios se priorizan los resúmenes diarios y así no contar un mismo día
+    // varias veces por tener varias observaciones horarias.
+    final dailyRecords = period.where((record) => record.recordedAt == null);
+    final source = dailyRecords.isNotEmpty ? dailyRecords.toList() : period;
     final result = <WellbeingPattern>[];
-    final focus = period.where((r) => (r.focusMinutes ?? 0) > 0 && r.focusStartHour != null).toList();
+
+    // 1. Horario de mayor foco.
+    final focus = source
+        .where(
+          (record) =>
+              (record.focusMinutes ?? 0) > 0 &&
+              record.focusStartHour != null &&
+              record.focusStartHour! >= 0 &&
+              record.focusStartHour! <= 23,
+        )
+        .toList();
+
     if (focus.length >= 4) {
-      final byHour = <int, int>{};
-      for (final r in focus) {
-        byHour.update(r.focusStartHour!, (v) => v + r.focusMinutes!, ifAbsent: () => r.focusMinutes!);
+      final minutesByHour = <int, int>{};
+      for (final record in focus) {
+        minutesByHour.update(
+          record.focusStartHour!,
+          (value) => value + record.focusMinutes!,
+          ifAbsent: () => record.focusMinutes!,
+        );
       }
-      final best = byHour.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-      result.add(WellbeingPattern('best-focus-hours', 'Horario de mayor foco',
-          'Registraste más minutos de enfoque alrededor de las ${best.toString().padLeft(2, '0')}:00.', '${root}pattern_focus.png'));
+      final bestHour = minutesByHour.entries
+          .reduce((a, b) => a.value >= b.value ? a : b)
+          .key;
+      final hour = bestHour.toString().padLeft(2, '0');
+
+      result.add(
+        WellbeingPattern(
+          'best-focus-hours',
+          'Horario de mayor foco',
+          'Registraste más minutos de enfoque alrededor de las $hour:00.',
+          '${root}pattern_focus.png',
+          WellbeingPatternCategory.focus,
+        ),
+      );
     }
-    final late = period.where((r) => r.usedScreensLate != null && r.energy != null).toList();
-    final noScreens = late.where((r) => r.usedScreensLate == false).toList();
-    final yesScreens = late.where((r) => r.usedScreensLate == true).toList();
-    if (noScreens.length >= 2 && yesScreens.length >= 2) {
-      final a = mean(noScreens.map((e) => e.energy))!;
-      final b = mean(yesScreens.map((e) => e.energy))!;
-      if (a > b) result.add(const WellbeingPattern('rest', 'Descanso y energía',
-          'Tus registros muestran más energía los días sin pantallas hasta tarde.', '${root}pattern_rest.png'));
+
+    // 2. Relaciona el uso de pantallas durante la noche con la energía
+    // registrada al día siguiente (no con la energía del mismo día).
+    final dailyByDate = <int, WellbeingRecord>{
+      for (final record in source) _dateKey(record.day): record,
+    };
+    final energyAfterLateScreens = <int>[];
+    final energyAfterNoLateScreens = <int>[];
+
+    for (final record in source) {
+      final usedLate = record.usedScreensLate;
+      if (usedLate == null) continue;
+
+      final nextDay = _date(record.day).add(const Duration(days: 1));
+      final nextEnergy = dailyByDate[_dateKey(nextDay)]?.energy;
+      if (nextEnergy == null) continue;
+
+      if (usedLate) {
+        energyAfterLateScreens.add(nextEnergy);
+      } else {
+        energyAfterNoLateScreens.add(nextEnergy);
+      }
     }
-    final goals = period.where((r) => r.goalsCompleted != null && r.mood != null).toList();
-    final done = goals.where((r) => r.goalsCompleted! > 0).toList();
-    final notDone = goals.where((r) => r.goalsCompleted == 0).toList();
-    if (done.length >= 2 && notDone.length >= 2 && mean(done.map((e) => e.mood))! > mean(notDone.map((e) => e.mood))!) {
-      result.add(const WellbeingPattern('mood', 'Ánimo registrado',
-          'En tus registros, el ánimo fue mayor en días con objetivos completados.', '${root}pattern_mood.png'));
+
+    final lateMean = mean(energyAfterLateScreens);
+    final noLateMean = mean(energyAfterNoLateScreens);
+
+    if (energyAfterLateScreens.length >= 2 &&
+        energyAfterNoLateScreens.length >= 2 &&
+        lateMean != null &&
+        noLateMean != null &&
+        noLateMean > lateMean) {
+      final improvement = lateMean > 0
+          ? ((noLateMean - lateMean) / lateMean * 100).round()
+          : null;
+      final description = improvement == null
+          ? 'Registraste más energía al día siguiente cuando no usaste pantallas hasta tarde.'
+          : '+$improvement% de energía al día siguiente, en promedio.';
+
+      result.add(
+        WellbeingPattern(
+          'rest',
+          'Descansas mejor cuando cierras las pantallas',
+          description,
+          '${root}pattern_rest.png',
+          WellbeingPatternCategory.wellbeing,
+        ),
+      );
     }
-    final meditation = period.where((r) => r.meditated != null && r.goalsCompleted != null).toList();
-    final med = meditation.where((r) => r.meditated == true).toList();
-    final noMed = meditation.where((r) => r.meditated == false).toList();
-    if (med.length >= 2 && noMed.length >= 2 && mean(med.map((e) => e.goalsCompleted))! > mean(noMed.map((e) => e.goalsCompleted))!) {
-      result.add(const WellbeingPattern('meditation', 'Pausas y objetivos',
-          'Completaste más objetivos, en promedio, los días con una pausa registrada.', '${root}loto.png'));
+
+    // 3. Ánimo y objetivos completados.
+    final goals = source
+        .where((record) => record.goalsCompleted != null && record.mood != null)
+        .toList();
+    final completedGoals = goals
+        .where((record) => record.goalsCompleted! > 0)
+        .toList();
+    final noCompletedGoals = goals
+        .where((record) => record.goalsCompleted == 0)
+        .toList();
+    final completedMood = mean(completedGoals.map((record) => record.mood));
+    final notCompletedMood = mean(
+      noCompletedGoals.map((record) => record.mood),
+    );
+
+    if (completedGoals.length >= 2 &&
+        noCompletedGoals.length >= 2 &&
+        completedMood != null &&
+        notCompletedMood != null &&
+        completedMood > notCompletedMood) {
+      result.add(
+        const WellbeingPattern(
+          'mood',
+          'Ánimo registrado',
+          'Tu ánimo promedio fue mayor los días que completaste tus objetivos.',
+          '${root}pattern_mood.png',
+          WellbeingPatternCategory.wellbeing,
+        ),
+      );
     }
-    final social = period.where((r) => r.socialMinutes != null && r.mood != null).toList();
+
+    // 4. Meditación, objetivos y estabilidad del ánimo.
+    final meditation = source
+        .where(
+          (record) =>
+              record.meditated != null &&
+              record.goalsCompleted != null &&
+              record.mood != null,
+        )
+        .toList();
+    final meditated = meditation
+        .where((record) => record.meditated == true)
+        .toList();
+    final notMeditated = meditation
+        .where((record) => record.meditated == false)
+        .toList();
+    final meditatedGoals = mean(
+      meditated.map((record) => record.goalsCompleted),
+    );
+    final notMeditatedGoals = mean(
+      notMeditated.map((record) => record.goalsCompleted),
+    );
+    final meditatedMoodStability = _standardDeviation(
+      meditated.map((record) => record.mood),
+    );
+    final notMeditatedMoodStability = _standardDeviation(
+      notMeditated.map((record) => record.mood),
+    );
+
+    if (meditated.length >= 2 &&
+        notMeditated.length >= 2 &&
+        meditatedGoals != null &&
+        notMeditatedGoals != null &&
+        meditatedMoodStability != null &&
+        notMeditatedMoodStability != null &&
+        meditatedGoals > notMeditatedGoals &&
+        meditatedMoodStability < notMeditatedMoodStability) {
+      result.add(
+        const WellbeingPattern(
+          'meditation',
+          'Tomarte un momento parece ayudarte a avanzar',
+          'Los días con meditación guiada completaste más objetivos y tu ánimo fue más estable.',
+          '${root}loto.png',
+          WellbeingPatternCategory.habits,
+        ),
+      );
+    }
+
+    // 5. Menos tiempo en redes y ánimo promedio.
+    final social = source
+        .where((record) => record.socialMinutes != null && record.mood != null)
+        .toList();
+
     if (social.length >= 6) {
-      final sorted = [...social]..sort((a,b) => a.socialMinutes!.compareTo(b.socialMinutes!));
+      final sorted = [...social]
+        ..sort((a, b) => a.socialMinutes!.compareTo(b.socialMinutes!));
       final split = sorted.length ~/ 2;
-      final lower = sorted.take(split).toList();
-      final higher = sorted.skip(split).toList();
-      if (mean(lower.map((e) => e.mood))! > mean(higher.map((e) => e.mood))!) {
-        result.add(const WellbeingPattern('social', 'Redes y estado de ánimo',
-            'Registraste un ánimo mayor en los días con menos tiempo en redes.', '${root}pattern_mood.png'));
+      final lowerUsage = sorted.take(split).toList();
+      final higherUsage = sorted.skip(split).toList();
+      final lowerMood = mean(lowerUsage.map((record) => record.mood));
+      final higherMood = mean(higherUsage.map((record) => record.mood));
+
+      if (lowerUsage.length >= 2 &&
+          higherUsage.length >= 2 &&
+          lowerMood != null &&
+          higherMood != null &&
+          lowerMood > higherMood) {
+        result.add(
+          const WellbeingPattern(
+            'social',
+            'Menos redes, más estabilidad',
+            'En los días con menos tiempo en redes sociales, registraste un ánimo promedio más alto.',
+            '${root}pattern_mood.png',
+            WellbeingPatternCategory.wellbeing,
+          ),
+        );
       }
     }
+
     return result;
   }
 }
