@@ -23,6 +23,10 @@ flutter:
     - assets/images/inicio/
     - assets/images/enfoque/
     - assets/images/shared/
+    - assets/images/onboarding/
+    - assets/images/onboarding/permissions/
+    - assets/images/onboarding/accompaniment/
+    - assets/images/onboarding/account/
   fonts:
     - family: Inter
       fonts:
