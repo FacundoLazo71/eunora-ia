@@ -24,23 +24,14 @@ PageRoute<T> eunoraOnboardingRoute<T>({
         reverseCurve: Curves.easeInCubic,
       );
 
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: Offset.zero,
-          end: const Offset(-0.025, 0),
-        ).animate(outgoing),
-        child: FadeTransition(
-          opacity: Tween<double>(begin: 0, end: 1).animate(incoming),
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.055, 0),
-              end: Offset.zero,
-            ).animate(incoming),
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.985, end: 1).animate(incoming),
-              child: child,
-            ),
-          ),
+      // El cambio de etapa se comunica con el indicador superior. Evitamos
+      // desplazar toda la pantalla para que los fondos no parezcan correrse
+      // horizontalmente durante la navegación.
+      return FadeTransition(
+        opacity: Tween<double>(begin: 0, end: 1).animate(incoming),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.985, end: 1).animate(incoming),
+          child: child,
         ),
       );
     },
