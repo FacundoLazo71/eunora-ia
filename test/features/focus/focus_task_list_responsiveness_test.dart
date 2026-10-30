@@ -69,6 +69,43 @@ void main() {
     },
   );
 
+  testWidgets('La lista permite marcar y desmarcar una tarea', (tester) async {
+    final progress = _progress(const [
+      FocusStep(id: 'tarea', title: 'Preparar el informe'),
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: SizedBox(
+              width: 220,
+              height: 230,
+              child: FocusTaskList(
+                progress: progress,
+                shrinkWrap: true,
+                onToggleStep: (id) => setState(() => progress.toggleStep(id)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final row = find.byKey(const ValueKey('focus_task_row_tarea'));
+    await tester.tap(row);
+    await tester.pump();
+    expect(progress.isStepCompleted('tarea'), isTrue);
+    var task = tester.widget<Text>(find.byKey(const ValueKey('focus_task_tarea')));
+    expect(task.style?.decoration, TextDecoration.lineThrough);
+
+    await tester.tap(row);
+    await tester.pump();
+    expect(progress.isStepCompleted('tarea'), isFalse);
+    task = tester.widget<Text>(find.byKey(const ValueKey('focus_task_tarea')));
+    expect(task.style?.decoration, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Lista larga conserva scroll y tachado de tareas completadas', (
     tester,
   ) async {

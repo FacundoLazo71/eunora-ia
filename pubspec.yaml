@@ -23,6 +23,7 @@ flutter:
     - assets/images/inicio/
     - assets/images/enfoque/
     - assets/images/shared/
+    - assets/images/analitica/
   fonts:
     - family: Inter
       fonts:

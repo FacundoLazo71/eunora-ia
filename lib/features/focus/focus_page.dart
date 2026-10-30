@@ -238,7 +238,7 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
           children: [
             Expanded(
               child: FocusCanvasViewport(
-                designHeight: 744,
+                designHeight: 620,
                 child: _focusCanvas(overview, suggested),
               ),
             ),

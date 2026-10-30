@@ -14,15 +14,11 @@ class EunoraBottomNav extends StatelessWidget {
 
   static const _teal = Color(0xFF176B66);
   static const _muted = Color(0xFF667980);
-  // Recursos definitivos compartidos, registrados en pubspec.yaml.
   static const _nav = 'assets/images/shared/';
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      // Legacy home screens may wrap this bar in FittedBox, which passes
-      // unbounded width constraints. Use the original 360px base there;
-      // use all available width when mounted as native bottom navigation.
       final width = constraints.hasBoundedWidth ? constraints.maxWidth : 360.0;
       return SizedBox(
         width: width,
@@ -57,7 +53,9 @@ class EunoraBottomNav extends StatelessWidget {
                 _item(
                   2,
                   'Analítica',
-                  '${_nav}nav_analitica_inactiva.png',
+                  selectedIndex == 2
+                      ? '${_nav}nav_analitica_activa.png'
+                      : '${_nav}nav_analitica_inactiva.png',
                   width: 43,
                   height: 36,
                 ),

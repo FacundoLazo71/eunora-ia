@@ -123,6 +123,8 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
 
   void _toggleTasks() => setState(() => _showTasks = !_showTasks);
 
+  void _toggleStep(String id) => setState(() => _progress.toggleStep(id));
+
   Widget _canvas() {
     final plan = widget.plan;
     return AnimatedBuilder(
@@ -138,6 +140,9 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
         return Stack(
           clipBehavior: Clip.hardEdge,
           children: [
+            // Mantiene el lienzo en 800 de alto como mínimo, sin limitar
+            // el crecimiento del contenido cuando se abre la lista.
+            const SizedBox(width: 360, height: 800),
             // Imagen de fondo original 02.4: fondo relajante con taza y lavanda.
             Positioned(
               left: -33.26,
@@ -147,13 +152,20 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
               child: IgnorePointer(
                 child: Image.asset(
                   '${_assets}descanso_fondo.png',
+                  key: const ValueKey('focus_break_background_image'),
                   fit: BoxFit.fill,
                 ),
               ),
             ),
-            Positioned.fill(
+            // El degradado también conserva el alto del lienzo de diseño.
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 360,
+              height: 800,
               child: IgnorePointer(
                 child: DecoratedBox(
+                  key: const ValueKey('focus_break_background_gradient'),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -300,18 +312,21 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
           if (_showTasks && widget.plan.steps.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 26),
-              child: SizedBox(
-                height: 57,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: .84),
-                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: FocusTaskList(progress: _progress),
+                  child: FocusTaskList(
+                    progress: _progress,
+                    shrinkWrap: true,
+                    onToggleStep: _toggleStep,
+                  ),
                 ),
               ),
             ),
-          SizedBox(height: _showTasks && widget.plan.steps.isNotEmpty ? 0 : 50),
+          const SizedBox(height: 8),
           if (status != LocalFocusStatus.timeUp)
             SizedBox(
               height: 28,

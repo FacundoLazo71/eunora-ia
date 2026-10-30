@@ -1,4 +1,6 @@
 import '../core/config/app_config.dart';
+import '../features/analytics/data/demo_analytics_repository.dart';
+import '../features/analytics/domain/analytics_repository.dart';
 import '../features/focus/data/home_backed_focus_repository.dart';
 import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/data/demo_focus_preparation_repository.dart';
@@ -15,18 +17,21 @@ class AppDependencies {
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
     FocusTaskCompletionStore? taskCompletionStore,
+    AnalyticsRepository? analyticsRepository,
   }) : focusRepository =
            focusRepository ??
            HomeBackedFocusRepository(homeRepository: homeRepository),
        focusPreparationRepository =
            focusPreparationRepository ?? EmptyFocusPreparationRepository(),
        taskCompletionStore =
-           taskCompletionStore ?? InMemoryFocusTaskCompletionStore();
+           taskCompletionStore ?? InMemoryFocusTaskCompletionStore(),
+       analyticsRepository = analyticsRepository ?? EmptyAnalyticsRepository();
 
   final HomeRepository homeRepository;
   final FocusRepository focusRepository;
   final FocusPreparationRepository focusPreparationRepository;
   final FocusTaskCompletionStore taskCompletionStore;
+  final AnalyticsRepository analyticsRepository;
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
@@ -40,6 +45,7 @@ class AppDependencies {
             previewTotalGoals: 3,
           ),
           focusPreparationRepository: DemoFocusPreparationRepository(),
+          analyticsRepository: DemoAnalyticsRepository(),
         );
       case 'empty':
         final home = EmptyHomeRepository();
@@ -47,6 +53,7 @@ class AppDependencies {
           homeRepository: home,
           focusRepository: HomeBackedFocusRepository(homeRepository: home),
           focusPreparationRepository: EmptyFocusPreparationRepository(),
+          analyticsRepository: EmptyAnalyticsRepository(),
         );
       default:
         throw StateError(

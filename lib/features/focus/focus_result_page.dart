@@ -51,6 +51,16 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
 
   void _toggleStep(String id) => setState(() => widget.progress.toggleStep(id));
 
+  void _continue() {
+    if (_leaving) return;
+    // Habilitar la salida antes de volver a Preparar enfoque. PopScope debe
+    // reconstruirse antes de que Navigator ejecute el pop.
+    setState(() => _leaving = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onContinue(context);
+    });
+  }
+
   Widget _canvas() {
     final result = widget.progress;
     final plan = result.plan;
@@ -381,7 +391,7 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
             ),
             child: InkWell(
               key: const ValueKey('result_continue'),
-              onTap: () => widget.onContinue(context),
+              onTap: _continue,
               borderRadius: BorderRadius.circular(16),
               child: Center(
                 child: Text(

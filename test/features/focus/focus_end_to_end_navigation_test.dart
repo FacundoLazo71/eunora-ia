@@ -147,7 +147,7 @@ void main() {
     );
   }
 
-  testWidgets('02.5 -> Continuar mantiene tareas y no apila resultados', (
+  testWidgets('02.5 -> Continuar vuelve a preparación y mantiene tareas', (
     tester,
   ) async {
     final store = await launchDemoApp(tester);
@@ -158,18 +158,47 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('result_continue')));
     await waitUntilPageIsGone(tester, EunoraFocusResultPage);
-    expect(find.byType(EunoraFocusTimerPage), findsOneWidget);
-    expect(find.text('Completar el documento'), findsOneWidget);
+    expect(find.byType(EunoraPrepareFocusPage), findsOneWidget);
+    expect(find.byType(EunoraFocusTimerPage), findsNothing);
+    expect(find.text('3 pendientes · 1 completada'), findsOneWidget);
     expect(store.isCompleted('demo-proyecto', 'paso-borrador'), isTrue);
 
-    // The next result keeps previous completion, instead of resetting it.
+    // The user must explicitly start the next block after reviewing duration.
+    await startTimer(tester);
     await openResultByFinishingEarly(tester);
     expect(find.text('1 de 4 tareas'), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);
     expect(find.byType(EunoraFocusResultPage), findsOneWidget);
-
     await tester.tap(find.byKey(const ValueKey('result_finish')));
     await expectBackAtFocusHome(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('02.3 permite marcar tareas y conserva el estado compartido', (
+    tester,
+  ) async {
+    final store = await launchDemoApp(tester);
+    await openProjectPreparation(tester, fromHome: true);
+    await startTimer(tester);
+
+    final toggle = find.byKey(const ValueKey('focus_tasks_toggle'));
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+
+    final task = find.byKey(const ValueKey('focus_task_row_paso-borrador'));
+    await tester.ensureVisible(task);
+    await tester.tap(task);
+    await tester.pump();
+    expect(store.isCompleted('demo-proyecto', 'paso-borrador'), isTrue);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('¿Salir de la sesión?'), findsOneWidget);
+    await tester.tap(find.text('Salir'));
+    await waitUntilPageIsGone(tester, EunoraFocusTimerPage);
+    expect(find.byType(EunoraPrepareFocusPage), findsOneWidget);
+    expect(find.text('3 pendientes · 1 completada'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

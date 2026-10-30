@@ -21,11 +21,13 @@ class EunoraFocusTimerPage extends StatefulWidget {
     required this.plan,
     this.progress,
     this.onTabSelected,
+    this.onPreparationRefresh,
   });
 
   final FocusSessionPlan plan;
   final FocusSessionProgress? progress;
   final ValueChanged<int>? onTabSelected;
+  final VoidCallback? onPreparationRefresh;
 
   @override
   State<EunoraFocusTimerPage> createState() => _EunoraFocusTimerPageState();
@@ -106,6 +108,7 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
           plan: widget.plan,
           progress: _progress,
           onTabSelected: widget.onTabSelected,
+          onPreparationRefresh: widget.onPreparationRefresh,
         ),
       ),
     );
@@ -123,24 +126,18 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   void _showResult() {
     if (!mounted) return;
     _recordCurrentBlock();
-    final plan = widget.plan;
     final progress = _progress;
     final onTabSelected = widget.onTabSelected;
+    final onPreparationRefresh = widget.onPreparationRefresh;
     Navigator.of(context).pushReplacement<void, void>(
       MaterialPageRoute(
         builder: (_) => EunoraFocusResultPage(
           progress: progress,
           onTabSelected: onTabSelected,
-          onContinue: (resultContext) =>
-              Navigator.of(resultContext).pushReplacement<void, void>(
-                MaterialPageRoute(
-                  builder: (_) => EunoraFocusTimerPage(
-                    plan: plan,
-                    progress: progress,
-                    onTabSelected: onTabSelected,
-                  ),
-                ),
-              ),
+          onContinue: (resultContext) {
+            Navigator.of(resultContext).pop();
+            onPreparationRefresh?.call();
+          },
         ),
       ),
     );
@@ -233,6 +230,8 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
 
   void _toggleTasks() => setState(() => _expandedTasks = !_expandedTasks);
 
+  void _toggleStep(String id) => setState(() => _progress.toggleStep(id));
+
   Widget _canvas() {
     final plan = widget.plan;
     return AnimatedBuilder(
@@ -249,14 +248,28 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
         // objetivo, las secciones se distribuyen por altura real.
         return Stack(
           children: [
-            Positioned.fill(
+            // Mantiene el lienzo en 800 de alto como mínimo, sin limitar
+            // el crecimiento del contenido cuando se abre la lista.
+            const SizedBox(width: 360, height: 800),
+            // El fondo conserva la altura de diseño aunque la lista crezca.
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 360,
+              height: 800,
               child: Image.asset(
                 '${_assetDir}temporizador_fondo.png',
+                key: const ValueKey('focus_timer_background_image'),
                 fit: BoxFit.cover,
               ),
             ),
-            Positioned.fill(
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 360,
+              height: 800,
               child: DecoratedBox(
+                key: const ValueKey('focus_timer_background_gradient'),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -402,18 +415,21 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
       if (_expandedTasks && widget.plan.steps.isNotEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: SizedBox(
-            height: 67,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: .84),
-                borderRadius: BorderRadius.circular(12),
               ),
-              child: FocusTaskList(progress: _progress),
+              child: FocusTaskList(
+                progress: _progress,
+                shrinkWrap: true,
+                onToggleStep: _toggleStep,
+              ),
             ),
           ),
         ),
-      SizedBox(height: _expandedTasks && widget.plan.steps.isNotEmpty ? 8 : 74),
+      const SizedBox(height: 8),
       Padding(
         padding: const EdgeInsets.only(left: 84, right: 23),
         child: ConstrainedBox(

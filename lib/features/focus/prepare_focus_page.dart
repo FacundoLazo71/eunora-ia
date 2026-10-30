@@ -123,6 +123,9 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
             taskCompletionStore: widget.taskCompletionStore,
           ),
           onTabSelected: widget.onTabSelected,
+          onPreparationRefresh: () {
+            if (mounted) setState(() {});
+          },
         ),
       ),
     );
@@ -688,7 +691,9 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
               Padding(
                 padding: const EdgeInsets.only(left: 1),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 100),
+                  constraints: BoxConstraints(
+                    minHeight: data.steps.isEmpty ? 0 : 100,
+                  ),
                   child: data.steps.isEmpty
                       ? Align(
                           alignment: Alignment.topLeft,
@@ -824,7 +829,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             SizedBox(
               width: 21,

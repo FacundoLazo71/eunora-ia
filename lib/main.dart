@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'app/app_dependencies.dart';
 import 'core/theme/eunora_tokens.dart';
+import 'features/analytics/analytics_page.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
 
@@ -43,8 +44,7 @@ class EunoraApp extends StatelessWidget {
   }
 }
 
-/// El controlador de navegación no pertenece a ninguna pantalla.
-/// Las futuras pestañas se agregan aquí sin alterar los widgets de Inicio.
+/// Controlador de navegación entre Inicio, Enfoque y Analítica.
 class EunoraShell extends StatefulWidget {
   const EunoraShell({super.key, required this.dependencies});
 
@@ -59,7 +59,7 @@ class _EunoraShellState extends State<EunoraShell> {
 
   void _selectTab(int index) {
     if (index == _selectedIndex) return;
-    if (index == 0 || index == 1) {
+    if (index == 0 || index == 1 || index == 2) {
       setState(() => _selectedIndex = index);
     } else {
       ScaffoldMessenger.of(context)
@@ -83,6 +83,10 @@ class _EunoraShellState extends State<EunoraShell> {
       taskCompletionStore: widget.dependencies.taskCompletionStore,
       onTabSelected: _selectTab,
       onGoHome: () => _selectTab(0),
+    ),
+    2 => EunoraAnalyticsPage(
+      repository: widget.dependencies.analyticsRepository,
+      onTabSelected: _selectTab,
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
