@@ -650,24 +650,38 @@ class _PermissionCard extends StatelessWidget {
                         ),
                         Row(
                           children: [
-                            _StatusPill(
-                              label: statusStyle.label,
-                              background: statusStyle.background,
-                              color: statusStyle.color,
-                              iconPath: statusStyle.iconPath,
-                              compact: compact,
-                            ),
-                            const Spacer(),
-                            Text(
-                              isBusy ? 'Procesando…' : '$actionLabel ›',
-                              key: Key(
-                                'permission-action-${permission.name}',
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: _StatusPill(
+                                  label: statusStyle.label,
+                                  background: statusStyle.background,
+                                  color: statusStyle.color,
+                                  iconPath: statusStyle.iconPath,
+                                  compact: compact,
+                                ),
                               ),
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: EunoraOnboardingPermissionsPage.title,
-                                fontSize: compact ? 9 : 10,
-                                fontWeight: FontWeight.w600,
+                            ),
+                            const SizedBox(width: 8),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: compact ? 60 : 72,
+                              ),
+                              child: Text(
+                                isBusy ? 'Procesando…' : '$actionLabel ›',
+                                key: Key(
+                                  'permission-action-${permission.name}',
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  color:
+                                      EunoraOnboardingPermissionsPage.title,
+                                  fontSize: compact ? 9 : 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -722,15 +736,18 @@ class _StatusPill extends StatelessWidget {
             filterQuality: FilterQuality.high,
           ),
           SizedBox(width: compact ? 4 : 5),
-          Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: color,
-              fontSize: compact ? 9 : 10,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.1,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: color,
+                fontSize: compact ? 9 : 10,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.1,
+              ),
             ),
           ),
         ],
