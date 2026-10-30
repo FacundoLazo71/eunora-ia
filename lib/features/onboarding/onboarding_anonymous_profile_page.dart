@@ -20,7 +20,7 @@ class EunoraOnboardingAnonymousProfilePage extends StatefulWidget {
 
 class _EunoraOnboardingAnonymousProfilePageState
     extends State<EunoraOnboardingAnonymousProfilePage> {
-  final _nameController = TextEditingController(text: 'Alex');
+  final _nameController = TextEditingController();
   String? _error;
 
   @override
@@ -210,6 +210,12 @@ class _EunoraOnboardingAnonymousProfilePageState
                               fontSize: 14,
                             ),
                             decoration: InputDecoration(
+                              hintText: 'Ej. Alex',
+                              hintStyle: const TextStyle(
+                                fontFamily: 'Inter',
+                                color: Color(0xFFB8C0CC),
+                                fontSize: 14,
+                              ),
                               filled: true,
                               fillColor: Colors.white.withValues(alpha: 0.9),
                               contentPadding: const EdgeInsets.symmetric(

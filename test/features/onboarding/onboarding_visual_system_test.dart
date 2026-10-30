@@ -105,7 +105,7 @@ void main() {
             widget is Image &&
             widget.image is AssetImage &&
             (widget.image as AssetImage).assetName.endsWith(
-              'background_subtle.png',
+              'background.png',
             ),
       ),
     );
