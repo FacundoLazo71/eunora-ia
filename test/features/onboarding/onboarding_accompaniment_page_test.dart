@@ -32,7 +32,6 @@ void main() {
     await Scrollable.ensureVisible(
       tester.element(sleepFinder),
       alignment: 0.45,
-      duration: const Duration(milliseconds: 200),
     );
     await tester.pumpAndSettle();
     await tester.tap(sleepFinder);
@@ -43,7 +42,6 @@ void main() {
     await Scrollable.ensureVisible(
       tester.element(emotionFinder),
       alignment: 0.45,
-      duration: const Duration(milliseconds: 200),
     );
     await tester.pumpAndSettle();
     await tester.tap(emotionFinder);
