@@ -88,9 +88,9 @@ class _EunoraOnboardingAccompanimentPageState
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background_subtle.png',
+            'assets/images/onboarding/background.png',
             fit: BoxFit.cover,
-            alignment: const Alignment(0.6, 0),
+            alignment: Alignment.center,
             filterQuality: FilterQuality.high,
           ),
           SafeArea(
