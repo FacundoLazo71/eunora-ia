@@ -277,32 +277,23 @@ class _PermissionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: SizedBox(
+            child: Container(
               width: 36,
               height: 36,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  Image.asset(
-                    iconPath,
-                    width: 36,
-                    height: 36,
-                    fit: BoxFit.contain,
-                    color: iconColor,
-                    colorBlendMode:
-                        iconColor == null ? null : BlendMode.srcIn,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ],
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: iconBackground,
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                iconPath,
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
+                color: iconColor,
+                colorBlendMode:
+                    iconColor == null ? null : BlendMode.srcIn,
+                filterQuality: FilterQuality.high,
               ),
             ),
           ),
