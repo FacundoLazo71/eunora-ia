@@ -389,7 +389,9 @@ class _FrequencyCard extends StatelessWidget {
       label: '$title. $subtitle',
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: compact ? 58 : 62,
+        constraints: BoxConstraints(
+          minHeight: compact ? 58 : 62,
+        ),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFF7F5FF) : Colors.white,
           border: Border.all(
@@ -428,6 +430,7 @@ class _FrequencyCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -668,14 +671,20 @@ class _EmotionLoggingCard extends StatelessWidget {
         child: InkWell(
           key: const Key('emotion-toggle'),
           onTap: onPressed,
-          child: SizedBox(
-            height: compact ? 70 : 76,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: compact ? 70 : 76,
+            ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 17),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 17,
+                vertical: 10,
+              ),
               child: Row(
                 children: [
                   const Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
