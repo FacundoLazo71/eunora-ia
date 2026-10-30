@@ -243,8 +243,9 @@ class _EunoraOnboardingPermissionsPageState
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background_subtle_3x.png',
-            fit: BoxFit.fill,
+            'assets/images/onboarding/background_subtle.png',
+            fit: BoxFit.cover,
+            alignment: const Alignment(0.6, 0),
             filterQuality: FilterQuality.high,
           ),
           SafeArea(

@@ -1,4 +1,5 @@
 import 'package:eunora/features/onboarding/onboarding_features_page.dart';
+import 'package:eunora/features/onboarding/onboarding_account_choice_page.dart';
 import 'package:eunora/features/onboarding/onboarding_progress.dart';
 import 'package:eunora/features/onboarding/onboarding_transition.dart';
 import 'package:eunora/features/onboarding/onboarding_welcome_page.dart';
@@ -79,5 +80,35 @@ void main() {
 
     expect(tester.getSize(previous).width, 7);
     expect(tester.getSize(current).width, 20);
+  });
+
+  testWidgets('cuenta centra el progreso y preserva el fondo', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraOnboardingAccountChoicePage(
+          onCreateAccount: () {},
+          onSignIn: () {},
+          onContinueWithoutAccount: () {},
+        ),
+      ),
+    );
+
+    final progress = find.byType(EunoraOnboardingProgress);
+    expect(tester.getCenter(progress).dx, moreOrLessEquals(180, epsilon: 0.5));
+
+    final background = tester.widget<Image>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName.endsWith(
+              'background_subtle.png',
+            ),
+      ),
+    );
+    expect(background.fit, BoxFit.cover);
   });
 }

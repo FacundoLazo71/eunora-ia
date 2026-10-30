@@ -57,7 +57,9 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const EunoraOnboardingProgress(currentStep: 5),
+                  const Center(
+                    child: EunoraOnboardingProgress(currentStep: 5),
+                  ),
                   SizedBox(height: compact ? 14 : 19),
                   const Text(
                     'Tu progreso puede\nacompañarte',
