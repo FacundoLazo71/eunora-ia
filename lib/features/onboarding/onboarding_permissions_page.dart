@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'onboarding_progress.dart';
+
 enum EunoraPermissionType { appUsage, notifications, calendar }
 
 enum EunoraPermissionStatus { granted, pending, notConnected }
@@ -271,7 +273,7 @@ class _EunoraOnboardingPermissionsPageState
                         children: [
                           _Header(onBack: widget.onBack),
                           SizedBox(height: compact ? 10 : 16),
-                          const _Progress(),
+                          const EunoraOnboardingProgress(currentStep: 3),
                           SizedBox(height: compact ? 20 : 30),
                           const Text(
                             'Tú tienes el control',
@@ -824,28 +826,3 @@ class _PermissionNote extends StatelessWidget {
   }
 }
 
-class _Progress extends StatelessWidget {
-  const _Progress();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 1; index <= 5; index++) ...[
-          Container(
-            width: index == 3 ? 20 : 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: index == 3
-                  ? EunoraOnboardingPermissionsPage.purple
-                  : const Color(0xFFE3E5E8),
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          if (index < 5) const SizedBox(width: 4),
-        ],
-      ],
-    );
-  }
-}

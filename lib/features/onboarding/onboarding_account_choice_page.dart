@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'onboarding_account_widgets.dart';
+import 'onboarding_progress.dart';
 
 class EunoraOnboardingAccountChoicePage extends StatelessWidget {
   const EunoraOnboardingAccountChoicePage({
@@ -56,7 +57,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const _AccountProgress(),
+                  const EunoraOnboardingProgress(currentStep: 5),
                   SizedBox(height: compact ? 14 : 19),
                   const Text(
                     'Tu progreso puede\nacompañarte',
@@ -163,31 +164,6 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _AccountProgress extends StatelessWidget {
-  const _AccountProgress();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(5, (index) {
-        final selected = index == 4;
-        return Container(
-          width: selected ? 20 : 7,
-          height: 6,
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          decoration: BoxDecoration(
-            color: selected
-                ? EunoraAccountColors.purple
-                : const Color(0xFFE4EBD9),
-            borderRadius: BorderRadius.circular(6),
-          ),
-        );
-      }),
     );
   }
 }

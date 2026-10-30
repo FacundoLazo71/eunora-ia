@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Transición compartida del onboarding.
 ///
-/// La pantalla nueva entra desde la derecha mientras la anterior se desplaza
-/// suavemente hacia la izquierda. Al volver, Flutter reproduce el movimiento
-/// inverso para conservar la orientación espacial del flujo.
+/// La pantalla nueva aparece con una transición corta de opacidad, escala y
+/// desplazamiento. El movimiento lateral es intencionalmente pequeño: el
+/// cambio de etapa se comunica principalmente mediante el indicador superior.
 PageRoute<T> eunoraOnboardingRoute<T>({
   required WidgetBuilder builder,
 }) {
@@ -27,16 +27,19 @@ PageRoute<T> eunoraOnboardingRoute<T>({
       return SlideTransition(
         position: Tween<Offset>(
           begin: Offset.zero,
-          end: const Offset(-0.16, 0),
+          end: const Offset(-0.025, 0),
         ).animate(outgoing),
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(1, 0),
-            end: Offset.zero,
-          ).animate(incoming),
-          child: FadeTransition(
-            opacity: Tween<double>(begin: 0.94, end: 1).animate(incoming),
-            child: child,
+        child: FadeTransition(
+          opacity: Tween<double>(begin: 0, end: 1).animate(incoming),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.055, 0),
+              end: Offset.zero,
+            ).animate(incoming),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.985, end: 1).animate(incoming),
+              child: child,
+            ),
           ),
         ),
       );

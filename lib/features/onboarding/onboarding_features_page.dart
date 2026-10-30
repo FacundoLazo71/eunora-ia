@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'onboarding_progress.dart';
 class EunoraOnboardingFeaturesPage extends StatelessWidget {
   const EunoraOnboardingFeaturesPage({super.key, this.onFinished, this.onBack});
 
@@ -84,7 +86,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: compact ? 10 : 16),
-                      const _OnboardingProgress(currentPage: 2),
+                      const EunoraOnboardingProgress(currentStep: 2),
                       SizedBox(height: compact ? 34 : 48),
                       const Text(
                         'Así puede acompañarte',
@@ -285,32 +287,6 @@ class _FeatureCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _OnboardingProgress extends StatelessWidget {
-  const _OnboardingProgress({required this.currentPage});
-
-  final int currentPage;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 1; index <= 5; index++) ...[
-          Container(
-            width: index == currentPage ? 20 : 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: index == currentPage ? EunoraOnboardingFeaturesPage.purple : const Color(0xFFE3E5E8),
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          if (index < 5) const SizedBox(width: 4),
-        ],
-      ],
     );
   }
 }

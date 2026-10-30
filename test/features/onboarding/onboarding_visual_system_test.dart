@@ -1,4 +1,5 @@
 import 'package:eunora/features/onboarding/onboarding_features_page.dart';
+import 'package:eunora/features/onboarding/onboarding_progress.dart';
 import 'package:eunora/features/onboarding/onboarding_transition.dart';
 import 'package:eunora/features/onboarding/onboarding_welcome_page.dart';
 import 'package:flutter/material.dart';
@@ -50,5 +51,33 @@ void main() {
 
     expect(explicitSizes, isNotEmpty);
     expect(explicitSizes.every((size) => size >= 12), isTrue);
+  });
+
+  testWidgets('el indicador anima la cápsula hacia la etapa actual', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: EunoraOnboardingProgress(currentStep: 3),
+        ),
+      ),
+    );
+
+    final previous = find.byKey(
+      const ValueKey('onboarding-progress-step-2'),
+    );
+    final current = find.byKey(
+      const ValueKey('onboarding-progress-step-3'),
+    );
+
+    expect(tester.getSize(previous).width, 20);
+    expect(tester.getSize(current).width, 7);
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.getSize(previous).width, 7);
+    expect(tester.getSize(current).width, 20);
   });
 }

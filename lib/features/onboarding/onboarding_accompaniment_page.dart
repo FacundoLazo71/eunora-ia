@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'onboarding_progress.dart';
+
 enum EunoraSuggestionFrequency { frequent, balanced, calm }
 
 enum EunoraCareIntention { focus, appTime, sleep, emotions, goals }
@@ -114,7 +116,9 @@ class _EunoraOnboardingAccompanimentPageState
                         children: [
                               _Header(onBack: widget.onBack),
                               SizedBox(height: compact ? 9 : 16),
-                              const Center(child: _Progress()),
+                              const Center(
+                                child: EunoraOnboardingProgress(currentStep: 4),
+                              ),
                               SizedBox(height: compact ? 24 : 36),
                               const SizedBox(
                                 width: double.infinity,
@@ -301,37 +305,6 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 6,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(5, (index) {
-          final selected = index == 3;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: selected ? 20 : 7,
-              height: 6,
-              decoration: BoxDecoration(
-                color: selected
-                    ? EunoraOnboardingAccompanimentPage.purple
-                    : const Color(0xFFE4E8E5),
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          );
-        }),
       ),
     );
   }

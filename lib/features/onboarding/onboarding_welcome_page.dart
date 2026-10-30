@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/eunora_tokens.dart';
+import 'onboarding_progress.dart';
 
 /// Frame 00.1 de Figma: bienvenida del onboarding.
 ///
@@ -46,7 +46,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: compact ? 18 : 42),
-                  const _OnboardingProgress(),
+                  const EunoraOnboardingProgress(currentStep: 1),
                   SizedBox(height: compact ? 12 : 20),
                   const Text(
                     'PRIMERA VEZ EN EUNORA',
@@ -155,40 +155,6 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Indicador hecho con widgets Flutter, no con una captura del diseño.
-class _OnboardingProgress extends StatelessWidget {
-  const _OnboardingProgress();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 20,
-          height: 7,
-          decoration: BoxDecoration(
-            color: EunoraTokens.brandPurple,
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        const SizedBox(width: 4),
-        for (var index = 0; index < 4; index++) ...[
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE3E5E8),
-              shape: BoxShape.circle,
-            ),
-          ),
-          if (index < 3) const SizedBox(width: 4),
-        ],
-      ],
     );
   }
 }
