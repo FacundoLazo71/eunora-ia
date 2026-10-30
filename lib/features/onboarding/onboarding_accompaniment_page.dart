@@ -114,7 +114,7 @@ class _EunoraOnboardingAccompanimentPageState
                               _Header(onBack: widget.onBack),
                               SizedBox(height: compact ? 9 : 16),
                               const Center(child: _Progress()),
-                              SizedBox(height: compact ? 16 : 28),
+                              SizedBox(height: compact ? 24 : 36),
                               const SizedBox(
                                 width: double.infinity,
                                 child: Text(
@@ -130,7 +130,7 @@ class _EunoraOnboardingAccompanimentPageState
                                   ),
                                 ),
                               ),
-                              SizedBox(height: compact ? 6 : 10),
+                              SizedBox(height: compact ? 8 : 12),
                               const SizedBox(
                                 width: double.infinity,
                                 child: Text(
