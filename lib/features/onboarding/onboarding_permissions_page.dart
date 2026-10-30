@@ -595,7 +595,7 @@ class _PermissionCard extends StatelessWidget {
             height: height,
             width: double.infinity,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
