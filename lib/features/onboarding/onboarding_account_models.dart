@@ -12,3 +12,9 @@ class EunoraOnboardingAccountResult {
   final String? email;
 }
 
+/// Punto de integración para el futuro servicio OAuth del backend.
+/// El servicio puede guardar sus tokens de forma segura y devolver únicamente
+/// los datos que el onboarding necesita para continuar.
+typedef EunoraGoogleSignInHandler =
+    Future<EunoraOnboardingAccountResult?> Function();
+

@@ -10,12 +10,14 @@ class EunoraOnboardingCreateAccountPage extends StatefulWidget {
     required this.onFinished,
     required this.onSignIn,
     required this.onAnonymous,
+    this.onGoogleSignIn,
   });
 
   final VoidCallback? onBack;
   final ValueChanged<EunoraOnboardingAccountResult> onFinished;
   final VoidCallback onSignIn;
   final VoidCallback onAnonymous;
+  final EunoraGoogleSignInHandler? onGoogleSignIn;
 
   @override
   State<EunoraOnboardingCreateAccountPage> createState() =>
@@ -78,11 +80,19 @@ class _EunoraOnboardingCreateAccountPageState
     );
   }
 
-  void _finishWithGoogle() {
+  Future<void> _finishWithGoogle() async {
     FocusScope.of(context).unfocus();
-    widget.onFinished(
-      const EunoraOnboardingAccountResult(mode: EunoraAccountMode.google),
+    final handler = widget.onGoogleSignIn;
+    final result = handler == null
+        ? const EunoraOnboardingAccountResult(mode: EunoraAccountMode.google)
+        : await handler();
+    if (!mounted || result == null) return;
+
+    final shouldContinue = await showEunoraGoogleSessionDialog(
+      context,
+      simulated: handler == null,
     );
+    if (mounted && shouldContinue) widget.onFinished(result);
   }
 
   void _showLegalInformation() {

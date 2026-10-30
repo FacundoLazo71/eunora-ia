@@ -95,6 +95,27 @@ void main() {
     expect(result?.email, 'cuenta@eunora.cl');
   });
 
+  testWidgets('Google confirma la sesión simulada antes de continuar',
+      (tester) async {
+    EunoraOnboardingAccountResult? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraOnboardingSignInPage(
+          onFinished: (value) => result = value,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('sign-in-google')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sesión iniciada'), findsOneWidget);
+    expect(result, isNull);
+
+    await tester.tap(find.byKey(const Key('google-session-continue')));
+    await tester.pumpAndSettle();
+    expect(result?.mode, EunoraAccountMode.google);
+  });
+
   testWidgets('el perfil anónimo actualiza su inicial y entrega el apodo',
       (tester) async {
     EunoraOnboardingAccountResult? result;

@@ -214,3 +214,80 @@ class EunoraPasswordEye extends StatelessWidget {
   }
 }
 
+Future<bool> showEunoraGoogleSessionDialog(
+  BuildContext context, {
+  required bool simulated,
+}) async {
+  final shouldContinue = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      title: const Text(
+        'Sesión iniciada',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: 'Inter',
+          color: EunoraAccountColors.title,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            padding: const EdgeInsets.all(10),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF5F6F9),
+              shape: BoxShape.circle,
+            ),
+            child: Image.asset(
+              '${EunoraAccountAssets.root}/google.png',
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            simulated
+                ? 'El inicio con Google se completó de forma simulada. '
+                    'Este mismo botón quedará conectado al backend más adelante.'
+                : 'Tu cuenta de Google se vinculó correctamente con Eunora.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              color: EunoraAccountColors.secondary,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        SizedBox(
+          width: 150,
+          child: ElevatedButton(
+            key: const Key('google-session-continue'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              elevation: 0,
+              backgroundColor: EunoraAccountColors.purple,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: const Text('Continuar'),
+          ),
+        ),
+      ],
+    ),
+  );
+  return shouldContinue ?? false;
+}
+

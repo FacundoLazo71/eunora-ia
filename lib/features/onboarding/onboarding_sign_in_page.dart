@@ -8,15 +8,25 @@ class EunoraOnboardingSignInPage extends StatelessWidget {
     super.key,
     this.onBack,
     required this.onFinished,
+    this.onGoogleSignIn,
   });
 
   final VoidCallback? onBack;
   final ValueChanged<EunoraOnboardingAccountResult> onFinished;
+  final EunoraGoogleSignInHandler? onGoogleSignIn;
 
-  void _finishWithGoogle() {
-    onFinished(
-      const EunoraOnboardingAccountResult(mode: EunoraAccountMode.google),
+  Future<void> _finishWithGoogle(BuildContext context) async {
+    final handler = onGoogleSignIn;
+    final result = handler == null
+        ? const EunoraOnboardingAccountResult(mode: EunoraAccountMode.google)
+        : await handler();
+    if (!context.mounted || result == null) return;
+
+    final shouldContinue = await showEunoraGoogleSessionDialog(
+      context,
+      simulated: handler == null,
     );
+    if (context.mounted && shouldContinue) onFinished(result);
   }
 
   Future<void> _openEmailSignIn(BuildContext context) async {
@@ -90,7 +100,7 @@ class EunoraOnboardingSignInPage extends StatelessWidget {
                           optionKey: const Key('sign-in-google'),
                           label: 'Continuar con Google',
                           iconPath: '${EunoraAccountAssets.root}/google.png',
-                          onTap: _finishWithGoogle,
+                          onTap: () => _finishWithGoogle(context),
                         ),
                         const SizedBox(height: 14),
                         _SignInOption(
