@@ -5,6 +5,10 @@ import '../../shared/widgets/eunora_bottom_nav.dart';
 import 'domain/analytics_repository.dart';
 import 'domain/analytics_summary.dart';
 import 'analytics_times_page.dart';
+import 'analytics_wellbeing_page.dart';
+import 'data/demo_wellbeing_repository.dart';
+import 'domain/wellbeing_data.dart';
+import 'presentation/analytics_section_header.dart';
 
 /// Pantalla Figma 03.1 · Estadísticas · Resumen (360 × 800 de referencia).
 /// El tamaño del contenido determina el scroll: sin alturas vacías ni fondos
@@ -71,28 +75,55 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
   }
 
   void _openTimes() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => EunoraAnalyticsTimesPage(
-          isDemo: _summary?.isDemo ?? false,
-          onTabSelected: (index) {
-            Navigator.of(context).pop();
-            widget.onTabSelected(index);
-          },
-        ),
+    Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => EunoraAnalyticsTimesPage(
+        isDemo: _summary?.isDemo ?? false,
+        onTabSelected: (index) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          widget.onTabSelected(index);
+        },
+        onSelectSection: (tab) {
+          if (tab == 'Resumen') {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          } else if (tab == 'Bienestar') {
+            _openWellbeing();
+          } else {
+            _comingSoon(tab);
+          }
+        },
       ),
-    );
+    ));
+  }
+
+  WellbeingRepository get _wellbeingRepository =>
+      (_summary?.isDemo ?? false) ? DemoWellbeingRepository() : EmptyWellbeingRepository();
+
+  void _openWellbeing() {
+    Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => EunoraAnalyticsWellbeingPage(
+        repository: _wellbeingRepository,
+        onTabSelected: (index) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          widget.onTabSelected(index);
+        },
+        onSelectSection: (tab) {
+          if (tab == 'Resumen') Navigator.of(context).popUntil((route) => route.isFirst);
+          else if (tab == 'Tiempos') {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            _openTimes();
+          } else _comingSoon(tab);
+        },
+      ),
+    ));
   }
 
   void _comingSoon(String screen) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$screen: disponible en una próxima pantalla.'),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      ..showSnackBar(SnackBar(
+        content: Text('$screen: disponible en una próxima pantalla.'),
+        duration: const Duration(seconds: 2),
+      ));
   }
 
   @override
@@ -122,21 +153,43 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
                       ),
                     ),
                   ),
-                  SingleChildScrollView(
-                    key: const ValueKey('analytics_scroll'),
-                    physics: const ClampingScrollPhysics(),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
+                  // Encabezado y pestañas fuera del scroll: posición estable.
+                  Column(
+                    children: [
+                      EunoraAnalyticsSectionHeader(
+                        title: 'Tu progreso',
+                        subtitle: 'Una mirada amable a tu semana.',
+                        selectedTab: 'Resumen',
+                        keyPrefix: 'analytics_tab',
+                        backKey: const ValueKey('analytics_back'),
+                        backIconAsset: '${_assets}volver.svg',
+                        onBack: () => widget.onTabSelected(0),
+                        onSelectTab: (tab) {
+                          if (tab == 'Tiempos') {
+                            _openTimes();
+                          } else if (tab == 'Bienestar') {
+                            _openWellbeing();
+                          } else {
+                            _comingSoon(tab);
+                          }
+                        },
                       ),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: _content(compact: constraints.maxHeight < 760),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: const ValueKey('analytics_scroll'),
+                          physics: const ClampingScrollPhysics(),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 440),
+                              child: _content(
+                                compact: constraints.maxHeight < 760,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -159,15 +212,11 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
     return Padding(
       // En pantallas compactas eliminamos huecos decorativos: el scroll solo
       // aparece si el contenido real excede el área visible.
-      padding: EdgeInsets.fromLTRB(16, compact ? 16 : 24, 16, compact ? 0 : 14),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, compact ? 0 : 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header(summary?.isDemo ?? false),
-          SizedBox(height: compact ? 12 : 15),
-          _tabs(),
-          SizedBox(height: compact ? 13 : 17),
           if (_loading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 80),
@@ -178,7 +227,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
           else if (summary == null || !summary.hasData)
             _messageState(
               'Aún no hay estadísticas disponibles. Cuando se integren tus '
-                  'datos de uso y enfoque, podrás ver tu progreso aquí.',
+              'datos de uso y enfoque, podrás ver tu progreso aquí.',
               'Actualizar',
               _load,
             )
@@ -207,110 +256,6 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
       ),
     );
   }
-
-  Widget _header(bool demo) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SizedBox(
-        width: 31,
-        height: 36,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: const ValueKey('analytics_back'),
-            onTap: () => widget.onTabSelected(0),
-            borderRadius: BorderRadius.circular(12),
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: SvgPicture.asset(
-                '${_assets}volver.svg',
-                width: 22,
-                height: 22,
-                placeholderBuilder: (_) =>
-                    const Icon(Icons.arrow_back, size: 22, color: _ink),
-              ),
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(width: 16),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Tu progreso',
-                    style: _style(16, FontWeight.w600),
-                  ),
-                ),
-                if (demo)
-                  const Text(
-                    'Demo',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 9,
-                      color: _muted,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Una mirada amable a tu semana.',
-              style: _style(11, FontWeight.w400, color: _muted),
-              softWrap: true,
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-
-  Widget _tabs() => Row(
-    children: [
-      for (final tab in ['Resumen', 'Tiempos', 'Bienestar', 'Progreso']) ...[
-        if (tab != 'Resumen') const SizedBox(width: 6),
-        Expanded(
-          child: Material(
-            color: tab == 'Resumen' ? const Color(0xFF0D4547) : Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color: tab == 'Resumen' ? const Color(0xFF102A31) : _border,
-              ),
-            ),
-            child: InkWell(
-              key: ValueKey('analytics_tab_${tab.toLowerCase()}'),
-              borderRadius: BorderRadius.circular(16),
-              onTap: tab == 'Resumen'
-                  ? null
-                  : tab == 'Tiempos'
-                  ? _openTimes
-                  : () => _comingSoon(tab),
-              child: SizedBox(
-                height: 32,
-                child: Center(
-                  child: Text(
-                    tab,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _style(
-                      10,
-                      FontWeight.w500,
-                      color: tab == 'Resumen' ? Colors.white : _muted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ],
-  );
 
   Widget _hero(bool demo) => Container(
     key: const ValueKey('analytics_hero'),
@@ -440,12 +385,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
 
   Widget _patternsHeading() => Row(
     children: [
-      Expanded(
-        child: Text(
-          'Patrones que te ayudan',
-          style: _style(14, FontWeight.w600),
-        ),
-      ),
+      Expanded(child: Text('Patrones que te ayudan', style: _style(14, FontWeight.w600))),
       TextButton(
         key: const ValueKey('analytics_patterns_all'),
         onPressed: () => _comingSoon('Ver todos los patrones'),
@@ -455,10 +395,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
           padding: EdgeInsets.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        child: Text(
-          'Ver todos',
-          style: _style(10, FontWeight.w500, color: _teal),
-        ),
+        child: Text('Ver todos', style: _style(10, FontWeight.w500, color: _teal)),
       ),
     ],
   );
@@ -495,11 +432,8 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
             width: 22,
             height: 22,
             fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const Icon(
-              Icons.broken_image_outlined,
-              size: 20,
-              color: _muted,
-            ),
+            errorBuilder: (_, _, _) =>
+                const Icon(Icons.broken_image_outlined, size: 20, color: _muted),
           ),
         ),
         const SizedBox(width: 8),
@@ -543,19 +477,9 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: _comparisonValue(
-                data.recreationalChange ?? '—',
-                'Tiempo recreativo',
-              ),
-            ),
+            Expanded(child: _comparisonValue(data.recreationalChange ?? '—', 'Tiempo recreativo')),
             const SizedBox(width: 5),
-            Expanded(
-              child: _comparisonValue(
-                data.focusChange ?? '—',
-                'Tiempo de enfoque',
-              ),
-            ),
+            Expanded(child: _comparisonValue(data.focusChange ?? '—', 'Tiempo de enfoque')),
             const SizedBox(width: 5),
             Expanded(child: _comparisonValue(data.bestDay ?? '—', 'Mejor día')),
           ],
@@ -568,8 +492,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
               '${_assets}check.svg',
               width: 10,
               height: 10,
-              placeholderBuilder: (_) =>
-                  const Icon(Icons.check_circle, color: _teal, size: 10),
+              placeholderBuilder: (_) => const Icon(Icons.check_circle, color: _teal, size: 10),
             ),
             const SizedBox(width: 4),
             Flexible(
@@ -607,26 +530,20 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
         ),
         child: Column(
           children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: _style(12, FontWeight.w400, color: _muted),
-            ),
+            Text(message, textAlign: TextAlign.center,
+                style: _style(12, FontWeight.w400, color: _muted)),
             const SizedBox(height: 12),
             TextButton(onPressed: callback, child: Text(action)),
           ],
         ),
       );
 
-  static TextStyle _style(
-    double size,
-    FontWeight weight, {
-    Color color = _ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    height: 1.16,
-    color: color,
-  );
+  static TextStyle _style(double size, FontWeight weight, {Color color = _ink}) =>
+      TextStyle(
+        fontFamily: 'Inter',
+        fontSize: size,
+        fontWeight: weight,
+        height: 1.16,
+        color: color,
+      );
 }

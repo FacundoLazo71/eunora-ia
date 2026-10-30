@@ -26,25 +26,21 @@ void main() {
     expect(empty.goalsCompleted, isNull);
   });
 
-  testWidgets('Navegación principal entra a 03.1 y vuelve a Inicio', (
-    tester,
-  ) async {
+  testWidgets('Navegación principal entra a 03.1 y vuelve a Inicio', (tester) async {
     viewport(tester, const Size(360, 800));
-    await tester.pumpWidget(
-      EunoraApp(
-        dependencies: AppDependencies(
-          homeRepository: DemoHomeRepository(),
-          analyticsRepository: DemoAnalyticsRepository(),
-        ),
+    await tester.pumpWidget(EunoraApp(
+      dependencies: AppDependencies(
+        homeRepository: DemoHomeRepository(),
+        analyticsRepository: DemoAnalyticsRepository(),
       ),
-    );
+    ));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav_tab_2')));
     await tester.pumpAndSettle();
     expect(find.byType(EunoraAnalyticsPage), findsOneWidget);
     expect(find.text('Tu progreso'), findsOneWidget);
     expect(find.text('Vas por buen camino'), findsOneWidget);
-    expect(find.text('Demo'), findsOneWidget);
+    expect(find.text('Demo'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('analytics_back')));
     await tester.pumpAndSettle();
     expect(find.byType(EunoraAnalyticsPage), findsNothing);
@@ -53,7 +49,9 @@ void main() {
 
   testWidgets('Sin datos no aparecen cifras de demostración', (tester) async {
     viewport(tester, const Size(360, 800));
-    await tester.pumpWidget(const MaterialApp(home: _EmptyAnalyticsTestPage()));
+    await tester.pumpWidget(const MaterialApp(
+      home: _EmptyAnalyticsTestPage(),
+    ));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aún no hay estadísticas'), findsOneWidget);
     expect(find.text('Vas por buen camino'), findsNothing);
@@ -70,14 +68,12 @@ void main() {
       tester,
     ) async {
       viewport(tester, size);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: EunoraAnalyticsPage(
-            repository: DemoAnalyticsRepository(),
-            onTabSelected: (_) {},
-          ),
+      await tester.pumpWidget(MaterialApp(
+        home: EunoraAnalyticsPage(
+          repository: DemoAnalyticsRepository(),
+          onTabSelected: (_) {},
         ),
-      );
+      ));
       await tester.pumpAndSettle();
       final comparison = find.byKey(const ValueKey('analytics_comparison'));
       await tester.ensureVisible(comparison);
@@ -92,32 +88,24 @@ void main() {
     tester,
   ) async {
     viewport(tester, const Size(360, 800));
-    await tester.pumpWidget(
-      MaterialApp(
-        home: EunoraAnalyticsPage(
-          repository: DemoAnalyticsRepository(),
-          onTabSelected: (_) {},
-        ),
+    await tester.pumpWidget(MaterialApp(
+      home: EunoraAnalyticsPage(
+        repository: DemoAnalyticsRepository(),
+        onTabSelected: (_) {},
       ),
-    );
+    ));
     await tester.pumpAndSettle();
     for (final name in <String>['focus', 'rest', 'mood']) {
       final asset = 'assets/images/analitica/pattern_$name.png';
       final bytes = await rootBundle.load(asset);
       expect(bytes.lengthInBytes, greaterThan(100), reason: asset);
     }
-    expect(
-      find.byKey(const ValueKey('analytics_pattern_icon_best-focus-hours')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('analytics_pattern_icon_rest')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('analytics_pattern_icon_mood')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('analytics_pattern_icon_best-focus-hours')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics_pattern_icon_rest')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics_pattern_icon_mood')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -125,14 +113,12 @@ void main() {
     tester,
   ) async {
     viewport(tester, const Size(412, 915));
-    await tester.pumpWidget(
-      MaterialApp(
-        home: EunoraAnalyticsPage(
-          repository: DemoAnalyticsRepository(),
-          onTabSelected: (_) {},
-        ),
+    await tester.pumpWidget(MaterialApp(
+      home: EunoraAnalyticsPage(
+        repository: DemoAnalyticsRepository(),
+        onTabSelected: (_) {},
       ),
-    );
+    ));
     await tester.pumpAndSettle();
     final scroll = tester.state<ScrollableState>(
       find.descendant(
@@ -144,23 +130,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Texto ampliado no superpone tarjetas ni oculta comparación', (
-    tester,
-  ) async {
+  testWidgets('Texto ampliado no superpone tarjetas ni oculta comparación', (tester) async {
     viewport(tester, const Size(320, 640));
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(1.6)),
-          child: child!,
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: const TextScaler.linear(1.6),
         ),
-        home: EunoraAnalyticsPage(
-          repository: DemoAnalyticsRepository(),
-          onTabSelected: (_) {},
-        ),
+        child: child!,
       ),
-    );
+      home: EunoraAnalyticsPage(
+        repository: DemoAnalyticsRepository(),
+        onTabSelected: (_) {},
+      ),
+    ));
     await tester.pumpAndSettle();
     await tester.ensureVisible(
       find.byKey(const ValueKey('analytics_comparison')),

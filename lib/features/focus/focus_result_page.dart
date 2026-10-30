@@ -125,7 +125,10 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
           124,
           34,
           27,
-          Image.asset('${_assets}resultado_check.png', fit: BoxFit.contain),
+          Image.asset(
+            'assets/images/shared/resultado_check.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _at(
           200,
