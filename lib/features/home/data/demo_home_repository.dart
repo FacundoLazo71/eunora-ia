@@ -45,30 +45,32 @@ class DemoHomeRepository implements HomeRepository {
 
   @override
   Future<HomeDashboard> loadToday() async => HomeDashboard(
-        date: _day,
-        displayName: 'Alex',
-        currentIntention: const ActiveIntention(
-          id: 'demo-intencion',
-          title: 'Reducir mi tiempo en redes',
-          supportingMessage:
-              'No necesitas responder cada notificación inmediatamente',
-        ),
-        metrics: const HomeMetrics(
-          completedHabits: 3,
-          totalHabits: 3,
-          focusDuration: Duration(minutes: 270),
-          energyLabel: 'Bien',
-          consciousUseLabel: 'En equilibrio',
-        ),
-        activities: List.of(_activities),
-      );
+    date: _day,
+    displayName: 'Alex',
+    currentIntention: const ActiveIntention(
+      id: 'demo-intencion',
+      title: 'Reducir mi tiempo en redes',
+      supportingMessage:
+          'No necesitas responder cada notificación inmediatamente',
+    ),
+    metrics: const HomeMetrics(
+      completedHabits: 3,
+      totalHabits: 3,
+      focusDuration: Duration(minutes: 270),
+      energyLabel: 'Bien',
+      consciousUseLabel: 'En equilibrio',
+    ),
+    activities: List.of(_activities),
+  );
 
   @override
   Future<void> setActivityCompleted({
     required String activityId,
     required bool completed,
   }) async {
-    final index = _activities.indexWhere((activity) => activity.id == activityId);
+    final index = _activities.indexWhere(
+      (activity) => activity.id == activityId,
+    );
     if (index < 0) throw StateError('Actividad no encontrada');
     _activities[index] = _activities[index].copyWith(completed: completed);
   }
@@ -82,10 +84,10 @@ class EmptyHomeRepository implements HomeRepository {
 
   @override
   Future<HomeDashboard> loadToday() async => HomeDashboard(
-        date: _day,
-        metrics: const HomeMetrics(),
-        activities: const [],
-      );
+    date: _day,
+    metrics: const HomeMetrics(),
+    activities: const [],
+  );
 
   @override
   Future<void> setActivityCompleted({

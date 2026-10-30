@@ -18,15 +18,8 @@ PageRoute<T> eunoraOnboardingRoute<T>({
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
-      final outgoing = CurvedAnimation(
-        parent: secondaryAnimation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
 
-      // El cambio de etapa se comunica con el indicador superior. Evitamos
-      // desplazar toda la pantalla para que los fondos no parezcan correrse
-      // horizontalmente durante la navegación.
+
       return FadeTransition(
         opacity: Tween<double>(begin: 0, end: 1).animate(incoming),
         child: ScaleTransition(

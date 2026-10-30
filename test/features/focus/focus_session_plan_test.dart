@@ -58,9 +58,23 @@ void main() {
       suggestedFocusMinutes: 30,
       suggestedBreakMinutes: 10,
     );
-    expect(() => FocusSessionPlan(preparation: prep, focusMinutes: 0,
-      breakMinutes: 5, quietNotificationsRequested: false), throwsArgumentError);
-    expect(() => FocusSessionPlan(preparation: prep, focusMinutes: 30,
-      breakMinutes: 61, quietNotificationsRequested: false), throwsArgumentError);
+    expect(
+      () => FocusSessionPlan(
+        preparation: prep,
+        focusMinutes: 0,
+        breakMinutes: 5,
+        quietNotificationsRequested: false,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => FocusSessionPlan(
+        preparation: prep,
+        focusMinutes: 30,
+        breakMinutes: 61,
+        quietNotificationsRequested: false,
+      ),
+      throwsArgumentError,
+    );
   });
 }

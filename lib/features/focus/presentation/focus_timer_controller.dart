@@ -10,12 +10,21 @@ enum LocalFocusStatus { running, paused, timeUp, finished }
 /// Stopwatch evita perder la medición del tiempo mientras el proceso está activo,
 /// incluso si el refresco visual de los segundos es demorado por el sistema.
 class FocusTimerController extends ChangeNotifier {
-  FocusTimerController(this.plan) {
+  FocusTimerController(this.plan, {Duration? duration})
+    : _duration = duration ?? plan.focusDuration {
+    if (_duration <= Duration.zero) {
+      throw ArgumentError.value(
+        _duration,
+        'duration',
+        'La duración debe ser positiva',
+      );
+    }
     _clock.start();
     _startTick();
   }
 
   final FocusSessionPlan plan;
+  final Duration _duration;
   final Stopwatch _clock = Stopwatch();
   Timer? _ticker;
   Duration _accumulated = Duration.zero;
@@ -29,17 +38,18 @@ class FocusTimerController extends ChangeNotifier {
 
   Duration get elapsed {
     final value = _accumulated + _clock.elapsed;
-    return value > plan.focusDuration ? plan.focusDuration : value;
+    return value > _duration ? _duration : value;
   }
 
   Duration get remaining {
-    final value = plan.focusDuration - elapsed;
+    final value = _duration - elapsed;
     return value.isNegative ? Duration.zero : value;
   }
 
   double get remainingFraction =>
-      (remaining.inMilliseconds / plan.focusDuration.inMilliseconds)
-          .clamp(0.0, 1.0).toDouble();
+      (remaining.inMilliseconds / _duration.inMilliseconds)
+          .clamp(0.0, 1.0)
+          .toDouble();
 
   String get clockLabel {
     final seconds = (remaining.inMilliseconds / 1000).ceil();
@@ -52,7 +62,7 @@ class FocusTimerController extends ChangeNotifier {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (remaining == Duration.zero) {
-        _accumulated = plan.focusDuration;
+        _accumulated = _duration;
         _clock.stop();
         _clock.reset();
         _ticker?.cancel();

@@ -64,10 +64,10 @@ class AgendaActivity {
   final bool completed;
 
   AgendaActivity copyWith({bool? completed}) => AgendaActivity(
-        id: id,
-        startsAt: startsAt,
-        title: title,
-        category: category,
-        completed: completed ?? this.completed,
-      );
+    id: id,
+    startsAt: startsAt,
+    title: title,
+    category: category,
+    completed: completed ?? this.completed,
+  );
 }

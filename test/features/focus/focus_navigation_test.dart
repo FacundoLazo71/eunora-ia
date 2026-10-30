@@ -13,31 +13,37 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('Inicio -> Enfoque -> Inicio con navegación inferior', (tester) async {
+  testWidgets('Inicio -> Enfoque -> Inicio con navegación inferior', (
+    tester,
+  ) async {
     setDesignViewport(tester);
-    await tester.pumpWidget(EunoraApp(
-      dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
-    ));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     expect(find.text('¿En qué quieres enfocarte?'), findsOneWidget);
     expect(find.text('Trabajo proyecto'), findsOneWidget);
 
-    await tester.tap(find.text('Inicio'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_0')));
     await tester.pumpAndSettle();
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
   });
 
   testWidgets('Flecha superior vuelve de Enfoque a Inicio', (tester) async {
     setDesignViewport(tester);
-    await tester.pumpWidget(EunoraApp(
-      dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
-    ));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(homeRepository: DemoHomeRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enfoque'));
+    await tester.tap(find.byKey(const ValueKey('nav_tab_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Volver a Inicio'));
     await tester.pumpAndSettle();
