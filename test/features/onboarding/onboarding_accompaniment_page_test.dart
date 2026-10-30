@@ -28,11 +28,25 @@ void main() {
 
     await tester.tap(find.byKey(const Key('frequency-frequent')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('intention-sleep')));
+    final sleepFinder = find.byKey(const Key('intention-sleep'));
+    await Scrollable.ensureVisible(
+      tester.element(sleepFinder),
+      alignment: 0.45,
+      duration: const Duration(milliseconds: 200),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(sleepFinder);
     await tester.pumpAndSettle();
     final selectedIntention = tester.widget<Text>(find.text('Sueño'));
     expect(selectedIntention.style?.fontWeight, FontWeight.w500);
-    await tester.tap(find.byKey(const Key('emotion-toggle')));
+    final emotionFinder = find.byKey(const Key('emotion-toggle'));
+    await Scrollable.ensureVisible(
+      tester.element(emotionFinder),
+      alignment: 0.45,
+      duration: const Duration(milliseconds: 200),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(emotionFinder);
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const Key('accompaniment-continue-button')),

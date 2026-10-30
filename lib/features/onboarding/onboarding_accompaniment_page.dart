@@ -387,9 +387,9 @@ class _FrequencyCard extends StatelessWidget {
       label: '$title. $subtitle',
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        constraints: BoxConstraints(
-          minHeight: compact ? 58 : 62,
-        ),
+        constraints: compact
+            ? const BoxConstraints(minHeight: 58)
+            : const BoxConstraints.tightFor(height: 62),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFF7F5FF) : Colors.white,
           border: Border.all(
@@ -670,9 +670,9 @@ class _EmotionLoggingCard extends StatelessWidget {
           key: const Key('emotion-toggle'),
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: compact ? 70 : 76,
-            ),
+            constraints: compact
+                ? const BoxConstraints(minHeight: 70)
+                : const BoxConstraints.tightFor(height: 76),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 17,
