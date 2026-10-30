@@ -1,20 +1,237 @@
 import 'package:flutter/material.dart';
 
-class EunoraOnboardingPermissionsPage extends StatelessWidget {
+enum EunoraPermissionType { appUsage, notifications, calendar }
+
+enum EunoraPermissionStatus { granted, pending, notConnected }
+
+typedef EunoraPermissionRequester =
+    Future<EunoraPermissionStatus?> Function(
+      EunoraPermissionType permission,
+      EunoraPermissionStatus currentStatus,
+    );
+
+typedef EunoraPermissionStatusChanged =
+    void Function(
+      EunoraPermissionType permission,
+      EunoraPermissionStatus status,
+    );
+
+class EunoraOnboardingPermissionsPage extends StatefulWidget {
   const EunoraOnboardingPermissionsPage({
     super.key,
     this.onFinished,
     this.onBack,
+    this.onPermissionRequested,
+    this.onPermissionStatusChanged,
   });
 
   final void Function(BuildContext context)? onFinished;
   final VoidCallback? onBack;
+  final EunoraPermissionRequester? onPermissionRequested;
+  final EunoraPermissionStatusChanged? onPermissionStatusChanged;
 
   static const purple = Color(0xFF8A78C7);
   static const title = Color(0xFF26385A);
   static const secondary = Color(0xFF7C879A);
   static const cardSecondary = Color(0xFF5F708F);
   static const permissionsPath = 'assets/images/onboarding/permissions';
+
+  @override
+  State<EunoraOnboardingPermissionsPage> createState() =>
+      _EunoraOnboardingPermissionsPageState();
+}
+
+class _EunoraOnboardingPermissionsPageState
+    extends State<EunoraOnboardingPermissionsPage> {
+  static const purple = EunoraOnboardingPermissionsPage.purple;
+  static const title = EunoraOnboardingPermissionsPage.title;
+  static const secondary = EunoraOnboardingPermissionsPage.secondary;
+  static const permissionsPath =
+      EunoraOnboardingPermissionsPage.permissionsPath;
+
+  final Map<EunoraPermissionType, EunoraPermissionStatus> _statuses = {
+    EunoraPermissionType.appUsage: EunoraPermissionStatus.granted,
+    EunoraPermissionType.notifications: EunoraPermissionStatus.pending,
+    EunoraPermissionType.calendar: EunoraPermissionStatus.notConnected,
+  };
+
+  EunoraPermissionType? _requestingPermission;
+
+  Future<void> _requestPermission(EunoraPermissionType permission) async {
+    if (_requestingPermission != null) return;
+
+    final currentStatus = _statuses[permission]!;
+    final requester = widget.onPermissionRequested;
+    EunoraPermissionStatus? newStatus;
+
+    if (requester == null) {
+      newStatus = await _showPermissionDecision(permission);
+    } else {
+      setState(() => _requestingPermission = permission);
+      try {
+        newStatus = await requester(permission, currentStatus);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'No pudimos actualizar este permiso. Inténtalo nuevamente.',
+                ),
+              ),
+            );
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => _requestingPermission = null);
+      }
+    }
+
+    final resolvedStatus = newStatus;
+    if (!mounted ||
+        resolvedStatus == null ||
+        resolvedStatus == currentStatus) {
+      return;
+    }
+
+    setState(() => _statuses[permission] = resolvedStatus);
+    widget.onPermissionStatusChanged?.call(permission, resolvedStatus);
+  }
+
+  Future<EunoraPermissionStatus?> _showPermissionDecision(
+    EunoraPermissionType permission,
+  ) {
+    final details = _permissionDetails(permission);
+
+    return showModalBottomSheet<EunoraPermissionStatus>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          12,
+          24,
+          24 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD8DDE6),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: 52,
+              height: 52,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: details.iconBackground,
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                details.iconPath,
+                fit: BoxFit.contain,
+                color: details.iconColor,
+                colorBlendMode:
+                    details.iconColor == null ? null : BlendMode.srcIn,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              details.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                color: title,
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              details.prompt,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                color: secondary,
+                fontSize: 13,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Por ahora esta elección es simulada y puedes cambiarla cuando quieras.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: Color(0xFF9AA4B5),
+                fontSize: 11,
+                height: 1.3,
+              ),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: ElevatedButton(
+                key: const Key('permission-allow-button'),
+                onPressed: () => Navigator.of(sheetContext).pop(
+                  EunoraPermissionStatus.granted,
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: purple,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: const Text(
+                  'Permitir',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: TextButton(
+                key: const Key('permission-deny-button'),
+                onPressed: () => Navigator.of(sheetContext).pop(
+                  EunoraPermissionStatus.notConnected,
+                ),
+                style: TextButton.styleFrom(foregroundColor: secondary),
+                child: const Text(
+                  'No permitir',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +268,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          _Header(onBack: onBack),
+                          _Header(onBack: widget.onBack),
                           SizedBox(height: compact ? 10 : 16),
                           const _Progress(),
                           SizedBox(height: compact ? 20 : 30),
@@ -82,50 +299,59 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                           ),
                           SizedBox(height: compact ? 12 : 18),
                           _PermissionCard(
+                            permission: EunoraPermissionType.appUsage,
                             height: cardHeight,
                             background: const Color(0xFFF3F7FD),
                             border: const Color(0xFFA9C8F2),
                             title: 'Uso de apps',
                             description:
                                 'Compara tu tiempo en pantalla y tus momentos de foco.',
-                            status: 'Concedido',
-                            statusBackground: const Color(0xFFBFEDDD),
-                            statusColor: const Color(0xFF146A5C),
+                            status: _statuses[EunoraPermissionType.appUsage]!,
                             iconBackground: const Color(0xFFE7F0FC),
                             iconPath: '$permissionsPath/permissions_chart.png',
-                            statusIconPath: '$permissionsPath/status_granted.png',
+                            isBusy: _requestingPermission ==
+                                EunoraPermissionType.appUsage,
+                            onPressed: () => _requestPermission(
+                              EunoraPermissionType.appUsage,
+                            ),
                           ),
                           SizedBox(height: cardGap),
                           _PermissionCard(
+                            permission: EunoraPermissionType.notifications,
                             height: cardHeight,
                             background: const Color(0xFFFFF9F0),
                             border: const Color(0xFFEBC879),
                             title: 'Notificaciones',
                             description:
                                 'Recibe recordatorios y sugerencias suaves.',
-                            status: 'Pendiente',
-                            statusBackground: const Color(0xFFFFF4D8),
-                            statusColor: const Color(0xFFA8792F),
+                            status:
+                                _statuses[EunoraPermissionType.notifications]!,
                             iconBackground: const Color(0xFFFFF0D4),
                             iconPath: '$permissionsPath/permissions_bell.png',
-                            statusIconPath: '$permissionsPath/status_pending.png',
+                            isBusy: _requestingPermission ==
+                                EunoraPermissionType.notifications,
+                            onPressed: () => _requestPermission(
+                              EunoraPermissionType.notifications,
+                            ),
                           ),
                           SizedBox(height: cardGap),
                           _PermissionCard(
+                            permission: EunoraPermissionType.calendar,
                             height: cardHeight,
                             background: const Color(0xFFF7F5FF),
                             border: const Color(0xFFC8BFFF),
                             title: 'Calendario',
                             description:
                                 'Ayuda a considerar tus actividades y adaptar tus sugerencias.',
-                            status: 'No conectado',
-                            statusBackground: const Color(0xFFFFD6DE),
-                            statusColor: const Color(0xFFB45F71),
+                            status: _statuses[EunoraPermissionType.calendar]!,
                             iconBackground: const Color(0xFFEEE9FF),
                             iconColor: purple,
                             iconPath: '$permissionsPath/permissions_calendar.png',
-                            statusIconPath:
-                                '$permissionsPath/status_not_connected.png',
+                            isBusy: _requestingPermission ==
+                                EunoraPermissionType.calendar,
+                            onPressed: () => _requestPermission(
+                              EunoraPermissionType.calendar,
+                            ),
                           ),
                           SizedBox(height: compact ? 10 : 14),
                           _PermissionNote(compact: compact),
@@ -154,7 +380,7 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
                         key: const Key('permissions-continue-button'),
                         height: 48,
                         child: ElevatedButton(
-                          onPressed: () => onFinished?.call(context),
+                          onPressed: () => widget.onFinished?.call(context),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: purple,
                             foregroundColor: Colors.white,
@@ -181,6 +407,91 @@ class EunoraOnboardingPermissionsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PermissionDetails {
+  const _PermissionDetails({
+    required this.title,
+    required this.prompt,
+    required this.iconBackground,
+    required this.iconPath,
+    this.iconColor,
+  });
+
+  final String title;
+  final String prompt;
+  final Color iconBackground;
+  final String iconPath;
+  final Color? iconColor;
+}
+
+_PermissionDetails _permissionDetails(EunoraPermissionType permission) {
+  return switch (permission) {
+    EunoraPermissionType.appUsage => const _PermissionDetails(
+        title: 'Uso de apps',
+        prompt:
+            '¿Quieres permitir que Eunora compare tu tiempo en pantalla con tus momentos de foco?',
+        iconBackground: Color(0xFFE7F0FC),
+        iconPath:
+            'assets/images/onboarding/permissions/permissions_chart.png',
+      ),
+    EunoraPermissionType.notifications => const _PermissionDetails(
+        title: 'Notificaciones',
+        prompt:
+            '¿Quieres recibir recordatorios y sugerencias suaves de Eunora?',
+        iconBackground: Color(0xFFFFF0D4),
+        iconPath: 'assets/images/onboarding/permissions/permissions_bell.png',
+      ),
+    EunoraPermissionType.calendar => const _PermissionDetails(
+        title: 'Calendario',
+        prompt:
+            '¿Quieres permitir que Eunora considere tus actividades para adaptar sus sugerencias?',
+        iconBackground: Color(0xFFEEE9FF),
+        iconPath:
+            'assets/images/onboarding/permissions/permissions_calendar.png',
+        iconColor: EunoraOnboardingPermissionsPage.purple,
+      ),
+  };
+}
+
+class _PermissionStatusStyle {
+  const _PermissionStatusStyle({
+    required this.label,
+    required this.background,
+    required this.color,
+    required this.iconPath,
+  });
+
+  final String label;
+  final Color background;
+  final Color color;
+  final String iconPath;
+}
+
+_PermissionStatusStyle _permissionStatusStyle(
+  EunoraPermissionStatus status,
+) {
+  return switch (status) {
+    EunoraPermissionStatus.granted => const _PermissionStatusStyle(
+        label: 'Concedido',
+        background: Color(0xFFBFEDDD),
+        color: Color(0xFF146A5C),
+        iconPath: 'assets/images/onboarding/permissions/status_granted.png',
+      ),
+    EunoraPermissionStatus.pending => const _PermissionStatusStyle(
+        label: 'Pendiente',
+        background: Color(0xFFFFF4D8),
+        color: Color(0xFFA8792F),
+        iconPath: 'assets/images/onboarding/permissions/status_pending.png',
+      ),
+    EunoraPermissionStatus.notConnected => const _PermissionStatusStyle(
+        label: 'No conectado',
+        background: Color(0xFFFFD6DE),
+        color: Color(0xFFB45F71),
+        iconPath:
+            'assets/images/onboarding/permissions/status_not_connected.png',
+      ),
+  };
 }
 
 class _Header extends StatelessWidget {
@@ -232,108 +543,143 @@ class _Header extends StatelessWidget {
 
 class _PermissionCard extends StatelessWidget {
   const _PermissionCard({
+    required this.permission,
     required this.height,
     required this.background,
     required this.border,
     required this.title,
     required this.description,
     required this.status,
-    required this.statusBackground,
-    required this.statusColor,
     required this.iconBackground,
     this.iconColor,
     required this.iconPath,
-    required this.statusIconPath,
+    required this.isBusy,
+    required this.onPressed,
   });
 
+  final EunoraPermissionType permission;
   final double height;
   final Color background;
   final Color border;
   final String title;
   final String description;
-  final String status;
-  final Color statusBackground;
-  final Color statusColor;
+  final EunoraPermissionStatus status;
   final Color iconBackground;
   final Color? iconColor;
   final String iconPath;
-  final String statusIconPath;
+  final bool isBusy;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final compact = height < 100;
+    final statusStyle = _permissionStatusStyle(status);
+    final actionLabel = status == EunoraPermissionStatus.granted
+        ? 'Cambiar'
+        : 'Permitir';
 
-    return Container(
-      height: height,
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
-      decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      label: '$title. ${statusStyle.label}. $actionLabel permiso.',
+      child: Material(
         color: background,
-        border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Container(
-              width: 42,
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: iconBackground,
-                shape: BoxShape.circle,
-              ),
-              child: Image.asset(
-                iconPath,
-                width: 28,
-                height: 28,
-                fit: BoxFit.contain,
-                color: iconColor,
-                colorBlendMode:
-                    iconColor == null ? null : BlendMode.srcIn,
-                filterQuality: FilterQuality.high,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: border),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: Key('permission-card-${permission.name}'),
+          onTap: isBusy ? null : onPressed,
+          child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: iconBackground,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Image.asset(
+                        iconPath,
+                        width: 28,
+                        height: 28,
+                        fit: BoxFit.contain,
+                        color: iconColor,
+                        colorBlendMode:
+                            iconColor == null ? null : BlendMode.srcIn,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            color: EunoraOnboardingPermissionsPage.title,
+                            fontSize: compact ? 13.5 : 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            color:
+                                EunoraOnboardingPermissionsPage.cardSecondary,
+                            fontSize: compact ? 11.5 : 12.5,
+                            height: 1.08,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            _StatusPill(
+                              label: statusStyle.label,
+                              background: statusStyle.background,
+                              color: statusStyle.color,
+                              iconPath: statusStyle.iconPath,
+                              compact: compact,
+                            ),
+                            const Spacer(),
+                            Text(
+                              isBusy ? 'Procesando…' : '$actionLabel ›',
+                              key: Key(
+                                'permission-action-${permission.name}',
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                color: EunoraOnboardingPermissionsPage.title,
+                                fontSize: compact ? 9 : 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: EunoraOnboardingPermissionsPage.title,
-                    fontSize: compact ? 13.5 : 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: EunoraOnboardingPermissionsPage.cardSecondary,
-                    fontSize: compact ? 11.5 : 12.5,
-                    height: 1.08,
-                  ),
-                ),
-                _StatusPill(
-                  label: status,
-                  background: statusBackground,
-                  color: statusColor,
-                  iconPath: statusIconPath,
-                  compact: compact,
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
