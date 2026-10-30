@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+
+abstract final class EunoraAccountColors {
+  static const purple = Color(0xFF8A78C7);
+  static const purpleBorder = Color(0xFFC8BFFF);
+  static const purpleSurface = Color(0xFFF7F5FF);
+  static const teal = Color(0xFF176B66);
+  static const tealButton = Color(0xFF58B9A9);
+  static const tealBorder = Color(0xFF9ADAC8);
+  static const tealSurface = Color(0xFFF0FBF8);
+  static const title = Color(0xFF26385A);
+  static const secondary = Color(0xFF7C879A);
+  static const border = Color(0xFFD7DEE8);
+}
+
+abstract final class EunoraAccountAssets {
+  static const background = 'assets/images/onboarding/background.png';
+  static const back =
+      'assets/images/onboarding/permissions/permissions_back.png';
+  static const root = 'assets/images/onboarding/account';
+}
+
+class EunoraAccountBackdrop extends StatelessWidget {
+  const EunoraAccountBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(EunoraAccountAssets.background, fit: BoxFit.fill),
+          SafeArea(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+class EunoraAccountBackButton extends StatelessWidget {
+  const EunoraAccountBackButton({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: IconButton(
+        key: const Key('account-back'),
+        onPressed: onPressed ?? () => Navigator.maybePop(context),
+        padding: const EdgeInsets.all(11),
+        icon: Image.asset(
+          EunoraAccountAssets.back,
+          width: 22,
+          height: 22,
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
+  }
+}
+
+class EunoraAccountPrimaryButton extends StatelessWidget {
+  const EunoraAccountPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.backgroundColor = EunoraAccountColors.purple,
+    this.buttonKey,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Color backgroundColor;
+  final Key? buttonKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: ElevatedButton(
+        key: buttonKey,
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: backgroundColor,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: backgroundColor.withOpacity(0.55),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+class EunoraAccountField extends StatelessWidget {
+  const EunoraAccountField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.iconPath,
+    this.fieldKey,
+    this.keyboardType,
+    this.textInputAction,
+    this.obscureText = false,
+    this.suffix,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String iconPath;
+  final Key? fieldKey;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final bool obscureText;
+  final Widget? suffix;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 50,
+      child: TextField(
+        key: fieldKey,
+        controller: controller,
+        keyboardType: keyboardType,
+        textInputAction: textInputAction,
+        obscureText: obscureText,
+        onSubmitted: onSubmitted,
+        style: const TextStyle(
+          fontFamily: 'Inter',
+          color: EunoraAccountColors.title,
+          fontSize: 13,
+        ),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(
+            fontFamily: 'Inter',
+            color: EunoraAccountColors.secondary,
+            fontSize: 13,
+          ),
+          filled: true,
+          fillColor: Colors.white.withOpacity(0.92),
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.fromLTRB(15, 13, 12, 13),
+            child: Image.asset(
+              iconPath,
+              width: 22,
+              height: 22,
+              fit: BoxFit.contain,
+              color: EunoraAccountColors.secondary,
+              colorBlendMode: BlendMode.srcIn,
+            ),
+          ),
+          prefixIconConstraints: const BoxConstraints(minWidth: 50),
+          suffixIcon: suffix,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: EunoraAccountColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(
+              color: EunoraAccountColors.purple,
+              width: 1.2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class EunoraPasswordEye extends StatelessWidget {
+  const EunoraPasswordEye({
+    super.key,
+    required this.onPressed,
+    this.eyeKey,
+  });
+
+  final VoidCallback onPressed;
+  final Key? eyeKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: eyeKey,
+      onPressed: onPressed,
+      padding: const EdgeInsets.all(12),
+      icon: Image.asset(
+        '${EunoraAccountAssets.root}/eye.png',
+        width: 23,
+        height: 16,
+        color: EunoraAccountColors.secondary,
+        colorBlendMode: BlendMode.srcIn,
+      ),
+    );
+  }
+}
+

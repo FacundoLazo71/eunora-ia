@@ -5,9 +5,14 @@ import 'app/app_dependencies.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/onboarding/onboarding_account_choice_page.dart';
+import 'features/onboarding/onboarding_account_models.dart';
 import 'features/onboarding/onboarding_accompaniment_page.dart';
+import 'features/onboarding/onboarding_anonymous_profile_page.dart';
+import 'features/onboarding/onboarding_create_account_page.dart';
 import 'features/onboarding/onboarding_features_page.dart';
 import 'features/onboarding/onboarding_permissions_page.dart';
+import 'features/onboarding/onboarding_sign_in_page.dart';
 import 'features/onboarding/onboarding_welcome_page.dart';
 
 void main() {
@@ -33,6 +38,74 @@ class EunoraApp extends StatelessWidget {
 
   final AppDependencies dependencies;
   final bool showOnboarding;
+
+  void _finishOnboarding(
+    BuildContext context,
+    EunoraOnboardingAccountResult _,
+  ) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => EunoraShell(dependencies: dependencies),
+      ),
+      (route) => false,
+    );
+  }
+
+  void _openSignIn(BuildContext context, {bool replace = false}) {
+    final route = MaterialPageRoute<void>(
+      builder: (pageContext) => EunoraOnboardingSignInPage(
+        onBack: () => Navigator.of(pageContext).pop(),
+        onFinished: (result) => _finishOnboarding(pageContext, result),
+      ),
+    );
+    if (replace) {
+      Navigator.of(context).pushReplacement(route);
+    } else {
+      Navigator.of(context).push(route);
+    }
+  }
+
+  void _openAnonymousProfile(BuildContext context, {bool replace = false}) {
+    final route = MaterialPageRoute<void>(
+      builder: (pageContext) => EunoraOnboardingAnonymousProfilePage(
+        onBack: () => Navigator.of(pageContext).pop(),
+        onFinished: (result) => _finishOnboarding(pageContext, result),
+      ),
+    );
+    if (replace) {
+      Navigator.of(context).pushReplacement(route);
+    } else {
+      Navigator.of(context).push(route);
+    }
+  }
+
+  void _openCreateAccount(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (pageContext) => EunoraOnboardingCreateAccountPage(
+          onBack: () => Navigator.of(pageContext).pop(),
+          onFinished: (result) => _finishOnboarding(pageContext, result),
+          onSignIn: () => _openSignIn(pageContext, replace: true),
+          onAnonymous: () =>
+              _openAnonymousProfile(pageContext, replace: true),
+        ),
+      ),
+    );
+  }
+
+  void _openAccountChoice(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (pageContext) => EunoraOnboardingAccountChoicePage(
+          onBack: () => Navigator.of(pageContext).pop(),
+          onCreateAccount: () => _openCreateAccount(pageContext),
+          onSignIn: () => _openSignIn(pageContext),
+          onContinueWithoutAccount: () =>
+              _openAnonymousProfile(pageContext),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,15 +141,7 @@ class EunoraApp extends StatelessWidget {
                                       onBack: () =>
                                           Navigator.of(context).pop(),
                                       onFinished: (context, _) {
-                                        Navigator.of(context)
-                                            .pushAndRemoveUntil(
-                                          MaterialPageRoute(
-                                            builder: (_) => EunoraShell(
-                                              dependencies: dependencies,
-                                            ),
-                                          ),
-                                          (route) => false,
-                                        );
+                                        _openAccountChoice(context);
                                       },
                                     ),
                                   ),
