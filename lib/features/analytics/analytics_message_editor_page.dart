@@ -136,11 +136,12 @@ class _EunoraAnalyticsMessageEditorPageState
       );
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           saving = false;
           error = 'No pudimos guardar el mensaje.';
         });
+      }
     }
   }
 

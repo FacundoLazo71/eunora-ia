@@ -400,25 +400,32 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
                   style: _text(9, FontWeight.w400, color: _muted),
                 ),
                 const SizedBox(height: 5),
-                Row(
-                  children: [
-                    for (
-                      var i = 0;
-                      i < habit.targetPerWeek.clamp(1, 7);
-                      i++
-                    ) ...[
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i < progress ? tone : const Color(0xFFDEE5E9),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (
+                        var i = 0;
+                        i < habit.targetPerWeek.clamp(1, 7);
+                        i++
+                      ) ...[
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < progress
+                                ? tone
+                                : const Color(0xFFDEE5E9),
+                          ),
                         ),
-                      ),
-                      if (i < habit.targetPerWeek.clamp(1, 7) - 1)
-                        const SizedBox(width: 7),
+                        if (i < habit.targetPerWeek.clamp(1, 7) - 1)
+                          const SizedBox(width: 7),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

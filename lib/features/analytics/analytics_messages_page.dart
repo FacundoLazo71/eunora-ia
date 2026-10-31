@@ -282,9 +282,13 @@ class _EunoraAnalyticsMessagesPageState
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            'mensajes activos',
-            style: TextStyle(fontSize: 14, color: muted),
+          Expanded(
+            child: Text(
+              'mensajes activos',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 14, color: muted),
+            ),
           ),
         ],
       ),
@@ -330,26 +334,36 @@ class _EunoraAnalyticsMessagesPageState
             ),
           ),
         ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Switch(
-              key: ValueKey('message_active_${m.id}'),
-              value: m.active,
-              activeTrackColor: const Color(0xFF8A78C7),
-              onChanged: (v) => _toggle(m, v),
-            ),
-            Text(
-              m.active ? 'Activo' : 'Inactivo',
-              style: TextStyle(fontSize: 9, color: muted),
-            ),
-          ],
+        SizedBox(
+          width: 60,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Switch(
+                key: ValueKey('message_active_${m.id}'),
+                value: m.active,
+                activeTrackColor: const Color(0xFF8A78C7),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onChanged: (v) => _toggle(m, v),
+              ),
+              Text(
+                m.active ? 'Activo' : 'Inactivo',
+                style: TextStyle(fontSize: 9, color: muted),
+              ),
+            ],
+          ),
         ),
-        IconButton(
-          key: ValueKey('message_edit_${m.id}'),
-          tooltip: 'Editar mensaje',
-          onPressed: () => _edit(m),
-          icon: const Icon(Icons.edit_outlined, size: 19, color: purple),
+        SizedBox(
+          width: 36,
+          height: 40,
+          child: IconButton(
+            key: ValueKey('message_edit_${m.id}'),
+            tooltip: 'Editar mensaje',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            onPressed: () => _edit(m),
+            icon: const Icon(Icons.edit_outlined, size: 19, color: purple),
+          ),
         ),
       ],
     ),
