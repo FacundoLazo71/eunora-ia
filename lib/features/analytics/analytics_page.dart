@@ -15,6 +15,7 @@ import 'habits/domain/habit_repository.dart';
 import 'domain/messages_interventions.dart';
 import 'data/demo_wellbeing_repository.dart';
 import 'domain/wellbeing_data.dart';
+import '../home/data/mood_energy_store.dart';
 import 'presentation/analytics_section_header.dart';
 import 'analytics_patterns_page.dart';
 
@@ -31,6 +32,8 @@ class EunoraAnalyticsPage extends StatefulWidget {
     this.homeRepository,
     this.habitRepository,
     this.messagesInterventionsRepository,
+    this.wellbeingRepository,
+    this.moodEnergyStore,
   });
 
   final AnalyticsRepository repository;
@@ -40,6 +43,8 @@ class EunoraAnalyticsPage extends StatefulWidget {
   final HomeRepository? homeRepository;
   final HabitRepository? habitRepository;
   final MessagesInterventionsRepository? messagesInterventionsRepository;
+  final WellbeingRepository? wellbeingRepository;
+  final MoodEnergyStore? moodEnergyStore;
 
   @override
   State<EunoraAnalyticsPage> createState() => _EunoraAnalyticsPageState();
@@ -117,9 +122,11 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
     );
   }
 
-  WellbeingRepository get _wellbeingRepository => (_summary?.isDemo ?? false)
-      ? DemoWellbeingRepository()
-      : EmptyWellbeingRepository();
+  WellbeingRepository get _wellbeingRepository =>
+      widget.wellbeingRepository ??
+      ((_summary?.isDemo ?? false)
+          ? DemoWellbeingRepository()
+          : EmptyWellbeingRepository());
 
   ProgressRepository get _progressRepository =>
       widget.progressRepository ??
@@ -159,6 +166,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsWellbeingPage(
           repository: _wellbeingRepository,
+          moodEnergyStore: widget.moodEnergyStore,
           onTabSelected: (index) {
             Navigator.of(context).popUntil((route) => route.isFirst);
             widget.onTabSelected(index);

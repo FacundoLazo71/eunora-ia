@@ -10,6 +10,7 @@ import 'data/demo_wellbeing_repository.dart';
 import 'domain/progress_data.dart';
 import 'analytics_focus_pattern_page.dart';
 import 'domain/wellbeing_data.dart';
+import '../home/data/mood_energy_store.dart';
 import 'presentation/analytics_section_header.dart';
 
 /// Figma 03.3. El gráfico cambia según el período; los patrones se calculan
@@ -20,11 +21,13 @@ class EunoraAnalyticsWellbeingPage extends StatefulWidget {
     required this.repository,
     required this.onTabSelected,
     this.onSelectSection,
+    this.moodEnergyStore,
   });
 
   final WellbeingRepository repository;
   final ValueChanged<int> onTabSelected;
   final ValueChanged<String>? onSelectSection;
+  final MoodEnergyStore? moodEnergyStore;
 
   @override
   State<EunoraAnalyticsWellbeingPage> createState() => _WellbeingState();
@@ -40,6 +43,7 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   List<WellbeingRecord> _all = const [];
   bool _loading = true;
   bool _failed = false;
+  int _request = 0;
   WellbeingPeriod _period = WellbeingPeriod.week;
   WellbeingMetric _metric = WellbeingMetric.mood;
   DateTimeRange? _custom;
@@ -47,23 +51,35 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   @override
   void initState() {
     super.initState();
+    widget.moodEnergyStore?.addListener(_onMoodEnergyChanged);
     _load();
   }
 
+  @override
+  void dispose() {
+    widget.moodEnergyStore?.removeListener(_onMoodEnergyChanged);
+    super.dispose();
+  }
+
+  void _onMoodEnergyChanged() {
+    if (mounted) _load();
+  }
+
   Future<void> _load() async {
+    final request = ++_request;
     setState(() {
       _loading = true;
       _failed = false;
     });
     try {
       final records = await widget.repository.loadRecords();
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _all = records;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _failed = true;
         _loading = false;
@@ -74,7 +90,12 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   @override
   void didUpdateWidget(covariant EunoraAnalyticsWellbeingPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.repository != widget.repository) {
+    if (oldWidget.moodEnergyStore != widget.moodEnergyStore) {
+      oldWidget.moodEnergyStore?.removeListener(_onMoodEnergyChanged);
+      widget.moodEnergyStore?.addListener(_onMoodEnergyChanged);
+    }
+    if (oldWidget.repository != widget.repository ||
+        oldWidget.moodEnergyStore != widget.moodEnergyStore) {
       _load();
     }
   }
@@ -267,9 +288,13 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
             ),
           )
         else ...[
-          _chart(records),
-          const SizedBox(height: 6),
-          _metricSwitch(),
+          if (_period == WellbeingPeriod.today)
+            _todayEntries()
+          else ...[
+            _chart(records),
+            const SizedBox(height: 6),
+            _metricSwitch(),
+          ],
           const SizedBox(height: 16),
           Row(
             children: [
@@ -302,6 +327,132 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
             ],
         ],
       ],
+    );
+  }
+
+  Widget _todayEntries() {
+    final now = DateTime.now();
+    final store = widget.moodEnergyStore;
+    final entries = store == null
+        ? _all
+              .where(
+                (r) =>
+                    r.recordedAt != null &&
+                    _sameDay(r.recordedAt!.toLocal(), now),
+              )
+              .map(
+                (r) => MoodEnergyEntry(
+                  recordedAt: r.recordedAt!.toLocal(),
+                  mood: r.mood ?? 0,
+                  energy: r.energy ?? 0,
+                ),
+              )
+              .toList()
+        : store.entries
+              .where((e) => _sameDay(e.recordedAt.toLocal(), now))
+              .toList();
+    entries.sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+
+    return Container(
+      key: const ValueKey('wellbeing_today_entries'),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: _border),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Registros de hoy', style: _style(14, weight: FontWeight.w600)),
+          const SizedBox(height: 5),
+          Text(
+            'Cada registro conserva la hora, el ánimo y la energía.',
+            style: _style(10, color: _muted),
+          ),
+          const SizedBox(height: 12),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'Aún no hay registros de ánimo y energía hoy.',
+                textAlign: TextAlign.center,
+                style: _style(11, color: _muted),
+              ),
+            )
+          else
+            for (var i = 0; i < entries.length; i++) ...[
+              _todayEntry(entries[i], i),
+              if (i + 1 < entries.length) const SizedBox(height: 8),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _todayEntry(MoodEnergyEntry entry, int index) {
+    final at = entry.recordedAt.toLocal();
+    final time =
+        '${at.hour.toString().padLeft(2, '0')}:'
+        '${at.minute.toString().padLeft(2, '0')}';
+
+    return Container(
+      key: ValueKey('wellbeing_today_entry_$index'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FAF9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE4E9F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.schedule_outlined, size: 15, color: _teal),
+              const SizedBox(width: 5),
+              Text(time, style: _style(12, weight: FontWeight.w600)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 7,
+            children: [
+              _entryValue(
+                'Ánimo',
+                MoodEnergyStore.moodLabel(entry.mood),
+                const Color(0xFFFFF0F7),
+                const Color(0xFFB6538F),
+              ),
+              _entryValue(
+                'Energía',
+                MoodEnergyStore.energyLabel(entry.energy),
+                const Color(0xFFEAF8F2),
+                _teal,
+              ),
+            ],
+          ),
+          if (entry.note != null && entry.note!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(entry.note!, style: _style(11, color: _muted)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _entryValue(String title, String value, Color background, Color tone) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        '$title: $value',
+        style: _style(11, weight: FontWeight.w600, color: tone),
+      ),
     );
   }
 
@@ -586,6 +737,14 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   }
 
   double? _dailyValue(DateTime date, List<WellbeingRecord> records) {
+    final personal =
+        widget.moodEnergyStore?.entries
+            .where((e) => _sameDay(e.recordedAt.toLocal(), date))
+            .map((e) => _metric == WellbeingMetric.mood ? e.mood : e.energy)
+            .toList() ??
+        const <int>[];
+    if (personal.isNotEmpty) return _average(personal);
+
     final sameDay = records
         .where((record) => _sameDay(record.day, date))
         .toList();

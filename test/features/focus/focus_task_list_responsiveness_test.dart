@@ -95,7 +95,9 @@ void main() {
     await tester.tap(row);
     await tester.pump();
     expect(progress.isStepCompleted('tarea'), isTrue);
-    var task = tester.widget<Text>(find.byKey(const ValueKey('focus_task_tarea')));
+    var task = tester.widget<Text>(
+      find.byKey(const ValueKey('focus_task_tarea')),
+    );
     expect(task.style?.decoration, TextDecoration.lineThrough);
 
     await tester.tap(row);

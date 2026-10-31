@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
 import '../../shared/widgets/eunora_bottom_nav.dart';
+import 'data/mood_energy_store.dart';
 import 'domain/home_dashboard.dart';
 import 'domain/home_repository.dart';
 import 'presentation_formatters.dart';
@@ -15,11 +16,19 @@ class EunoraHomePage extends StatefulWidget {
     required this.repository,
     this.onTabSelected,
     this.onOpenHabits,
+    this.onOpenFocusTimes,
+    this.onOpenMoodEnergy,
+    this.moodEnergyStore,
+    this.onOpenConsciousUse,
   });
 
   final HomeRepository repository;
   final ValueChanged<int>? onTabSelected;
   final Future<void> Function()? onOpenHabits;
+  final Future<void> Function()? onOpenFocusTimes;
+  final Future<void> Function()? onOpenMoodEnergy;
+  final MoodEnergyStore? moodEnergyStore;
+  final Future<void> Function()? onOpenConsciousUse;
 
   @override
   State<EunoraHomePage> createState() => _EunoraHomePageState();
@@ -86,6 +95,15 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     await open();
     if (!mounted) return;
     await _loadToday(showLoading: false);
+  }
+
+  Future<void> _openMoodEnergy() async {
+    final open = widget.onOpenMoodEnergy;
+    if (open == null) return;
+    await open();
+    // El mismo Home vuelve a renderizar el último registro tras cerrar
+    // la pantalla de valoración; no depende del texto estático del demo.
+    if (mounted) setState(() {});
   }
 
   Future<void> _toggleActivity(AgendaActivity activity) async {
@@ -328,17 +346,23 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconY: 14,
           iconW: 20,
           iconH: 20,
+          onTap: widget.onOpenFocusTimes,
+          tapKey: const ValueKey('home_metric_focus_total'),
         ),
         _metric(
           8,
           301,
-          HomeFormatters.labelOrEmpty(metrics.energyLabel),
-          'Tu energía',
+          widget.moodEnergyStore?.latest == null
+              ? HomeFormatters.labelOrEmpty(metrics.energyLabel)
+              : MoodEnergyStore.moodLabel(widget.moodEnergyStore!.latest!.mood),
+          'Ánimo y energía',
           'indicador_energia.png',
           iconX: 14,
           iconY: 15,
           iconW: 18,
           iconH: 18,
+          onTap: _openMoodEnergy,
+          tapKey: const ValueKey('home_metric_mood_energy'),
         ),
         _metric(
           184,
@@ -351,6 +375,8 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconW: 23,
           iconH: 22,
           textX: 45,
+          onTap: widget.onOpenConsciousUse,
+          tapKey: const ValueKey('home_metric_conscious_use'),
         ),
 
         _at(
@@ -449,6 +475,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     required double iconH,
     double textX = 47,
     VoidCallback? onTap,
+    Key? tapKey,
   }) => Positioned(
     left: x,
     top: y,
@@ -497,6 +524,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
+                key: tapKey,
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(14),
                 child: const SizedBox.expand(),

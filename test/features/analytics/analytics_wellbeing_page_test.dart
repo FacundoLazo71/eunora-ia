@@ -120,6 +120,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(socialPattern, findsOneWidget);
 
+      await tester.tap(find.byKey(const ValueKey('wellbeing_period_1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('wellbeing_metric_mood')));
       await tester.pumpAndSettle();
       expect(socialPattern, findsOneWidget);
@@ -127,7 +129,9 @@ void main() {
     },
   );
 
-  testWidgets('Hoy muestra las 24 horas en el eje horizontal', (tester) async {
+  testWidgets('Hoy muestra los registros individuales, no el gráfico horario', (
+    tester,
+  ) async {
     viewport(tester, const Size(360, 800));
     await tester.pumpWidget(
       MaterialApp(
@@ -142,10 +146,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('wellbeing_period_0')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Estado de ánimo por hora'), findsOneWidget);
-    expect(find.text('00'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('23'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('wellbeing_today_entries')),
+      findsOneWidget,
+    );
+    expect(find.text('Registros de hoy'), findsOneWidget);
+    expect(find.byKey(const ValueKey('wellbeing_chart')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

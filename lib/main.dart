@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app/app_dependencies.dart';
+import 'core/config/app_config.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/analytics/analytics_page.dart';
+import 'features/analytics/analytics_times_page.dart';
+import 'features/analytics/analytics_wellbeing_page.dart';
+import 'features/analytics/data/demo_wellbeing_repository.dart';
+import 'features/analytics/domain/wellbeing_data.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/home/data/mood_energy_store.dart';
+import 'features/home/registrar_animo_energia_page.dart';
 import 'features/analytics/mis_habitos_page.dart';
 import 'features/onboarding/onboarding_account_choice_page.dart';
 import 'features/onboarding/onboarding_account_models.dart';
@@ -180,6 +187,7 @@ class EunoraShell extends StatefulWidget {
 
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
+  final MoodEnergyStore _moodEnergyStore = MoodEnergyStore.shared;
 
   void _selectTab(int index) {
     if (index == 0 || index == 1 || index == 2) {
@@ -201,6 +209,74 @@ class _EunoraShellState extends State<EunoraShell> {
     }
   }
 
+  Future<bool> _isAnalyticsDemo() async {
+    try {
+      return (await widget.dependencies.analyticsRepository.loadSummary())
+          .isDemo;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  WellbeingRepository _wellbeingRepository(bool demo) =>
+      MoodEnergyWellbeingRepository(
+        base: demo ? DemoWellbeingRepository() : EmptyWellbeingRepository(),
+        store: _moodEnergyStore,
+      );
+
+  void _openAnalyticsSection(String section) {
+    if (!mounted) return;
+    if (section == 'Resumen') {
+      _selectTab(2);
+    } else if (section == 'Tiempos') {
+      _openFocusTimes();
+    } else if (section == 'Bienestar') {
+      _openConsciousUse();
+    } else if (section == 'Progreso') {
+      _selectTab(2);
+    }
+  }
+
+  Future<void> _openFocusTimes() async {
+    final demo = await _isAnalyticsDemo();
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsTimesPage(
+          isDemo: demo,
+          onTabSelected: _selectTab,
+          onSelectSection: _openAnalyticsSection,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openConsciousUse() async {
+    final demo = await _isAnalyticsDemo();
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsWellbeingPage(
+          repository: _wellbeingRepository(demo),
+          moodEnergyStore: _moodEnergyStore,
+          onTabSelected: _selectTab,
+          onSelectSection: _openAnalyticsSection,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openMoodEnergy() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => EunoraRegistrarAnimoEnergiaPage(
+          store: _moodEnergyStore,
+          onTabSelected: _selectTab,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => switch (_selectedIndex) {
     1 => EunoraFocusPage(
@@ -218,11 +294,17 @@ class _EunoraShellState extends State<EunoraShell> {
       habitRepository: widget.dependencies.habitRepository,
       messagesInterventionsRepository:
           widget.dependencies.messagesInterventionsRepository,
+      wellbeingRepository: _wellbeingRepository(AppConfig.dataMode == 'demo'),
+      moodEnergyStore: _moodEnergyStore,
       onTabSelected: _selectTab,
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
       onTabSelected: _selectTab,
+      onOpenFocusTimes: _openFocusTimes,
+      onOpenMoodEnergy: _openMoodEnergy,
+      moodEnergyStore: _moodEnergyStore,
+      onOpenConsciousUse: _openConsciousUse,
       onOpenHabits: () async {
         await Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
