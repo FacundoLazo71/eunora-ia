@@ -1,10 +1,13 @@
 import '../core/config/app_config.dart';
 import '../features/analytics/data/demo_analytics_repository.dart';
+import '../features/analytics/data/demo_messages_interventions_repository.dart';
 import '../features/analytics/data/demo_progress_repository.dart';
+import '../features/analytics/data/empty_messages_interventions_repository.dart';
 import '../features/analytics/data/goals_backed_progress_repository.dart';
 import '../features/analytics/data/shared_goals_repository.dart';
 import '../features/analytics/domain/analytics_repository.dart';
 import '../features/analytics/domain/goals_data.dart';
+import '../features/analytics/domain/messages_interventions.dart';
 import '../features/analytics/domain/progress_data.dart';
 import '../features/analytics/habits/data/demo_habit_repository.dart';
 import '../features/analytics/habits/domain/habit_repository.dart';
@@ -18,8 +21,6 @@ import '../features/home/data/demo_home_repository.dart';
 import '../features/home/domain/home_repository.dart';
 
 /// Dependencias creadas una sola vez por ejecución.
-/// Inicio, Analítica y Mis hábitos comparten el mismo HabitRepository.
-/// Objetivos y Enfoque conservan, además, su almacén de tareas compartido.
 class AppDependencies {
   AppDependencies({
     required this.homeRepository,
@@ -30,21 +31,28 @@ class AppDependencies {
     GoalsRepository? goalsRepository,
     ProgressRepository? progressRepository,
     HabitRepository? habitRepository,
+    MessagesInterventionsRepository? messagesInterventionsRepository,
   }) : taskCompletionStore =
            taskCompletionStore ?? InMemoryFocusTaskCompletionStore(),
        analyticsRepository = analyticsRepository ?? EmptyAnalyticsRepository(),
-       habitRepository = habitRepository ?? EmptyHabitRepository() {
+       habitRepository = habitRepository ?? EmptyHabitRepository(),
+       messagesInterventionsRepository =
+           messagesInterventionsRepository ??
+           EmptyMessagesInterventionsRepository() {
     this.goalsRepository =
-        goalsRepository ?? SharedGoalsRepository(taskCompletionStore: this.taskCompletionStore);
+        goalsRepository ??
+        SharedGoalsRepository(taskCompletionStore: this.taskCompletionStore);
     this.focusRepository =
-        focusRepository ?? HomeBackedFocusRepository(
+        focusRepository ??
+        HomeBackedFocusRepository(
           homeRepository: homeRepository,
           goalsRepository: this.goalsRepository,
         );
     this.focusPreparationRepository =
         focusPreparationRepository ?? EmptyFocusPreparationRepository();
     this.progressRepository =
-        progressRepository ?? GoalsBackedProgressRepository(
+        progressRepository ??
+        GoalsBackedProgressRepository(
           goalsRepository: this.goalsRepository,
           homeRepository: homeRepository,
           baseRepository: EmptyProgressRepository(),
@@ -59,6 +67,7 @@ class AppDependencies {
   late final GoalsRepository goalsRepository;
   late final ProgressRepository progressRepository;
   final HabitRepository habitRepository;
+  final MessagesInterventionsRepository messagesInterventionsRepository;
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
@@ -91,6 +100,8 @@ class AppDependencies {
             homeRepository: home,
             baseRepository: DemoProgressRepository(),
           ),
+          messagesInterventionsRepository:
+              DemoMessagesInterventionsRepository(),
         );
       case 'empty':
         final store = InMemoryFocusTaskCompletionStore();
@@ -113,9 +124,13 @@ class AppDependencies {
             homeRepository: home,
             baseRepository: EmptyProgressRepository(),
           ),
+          messagesInterventionsRepository:
+              EmptyMessagesInterventionsRepository(),
         );
       default:
-        throw StateError('EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}');
+        throw StateError(
+          'EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}',
+        );
     }
   }
 }

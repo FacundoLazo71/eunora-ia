@@ -1,0 +1,7 @@
+// Dentro de EunoraShell, en el constructor EunoraAnalyticsPage, agrega:
+messagesInterventionsRepository:
+    widget.dependencies.messagesInterventionsRepository,
+
+// Si ya aplicaste la pantalla 03.11, conserva también:
+goalsRepository: widget.dependencies.goalsRepository,
+habitRepository: widget.dependencies.habitRepository,

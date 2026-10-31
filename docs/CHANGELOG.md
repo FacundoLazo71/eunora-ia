@@ -1,6 +1,43 @@
 # Registro de cambios — Eunora Flutter
 
-## 2026-10-26 — 02.2 Preparar sesión de enfoque (actualización actual)
+## 2026-10-31 — 03.12 a 03.15 · Mensajes e intervenciones
+
+**Referencia visual:** Figma `02 · App Screens / 03 · Estadísticas`:
+- 03.12 `Mis mensajes` (`217:2699`).
+- 03.13 `Crear mensaje` (`220:2801`).
+- 03.14 `Intervenciones` (`209:11`).
+- 03.15 `Detalle de intervención` (`227:7`).
+
+### Archivos nuevos
+- `lib/features/analytics/domain/messages_interventions.dart`
+- `lib/features/analytics/data/demo_messages_interventions_repository.dart`
+- `lib/features/analytics/data/empty_messages_interventions_repository.dart`
+- `lib/features/analytics/analytics_messages_page.dart`
+- `lib/features/analytics/analytics_message_editor_page.dart`
+- `lib/features/analytics/analytics_interventions_page.dart`
+- `lib/features/analytics/analytics_intervention_detail_page.dart`
+
+### Flujos y conexiones
+- 03.6 “Mis mensajes / Ver todos” abre 03.12.
+- 03.12 “Crear mensaje” abre 03.13; guardar vuelve a 03.12 y refresca la lista.
+- Switch de cada tarjeta activa/desactiva el mensaje; lápiz abre edición.
+- 03.6 “Intervenciones / Ver todas” abre 03.14.
+- Filtros de 03.14 actualizan la lista; tocar una tarjeta abre 03.15.
+- En 03.15, “Ver qué información utilizó Eunora” muestra los datos asociados al registro; “Ver otra pausa” regresa a 03.14.
+- “Repetir actividad” actualiza el registro a aceptada nuevamente y vuelve a la lista; no inicia una pausa guiada porque el flujo 06 aún no está integrado en esta rama.
+
+### Datos y límites
+- `AppDependencies` inyecta una instancia compartida de `MessagesInterventionsRepository`.
+- Demo mode utiliza ejemplos visuales de Figma; empty mode devuelve listas vacías.
+- El guardado actual es en memoria; no representa persistencia real ni conexión con el backend.
+- Se reutiliza `EunoraBottomNav` y los assets existentes de Analítica; no se duplican recursos de navegación.
+- No se modifican endpoints FastAPI.
+
+**Validación local pendiente:** `dart format`, `flutter analyze` y `flutter test`.
+
+---
+
+## 2026-10-26 — 02.2 Preparar sesión de enfoque (actualización previa)
 
 **Referencia visual:** Figma `02 · App Screens / 02.2 · Enfoque · Preparar sesión` (`1:222`, 360 × 800).
 
@@ -24,3 +61,16 @@
 - **Navegación compartida:** iconos reutilizables en `assets/images/shared` para no duplicarlos en cada pantalla.
 
 *Las entregas previas se describen según su estado conocido; no implica una auditoría o recompilación de esas versiones.*
+
+
+## 2026-10-31 — Corrección de análisis Dart
+
+- Corregidos los cierres de `children` y widgets en los `build()` de 03.12,
+  03.13, 03.14 y 03.15.
+- Sustituidos los parámetros `__` y `___` de los `errorBuilder` por `_`.
+- `_information()` ahora espera explícitamente la hoja modal.
+- Las pantallas de mensajes e intervenciones esperan la recarga tras volver de
+  sus pantallas de detalle/editor.
+- No se cambió el contrato de los repositorios ni la navegación prevista.
+- Pendiente: ejecutar `flutter analyze` y `flutter test` en el entorno local,
+  ya que este entorno de generación no dispone de Flutter/Dart SDK.

@@ -11,6 +11,7 @@ class Habit {
     Set<DateTime> completedDates = const <DateTime>{},
     this.scheduledTime,
     List<int> scheduledDays = const <int>[],
+    this.relatedGoalId,
     this.agendaLinked = false,
     this.active = true,
   }) : completedDates = Set.unmodifiable(completedDates),
@@ -26,6 +27,10 @@ class Habit {
 
   /// DateTime.monday = 1 ... DateTime.sunday = 7.
   final List<int> scheduledDays;
+
+  /// ID del objetivo relacionado, si el usuario seleccionó uno.
+  final String? relatedGoalId;
+
   final bool agendaLinked;
   final bool active;
 
@@ -51,6 +56,7 @@ class Habit {
     completedDates: completedDates ?? this.completedDates,
     scheduledTime: scheduledTime,
     scheduledDays: scheduledDays,
+    relatedGoalId: relatedGoalId,
     agendaLinked: agendaLinked,
     active: active ?? this.active,
   );

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import 'habits/domain/habit.dart';
 import 'habits/domain/habit_repository.dart';
+import 'domain/goals_data.dart';
+import 'agregar_habito_page.dart';
 
 /// Figma 03.10 · Estadísticas · Mis hábitos (360 × 800 de referencia).
 /// La pantalla recibe los datos mediante HabitRepository; no contiene métricas fijas.
@@ -11,12 +13,14 @@ class EunoraMisHabitosPage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.onTabSelected,
+    this.goalsRepository,
     this.onBack,
   });
 
   final HabitRepository repository;
   final ValueChanged<int> onTabSelected;
   final VoidCallback? onBack;
+  final GoalsRepository? goalsRepository;
 
   @override
   State<EunoraMisHabitosPage> createState() => _EunoraMisHabitosPageState();
@@ -96,25 +100,18 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
   }
 
   Future<void> _openCreateHabit() async {
-    final result = await showModalBottomSheet<_NewHabitData>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: _bg,
-      builder: (_) => const _CreateHabitSheet(),
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => EunoraAgregarHabitoPage(
+          habitRepository: widget.repository,
+          goalsRepository: widget.goalsRepository,
+          onTabSelected: widget.onTabSelected,
+        ),
+      ),
     );
-    if (!mounted || result == null) return;
-    final habit = Habit(
-      id: 'habit-${DateTime.now().microsecondsSinceEpoch}',
-      title: result.title,
-      category: result.category,
-      frequency: result.frequency,
-      targetPerWeek: result.targetPerWeek,
-      completedDates: const {},
-      scheduledDays: result.days,
-      agendaLinked: result.agendaLinked,
-    );
-    await widget.repository.saveHabit(habit);
+
+    if (!mounted || result != true) return;
+
     await _load();
   }
 

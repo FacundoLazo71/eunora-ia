@@ -1,0 +1,33 @@
+// Imports to add:
+import '../../shared/widgets/eunora_bottom_nav.dart'; // Use this path if the existing ../../../shared path fails analysis.
+import 'domain/goals_data.dart';
+import 'agregar_habito_page.dart';
+
+// Add to EunoraMisHabitosPage constructor:
+this.goalsRepository,
+
+// Add to EunoraMisHabitosPage fields:
+final GoalsRepository? goalsRepository;
+
+// Replace _openCreateHabit() with:
+Future<void> _openCreateHabit() async {
+  final result = await Navigator.of(context).push<bool>(
+    MaterialPageRoute<bool>(
+      builder: (_) => EunoraAgregarHabitoPage(
+        habitRepository: widget.repository,
+        goalsRepository: widget.goalsRepository,
+        onTabSelected: widget.onTabSelected,
+      ),
+    ),
+  );
+  if (!mounted || result != true) return;
+  await _load();
+}
+
+// In _habitCard(), replace the timesPerWeek branch of `schedule` with:
+HabitFrequency.timesPerWeek =>
+  '${habit.targetPerWeek} veces por semana'
+  '${habit.scheduledTime == null ? ' · Sin horario' : ' · ${habit.scheduledTime}'}',
+
+// Remove the old private _NewHabitData and _CreateHabitSheet classes at
+// the bottom of mis_habitos_page.dart; 03.11 replaces that old sheet.
