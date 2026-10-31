@@ -79,7 +79,7 @@ class _EunoraAnalyticsMessageEditorPageState
   }
 
   Future<void> _selectGoal() async {
-    final picked = await showModalBottomSheet<EunoraGoal?>(
+    final picked = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (c) => SafeArea(
@@ -89,18 +89,28 @@ class _EunoraAnalyticsMessageEditorPageState
             const ListTile(title: Text('Objetivo relacionado')),
             ListTile(
               title: const Text('Sin objetivo'),
-              onTap: () => Navigator.pop(c, null),
+              onTap: () => Navigator.pop(c, ''),
             ),
             for (final g in goals)
-              ListTile(title: Text(g.title), onTap: () => Navigator.pop(c, g)),
+              ListTile(title: Text(g.title), onTap: () => Navigator.pop(c, g.id)),
           ],
         ),
       ),
     );
-    if (!mounted) return;
+    // null significa que el usuario cerró el selector sin elegir.
+    // La cadena vacía es la acción explícita «Sin objetivo».
+    if (!mounted || picked == null) return;
     setState(() {
-      goalId = picked?.id;
-      goalTitle = picked?.title;
+      if (picked.isEmpty) {
+        goalId = null;
+        goalTitle = null;
+      } else {
+        final selected = goals.where((goal) => goal.id == picked);
+        if (selected.isNotEmpty) {
+          goalId = selected.first.id;
+          goalTitle = selected.first.title;
+        }
+      }
     });
   }
 
