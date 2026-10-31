@@ -97,6 +97,24 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     await _loadToday(showLoading: false);
   }
 
+  // Al regresar de las pantallas de Analítica, también se recuperan los
+  // cambios de hábitos hechos desde Progreso -> Mis hábitos.
+  Future<void> _openFocusTimes() async {
+    final open = widget.onOpenFocusTimes;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _loadToday(showLoading: false);
+  }
+
+  Future<void> _openConsciousUse() async {
+    final open = widget.onOpenConsciousUse;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _loadToday(showLoading: false);
+  }
+
   Future<void> _openMoodEnergy() async {
     final open = widget.onOpenMoodEnergy;
     if (open == null) return;
@@ -346,7 +364,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconY: 14,
           iconW: 20,
           iconH: 20,
-          onTap: widget.onOpenFocusTimes,
+          onTap: _openFocusTimes,
           tapKey: const ValueKey('home_metric_focus_total'),
         ),
         _metric(
@@ -375,7 +393,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconW: 23,
           iconH: 22,
           textX: 45,
-          onTap: widget.onOpenConsciousUse,
+          onTap: _openConsciousUse,
           tapKey: const ValueKey('home_metric_conscious_use'),
         ),
 

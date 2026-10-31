@@ -266,9 +266,13 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   Widget _body() {
     final records = _records;
 
-    // Los patrones se calculan con el conjunto de registros disponible,
-    // no con el selector del gráfico ni con la métrica seleccionada.
-    final patterns = WellbeingAnalysis(_all).patterns(_all).take(5).toList();
+    // Los patrones son históricos: a diferencia del gráfico no cambian al
+    // seleccionar Hoy/Semana/Mes. Tarjeta y detalle usan la MISMA fuente.
+    final patternRecords = _all;
+    final patterns = WellbeingAnalysis(patternRecords)
+        .patterns(patternRecords)
+        .take(5)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -318,11 +322,16 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
             ],
           ),
           const SizedBox(height: 4),
+          Text(
+            'Los patrones consideran todo tu historial, no solo el período del gráfico.',
+            style: _style(9, color: _muted),
+          ),
+          const SizedBox(height: 4),
           if (patterns.isEmpty)
             _info('Aún no hay registros suficientes para identificar patrones.')
           else
             for (final pattern in patterns) ...[
-              _pattern(pattern),
+              _pattern(pattern, patternRecords),
               const SizedBox(height: 10),
             ],
         ],
@@ -827,7 +836,10 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
     );
   }
 
-  Widget _pattern(WellbeingPattern pattern) {
+  Widget _pattern(
+    WellbeingPattern pattern,
+    List<WellbeingRecord> patternRecords,
+  ) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -835,7 +847,7 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
             ? () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => EunoraAnalyticsFocusPatternPage(
-                    records: _all,
+                    records: patternRecords,
                     onTabSelected: (index) {
                       Navigator.of(context).popUntil((route) => route.isFirst);
                       widget.onTabSelected(index);
