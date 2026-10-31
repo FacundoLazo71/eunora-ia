@@ -113,7 +113,11 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                       onBack: () => Navigator.of(context).maybePop(),
                       onSelectTab: (tab) {
                         if (tab == 'Resumen') {
-                          Navigator.of(context).maybePop();
+                          if (widget.onSelectSection != null) {
+                            widget.onSelectSection!(tab);
+                          } else {
+                            Navigator.of(context).maybePop();
+                          }
                         } else if (tab == 'Bienestar') {
                           if (widget.onSelectSection != null) {
                             widget.onSelectSection!(tab);

@@ -61,16 +61,20 @@ class DemoHomeRepository implements HomeRepository {
         .toList();
     final activities = [
       for (final activity in _activities)
-        if (activity.id == 'demo-proyecto' && project != null)
+        if (activity.id != 'demo-proyecto')
+          activity
+        else if (goalsRepository == null)
+          // Compatibilidad con el demo anterior, sin objetivos compartidos.
+          activity
+        else if (project != null)
+          // Si se eliminó el objetivo, su actividad no debe reaparecer.
           AgendaActivity(
             id: activity.id,
             startsAt: activity.startsAt,
             title: project.title,
             category: activity.category,
             completed: project.isCompleted,
-          )
-        else
-          activity,
+          ),
       // Todos los hábitos vinculados a la agenda se reflejan aquí.
       ..._agendaActivities(habits, _day),
     ];
@@ -120,6 +124,11 @@ class DemoHomeRepository implements HomeRepository {
     final linked = activityId == 'demo-proyecto'
         ? await goalsRepository?.loadGoal(activityId)
         : null;
+    if (activityId == 'demo-proyecto' &&
+        goalsRepository != null &&
+        linked == null) {
+      throw StateError('Actividad no encontrada');
+    }
     if (linked != null && linked.steps.isNotEmpty) {
       for (final step in linked.steps) {
         await goalsRepository!.setTaskCompleted(activityId, step.id, completed);
