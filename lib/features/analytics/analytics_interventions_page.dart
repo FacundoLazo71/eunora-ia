@@ -41,24 +41,26 @@ class _EunoraAnalyticsInterventionsPageState
   }
 
   void _reload() {
-    if (mounted) await _load();
+    if (mounted) _load();
   }
 
   Future<void> _load() async {
     try {
       final v = await widget.repository.loadInterventions();
-      if (mounted)
+      if (mounted) {
         setState(() {
           items = v;
           loading = false;
           failed = false;
         });
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           loading = false;
           failed = true;
         });
+      }
     }
   }
 
@@ -90,7 +92,7 @@ class _EunoraAnalyticsInterventionsPageState
         ),
       ),
     );
-    if (mounted) _load();
+    if (mounted) await _load();
   }
 
   @override
@@ -222,6 +224,7 @@ class _EunoraAnalyticsInterventionsPageState
       ],
     ),
   );
+
   Widget _summary() {
     final done = items
             .where((i) => i.status == EunoraInterventionStatus.completed)
@@ -437,6 +440,7 @@ class _EunoraAnalyticsInterventionsPageState
       const Color(0xFF8F4655),
     ),
   };
+
   IconData _icon(String t) => t.contains('emoción')
       ? Icons.favorite_border
       : t.contains('intención')
@@ -444,6 +448,7 @@ class _EunoraAnalyticsInterventionsPageState
       : t.contains('pantalla')
       ? Icons.phone_android_outlined
       : Icons.air_outlined;
+
   Widget _hint() => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
@@ -464,6 +469,7 @@ class _EunoraAnalyticsInterventionsPageState
       ],
     ),
   );
+
   Widget _empty(String t, [VoidCallback? retry]) => Padding(
     padding: const EdgeInsets.all(20),
     child: Column(

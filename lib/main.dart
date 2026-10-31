@@ -167,6 +167,8 @@ class EunoraApp extends StatelessWidget {
 }
 
 /// Controlador de navegación entre Inicio, Enfoque y Analítica.
+/// Las rutas secundarias se cierran antes de cambiar de pestaña para evitar
+/// que una pantalla hija permanezca encima de la sección seleccionada.
 class EunoraShell extends StatefulWidget {
   const EunoraShell({super.key, required this.dependencies});
 
@@ -180,8 +182,9 @@ class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
 
   void _selectTab(int index) {
-    if (index == _selectedIndex) return;
     if (index == 0 || index == 1 || index == 2) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (index == _selectedIndex) return;
       setState(() => _selectedIndex = index);
     } else {
       ScaffoldMessenger.of(context)
@@ -213,6 +216,8 @@ class _EunoraShellState extends State<EunoraShell> {
       progressRepository: widget.dependencies.progressRepository,
       homeRepository: widget.dependencies.homeRepository,
       habitRepository: widget.dependencies.habitRepository,
+      messagesInterventionsRepository:
+          widget.dependencies.messagesInterventionsRepository,
       onTabSelected: _selectTab,
     ),
     _ => EunoraHomePage(
@@ -223,10 +228,8 @@ class _EunoraShellState extends State<EunoraShell> {
           MaterialPageRoute<void>(
             builder: (pageContext) => EunoraMisHabitosPage(
               repository: widget.dependencies.habitRepository,
-              onTabSelected: (index) {
-                Navigator.of(pageContext).popUntil((route) => route.isFirst);
-                _selectTab(index);
-              },
+              goalsRepository: widget.dependencies.goalsRepository,
+              onTabSelected: _selectTab,
               onBack: () => Navigator.of(pageContext).pop(),
             ),
           ),

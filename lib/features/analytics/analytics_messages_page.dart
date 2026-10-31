@@ -59,11 +59,12 @@ class _EunoraAnalyticsMessagesPageState
         failed = false;
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           loading = false;
           failed = true;
         });
+      }
     }
   }
 
@@ -88,10 +89,11 @@ class _EunoraAnalyticsMessagesPageState
       await widget.repository.setMessageActive(messageId: m.id, active: v);
       await _load();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No pudimos actualizar el mensaje.')),
         );
+      }
     }
   }
 
@@ -225,6 +227,23 @@ class _EunoraAnalyticsMessagesPageState
       ],
     ),
   );
+
+  Widget _createButton() => SizedBox(
+    height: 46,
+    child: FilledButton.icon(
+      key: const ValueKey('messages_create'),
+      onPressed: () => _edit(),
+      icon: const Icon(Icons.add_rounded, size: 18),
+      label: const Text('Crear mensaje'),
+      style: FilledButton.styleFrom(
+        backgroundColor: purple,
+        foregroundColor: Colors.white,
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+
   Widget _summary() {
     final n = items.where((m) => m.active).length;
     return Container(
@@ -335,6 +354,7 @@ class _EunoraAnalyticsMessagesPageState
       ],
     ),
   );
+
   Widget _empty(String t, [VoidCallback? action]) => Padding(
     padding: const EdgeInsets.all(22),
     child: Column(

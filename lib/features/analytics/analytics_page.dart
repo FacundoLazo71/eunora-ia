@@ -12,6 +12,7 @@ import 'domain/progress_data.dart';
 import 'domain/goals_data.dart';
 import '../home/domain/home_repository.dart';
 import 'habits/domain/habit_repository.dart';
+import 'domain/messages_interventions.dart';
 import 'data/demo_wellbeing_repository.dart';
 import 'domain/wellbeing_data.dart';
 import 'presentation/analytics_section_header.dart';
@@ -29,6 +30,7 @@ class EunoraAnalyticsPage extends StatefulWidget {
     this.progressRepository,
     this.homeRepository,
     this.habitRepository,
+    this.messagesInterventionsRepository,
   });
 
   final AnalyticsRepository repository;
@@ -37,6 +39,7 @@ class EunoraAnalyticsPage extends StatefulWidget {
   final ProgressRepository? progressRepository;
   final HomeRepository? homeRepository;
   final HabitRepository? habitRepository;
+  final MessagesInterventionsRepository? messagesInterventionsRepository;
 
   @override
   State<EunoraAnalyticsPage> createState() => _EunoraAnalyticsPageState();
@@ -132,6 +135,8 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
           goalsRepository: widget.goalsRepository,
           homeRepository: widget.homeRepository,
           habitRepository: widget.habitRepository,
+          messagesInterventionsRepository:
+              widget.messagesInterventionsRepository,
           onTabSelected: (index) {
             Navigator.of(context).popUntil((route) => route.isFirst);
             widget.onTabSelected(index);

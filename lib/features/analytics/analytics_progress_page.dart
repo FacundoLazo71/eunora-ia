@@ -8,6 +8,9 @@ import 'mis_habitos_page.dart';
 import '../home/domain/home_repository.dart';
 import 'analytics_goals_page.dart';
 import 'analytics_advice_page.dart';
+import 'analytics_messages_page.dart';
+import 'analytics_interventions_page.dart';
+import 'domain/messages_interventions.dart';
 import 'data/demo_progress_repository.dart';
 import 'data/goals_backed_progress_repository.dart';
 import 'presentation/analytics_section_header.dart';
@@ -22,6 +25,7 @@ class EunoraAnalyticsProgressPage extends StatefulWidget {
     this.goalsRepository,
     this.homeRepository,
     this.habitRepository,
+    this.messagesInterventionsRepository,
     this.onSelectSection,
   });
 
@@ -29,6 +33,7 @@ class EunoraAnalyticsProgressPage extends StatefulWidget {
   final GoalsRepository? goalsRepository;
   final HomeRepository? homeRepository;
   final HabitRepository? habitRepository;
+  final MessagesInterventionsRepository? messagesInterventionsRepository;
   final ValueChanged<int> onTabSelected;
   final ValueChanged<String>? onSelectSection;
 
@@ -150,6 +155,7 @@ class _EunoraAnalyticsProgressPageState
       MaterialPageRoute<void>(
         builder: (pageContext) => EunoraMisHabitosPage(
           repository: repository,
+          goalsRepository: widget.goalsRepository,
           onTabSelected: (index) {
             Navigator.of(pageContext).popUntil((route) => route.isFirst);
             widget.onTabSelected(index);
@@ -159,6 +165,59 @@ class _EunoraAnalyticsProgressPageState
       ),
     );
     if (mounted) await _load();
+  }
+
+  Future<void> _openMessages() async {
+    final repository = widget.messagesInterventionsRepository;
+    final homeRepository = widget.homeRepository;
+    final goalsRepository = widget.goalsRepository;
+
+    if (repository == null ||
+        homeRepository == null ||
+        goalsRepository == null) {
+      _showNavigationUnavailable('Mis mensajes');
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsMessagesPage(
+          repository: repository,
+          homeRepository: homeRepository,
+          goalsRepository: goalsRepository,
+          onTabSelected: widget.onTabSelected,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _openInterventions() async {
+    final repository = widget.messagesInterventionsRepository;
+    if (repository == null) {
+      _showNavigationUnavailable('Intervenciones');
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsInterventionsPage(
+          repository: repository,
+          onTabSelected: widget.onTabSelected,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  void _showNavigationUnavailable(String destination) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('No se pudo abrir $destination: faltan dependencias.'),
+        ),
+      );
   }
 
   void _openDetails({required String title, required Widget child}) {
@@ -344,7 +403,12 @@ class _EunoraAnalyticsProgressPageState
             const SizedBox(height: 8),
           ],
         const SizedBox(height: 4),
-        _sectionHeading('Intervenciones'),
+        _sectionHeading(
+          'Intervenciones',
+          'Ver todas',
+          const ValueKey('progress_all_interventions'),
+          _openInterventions,
+        ),
         const SizedBox(height: 5),
         _interventions(progress),
         const SizedBox(height: 10),
@@ -352,19 +416,7 @@ class _EunoraAnalyticsProgressPageState
           'Mis mensajes',
           'Ver todos',
           const ValueKey('progress_all_messages'),
-          () => _openDetails(
-            title: 'Mis mensajes',
-            child: progress.messages.isEmpty
-                ? _emptyText('Aún no tienes mensajes registrados.')
-                : Column(
-                    children: [
-                      for (final message in progress.messages) ...[
-                        _message(message),
-                        const SizedBox(height: 8),
-                      ],
-                    ],
-                  ),
-          ),
+          _openMessages,
         ),
         const SizedBox(height: 5),
         if (progress.messages.isEmpty)
@@ -689,28 +741,7 @@ class _EunoraAnalyticsProgressPageState
     child: InkWell(
       key: const ValueKey('progress_interventions'),
       borderRadius: BorderRadius.circular(14),
-      onTap: () => _openDetails(
-        title: 'Intervenciones y pausas',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Intervenciones registradas: ${progress.interventionsTaken?.toString() ?? '—'}',
-              style: _style(12),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Pausas registradas: ${progress.pausesTaken?.toString() ?? '—'}',
-              style: _style(12),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Intervenciones consideradas útiles: ${progress.helpfulInterventions?.toString() ?? '—'}',
-              style: _style(12),
-            ),
-          ],
-        ),
-      ),
+      onTap: _openInterventions,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
