@@ -107,7 +107,7 @@ class AppDependencies {
         final store = InMemoryFocusTaskCompletionStore();
         final goals = SharedGoalsRepository(taskCompletionStore: store);
         final habits = EmptyHabitRepository();
-        final home = EmptyHomeRepository();
+        final home = EmptyHomeRepository(habitRepository: habits);
         return AppDependencies(
           homeRepository: home,
           goalsRepository: goals,

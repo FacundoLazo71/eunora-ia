@@ -540,12 +540,16 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     return Stack(
       children: [
         _text(
-          HomeFormatters.time(activity.startsAt),
+          activity.hasFixedTime
+              ? HomeFormatters.time(activity.startsAt)
+              : 'Sin hora',
           15,
           top + 8,
-          11,
+          activity.hasFixedTime ? 11 : 9,
           FontWeight.w500,
           color: _secondary,
+          width: 45,
+          maxLines: 1,
         ),
         _at(
           61,

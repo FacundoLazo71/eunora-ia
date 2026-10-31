@@ -5,6 +5,7 @@ import 'app/app_dependencies.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/analytics/analytics_page.dart';
+import 'features/analytics/analytics_progress_page.dart';
 import 'features/analytics/analytics_times_page.dart';
 import 'features/analytics/analytics_wellbeing_page.dart';
 import 'features/analytics/data/demo_wellbeing_repository.dart';
@@ -233,8 +234,28 @@ class _EunoraShellState extends State<EunoraShell> {
     } else if (section == 'Bienestar') {
       _openConsciousUse();
     } else if (section == 'Progreso') {
-      _selectTab(2);
+      _openProgressFromShortcut();
     }
+  }
+
+  // Mantiene las dependencias compartidas al navegar desde Inicio hacia 03.6.
+  // La ruta se apila sobre Tiempos/Bienestar para conservar la flecha Volver.
+  Future<void> _openProgressFromShortcut() async {
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsProgressPage(
+          repository: widget.dependencies.progressRepository,
+          goalsRepository: widget.dependencies.goalsRepository,
+          homeRepository: widget.dependencies.homeRepository,
+          habitRepository: widget.dependencies.habitRepository,
+          messagesInterventionsRepository:
+              widget.dependencies.messagesInterventionsRepository,
+          onTabSelected: _selectTab,
+          onSelectSection: _openAnalyticsSection,
+        ),
+      ),
+    );
   }
 
   Future<void> _openFocusTimes() async {
