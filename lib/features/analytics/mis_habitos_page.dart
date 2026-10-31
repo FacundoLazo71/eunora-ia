@@ -571,31 +571,85 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
     ),
   );
 
-  void _showAll() => showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (_) => SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        shrinkWrap: true,
-        children: [
-          Text('Todos mis hábitos', style: _text(17, FontWeight.w600)),
-          const SizedBox(height: 12),
-          for (final h in _active)
-            ListTile(
-              title: Text(h.title),
-              subtitle: Text(h.category),
-              trailing: Icon(
-                h.isCompletedOn(_today)
-                    ? Icons.check_circle
-                    : Icons.circle_outlined,
-                color: _teal,
-              ),
+  // Muestra todos los hábitos, incluidos los inactivos, para que ninguno
+  // quede inaccesible después de guardarlo con «Hábito activo» desactivado.
+  void _showAll() {
+    final updating = <String>{};
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, refreshSheet) => SafeArea(
+          child: FractionallySizedBox(
+            heightFactor: .65,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Text('Todos mis hábitos', style: _text(17, FontWeight.w600)),
+                const SizedBox(height: 8),
+                Text(
+                  'Puedes activar o pausar cualquier hábito cuando quieras.',
+                  style: _text(11, FontWeight.w400, color: _muted),
+                ),
+                const SizedBox(height: 12),
+                for (final habit in _habits)
+                  ListTile(
+                    key: ValueKey('habit_all_${habit.id}'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    title: Text(
+                      habit.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      '${habit.category} · ${habit.active ? 'Activo' : 'Inactivo'}',
+                      style: _text(11, FontWeight.w400, color: _muted),
+                    ),
+                    trailing: Switch.adaptive(
+                      key: ValueKey('habit_active_toggle_${habit.id}'),
+                      value: habit.active,
+                      onChanged: updating.contains(habit.id)
+                          ? null
+                          : (enabled) async {
+                              refreshSheet(() {
+                                updating.add(habit.id);
+                              });
+                              try {
+                                await widget.repository.setActive(
+                                  habitId: habit.id,
+                                  active: enabled,
+                                );
+                                await _load();
+                              } catch (_) {
+                                if (sheetContext.mounted) {
+                                  ScaffoldMessenger.of(sheetContext)
+                                    ..hideCurrentSnackBar()
+                                    ..showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'No pudimos actualizar este hábito.',
+                                        ),
+                                      ),
+                                    );
+                                }
+                              } finally {
+                                if (sheetContext.mounted) {
+                                  refreshSheet(() {
+                                    updating.remove(habit.id);
+                                  });
+                                }
+                              }
+                            },
+                    ),
+                  ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   static Color _tone(String category) => switch (category) {
     'Estudio' => _blue,
