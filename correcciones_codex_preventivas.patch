@@ -1,0 +1,858 @@
+diff --git a/lib/features/analytics/analytics_progress_page.dart b/lib/features/analytics/analytics_progress_page.dart
+--- a/lib/features/analytics/analytics_progress_page.dart
++++ b/lib/features/analytics/analytics_progress_page.dart
+@@ -330,6 +330,10 @@
+     if (progress == null || !progress.hasData) {
+       return _messageState(
+         'Aún no hay registros de objetivos, hábitos o intervenciones.',
++        action: widget.goalsRepository == null
++            ? null
++            : 'Crear mi primer objetivo',
++        onPressed: widget.goalsRepository == null ? null : () => _openGoals(),
+       );
+     }
+ 
+diff --git a/lib/features/analytics/data/goals_backed_progress_repository.dart b/lib/features/analytics/data/goals_backed_progress_repository.dart
+--- a/lib/features/analytics/data/goals_backed_progress_repository.dart
++++ b/lib/features/analytics/data/goals_backed_progress_repository.dart
+@@ -1,4 +1,5 @@
+ import '../../home/domain/home_repository.dart';
+ import '../domain/goals_data.dart';
++import '../domain/messages_interventions.dart';
+ import '../domain/progress_data.dart';
+ import 'demo_progress_repository.dart';
+@@ -10,7 +11,9 @@
+     required this.homeRepository,
+     required this.baseRepository,
++    this.messagesRepository,
+   });
+   final GoalsRepository goalsRepository;
+   final HomeRepository homeRepository;
+   final ProgressRepository baseRepository;
++  final MessagesInterventionsRepository? messagesRepository;
+   bool get isDemo => baseRepository is DemoProgressRepository;
+@@ -20,3 +23,9 @@
+     final goals = await goalsRepository.loadGoals();
+     final home = await homeRepository.loadToday();
++    final messageRepository = messagesRepository;
++    final messages = messageRepository == null
++        ? base.messages
++        : (await messageRepository.loadMessages())
++              .map((message) => message.text)
++              .toList(growable: false);
+     final bounded = goals.where((g) => !g.isContinuous).toList();
+@@ -53,3 +62,3 @@
+       ],
+-      messages: base.messages,
++      messages: messages,
+       suggestions: base.suggestions,
+diff --git a/lib/app/app_dependencies.dart b/lib/app/app_dependencies.dart
+--- a/lib/app/app_dependencies.dart
++++ b/lib/app/app_dependencies.dart
+@@ -55,3 +55,4 @@
+           homeRepository: homeRepository,
+           baseRepository: EmptyProgressRepository(),
++          messagesRepository: this.messagesInterventionsRepository,
+         );
+@@ -84,4 +85,5 @@
+           habitRepository: habits,
+         );
++        final messages = DemoMessagesInterventionsRepository();
+         return AppDependencies(
+           homeRepository: home,
+@@ -101,6 +103,6 @@
+             homeRepository: home,
+             baseRepository: DemoProgressRepository(),
++            messagesRepository: messages,
+           ),
+-          messagesInterventionsRepository:
+-              DemoMessagesInterventionsRepository(),
++          messagesInterventionsRepository: messages,
+         );
+@@ -109,3 +111,4 @@
+         final home = EmptyHomeRepository(habitRepository: habits);
++        final messages = EmptyMessagesInterventionsRepository();
+         return AppDependencies(
+           homeRepository: home,
+@@ -123,6 +126,6 @@
+             homeRepository: home,
+             baseRepository: EmptyProgressRepository(),
++            messagesRepository: messages,
+           ),
+-          messagesInterventionsRepository:
+-              EmptyMessagesInterventionsRepository(),
++          messagesInterventionsRepository: messages,
+         );
+diff --git a/lib/features/analytics/data/empty_messages_interventions_repository.dart b/lib/features/analytics/data/empty_messages_interventions_repository.dart
+--- a/lib/features/analytics/data/empty_messages_interventions_repository.dart
++++ b/lib/features/analytics/data/empty_messages_interventions_repository.dart
+@@ -1,20 +1,40 @@
+ import '../domain/messages_interventions.dart';
+ 
+-/// Modo vacío: no inventa mensajes ni historial de intervenciones.
++/// Modo vacío: comienza sin datos ficticios, pero conserva los mensajes
++/// creados por la persona durante la sesión actual.
+ class EmptyMessagesInterventionsRepository
+     extends MessagesInterventionsRepository {
++  final List<EunoraMessage> _messages = [];
++
+   @override
+-  Future<List<EunoraMessage>> loadMessages() async => const [];
++  Future<List<EunoraMessage>> loadMessages() async =>
++      List.unmodifiable(_messages);
++
+   @override
+-  Future<void> saveMessage(EunoraMessage message) async =>
+-      throw StateError('No hay repositorio de mensajes configurado.');
++  Future<void> saveMessage(EunoraMessage message) async {
++    final index = _messages.indexWhere((item) => item.id == message.id);
++    if (index < 0) {
++      _messages.add(message);
++    } else {
++      _messages[index] = message;
++    }
++    notifyListeners();
++  }
++
+   @override
+   Future<void> setMessageActive({
+     required String messageId,
+     required bool active,
+-  }) async => throw StateError('No hay mensajes disponibles.');
++  }) async {
++    final index = _messages.indexWhere((item) => item.id == messageId);
++    if (index < 0) throw StateError('Mensaje no encontrado: $messageId');
++    _messages[index] = _messages[index].copyWith(active: active);
++    notifyListeners();
++  }
++
+   @override
+   Future<List<EunoraIntervention>> loadInterventions() async => const [];
++
+   @override
+   Future<void> updateIntervention(EunoraIntervention intervention) async =>
+       throw StateError('No hay intervenciones disponibles.');
+diff --git a/lib/features/home/data/demo_home_repository.dart b/lib/features/home/data/demo_home_repository.dart
+--- a/lib/features/home/data/demo_home_repository.dart
++++ b/lib/features/home/data/demo_home_repository.dart
+@@ -9,34 +9,37 @@
+ class DemoHomeRepository implements HomeRepository {
+   DemoHomeRepository({
+     DateTime? date,
++    DateTime Function()? clock,
+     this.goalsRepository,
+     this.habitRepository,
+-  }) : _day = date ?? DateTime.now() {
++  }) : _dateOverride = date == null ? null : habitDay(date),
++       _clock = clock ?? DateTime.now {
++    final day = _today;
+     _activities = [
+       AgendaActivity(
+         id: 'demo-rutina',
+-        startsAt: _at(8, 0),
++        startsAt: _at(day, 8, 0),
+         title: 'Rutina de mañana',
+         category: AgendaCategory.personal,
+         completed: true,
+       ),
+       AgendaActivity(
+         id: 'demo-proyecto',
+-        startsAt: _at(9, 0),
++        startsAt: _at(day, 9, 0),
+         title: 'Trabajo proyecto',
+         category: AgendaCategory.study,
+         completed: false,
+       ),
+       AgendaActivity(
+         id: 'demo-reunion',
+-        startsAt: _at(11, 30),
++        startsAt: _at(day, 11, 30),
+         title: 'Reunión de equipo',
+         category: AgendaCategory.study,
+         completed: false,
+       ),
+       AgendaActivity(
+         id: 'demo-almuerzo',
+-        startsAt: _at(13, 0),
++        startsAt: _at(day, 13, 0),
+         title: 'Almuerzo consciente',
+         category: AgendaCategory.wellbeing,
+         completed: false,
+@@ -44,10 +47,27 @@
+     ];
+   }
+ 
+-  final DateTime _day;
++  final DateTime? _dateOverride;
++  final DateTime Function() _clock;
+   final GoalsRepository? goalsRepository;
+   final HabitRepository? habitRepository;
+   late List<AgendaActivity> _activities;
+ 
+-  DateTime _at(int hour, int minute) =>
+-      DateTime(_day.year, _day.month, _day.day, hour, minute);
++  DateTime get _today => habitDay(_dateOverride ?? _clock());
++
++  DateTime _at(DateTime day, int hour, int minute) =>
++      DateTime(day.year, day.month, day.day, hour, minute);
++
++  AgendaActivity _forDay(
++    AgendaActivity activity,
++    DateTime day, {
++    String? title,
++    bool? completed,
++  }) => AgendaActivity(
++    id: activity.id,
++    startsAt: _at(day, activity.startsAt.hour, activity.startsAt.minute),
++    title: title ?? activity.title,
++    category: activity.category,
++    completed: completed ?? activity.completed,
++    hasFixedTime: activity.hasFixedTime,
++  );
+@@ -56,28 +76,28 @@
+   Future<HomeDashboard> loadToday() async {
++    final day = _today;
+     final project = await goalsRepository?.loadGoal('demo-proyecto');
+     final habits = await habitRepository?.loadHabits();
+     final dueHabits = habits
+-        ?.where((habit) => habit.active && _isScheduledToday(habit, _day))
++        ?.where((habit) => habit.active && _isScheduledToday(habit, day))
+         .toList();
+     final activities = [
+       for (final activity in _activities)
+         if (activity.id != 'demo-proyecto')
+-          activity
++          _forDay(activity, day)
+         else if (goalsRepository == null)
+           // Compatibilidad con el demo anterior, sin objetivos compartidos.
+-          activity
++          _forDay(activity, day)
+         else if (project != null)
+           // Si se eliminó el objetivo, su actividad no debe reaparecer.
+-          AgendaActivity(
+-            id: activity.id,
+-            startsAt: activity.startsAt,
++          _forDay(
++            activity,
++            day,
+             title: project.title,
+-            category: activity.category,
+             completed: project.isCompleted,
+           ),
+       // Todos los hábitos vinculados a la agenda se reflejan aquí.
+-      ..._agendaActivities(habits, _day),
++      ..._agendaActivities(habits, day),
+     ];
+ 
+     return HomeDashboard(
+-      date: _day,
++      date: day,
+@@ -91,3 +111,3 @@
+         completedHabits: dueHabits == null || dueHabits.isEmpty
+             ? null
+-            : dueHabits.where((habit) => habit.isCompletedOn(_day)).length,
++            : dueHabits.where((habit) => habit.isCompletedOn(day)).length,
+@@ -106,7 +126,8 @@
+   }) async {
++    final day = _today;
+     if (activityId.startsWith(_habitPrefix)) {
+       await _setHabitAgendaCompleted(
+         habitRepository,
+         activityId,
+-        _day,
++        day,
+         completed,
+@@ -142,9 +163,16 @@
+ class EmptyHomeRepository implements HomeRepository {
+-  EmptyHomeRepository({DateTime? date, this.habitRepository})
+-    : _day = date ?? DateTime.now();
++  EmptyHomeRepository({
++    DateTime? date,
++    DateTime Function()? clock,
++    this.habitRepository,
++  }) : _dateOverride = date == null ? null : habitDay(date),
++       _clock = clock ?? DateTime.now;
+ 
+-  final DateTime _day;
++  final DateTime? _dateOverride;
++  final DateTime Function() _clock;
+   final HabitRepository? habitRepository;
++
++  DateTime get _today => habitDay(_dateOverride ?? _clock());
+ 
+   @override
+   Future<HomeDashboard> loadToday() async {
+@@ -150,16 +178,17 @@
+   Future<HomeDashboard> loadToday() async {
++    final day = _today;
+     final habits = await habitRepository?.loadHabits();
+     final dueHabits = habits
+-        ?.where((habit) => habit.active && _isScheduledToday(habit, _day))
++        ?.where((habit) => habit.active && _isScheduledToday(habit, day))
+         .toList();
+     return HomeDashboard(
+-      date: _day,
++      date: day,
+       metrics: HomeMetrics(
+         completedHabits: dueHabits == null || dueHabits.isEmpty
+             ? null
+-            : dueHabits.where((habit) => habit.isCompletedOn(_day)).length,
++            : dueHabits.where((habit) => habit.isCompletedOn(day)).length,
+         totalHabits: dueHabits == null || dueHabits.isEmpty
+             ? null
+             : dueHabits.length,
+       ),
+-      activities: _agendaActivities(habits, _day),
++      activities: _agendaActivities(habits, day),
+@@ -170,3 +199,4 @@
+   }) async {
++    final day = _today;
+     if (!activityId.startsWith(_habitPrefix)) {
+       throw StateError('Actividad no encontrada');
+@@ -175,4 +205,4 @@
+       habitRepository,
+       activityId,
+-      _day,
++      day,
+       completed,
+diff --git a/lib/features/home/home_page.dart b/lib/features/home/home_page.dart
+--- a/lib/features/home/home_page.dart
++++ b/lib/features/home/home_page.dart
+@@ -40,1 +40,2 @@
+-class _EunoraHomePageState extends State<EunoraHomePage> {
++class _EunoraHomePageState extends State<EunoraHomePage>
++    with WidgetsBindingObserver {
+@@ -54,7 +55,21 @@
+   void initState() {
+     super.initState();
++    WidgetsBinding.instance.addObserver(this);
+     _loadToday(showLoading: false);
+   }
+ 
+   @override
++  void dispose() {
++    WidgetsBinding.instance.removeObserver(this);
++    super.dispose();
++  }
++
++  @override
++  void didChangeAppLifecycleState(AppLifecycleState state) {
++    if (state == AppLifecycleState.resumed) {
++      _loadToday(showLoading: false);
++    }
++  }
++
++  @override
+   void didUpdateWidget(covariant EunoraHomePage oldWidget) {
+@@ -124,6 +139,13 @@
+     try {
++      final current = await widget.repository.loadToday();
++      if (!mounted) return;
++      final matching = current.activities.where(
++        (candidate) => candidate.id == activity.id,
++      );
++      setState(() => _dashboard = current);
++      if (matching.isEmpty) return;
+       await widget.repository.setActivityCompleted(
+         activityId: activity.id,
+-        completed: !activity.completed,
++        completed: !matching.first.completed,
+       );
+       final updated = await widget.repository.loadToday();
+@@ -600,3 +622,4 @@
+             child: InkWell(
++              key: ValueKey('home_activity_${activity.id}'),
+               onTap: busy ? null : () => _toggleActivity(activity),
+               child: Stack(
+diff --git a/lib/features/analytics/agregar_habito_page.dart b/lib/features/analytics/agregar_habito_page.dart
+--- a/lib/features/analytics/agregar_habito_page.dart
++++ b/lib/features/analytics/agregar_habito_page.dart
+@@ -59,7 +59,3 @@
+         _goals = goals;
+         _loadingGoals = false;
+-        if (_relatedGoalId == null && goals.isNotEmpty) {
+-          _relatedGoalId = goals.first.id;
+-          _category = _categoryFor(goals.first.category);
+-        }
+       });
+diff --git a/lib/features/analytics/mis_habitos_page.dart b/lib/features/analytics/mis_habitos_page.dart
+--- a/lib/features/analytics/mis_habitos_page.dart
++++ b/lib/features/analytics/mis_habitos_page.dart
+@@ -356,7 +356,9 @@
+     final schedule = switch (habit.frequency) {
+-      HabitFrequency.daily => '${habit.scheduledTime ?? ''} · Diario'.trim(),
++      HabitFrequency.daily => habit.scheduledTime == null
++          ? 'Diario'
++          : '${habit.scheduledTime} · Diario',
+       HabitFrequency.specificDays =>
+         '${_daysLabel(habit.scheduledDays)}${habit.scheduledTime == null ? '' : ' · ${habit.scheduledTime}'}',
+       HabitFrequency.timesPerWeek =>
+-        '${habit.targetPerWeek} veces por semana · Sin horario',
++        '${habit.targetPerWeek} veces por semana${habit.scheduledTime == null ? ' · Sin horario' : ' · ${habit.scheduledTime}'}',
+     };
+diff --git a/lib/features/analytics/analytics_interventions_page.dart b/lib/features/analytics/analytics_interventions_page.dart
+--- a/lib/features/analytics/analytics_interventions_page.dart
++++ b/lib/features/analytics/analytics_interventions_page.dart
+@@ -223,11 +223,23 @@
+   Widget _summary() {
+-    final done = items
++    final now = DateTime.now();
++    final today = DateTime(now.year, now.month, now.day);
++    final weekStart = today.subtract(Duration(days: today.weekday - 1));
++    final weekItems = items.where((item) {
++      final occurredAt = item.occurredAt.toLocal();
++      final day = DateTime(
++        occurredAt.year,
++        occurredAt.month,
++        occurredAt.day,
++      );
++      return !day.isBefore(weekStart) && !day.isAfter(today);
++    }).toList();
++    final done = weekItems
+             .where((i) => i.status == EunoraInterventionStatus.completed)
+             .length,
+-        post = items
++        post = weekItems
+             .where((i) => i.status == EunoraInterventionStatus.postponed)
+             .length,
+-        rej = items
++        rej = weekItems
+             .where((i) => i.status == EunoraInterventionStatus.rejected)
+             .length,
+-        help = items.where((i) => i.helped).length;
++        help = weekItems.where((i) => i.helped).length;
+@@ -239,1 +251,1 @@
+-                  '${items.length} sugerencias esta semana',
++                  '${weekItems.length} sugerencias esta semana',
+@@ -298,5 +310,18 @@
++  String _dayLabel(DateTime value) {
++    final local = value.toLocal();
++    final day = DateTime(local.year, local.month, local.day);
++    final now = DateTime.now();
++    final today = DateTime(now.year, now.month, now.day);
++    final difference = today.difference(day).inDays;
++    if (difference == 0) return 'Hoy';
++    if (difference == 1) return 'Ayer';
++    return '${day.day.toString().padLeft(2, '0')}/'
++        '${day.month.toString().padLeft(2, '0')}/${day.year}';
++  }
++
+   Widget _card(EunoraIntervention item) {
+     final status = _status(item.status);
++    final occurredAt = item.occurredAt.toLocal();
+     final time =
+-        '${item.occurredAt.hour.toString().padLeft(2, '0')}:${item.occurredAt.minute.toString().padLeft(2, '0')}';
+-    final day = item.occurredAt.day == DateTime.now().day ? 'Hoy' : 'Ayer';
++        '${occurredAt.hour.toString().padLeft(2, '0')}:${occurredAt.minute.toString().padLeft(2, '0')}';
++    final day = _dayLabel(occurredAt);
+diff --git a/test/features/analytics/message_goal_selector_cancel_test.dart b/test/features/analytics/message_goal_selector_cancel_test.dart
+--- a/test/features/analytics/message_goal_selector_cancel_test.dart
++++ b/test/features/analytics/message_goal_selector_cancel_test.dart
+@@ -47,3 +47,3 @@
+       if (action == 'cancelar') {
+-        await tester.pageBack();
++        await tester.tapAt(const Offset(8, 8));
+       } else if (action == 'quitar') {
+diff --git a/test/features/analytics/pr4_preventive_repository_test.dart b/test/features/analytics/pr4_preventive_repository_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/features/analytics/pr4_preventive_repository_test.dart
+@@ -0,0 +1,75 @@
++import 'package:eunora/app/app_dependencies.dart';
++import 'package:eunora/features/analytics/analytics_goals_page.dart';
++import 'package:eunora/features/analytics/analytics_progress_page.dart';
++import 'package:eunora/features/analytics/data/empty_messages_interventions_repository.dart';
++import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
++import 'package:eunora/features/analytics/domain/messages_interventions.dart';
++import 'package:eunora/features/analytics/domain/progress_data.dart';
++import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
++import 'package:eunora/features/home/data/demo_home_repository.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++void main() {
++  test('El modo vacío permite crear mensajes y Progreso lee el mismo repositorio', () async {
++    final messages = EmptyMessagesInterventionsRepository();
++    final goals = SharedGoalsRepository(
++      taskCompletionStore: InMemoryFocusTaskCompletionStore(),
++    );
++    final dependencies = AppDependencies(
++      homeRepository: EmptyHomeRepository(),
++      goalsRepository: goals,
++      messagesInterventionsRepository: messages,
++    );
++    const message = EunoraMessage(
++      id: 'first-message',
++      text: 'Avanzar con calma.',
++      triggers: {EunoraMessageTrigger.home},
++      active: true,
++    );
++
++    await messages.saveMessage(message);
++    expect((await messages.loadMessages()).single.text, message.text);
++
++    var overview = await dependencies.progressRepository.loadOverview();
++    expect(overview.messages, [message.text]);
++
++    await messages.setMessageActive(
++      messageId: message.id,
++      active: false,
++    );
++    expect((await messages.loadMessages()).single.active, isFalse);
++    overview = await dependencies.progressRepository.loadOverview();
++    expect(overview.messages, [message.text]);
++  });
++
++  testWidgets('03.6 ofrece crear el primer objetivo desde el estado vacío', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(360, 800);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++
++    final goals = SharedGoalsRepository(
++      taskCompletionStore: InMemoryFocusTaskCompletionStore(),
++    );
++    await tester.pumpWidget(
++      MaterialApp(
++        home: EunoraAnalyticsProgressPage(
++          repository: EmptyProgressRepository(),
++          goalsRepository: goals,
++          homeRepository: EmptyHomeRepository(),
++          onTabSelected: (_) {},
++        ),
++      ),
++    );
++    await tester.pumpAndSettle();
++
++    expect(find.text('Crear mi primer objetivo'), findsOneWidget);
++    await tester.tap(find.text('Crear mi primer objetivo'));
++    await tester.pumpAndSettle();
++    expect(find.byType(EunoraAnalyticsGoalsPage), findsOneWidget);
++    expect(tester.takeException(), isNull);
++  });
++}
+diff --git a/test/features/analytics/pr4_habit_ui_review_test.dart b/test/features/analytics/pr4_habit_ui_review_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/features/analytics/pr4_habit_ui_review_test.dart
+@@ -0,0 +1,87 @@
++import 'package:eunora/features/analytics/agregar_habito_page.dart';
++import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
++import 'package:eunora/features/analytics/habits/data/in_memory_habit_repository.dart';
++import 'package:eunora/features/analytics/habits/domain/habit.dart';
++import 'package:eunora/features/analytics/mis_habitos_page.dart';
++import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++void main() {
++  testWidgets('Agregar hábito no selecciona un objetivo opcional por defecto', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(360, 800);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++
++    final habits = InMemoryHabitRepository();
++    final goals = SharedGoalsRepository(
++      taskCompletionStore: InMemoryFocusTaskCompletionStore(),
++      seedDemo: true,
++    );
++    await tester.pumpWidget(
++      MaterialApp(
++        home: EunoraAgregarHabitoPage(
++          habitRepository: habits,
++          goalsRepository: goals,
++          onTabSelected: (_) {},
++        ),
++      ),
++    );
++    await tester.pumpAndSettle();
++
++    expect(find.text('Sin objetivo relacionado'), findsOneWidget);
++    await tester.enterText(
++      find.byKey(const ValueKey('add_habit_title')),
++      'Tomar agua',
++    );
++    await tester.tap(find.byKey(const ValueKey('add_habit_save')));
++    await tester.pumpAndSettle();
++
++    final saved = (await habits.loadHabits()).single;
++    expect(saved.relatedGoalId, isNull);
++    expect(tester.takeException(), isNull);
++  });
++
++  testWidgets('Mis hábitos muestra el horario realmente configurado', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(360, 800);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++
++    final habits = InMemoryHabitRepository([
++      Habit(
++        id: 'daily-no-time',
++        title: 'Lectura diaria',
++        category: 'Estudio',
++        frequency: HabitFrequency.daily,
++        targetPerWeek: 7,
++      ),
++      Habit(
++        id: 'weekly-with-time',
++        title: 'Caminar',
++        category: 'Bienestar',
++        frequency: HabitFrequency.timesPerWeek,
++        targetPerWeek: 2,
++        scheduledTime: '10:45',
++      ),
++    ]);
++    await tester.pumpWidget(
++      MaterialApp(
++        home: EunoraMisHabitosPage(
++          repository: habits,
++          onTabSelected: (_) {},
++        ),
++      ),
++    );
++    await tester.pumpAndSettle();
++
++    expect(find.text('Diario'), findsOneWidget);
++    expect(find.text('2 veces por semana · 10:45'), findsOneWidget);
++    expect(tester.takeException(), isNull);
++  });
++}
+diff --git a/test/features/analytics/pr4_interventions_history_test.dart b/test/features/analytics/pr4_interventions_history_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/features/analytics/pr4_interventions_history_test.dart
+@@ -0,0 +1,114 @@
++import 'package:eunora/features/analytics/analytics_interventions_page.dart';
++import 'package:eunora/features/analytics/domain/messages_interventions.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++class _TestInterventionsRepository extends MessagesInterventionsRepository {
++  _TestInterventionsRepository(this.items);
++
++  final List<EunoraIntervention> items;
++
++  @override
++  Future<List<EunoraMessage>> loadMessages() async => const [];
++
++  @override
++  Future<void> saveMessage(EunoraMessage message) async {}
++
++  @override
++  Future<void> setMessageActive({
++    required String messageId,
++    required bool active,
++  }) async {}
++
++  @override
++  Future<List<EunoraIntervention>> loadInterventions() async => items;
++
++  @override
++  Future<void> updateIntervention(EunoraIntervention intervention) async {}
++}
++
++EunoraIntervention _item({
++  required String id,
++  required DateTime occurredAt,
++  required EunoraInterventionStatus status,
++}) => EunoraIntervention(
++  id: id,
++  title: 'Pausa $id',
++  status: status,
++  occurredAt: occurredAt,
++  durationMinutes: 5,
++  reason: 'Prueba',
++  response: 'Prueba',
++  result: 'Prueba',
++  usedInformation: const [],
++);
++
++void main() {
++  testWidgets('El resumen y las fechas de intervenciones respetan el calendario', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(360, 800);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++
++    final now = DateTime.now();
++    final today = DateTime(now.year, now.month, now.day);
++    final yesterday = today.subtract(const Duration(days: 1));
++    final older = today.subtract(const Duration(days: 30));
++    final items = [
++      _item(
++        id: 'today',
++        occurredAt: DateTime(today.year, today.month, today.day, 9, 15),
++        status: EunoraInterventionStatus.completed,
++      ),
++      _item(
++        id: 'yesterday',
++        occurredAt: DateTime(
++          yesterday.year,
++          yesterday.month,
++          yesterday.day,
++          10,
++          30,
++        ),
++        status: EunoraInterventionStatus.postponed,
++      ),
++      _item(
++        id: 'older',
++        occurredAt: DateTime(older.year, older.month, older.day, 14, 45),
++        status: EunoraInterventionStatus.rejected,
++      ),
++    ];
++    final weekStart = today.subtract(Duration(days: today.weekday - 1));
++    final expectedThisWeek = items.where((item) {
++      final date = DateTime(
++        item.occurredAt.year,
++        item.occurredAt.month,
++        item.occurredAt.day,
++      );
++      return !date.isBefore(weekStart) && !date.isAfter(today);
++    }).length;
++    final olderLabel =
++        '${older.day.toString().padLeft(2, '0')}/'
++        '${older.month.toString().padLeft(2, '0')}/${older.year}';
++
++    await tester.pumpWidget(
++      MaterialApp(
++        home: EunoraAnalyticsInterventionsPage(
++          repository: _TestInterventionsRepository(items),
++          onTabSelected: (_) {},
++        ),
++      ),
++    );
++    await tester.pumpAndSettle();
++
++    expect(
++      find.text('$expectedThisWeek sugerencias esta semana'),
++      findsOneWidget,
++    );
++    expect(find.text('Hoy, 09:15'), findsOneWidget);
++    expect(find.text('Ayer, 10:30'), findsOneWidget);
++    expect(find.text('$olderLabel, 14:45'), findsOneWidget);
++    expect(tester.takeException(), isNull);
++  });
++}
+diff --git a/test/features/home/pr4_home_day_rollover_test.dart b/test/features/home/pr4_home_day_rollover_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/features/home/pr4_home_day_rollover_test.dart
+@@ -0,0 +1,107 @@
++import 'package:eunora/features/analytics/habits/data/in_memory_habit_repository.dart';
++import 'package:eunora/features/analytics/habits/domain/habit.dart';
++import 'package:eunora/features/home/data/demo_home_repository.dart';
++import 'package:eunora/features/home/home_page.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++Habit _dailyHabit(DateTime completedDay) => Habit(
++  id: 'daily',
++  title: 'Hábito diario',
++  category: 'Bienestar',
++  frequency: HabitFrequency.daily,
++  targetPerWeek: 7,
++  completedDates: {completedDay},
++  agendaLinked: true,
++);
++
++void main() {
++  final firstDay = DateTime(2026, 11, 1);
++  final nextDay = DateTime(2026, 11, 2);
++
++  test('DemoHomeRepository usa el día actual en cada carga y escritura', () async {
++    var now = DateTime(2026, 11, 1, 23, 59);
++    final habits = InMemoryHabitRepository([_dailyHabit(firstDay)]);
++    final home = DemoHomeRepository(
++      habitRepository: habits,
++      clock: () => now,
++    );
++
++    var dashboard = await home.loadToday();
++    expect(dashboard.date, firstDay);
++    expect(
++      dashboard.activities.singleWhere((item) => item.id == 'habit:daily').completed,
++      isTrue,
++    );
++
++    now = DateTime(2026, 11, 2, 0, 1);
++    dashboard = await home.loadToday();
++    expect(dashboard.date, nextDay);
++    expect(
++      dashboard.activities.singleWhere((item) => item.id == 'habit:daily').completed,
++      isFalse,
++    );
++
++    await home.setActivityCompleted(
++      activityId: 'habit:daily',
++      completed: true,
++    );
++    final saved = (await habits.loadHabits()).single;
++    expect(saved.isCompletedOn(firstDay), isTrue);
++    expect(saved.isCompletedOn(nextDay), isTrue);
++  });
++
++  test('EmptyHomeRepository usa el día actual y mantiene date como override fijo', () async {
++    var now = DateTime(2026, 11, 1, 23, 59);
++    final habits = InMemoryHabitRepository([_dailyHabit(firstDay)]);
++    final home = EmptyHomeRepository(
++      habitRepository: habits,
++      clock: () => now,
++    );
++
++    expect((await home.loadToday()).date, firstDay);
++    now = DateTime(2026, 11, 2, 0, 1);
++    expect((await home.loadToday()).date, nextDay);
++    await home.setActivityCompleted(
++      activityId: 'habit:daily',
++      completed: true,
++    );
++    expect((await habits.loadHabits()).single.isCompletedOn(nextDay), isTrue);
++
++    final fixed = EmptyHomeRepository(
++      date: firstDay,
++      clock: () => nextDay,
++      habitRepository: habits,
++    );
++    expect((await fixed.loadToday()).date, firstDay);
++  });
++
++  testWidgets('Inicio no usa el estado de ayer al marcar un hábito tras medianoche', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(360, 800);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++
++    var now = DateTime(2026, 11, 1, 23, 59);
++    final habits = InMemoryHabitRepository([_dailyHabit(firstDay)]);
++    final home = DemoHomeRepository(
++      habitRepository: habits,
++      clock: () => now,
++    );
++    await tester.pumpWidget(
++      MaterialApp(home: EunoraHomePage(repository: home)),
++    );
++    await tester.pumpAndSettle();
++
++    now = DateTime(2026, 11, 2, 0, 1);
++    final activity = find.byKey(const ValueKey('home_activity_habit:daily'));
++    await tester.ensureVisible(activity);
++    await tester.tap(activity);
++    await tester.pumpAndSettle();
++
++    expect((await habits.loadHabits()).single.isCompletedOn(nextDay), isTrue);
++    expect(tester.takeException(), isNull);
++  });
++}
