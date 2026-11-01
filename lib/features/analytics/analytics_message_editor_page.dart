@@ -92,7 +92,10 @@ class _EunoraAnalyticsMessageEditorPageState
               onTap: () => Navigator.pop(c, ''),
             ),
             for (final g in goals)
-              ListTile(title: Text(g.title), onTap: () => Navigator.pop(c, g.id)),
+              ListTile(
+                title: Text(g.title),
+                onTap: () => Navigator.pop(c, g.id),
+              ),
           ],
         ),
       ),
