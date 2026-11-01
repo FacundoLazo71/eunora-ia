@@ -1,0 +1,17 @@
+ARCHIVO EXISTENTE:
+lib/features/analytics/analytics_progress_page.dart
+
+Dentro del método _openHabits(ProgressOverview progress), busca la creación
+de EunoraMisHabitosPage:
+
+builder: (pageContext) => EunoraMisHabitosPage(
+  repository: repository,
+
+Agrega la conexión de GoalsRepository inmediatamente después:
+
+builder: (pageContext) => EunoraMisHabitosPage(
+  repository: repository,
+  goalsRepository: widget.goalsRepository,
+
+Conserva sin cambios el resto del método, los callbacks de navegación y
+la recarga de progreso al volver.

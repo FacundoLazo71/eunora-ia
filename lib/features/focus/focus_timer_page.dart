@@ -21,11 +21,13 @@ class EunoraFocusTimerPage extends StatefulWidget {
     required this.plan,
     this.progress,
     this.onTabSelected,
+    this.onPreparationRefresh,
   });
 
   final FocusSessionPlan plan;
   final FocusSessionProgress? progress;
   final ValueChanged<int>? onTabSelected;
+  final VoidCallback? onPreparationRefresh;
 
   @override
   State<EunoraFocusTimerPage> createState() => _EunoraFocusTimerPageState();
@@ -106,6 +108,7 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
           plan: widget.plan,
           progress: _progress,
           onTabSelected: widget.onTabSelected,
+          onPreparationRefresh: widget.onPreparationRefresh,
         ),
       ),
     );
@@ -123,24 +126,18 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   void _showResult() {
     if (!mounted) return;
     _recordCurrentBlock();
-    final plan = widget.plan;
     final progress = _progress;
     final onTabSelected = widget.onTabSelected;
+    final onPreparationRefresh = widget.onPreparationRefresh;
     Navigator.of(context).pushReplacement<void, void>(
       MaterialPageRoute(
         builder: (_) => EunoraFocusResultPage(
           progress: progress,
           onTabSelected: onTabSelected,
-          onContinue: (resultContext) =>
-              Navigator.of(resultContext).pushReplacement<void, void>(
-                MaterialPageRoute(
-                  builder: (_) => EunoraFocusTimerPage(
-                    plan: plan,
-                    progress: progress,
-                    onTabSelected: onTabSelected,
-                  ),
-                ),
-              ),
+          onContinue: (resultContext) {
+            Navigator.of(resultContext).pop();
+            onPreparationRefresh?.call();
+          },
         ),
       ),
     );
@@ -233,6 +230,8 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
 
   void _toggleTasks() => setState(() => _expandedTasks = !_expandedTasks);
 
+  void _toggleStep(String id) => setState(() => _progress.toggleStep(id));
+
   Widget _canvas() {
     final plan = widget.plan;
     return AnimatedBuilder(
@@ -249,14 +248,28 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
         // objetivo, las secciones se distribuyen por altura real.
         return Stack(
           children: [
-            Positioned.fill(
+            // Mantiene el lienzo en 800 de alto como mínimo, sin limitar
+            // el crecimiento del contenido cuando se abre la lista.
+            const SizedBox(width: 360, height: 800),
+            // El fondo conserva la altura de diseño aunque la lista crezca.
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 360,
+              height: 800,
               child: Image.asset(
                 '${_assetDir}temporizador_fondo.png',
+                key: const ValueKey('focus_timer_background_image'),
                 fit: BoxFit.cover,
               ),
             ),
-            Positioned.fill(
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 360,
+              height: 800,
               child: DecoratedBox(
+                key: const ValueKey('focus_timer_background_gradient'),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -373,145 +386,150 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
 
   /// Parte variable del reloj. La tarea larga y «Ver más» ocupan la altura
   /// necesaria; la lista, avisos y acciones dejan de superponerse.
-  Widget _adaptiveBottomContent(
-    LocalFocusStatus status,
-    bool running,
-  ) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 26),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 90),
-          child: FocusActivityTaskSection(
-            activityTitle: widget.plan.title,
-            currentTaskRow: FocusCurrentTaskRow(
-              title:
-                  _progress.currentStepTitle ??
-                  (widget.plan.steps.isEmpty
-                      ? 'Sin tarea asignada'
-                      : 'Todas las tareas completadas'),
-              expanded: _expandedTasks,
-              showToggle: widget.plan.steps.isNotEmpty,
-              onToggle: _toggleTasks,
-              toggleKey: const ValueKey('focus_tasks_toggle'),
+  Widget _adaptiveBottomContent(LocalFocusStatus status, bool running) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 90),
+              child: FocusActivityTaskSection(
+                activityTitle: widget.plan.title,
+                currentTaskRow: FocusCurrentTaskRow(
+                  title:
+                      _progress.currentStepTitle ??
+                      (widget.plan.steps.isEmpty
+                          ? 'Sin tarea asignada'
+                          : 'Todas las tareas completadas'),
+                  expanded: _expandedTasks,
+                  showToggle: widget.plan.steps.isNotEmpty,
+                  onToggle: _toggleTasks,
+                  toggleKey: const ValueKey('focus_tasks_toggle'),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-      if (_expandedTasks && widget.plan.steps.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: SizedBox(
-            height: 67,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .84),
+          if (_expandedTasks && widget.plan.steps.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 26),
+              child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-              ),
-              child: FocusTaskList(progress: _progress),
-            ),
-          ),
-        ),
-      SizedBox(height: _expandedTasks && widget.plan.steps.isNotEmpty ? 8 : 74),
-      Padding(
-        padding: const EdgeInsets.only(left: 84, right: 23),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 25),
-          child: Row(
-            children: [
-              Image.asset(
-                '${_assetDir}preparar_campana.png',
-                width: 19,
-                height: 19,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  widget.plan.quietNotificationsRequested
-                      ? 'Silenciar avisos: pendiente de Android ›'
-                      : 'Avisos sin silenciar ›',
-                  style: _style(11, FontWeight.w400, color: _ink),
-                  softWrap: true,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .84),
+                  ),
+                  child: FocusTaskList(
+                    progress: _progress,
+                    shrinkWrap: true,
+                    onToggleStep: _toggleStep,
+                  ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-      const SizedBox(height: 4),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 46),
-                child: Material(
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: _green),
+            ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 84, right: 23),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 25),
+              child: Row(
+                children: [
+                  Image.asset(
+                    '${_assetDir}preparar_campana.png',
+                    width: 19,
+                    height: 19,
+                    fit: BoxFit.contain,
                   ),
-                  child: InkWell(
-                    onTap: status == LocalFocusStatus.timeUp
-                        ? (widget.plan.breakDuration == Duration.zero
-                              ? _restartFocus
-                              : null)
-                        : (running ? _timer.pause : _timer.resume),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Center(
-                      child: Text(
-                        running
-                            ? 'Pausar sesión'
-                            : status == LocalFocusStatus.timeUp
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      widget.plan.quietNotificationsRequested
+                          ? 'Silenciar avisos: pendiente de Android ›'
+                          : 'Avisos sin silenciar ›',
+                      style: _style(11, FontWeight.w400, color: _ink),
+                      softWrap: true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 46),
+                    child: Material(
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: const BorderSide(color: _green),
+                      ),
+                      child: InkWell(
+                        onTap: status == LocalFocusStatus.timeUp
                             ? (widget.plan.breakDuration == Duration.zero
-                                  ? 'Otro bloque'
-                                  : 'Tiempo cumplido')
-                            : 'Reanudar sesión',
-                        style: _style(14, FontWeight.w600, color: _green),
-                        textAlign: TextAlign.center,
+                                  ? _restartFocus
+                                  : null)
+                            : (running ? _timer.pause : _timer.resume),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: Text(
+                            running
+                                ? 'Pausar sesión'
+                                : status == LocalFocusStatus.timeUp
+                                ? (widget.plan.breakDuration == Duration.zero
+                                      ? 'Otro bloque'
+                                      : 'Tiempo cumplido')
+                                : 'Reanudar sesión',
+                            style: _style(14, FontWeight.w600, color: _green),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 46),
-                child: Material(
-                  color: _green,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: _finish,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Center(
-                      child: Text(
-                        'Finalizar sesión',
-                        style: _style(14, FontWeight.w600, color: Colors.white),
-                        textAlign: TextAlign.center,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 46),
+                    child: Material(
+                      color: _green,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        onTap: _finish,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: Text(
+                            'Finalizar sesión',
+                            style: _style(
+                              14,
+                              FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 5),
-      Center(
-        child: Text(
-          'Puedes pausar cuando lo necesites.',
-          style: _style(11, FontWeight.w400, color: _secondary),
-        ),
-      ),
-      const SizedBox(height: 11),
-    ],
-  );
+          ),
+          const SizedBox(height: 5),
+          Center(
+            child: Text(
+              'Puedes pausar cuando lo necesites.',
+              style: _style(11, FontWeight.w400, color: _secondary),
+            ),
+          ),
+          const SizedBox(height: 11),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) => Scaffold(

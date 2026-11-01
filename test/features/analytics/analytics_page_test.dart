@@ -1,0 +1,181 @@
+import 'package:eunora/app/app_dependencies.dart';
+import 'package:eunora/features/analytics/analytics_page.dart';
+import 'package:eunora/features/analytics/data/demo_analytics_repository.dart';
+import 'package:eunora/features/home/data/demo_home_repository.dart';
+import 'package:eunora/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  void viewport(WidgetTester tester, Size size) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  test('Analítica demo no se confunde con modo sin datos', () async {
+    final demo = await DemoAnalyticsRepository().loadSummary();
+    final empty = await EmptyAnalyticsRepository().loadSummary();
+    expect(demo.isDemo, isTrue);
+    expect(demo.hasData, isTrue);
+    expect(demo.patterns, hasLength(3));
+    expect(empty.isDemo, isFalse);
+    expect(empty.hasData, isFalse);
+    expect(empty.goalsCompleted, isNull);
+  });
+
+  testWidgets('Navegación principal entra a 03.1 y vuelve a Inicio', (
+    tester,
+  ) async {
+    viewport(tester, const Size(360, 800));
+    await tester.pumpWidget(
+      EunoraApp(
+        dependencies: AppDependencies(
+          homeRepository: DemoHomeRepository(),
+          analyticsRepository: DemoAnalyticsRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nav_tab_2')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EunoraAnalyticsPage), findsOneWidget);
+    expect(find.text('Tu progreso'), findsOneWidget);
+    expect(find.text('Vas por buen camino'), findsOneWidget);
+    expect(find.text('Demo'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('analytics_back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EunoraAnalyticsPage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Sin datos no aparecen cifras de demostración', (tester) async {
+    viewport(tester, const Size(360, 800));
+    await tester.pumpWidget(const MaterialApp(home: _EmptyAnalyticsTestPage()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aún no hay estadísticas'), findsOneWidget);
+    expect(find.text('Vas por buen camino'), findsNothing);
+    expect(find.text('-28%'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final size in <Size>[
+    const Size(320, 640),
+    const Size(360, 800),
+    const Size(412, 915),
+  ]) {
+    testWidgets('03.1 sin desbordamientos en ${size.width}x${size.height}', (
+      tester,
+    ) async {
+      viewport(tester, size);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EunoraAnalyticsPage(
+            repository: DemoAnalyticsRepository(),
+            onTabSelected: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final comparison = find.byKey(const ValueKey('analytics_comparison'));
+      await tester.ensureVisible(comparison);
+      await tester.pump();
+      expect(comparison, findsOneWidget);
+      expect(find.byKey(const ValueKey('nav_tab_2')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Iconos de patrones cargan desde los PNG originales de Figma', (
+    tester,
+  ) async {
+    viewport(tester, const Size(360, 800));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraAnalyticsPage(
+          repository: DemoAnalyticsRepository(),
+          onTabSelected: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final name in <String>['focus', 'rest', 'mood']) {
+      final asset = 'assets/images/analitica/pattern_$name.png';
+      final bytes = await rootBundle.load(asset);
+      expect(bytes.lengthInBytes, greaterThan(100), reason: asset);
+    }
+    expect(
+      find.byKey(const ValueKey('analytics_pattern_icon_best-focus-hours')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('analytics_pattern_icon_rest')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('analytics_pattern_icon_mood')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('En pantalla grande no se puede desplazar hacia un vacío', (
+    tester,
+  ) async {
+    viewport(tester, const Size(412, 915));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraAnalyticsPage(
+          repository: DemoAnalyticsRepository(),
+          onTabSelected: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(const ValueKey('analytics_scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(scroll.position.maxScrollExtent, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Texto ampliado no superpone tarjetas ni oculta comparación', (
+    tester,
+  ) async {
+    viewport(tester, const Size(320, 640));
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: EunoraAnalyticsPage(
+          repository: DemoAnalyticsRepository(),
+          onTabSelected: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('analytics_comparison')),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _EmptyAnalyticsTestPage extends StatelessWidget {
+  const _EmptyAnalyticsTestPage();
+
+  @override
+  Widget build(BuildContext context) => EunoraAnalyticsPage(
+    repository: EmptyAnalyticsRepository(),
+    onTabSelected: (_) {},
+  );
+}

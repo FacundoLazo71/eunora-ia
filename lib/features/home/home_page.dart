@@ -1,9 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
 import '../../shared/widgets/eunora_bottom_nav.dart';
+import 'data/mood_energy_store.dart';
 import 'domain/home_dashboard.dart';
 import 'domain/home_repository.dart';
 import 'presentation_formatters.dart';
@@ -16,16 +15,27 @@ class EunoraHomePage extends StatefulWidget {
     super.key,
     required this.repository,
     this.onTabSelected,
+    this.onOpenHabits,
+    this.onOpenFocusTimes,
+    this.onOpenMoodEnergy,
+    this.moodEnergyStore,
+    this.onOpenConsciousUse,
   });
 
   final HomeRepository repository;
   final ValueChanged<int>? onTabSelected;
+  final Future<void> Function()? onOpenHabits;
+  final Future<void> Function()? onOpenFocusTimes;
+  final Future<void> Function()? onOpenMoodEnergy;
+  final MoodEnergyStore? moodEnergyStore;
+  final Future<void> Function()? onOpenConsciousUse;
 
   @override
   State<EunoraHomePage> createState() => _EunoraHomePageState();
 }
 
-class _EunoraHomePageState extends State<EunoraHomePage> {
+class _EunoraHomePageState extends State<EunoraHomePage>
+    with WidgetsBindingObserver {
   static const _ink = Color(0xFF102A31);
   static const _secondary = Color(0xFF667980);
   static const _green = Color(0xFF176B66);
@@ -41,7 +51,21 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadToday(showLoading: false);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _loadToday(showLoading: false);
+    }
   }
 
   @override
@@ -80,13 +104,59 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     }
   }
 
+  Future<void> _openHabits() async {
+    final open = widget.onOpenHabits;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _loadToday(showLoading: false);
+  }
+
+  // Al regresar de las pantallas de Analítica, también se recuperan los
+  // cambios de hábitos hechos desde Progreso -> Mis hábitos.
+  Future<void> _openFocusTimes() async {
+    final open = widget.onOpenFocusTimes;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _loadToday(showLoading: false);
+  }
+
+  Future<void> _openConsciousUse() async {
+    final open = widget.onOpenConsciousUse;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _loadToday(showLoading: false);
+  }
+
+  Future<void> _openMoodEnergy() async {
+    final open = widget.onOpenMoodEnergy;
+    if (open == null) return;
+    await open();
+    // El mismo Home vuelve a renderizar el último registro tras cerrar
+    // la pantalla de valoración; no depende del texto estático del demo.
+    if (mounted) setState(() {});
+  }
+
   Future<void> _toggleActivity(AgendaActivity activity) async {
     if (_savingActivityIds.contains(activity.id)) return;
     setState(() => _savingActivityIds.add(activity.id));
     try {
+      // La tarjeta puede pertenecer al día anterior si la app permaneció
+      // abierta durante la medianoche. Se consulta el estado vigente antes
+      // de decidir si corresponde marcar o desmarcar.
+      final current = await widget.repository.loadToday();
+      if (!mounted) return;
+      final matching = current.activities.where(
+        (candidate) => candidate.id == activity.id,
+      );
+      setState(() => _dashboard = current);
+      if (matching.isEmpty) return;
+
       await widget.repository.setActivityCompleted(
         activityId: activity.id,
-        completed: !activity.completed,
+        completed: !matching.first.completed,
       );
       final updated = await widget.repository.loadToday();
       if (!mounted) return;
@@ -172,10 +242,9 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final scale = width / 360;
-            final canvasHeight = math.max(
-              744.0,
-              506 + activities.length * 54.0 + 22,
-            );
+            final canvasHeight = activities.isEmpty
+                ? 549.0
+                : 445.0 + activities.length * 54.0 + 22.0;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -212,14 +281,10 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
                       ),
                     ),
                     SizedBox(
-                      width: width,
-                      height: 56 * scale,
-                      child: FittedBox(
-                        fit: BoxFit.fill,
-                        child: EunoraBottomNav(
-                          selectedIndex: 0,
-                          onDestinationSelected: _selectTab,
-                        ),
+                      height: 56,
+                      child: EunoraBottomNav(
+                        selectedIndex: 0,
+                        onDestinationSelected: _selectTab,
                       ),
                     ),
                   ],
@@ -258,13 +323,13 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         ),
 
         // Intención activa. Una ausencia real muestra un estado vacío.
-        _at(17, 79, 324, 96, _card(radius: 18)),
-        _at(30, 96, 38, 38, _circle(const Color(0xFFDDF4EC), radius: 19)),
-        _at(37, 104, 25, 25, Image.asset('${_imageDir}intencion_brujula.png')),
+        _at(17, 72, 324, 96, _card(radius: 18)),
+        _at(30, 89, 38, 38, _circle(const Color(0xFFDDF4EC), radius: 19)),
+        _at(37, 97, 25, 25, Image.asset('${_imageDir}intencion_brujula.png')),
         _text(
           'Tu intención actual',
           78,
-          94,
+          87,
           11,
           FontWeight.w500,
           color: _green,
@@ -272,7 +337,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         _text(
           intention?.title ?? 'Aún no tienes una intención',
           78,
-          110,
+          103,
           14,
           FontWeight.w600,
           width: 245,
@@ -284,7 +349,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
                     : 'Tu intención te acompaña durante el día')
               : intention!.supportingMessage!.trim(),
           78,
-          128,
+          121,
           12,
           FontWeight.w400,
           color: _secondary,
@@ -292,12 +357,12 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           maxLines: 2,
           height: 1.15,
         ),
-        _at(17, 79, 324, 96, _hitTarget(() => _unavailable('Intenciones'))),
+        _at(17, 72, 324, 96, _hitTarget(() => _unavailable('Intenciones'))),
 
         _text(
           'Menos prisa.\nMás intención.',
           17,
-          207,
+          181,
           22,
           FontWeight.w600,
           height: 1.13,
@@ -305,7 +370,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
 
         _metric(
           8,
-          297,
+          243,
           HomeFormatters.habits(metrics),
           'Hábitos clave',
           'indicador_habitos.png',
@@ -313,10 +378,11 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconY: 14,
           iconW: 22,
           iconH: 20,
+          onTap: _openHabits,
         ),
         _metric(
           184,
-          297,
+          243,
           HomeFormatters.focus(metrics),
           'Enfoque total',
           'indicador_tiempo.png',
@@ -324,21 +390,27 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconY: 14,
           iconW: 20,
           iconH: 20,
+          onTap: _openFocusTimes,
+          tapKey: const ValueKey('home_metric_focus_total'),
         ),
         _metric(
           8,
-          357,
-          HomeFormatters.labelOrEmpty(metrics.energyLabel),
-          'Tu energía',
+          301,
+          widget.moodEnergyStore?.latest == null
+              ? HomeFormatters.labelOrEmpty(metrics.energyLabel)
+              : MoodEnergyStore.moodLabel(widget.moodEnergyStore!.latest!.mood),
+          'Ánimo y energía',
           'indicador_energia.png',
           iconX: 14,
           iconY: 15,
           iconW: 18,
           iconH: 18,
+          onTap: _openMoodEnergy,
+          tapKey: const ValueKey('home_metric_mood_energy'),
         ),
         _metric(
           184,
-          357,
+          301,
           HomeFormatters.labelOrEmpty(metrics.consciousUseLabel),
           'Uso consciente',
           'indicador_uso_consciente.png',
@@ -347,11 +419,13 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
           iconW: 23,
           iconH: 22,
           textX: 45,
+          onTap: _openConsciousUse,
+          tapKey: const ValueKey('home_metric_conscious_use'),
         ),
 
         _at(
           8,
-          417,
+          359,
           341,
           50,
           _card(
@@ -360,20 +434,20 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
             radius: 14,
           ),
         ),
-        _at(17, 427, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
-        _at(20, 430, 22, 22, Image.asset('${_imageDir}loto_pausa.png')),
-        _text('Pausa consciente', 55, 425, 14, FontWeight.w600),
+        _at(17, 369, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
+        _at(20, 372, 22, 22, Image.asset('${_imageDir}loto_pausa.png')),
+        _text('Pausa consciente', 55, 367, 14, FontWeight.w600),
         _text(
           '¿Necesitas un momento?',
           55,
-          444,
+          386,
           10,
           FontWeight.w400,
           color: _secondary,
         ),
         _at(
           218,
-          430,
+          372,
           113,
           22,
           DecoratedBox(
@@ -386,26 +460,26 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
         _text(
           'Reconectar contigo',
           228,
-          435,
+          377,
           10,
           FontWeight.w400,
           color: EunoraTokens.purple700,
         ),
         _at(
           8,
-          417,
+          359,
           341,
           50,
           _hitTarget(() => _unavailable('Pausa consciente')),
         ),
 
-        _text('Mi agenda de hoy', 17, 482, 14, FontWeight.w600),
-        _text('Ver todo', 289, 483, 11, FontWeight.w500, color: _green),
-        _at(279, 476, 68, 27, _hitTarget(() => _unavailable('Agenda'))),
+        _text('Mi agenda de hoy', 17, 421, 14, FontWeight.w600),
+        _text('Ver todo', 289, 422, 11, FontWeight.w500, color: _green),
+        _at(279, 415, 68, 27, _hitTarget(() => _unavailable('Agenda'))),
         if (activities.isEmpty)
           _at(
             17,
-            506,
+            445,
             324,
             86,
             Material(
@@ -428,7 +502,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
             ),
           ),
         for (var i = 0; i < activities.length; i++)
-          _agendaRow(activities[i], 506 + i * 54.0),
+          _agendaRow(activities[i], 445 + i * 54.0),
       ],
     );
   }
@@ -444,6 +518,8 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     required double iconW,
     required double iconH,
     double textX = 47,
+    VoidCallback? onTap,
+    Key? tapKey,
   }) => Positioned(
     left: x,
     top: y,
@@ -486,6 +562,19 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
             style: _style(10, FontWeight.w400, color: _secondary),
           ),
         ),
+        if (onTap != null)
+          Positioned.fill(
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                key: tapKey,
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(14),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
       ],
     ),
   );
@@ -495,12 +584,16 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     return Stack(
       children: [
         _text(
-          HomeFormatters.time(activity.startsAt),
+          activity.hasFixedTime
+              ? HomeFormatters.time(activity.startsAt)
+              : 'Sin hora',
           15,
           top + 8,
-          11,
+          activity.hasFixedTime ? 11 : 9,
           FontWeight.w500,
           color: _secondary,
+          width: 45,
+          maxLines: 1,
         ),
         _at(
           61,
@@ -517,6 +610,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
               ),
             ),
             child: InkWell(
+              key: ValueKey('home_activity_${activity.id}'),
               onTap: busy ? null : () => _toggleActivity(activity),
               child: Stack(
                 children: [

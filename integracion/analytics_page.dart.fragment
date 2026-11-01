@@ -1,0 +1,11 @@
+// 1. Importa el contrato:
+import 'domain/messages_interventions.dart';
+
+// 2. En EunoraAnalyticsPage constructor agrega:
+this.messagesInterventionsRepository,
+
+// 3. Entre las propiedades del widget agrega:
+final MessagesInterventionsRepository? messagesInterventionsRepository;
+
+// 4. En _openProgress(), al construir EunoraAnalyticsProgressPage agrega:
+messagesInterventionsRepository: widget.messagesInterventionsRepository,

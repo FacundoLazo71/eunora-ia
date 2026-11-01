@@ -1,0 +1,45 @@
+ARCHIVO EXISTENTE:
+lib/features/analytics/mis_habitos_page.dart
+
+Conserva el resto de la pantalla 03.10. Aplica solamente estos cambios:
+
+1) Agrega estos imports junto a los imports existentes:
+
+import 'domain/goals_data.dart';
+import 'agregar_habito_page.dart';
+
+2) En el constructor de EunoraMisHabitosPage agrega:
+
+this.goalsRepository,
+
+3) Dentro de EunoraMisHabitosPage agrega la propiedad:
+
+final GoalsRepository? goalsRepository;
+
+4) Reemplaza el método _openCreateHabit() actual por este:
+
+Future<void> _openCreateHabit() async {
+  final result = await Navigator.of(context).push<bool>(
+    MaterialPageRoute<bool>(
+      builder: (_) => EunoraAgregarHabitoPage(
+        habitRepository: widget.repository,
+        goalsRepository: widget.goalsRepository,
+        onTabSelected: widget.onTabSelected,
+      ),
+    ),
+  );
+  if (!mounted || result != true) return;
+  await _load();
+}
+
+5) Elimina las clases antiguas _NewHabitData y _CreateHabitSheet que están
+al final del archivo. La nueva página reemplaza ese formulario emergente.
+
+6) En _habitCard(), dentro del switch que construye `schedule`, reemplaza
+el caso de timesPerWeek por:
+
+HabitFrequency.timesPerWeek =>
+  '${habit.targetPerWeek} veces por semana'
+  '${habit.scheduledTime == null ? ' · Sin horario' : ' · ${habit.scheduledTime}'}',
+
+No elimines ni reordenes las demás secciones de 03.10.

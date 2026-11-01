@@ -28,7 +28,7 @@ class ActiveIntention {
   final String? supportingMessage;
 }
 
-/// `null` significa "sin dato", nunca cero.
+/// `null` significa "sin dato", nunca cero ficticio.
 class HomeMetrics {
   const HomeMetrics({
     this.completedHabits,
@@ -54,14 +54,19 @@ class AgendaActivity {
     required this.title,
     required this.category,
     required this.completed,
+    this.hasFixedTime = true,
   });
 
   /// ID estable (nunca la posición en la lista).
   final String id;
+
+  /// Para una actividad sin horario, `startsAt` solo permite ordenar al final.
+  /// La UI debe respetar [hasFixedTime] y no presentar ese valor como hora real.
   final DateTime startsAt;
   final String title;
   final AgendaCategory category;
   final bool completed;
+  final bool hasFixedTime;
 
   AgendaActivity copyWith({bool? completed}) => AgendaActivity(
     id: id,
@@ -69,5 +74,6 @@ class AgendaActivity {
     title: title,
     category: category,
     completed: completed ?? this.completed,
+    hasFixedTime: hasFixedTime,
   );
 }

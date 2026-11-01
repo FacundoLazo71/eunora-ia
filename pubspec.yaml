@@ -1,3 +1,4 @@
+
 name: eunora
 description: 'Eunora, prototipo móvil de bienestar digital.'
 publish_to: 'none'
@@ -23,6 +24,7 @@ flutter:
     - assets/images/inicio/
     - assets/images/enfoque/
     - assets/images/shared/
+    - assets/images/analitica/
     - assets/images/onboarding/
     - assets/images/onboarding/permissions/
     - assets/images/onboarding/accompaniment/
