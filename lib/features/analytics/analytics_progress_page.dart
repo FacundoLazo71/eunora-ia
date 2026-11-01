@@ -330,6 +330,10 @@ class _EunoraAnalyticsProgressPageState
     if (progress == null || !progress.hasData) {
       return _messageState(
         'Aún no hay registros de objetivos, hábitos o intervenciones.',
+        action: widget.goalsRepository == null
+            ? null
+            : 'Crear mi primer objetivo',
+        onPressed: widget.goalsRepository == null ? null : () => _openGoals(),
       );
     }
 

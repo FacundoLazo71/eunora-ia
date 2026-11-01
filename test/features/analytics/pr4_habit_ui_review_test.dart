@@ -37,12 +37,20 @@ void main() {
       find.byKey(const ValueKey('add_habit_title')),
       'Tomar agua',
     );
+    // Cierra el teclado antes de desplazar y pulsar Guardar. De lo contrario,
+    // el teclado puede cubrir el botón en el viewport de prueba.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
     final saveButton = find.byKey(const ValueKey('add_habit_save'));
     await tester.ensureVisible(saveButton);
+    expect(tester.widget<FilledButton>(saveButton).onPressed, isNotNull);
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
-    final saved = (await habits.loadHabits()).single;
+    final savedHabits = await habits.loadHabits();
+    expect(savedHabits, hasLength(1));
+    final saved = savedHabits.single;
     expect(saved.relatedGoalId, isNull);
     expect(tester.takeException(), isNull);
   });
@@ -74,10 +82,7 @@ void main() {
     ]);
     await tester.pumpWidget(
       MaterialApp(
-        home: EunoraMisHabitosPage(
-          repository: habits,
-          onTabSelected: (_) {},
-        ),
+        home: EunoraMisHabitosPage(repository: habits, onTabSelected: (_) {}),
       ),
     );
     await tester.pumpAndSettle();

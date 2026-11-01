@@ -11,37 +11,49 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('El modo vacío permite crear mensajes y Progreso lee el mismo repositorio', () async {
-    final messages = EmptyMessagesInterventionsRepository();
-    final goals = SharedGoalsRepository(
-      taskCompletionStore: InMemoryFocusTaskCompletionStore(),
-    );
-    final dependencies = AppDependencies(
-      homeRepository: EmptyHomeRepository(),
-      goalsRepository: goals,
-      messagesInterventionsRepository: messages,
-    );
-    const message = EunoraMessage(
-      id: 'first-message',
-      text: 'Avanzar con calma.',
-      triggers: {EunoraMessageTrigger.home},
-      active: true,
-    );
+  test(
+    'El modo vacío permite crear mensajes y Progreso lee el mismo repositorio',
+    () async {
+      final messages = EmptyMessagesInterventionsRepository();
+      final goals = SharedGoalsRepository(
+        taskCompletionStore: InMemoryFocusTaskCompletionStore(),
+      );
+      final dependencies = AppDependencies(
+        homeRepository: EmptyHomeRepository(),
+        goalsRepository: goals,
+        messagesInterventionsRepository: messages,
+      );
+      expect(await messages.loadMessages(), isEmpty);
 
-    await messages.saveMessage(message);
-    expect((await messages.loadMessages()).single.text, message.text);
+      const message = EunoraMessage(
+        id: 'first-message',
+        text: 'Avanzar con calma.',
+        triggers: {EunoraMessageTrigger.home},
+        active: true,
+      );
 
-    var overview = await dependencies.progressRepository.loadOverview();
-    expect(overview.messages, [message.text]);
+      await messages.saveMessage(message);
+      expect((await messages.loadMessages()).single.text, message.text);
 
-    await messages.setMessageActive(
-      messageId: message.id,
-      active: false,
-    );
-    expect((await messages.loadMessages()).single.active, isFalse);
-    overview = await dependencies.progressRepository.loadOverview();
-    expect(overview.messages, [message.text]);
-  });
+      var overview = await dependencies.progressRepository.loadOverview();
+      expect(overview.messages, [message.text]);
+
+      const updatedMessage = EunoraMessage(
+        id: 'first-message',
+        text: 'Avanzar con calma, paso a paso.',
+        triggers: {EunoraMessageTrigger.home},
+        active: true,
+      );
+      await messages.saveMessage(updatedMessage);
+      overview = await dependencies.progressRepository.loadOverview();
+      expect(overview.messages, [updatedMessage.text]);
+
+      await messages.setMessageActive(messageId: message.id, active: false);
+      expect((await messages.loadMessages()).single.active, isFalse);
+      overview = await dependencies.progressRepository.loadOverview();
+      expect(overview.messages, [updatedMessage.text]);
+    },
+  );
 
   testWidgets('03.6 ofrece crear el primer objetivo desde el estado vacío', (
     tester,

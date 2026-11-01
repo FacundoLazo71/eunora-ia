@@ -9,34 +9,54 @@ import '../domain/home_repository.dart';
 class DemoHomeRepository implements HomeRepository {
   DemoHomeRepository({
     DateTime? date,
+    DateTime Function()? clock,
     this.goalsRepository,
     this.habitRepository,
-  }) : _day = date ?? DateTime.now() {
+  }) : _dateOverride = date == null ? null : habitDay(date),
+       _clock = clock ?? DateTime.now {
+    _resetActivities(_today);
+  }
+
+  final DateTime? _dateOverride;
+  final DateTime Function() _clock;
+  final GoalsRepository? goalsRepository;
+  final HabitRepository? habitRepository;
+
+  late DateTime _activitiesDay;
+  late List<AgendaActivity> _activities;
+
+  DateTime get _today => habitDay(_dateOverride ?? _clock());
+
+  DateTime _at(DateTime day, int hour, int minute) =>
+      DateTime(day.year, day.month, day.day, hour, minute);
+
+  void _resetActivities(DateTime day) {
+    _activitiesDay = day;
     _activities = [
       AgendaActivity(
         id: 'demo-rutina',
-        startsAt: _at(8, 0),
+        startsAt: _at(day, 8, 0),
         title: 'Rutina de mañana',
         category: AgendaCategory.personal,
         completed: true,
       ),
       AgendaActivity(
         id: 'demo-proyecto',
-        startsAt: _at(9, 0),
+        startsAt: _at(day, 9, 0),
         title: 'Trabajo proyecto',
         category: AgendaCategory.study,
         completed: false,
       ),
       AgendaActivity(
         id: 'demo-reunion',
-        startsAt: _at(11, 30),
+        startsAt: _at(day, 11, 30),
         title: 'Reunión de equipo',
         category: AgendaCategory.study,
         completed: false,
       ),
       AgendaActivity(
         id: 'demo-almuerzo',
-        startsAt: _at(13, 0),
+        startsAt: _at(day, 13, 0),
         title: 'Almuerzo consciente',
         category: AgendaCategory.wellbeing,
         completed: false,
@@ -44,21 +64,23 @@ class DemoHomeRepository implements HomeRepository {
     ];
   }
 
-  final DateTime _day;
-  final GoalsRepository? goalsRepository;
-  final HabitRepository? habitRepository;
-  late List<AgendaActivity> _activities;
-
-  DateTime _at(int hour, int minute) =>
-      DateTime(_day.year, _day.month, _day.day, hour, minute);
+  void _ensureActivitiesFor(DateTime day) {
+    if (_activitiesDay != day) {
+      _resetActivities(day);
+    }
+  }
 
   @override
   Future<HomeDashboard> loadToday() async {
+    final day = _today;
+    _ensureActivitiesFor(day);
+
     final project = await goalsRepository?.loadGoal('demo-proyecto');
     final habits = await habitRepository?.loadHabits();
     final dueHabits = habits
-        ?.where((habit) => habit.active && _isScheduledToday(habit, _day))
+        ?.where((habit) => habit.active && _isScheduledToday(habit, day))
         .toList();
+
     final activities = [
       for (final activity in _activities)
         if (activity.id != 'demo-proyecto')
@@ -74,13 +96,14 @@ class DemoHomeRepository implements HomeRepository {
             title: project.title,
             category: activity.category,
             completed: project.isCompleted,
+            hasFixedTime: activity.hasFixedTime,
           ),
       // Todos los hábitos vinculados a la agenda se reflejan aquí.
-      ..._agendaActivities(habits, _day),
+      ..._agendaActivities(habits, day),
     ];
 
     return HomeDashboard(
-      date: _day,
+      date: day,
       displayName: 'Alex',
       currentIntention: const ActiveIntention(
         id: 'demo-intencion',
@@ -91,7 +114,7 @@ class DemoHomeRepository implements HomeRepository {
       metrics: HomeMetrics(
         completedHabits: dueHabits == null || dueHabits.isEmpty
             ? null
-            : dueHabits.where((habit) => habit.isCompletedOn(_day)).length,
+            : dueHabits.where((habit) => habit.isCompletedOn(day)).length,
         totalHabits: dueHabits == null || dueHabits.isEmpty
             ? null
             : dueHabits.length,
@@ -108,19 +131,26 @@ class DemoHomeRepository implements HomeRepository {
     required String activityId,
     required bool completed,
   }) async {
+    final day = _today;
+    _ensureActivitiesFor(day);
+
     if (activityId.startsWith(_habitPrefix)) {
       await _setHabitAgendaCompleted(
         habitRepository,
         activityId,
-        _day,
+        day,
         completed,
       );
       return;
     }
+
     final index = _activities.indexWhere(
       (activity) => activity.id == activityId,
     );
-    if (index < 0) throw StateError('Actividad no encontrada');
+    if (index < 0) {
+      throw StateError('Actividad no encontrada');
+    }
+
     final linked = activityId == 'demo-proyecto'
         ? await goalsRepository?.loadGoal(activityId)
         : null;
@@ -129,6 +159,7 @@ class DemoHomeRepository implements HomeRepository {
         linked == null) {
       throw StateError('Actividad no encontrada');
     }
+
     if (linked != null && linked.steps.isNotEmpty) {
       for (final step in linked.steps) {
         await goalsRepository!.setTaskCompleted(activityId, step.id, completed);
@@ -140,29 +171,38 @@ class DemoHomeRepository implements HomeRepository {
 
 /// Modo vacío: sin datos ficticios, pero permite ver hábitos creados en sesión.
 class EmptyHomeRepository implements HomeRepository {
-  EmptyHomeRepository({DateTime? date, this.habitRepository})
-    : _day = date ?? DateTime.now();
+  EmptyHomeRepository({
+    DateTime? date,
+    DateTime Function()? clock,
+    this.habitRepository,
+  }) : _dateOverride = date == null ? null : habitDay(date),
+       _clock = clock ?? DateTime.now;
 
-  final DateTime _day;
+  final DateTime? _dateOverride;
+  final DateTime Function() _clock;
   final HabitRepository? habitRepository;
+
+  DateTime get _today => habitDay(_dateOverride ?? _clock());
 
   @override
   Future<HomeDashboard> loadToday() async {
+    final day = _today;
     final habits = await habitRepository?.loadHabits();
     final dueHabits = habits
-        ?.where((habit) => habit.active && _isScheduledToday(habit, _day))
+        ?.where((habit) => habit.active && _isScheduledToday(habit, day))
         .toList();
+
     return HomeDashboard(
-      date: _day,
+      date: day,
       metrics: HomeMetrics(
         completedHabits: dueHabits == null || dueHabits.isEmpty
             ? null
-            : dueHabits.where((habit) => habit.isCompletedOn(_day)).length,
+            : dueHabits.where((habit) => habit.isCompletedOn(day)).length,
         totalHabits: dueHabits == null || dueHabits.isEmpty
             ? null
             : dueHabits.length,
       ),
-      activities: _agendaActivities(habits, _day),
+      activities: _agendaActivities(habits, day),
     );
   }
 
@@ -171,15 +211,11 @@ class EmptyHomeRepository implements HomeRepository {
     required String activityId,
     required bool completed,
   }) async {
+    final day = _today;
     if (!activityId.startsWith(_habitPrefix)) {
       throw StateError('Actividad no encontrada');
     }
-    await _setHabitAgendaCompleted(
-      habitRepository,
-      activityId,
-      _day,
-      completed,
-    );
+    await _setHabitAgendaCompleted(habitRepository, activityId, day, completed);
   }
 }
 

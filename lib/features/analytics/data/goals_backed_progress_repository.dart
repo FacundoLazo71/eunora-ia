@@ -1,5 +1,6 @@
 import '../../home/domain/home_repository.dart';
 import '../domain/goals_data.dart';
+import '../domain/messages_interventions.dart';
 import '../domain/progress_data.dart';
 import 'demo_progress_repository.dart';
 
@@ -9,10 +10,12 @@ class GoalsBackedProgressRepository implements ProgressRepository {
     required this.goalsRepository,
     required this.homeRepository,
     required this.baseRepository,
+    this.messagesRepository,
   });
   final GoalsRepository goalsRepository;
   final HomeRepository homeRepository;
   final ProgressRepository baseRepository;
+  final MessagesInterventionsRepository? messagesRepository;
   bool get isDemo => baseRepository is DemoProgressRepository;
 
   @override
@@ -20,6 +23,12 @@ class GoalsBackedProgressRepository implements ProgressRepository {
     final base = await baseRepository.loadOverview();
     final goals = await goalsRepository.loadGoals();
     final home = await homeRepository.loadToday();
+    final messageRepository = messagesRepository;
+    final messages = messageRepository == null
+        ? base.messages
+        : (await messageRepository.loadMessages())
+              .map((message) => message.text)
+              .toList(growable: false);
     final bounded = goals.where((g) => !g.isContinuous).toList();
     return ProgressOverview(
       // Estos contadores son del estado actual. Todavía NO hay marcas de
@@ -54,7 +63,7 @@ class GoalsBackedProgressRepository implements ProgressRepository {
             },
           ),
       ],
-      messages: base.messages,
+      messages: messages,
       suggestions: base.suggestions,
     );
   }

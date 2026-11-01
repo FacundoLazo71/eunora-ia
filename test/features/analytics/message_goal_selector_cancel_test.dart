@@ -54,7 +54,9 @@ void main() {
       await tester.pumpAndSettle();
 
       if (action == 'cancelar') {
-        await tester.pageBack();
+        // El selector es un ModalBottomSheet de Material, no una ruta
+        // Cupertino con botón de navegación. Simula el botón Atrás de Android.
+        await tester.binding.handlePopRoute();
       } else if (action == 'quitar') {
         await tester.tap(find.text('Sin objetivo'));
       } else {

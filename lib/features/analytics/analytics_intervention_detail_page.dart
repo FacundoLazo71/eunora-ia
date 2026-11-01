@@ -369,8 +369,10 @@ class _EunoraAnalyticsInterventionDetailPageState
     ),
   );
   Widget _summary() {
+    final occurredAt = item.occurredAt.toLocal();
     final time =
-        '${item.occurredAt.hour.toString().padLeft(2, '0')}:${item.occurredAt.minute.toString().padLeft(2, '0')}';
+        '${occurredAt.hour.toString().padLeft(2, '0')}:'
+        '${occurredAt.minute.toString().padLeft(2, '0')}';
     return Container(
       constraints: const BoxConstraints(minHeight: 96),
       padding: const EdgeInsets.all(14),
@@ -439,7 +441,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${item.occurredAt.day}/${item.occurredAt.month} · $time',
+                  '${occurredAt.day}/${occurredAt.month} · $time',
                   style: TextStyle(fontSize: 10, color: muted),
                 ),
               ],

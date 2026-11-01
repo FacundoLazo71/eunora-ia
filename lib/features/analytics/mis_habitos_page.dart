@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/widgets/eunora_bottom_nav.dart';
+import '../../shared/widgets/eunora_bottom_nav.dart';
 import 'habits/domain/habit.dart';
 import 'habits/domain/habit_repository.dart';
 import 'domain/goals_data.dart';
@@ -132,7 +132,7 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
                       child: Opacity(
                         opacity: .20,
                         child: Image.asset(
-                          'assets/images/analitica_habitos/fondo.png',
+                          'assets/images/analitica/hojas.png',
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
@@ -355,11 +355,16 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
         .completedInWeek(_today)
         .clamp(0, habit.targetPerWeek);
     final schedule = switch (habit.frequency) {
-      HabitFrequency.daily => '${habit.scheduledTime ?? ''} · Diario'.trim(),
+      HabitFrequency.daily =>
+        habit.scheduledTime == null
+            ? 'Diario'
+            : '${habit.scheduledTime} · Diario',
       HabitFrequency.specificDays =>
-        '${_daysLabel(habit.scheduledDays)}${habit.scheduledTime == null ? '' : ' · ${habit.scheduledTime}'}',
+        '${_daysLabel(habit.scheduledDays)}'
+            '${habit.scheduledTime == null ? '' : ' · ${habit.scheduledTime}'}',
       HabitFrequency.timesPerWeek =>
-        '${habit.targetPerWeek} veces por semana · Sin horario',
+        '${habit.targetPerWeek} veces por semana'
+            '${habit.scheduledTime == null ? ' · Sin horario' : ' · ${habit.scheduledTime}'}',
     };
     return Container(
       constraints: const BoxConstraints(minHeight: 76),

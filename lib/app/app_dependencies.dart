@@ -56,6 +56,7 @@ class AppDependencies {
           goalsRepository: this.goalsRepository,
           homeRepository: homeRepository,
           baseRepository: EmptyProgressRepository(),
+          messagesRepository: this.messagesInterventionsRepository,
         );
   }
 
@@ -82,6 +83,7 @@ class AppDependencies {
           goalsRepository: goals,
           habitRepository: habits,
         );
+        final messages = DemoMessagesInterventionsRepository();
         return AppDependencies(
           homeRepository: home,
           goalsRepository: goals,
@@ -99,15 +101,16 @@ class AppDependencies {
             goalsRepository: goals,
             homeRepository: home,
             baseRepository: DemoProgressRepository(),
+            messagesRepository: messages,
           ),
-          messagesInterventionsRepository:
-              DemoMessagesInterventionsRepository(),
+          messagesInterventionsRepository: messages,
         );
       case 'empty':
         final store = InMemoryFocusTaskCompletionStore();
         final goals = SharedGoalsRepository(taskCompletionStore: store);
         final habits = EmptyHabitRepository();
         final home = EmptyHomeRepository(habitRepository: habits);
+        final messages = EmptyMessagesInterventionsRepository();
         return AppDependencies(
           homeRepository: home,
           goalsRepository: goals,
@@ -123,9 +126,9 @@ class AppDependencies {
             goalsRepository: goals,
             homeRepository: home,
             baseRepository: EmptyProgressRepository(),
+            messagesRepository: messages,
           ),
-          messagesInterventionsRepository:
-              EmptyMessagesInterventionsRepository(),
+          messagesInterventionsRepository: messages,
         );
       default:
         throw StateError(

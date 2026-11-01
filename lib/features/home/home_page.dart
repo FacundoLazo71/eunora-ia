@@ -34,7 +34,8 @@ class EunoraHomePage extends StatefulWidget {
   State<EunoraHomePage> createState() => _EunoraHomePageState();
 }
 
-class _EunoraHomePageState extends State<EunoraHomePage> {
+class _EunoraHomePageState extends State<EunoraHomePage>
+    with WidgetsBindingObserver {
   static const _ink = Color(0xFF102A31);
   static const _secondary = Color(0xFF667980);
   static const _green = Color(0xFF176B66);
@@ -50,7 +51,21 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadToday(showLoading: false);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _loadToday(showLoading: false);
+    }
   }
 
   @override
@@ -128,9 +143,20 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
     if (_savingActivityIds.contains(activity.id)) return;
     setState(() => _savingActivityIds.add(activity.id));
     try {
+      // La tarjeta puede pertenecer al día anterior si la app permaneció
+      // abierta durante la medianoche. Se consulta el estado vigente antes
+      // de decidir si corresponde marcar o desmarcar.
+      final current = await widget.repository.loadToday();
+      if (!mounted) return;
+      final matching = current.activities.where(
+        (candidate) => candidate.id == activity.id,
+      );
+      setState(() => _dashboard = current);
+      if (matching.isEmpty) return;
+
       await widget.repository.setActivityCompleted(
         activityId: activity.id,
-        completed: !activity.completed,
+        completed: !matching.first.completed,
       );
       final updated = await widget.repository.loadToday();
       if (!mounted) return;
@@ -584,6 +610,7 @@ class _EunoraHomePageState extends State<EunoraHomePage> {
               ),
             ),
             child: InkWell(
+              key: ValueKey('home_activity_${activity.id}'),
               onTap: busy ? null : () => _toggleActivity(activity),
               child: Stack(
                 children: [

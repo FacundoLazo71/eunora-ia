@@ -79,10 +79,6 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
       setState(() {
         _goals = goals;
         _loadingGoals = false;
-        if (_relatedGoalId == null && goals.isNotEmpty) {
-          _relatedGoalId = goals.first.id;
-          _category = _categoryFor(goals.first.category);
-        }
       });
     } catch (_) {
       if (!mounted) return;

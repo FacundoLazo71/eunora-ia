@@ -226,16 +226,29 @@ class _EunoraAnalyticsInterventionsPageState
   );
 
   Widget _summary() {
-    final done = items
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final weekStart = DateTime(
+      today.year,
+      today.month,
+      today.day - (today.weekday - DateTime.monday),
+    );
+    final weekItems = items.where((item) {
+      final occurredAt = item.occurredAt.toLocal();
+      final day = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+      return !day.isBefore(weekStart) && !day.isAfter(today);
+    }).toList();
+
+    final done = weekItems
             .where((i) => i.status == EunoraInterventionStatus.completed)
             .length,
-        post = items
+        post = weekItems
             .where((i) => i.status == EunoraInterventionStatus.postponed)
             .length,
-        rej = items
+        rej = weekItems
             .where((i) => i.status == EunoraInterventionStatus.rejected)
             .length,
-        help = items.where((i) => i.helped).length;
+        help = weekItems.where((i) => i.helped).length;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -252,7 +265,7 @@ class _EunoraAnalyticsInterventionsPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${items.length} sugerencias esta semana',
+                  '${weekItems.length} sugerencias esta semana',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -321,11 +334,28 @@ class _EunoraAnalyticsInterventionsPageState
     );
   }
 
+  String _dayLabel(DateTime value) {
+    final local = value.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
+
+    if (day.isAtSameMomentAs(today)) return 'Hoy';
+    if (day.isAtSameMomentAs(yesterday)) return 'Ayer';
+
+    return '${day.day.toString().padLeft(2, '0')}/'
+        '${day.month.toString().padLeft(2, '0')}/'
+        '${day.year}';
+  }
+
   Widget _card(EunoraIntervention item) {
     final status = _status(item.status);
+    final occurredAt = item.occurredAt.toLocal();
     final time =
-        '${item.occurredAt.hour.toString().padLeft(2, '0')}:${item.occurredAt.minute.toString().padLeft(2, '0')}';
-    final day = item.occurredAt.day == DateTime.now().day ? 'Hoy' : 'Ayer';
+        '${occurredAt.hour.toString().padLeft(2, '0')}:'
+        '${occurredAt.minute.toString().padLeft(2, '0')}';
+    final day = _dayLabel(occurredAt);
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
