@@ -19,7 +19,7 @@ class _AccountNameCard extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 20,
-          backgroundColor: EunoraTokens.purple200,
+          backgroundColor: EunoraTokens.purple500,
           child: Text(
             name.isEmpty ? 'A' : name[0].toUpperCase(),
             style: const TextStyle(
@@ -57,6 +57,7 @@ class _InfoCard extends StatelessWidget {
     this.color = Colors.white,
     this.borderColor = EunoraTokens.border,
     this.textAlign = TextAlign.start,
+    this.iconBackground = Colors.white,
   });
 
   final String iconPath;
@@ -65,6 +66,7 @@ class _InfoCard extends StatelessWidget {
   final Color color;
   final Color borderColor;
   final TextAlign textAlign;
+  final Color iconBackground;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -76,9 +78,9 @@ class _InfoCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
     ),
     child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        _AssetIcon(path: iconPath, background: Colors.white),
+        _AssetIcon(path: iconPath, background: iconBackground),
         const SizedBox(width: 10),
         Expanded(
           child: Column(

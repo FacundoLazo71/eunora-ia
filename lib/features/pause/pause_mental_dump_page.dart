@@ -1,0 +1,262 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/eunora_tokens.dart';
+
+/// Pantalla independiente para la pausa "Descarga mental".
+///
+/// No necesita un ícono: el área de escritura es el elemento principal de
+/// esta pausa, tal como está planteado en Figma.
+class EunoraPauseMentalDumpPage extends StatefulWidget {
+  const EunoraPauseMentalDumpPage({super.key});
+
+  @override
+  State<EunoraPauseMentalDumpPage> createState() =>
+      _EunoraPauseMentalDumpPageState();
+}
+
+class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
+  static const _backgroundAsset = 'assets/images/pause/pause_teal.png';
+
+  final _controller = TextEditingController();
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _finishAndDelete() {
+    _controller.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).pop();
+  }
+
+  void _saveForLater() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tu descarga mental quedó guardada.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: EunoraTokens.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            _backgroundAsset,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const ColoredBox(
+              color: Color(0xFFF5FBFA),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(14, 10, 14, 18 + bottomInset),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+                    child: Column(
+                      children: [
+                        _header(context),
+                        const SizedBox(height: 24),
+                        _suggestedTime(),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Suelta lo que tienes en\nmente',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: EunoraTokens.teal700,
+                            fontSize: 22,
+                            height: 1.08,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Escribe sin ordenar. Solo tú verás esto.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: EunoraTokens.textSecondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        _linedWritingArea(),
+                        const SizedBox(height: 22),
+                        _privacyHint(),
+                        const SizedBox(height: 28),
+                        _primaryButton(),
+                        const SizedBox(height: 10),
+                        _secondaryButton(),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+          icon: const Icon(Icons.arrow_back, size: 24),
+          color: EunoraTokens.ink,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'Descarga mental',
+          style: TextStyle(
+            color: EunoraTokens.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _suggestedTime() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      decoration: BoxDecoration(
+        color: EunoraTokens.teal200.withValues(alpha: .82),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '3 minutos sugeridos',
+        style: TextStyle(
+          color: EunoraTokens.teal700,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget _linedWritingArea() {
+    return Container(
+      height: 300,
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .84),
+        border: Border.all(color: EunoraTokens.teal500, width: 1.2),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Stack(
+        children: [
+          TextField(
+            controller: _controller,
+            focusNode: _focusNode,
+            expands: true,
+            maxLines: null,
+            minLines: null,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
+            style: TextStyle(
+              color: EunoraTokens.ink,
+              fontSize: 13,
+              height: 1.68,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Tengo dando vueltas...',
+              hintStyle: TextStyle(
+                color: EunoraTokens.muted,
+                fontSize: 12,
+              ),
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+              isCollapsed: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _privacyHint() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: EunoraTokens.teal100.withValues(alpha: .88),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.lock_outline, size: 18, color: EunoraTokens.teal500),
+          const SizedBox(width: 7),
+          Text(
+            'Puedes borrarlo al terminar',
+            style: TextStyle(
+              color: EunoraTokens.teal700,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _primaryButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: FilledButton(
+        onPressed: _finishAndDelete,
+        style: FilledButton.styleFrom(
+          backgroundColor: EunoraTokens.teal600,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25),
+          ),
+        ),
+        child: const Text(
+          'Terminar y borrar',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+  }
+
+  Widget _secondaryButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton(
+        onPressed: _saveForLater,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: EunoraTokens.teal600,
+          backgroundColor: Colors.white.withValues(alpha: .72),
+          side: BorderSide(color: EunoraTokens.teal500, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25),
+          ),
+        ),
+        child: const Text(
+          'Guardar para después',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+  }
+}

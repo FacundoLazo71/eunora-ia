@@ -30,6 +30,8 @@ flutter:
     - assets/images/onboarding/permissions/
     - assets/images/onboarding/accompaniment/
     - assets/images/onboarding/account/
+    - assets/images/pause/
+    - assets/images/pause/icons/
   fonts:
     - family: Inter
       fonts:

@@ -91,14 +91,28 @@ class _JourneyStats extends StatelessWidget {
       border: Border.all(color: EunoraTokens.teal300),
       borderRadius: BorderRadius.circular(18),
     ),
-    child: const Row(
-      children: [
-        _Stat(value: '12', label: 'días con Eunora'),
-        VerticalDivider(width: 22, color: EunoraTokens.teal300),
-        _Stat(value: '6 h 40 m', label: 'de foco total'),
-        VerticalDivider(width: 22, color: EunoraTokens.teal300),
-        _Stat(value: '10', label: 'momentos de reconexión'),
-      ],
+    child: IntrinsicHeight(
+      child: Row(
+        children: [
+          _Stat(value: '12', label: 'días con Eunora'),
+          const VerticalDivider(
+          width: 22,
+          thickness: 1,
+          indent: 2,
+          endIndent: 2,
+          color: EunoraTokens.teal300,
+          ),
+          _Stat(value: '6 h 40 m', label: 'de foco total'),
+          const VerticalDivider(
+          width: 22,
+          thickness: 1,
+          indent: 2,
+          endIndent: 2,
+          color: EunoraTokens.teal300,
+          ),
+          _Stat(value: '10', label: 'momentos de reconexión'),
+        ],
+      ),
     ),
   );
 }
