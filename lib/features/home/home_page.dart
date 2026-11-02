@@ -7,6 +7,7 @@ import 'data/mood_energy_store.dart';
 import 'domain/home_dashboard.dart';
 import 'domain/home_repository.dart';
 import 'presentation_formatters.dart';
+import '../agenda/agenda_models.dart';
 
 /// Figma: App Screens > 01 · Inicio / Mi día (nodo 1:329, 360×800).
 /// Toda la información del usuario llega por [HomeRepository]. La UI no conoce
@@ -24,6 +25,8 @@ class EunoraHomePage extends StatefulWidget {
     this.onOpenConsciousUse,
     this.onOpenAgenda,
     this.onOpenPause,
+    this.onOpenIntention,
+    this.agendaStore,
   });
 
   final HomeRepository repository;
@@ -36,6 +39,8 @@ class EunoraHomePage extends StatefulWidget {
   final Future<void> Function()? onOpenConsciousUse;
   final Future<void> Function()? onOpenAgenda;
   final Future<void> Function()? onOpenPause;
+  final Future<void> Function()? onOpenIntention;
+  final AgendaSessionStore? agendaStore;
 
   @override
   State<EunoraHomePage> createState() => _EunoraHomePageState();
@@ -55,17 +60,117 @@ class _EunoraHomePageState extends State<EunoraHomePage>
   int _requestVersion = 0;
   final Set<String> _savingActivityIds = <String>{};
 
+  String _homeIdForAgendaId(String id) {
+    return switch (id) {
+      'morning' => 'demo-rutina',
+      'project' => 'demo-proyecto',
+      'meeting' => 'demo-reunion',
+      'lunch' => 'demo-almuerzo',
+      _ => id,
+    };
+  }
+
+  String _agendaIdForHomeId(String id) {
+    return switch (id) {
+      'demo-rutina' => 'morning',
+      'demo-proyecto' => 'project',
+      'demo-reunion' => 'meeting',
+      'demo-almuerzo' => 'lunch',
+      _ => id,
+    };
+  }
+
+  List<AgendaActivity> _activitiesForHome(HomeDashboard dashboard) {
+    final store = widget.agendaStore;
+
+    if (store == null) {
+      return [...dashboard.activities]
+        ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    }
+
+    const initialDemoIds = {
+      'morning',
+      'project',
+      'meeting',
+      'lunch',
+      'book',
+      'room',
+      'walk',
+    };
+
+    final dashboardIds = dashboard.activities
+        .map((activity) => activity.id)
+        .toSet();
+
+    final day = DateUtils.dateOnly(dashboard.date);
+
+    // Inicio muestra únicamente actividades cuya fecha corresponde
+    // al día actual del dashboard. Los registros antiguos sin fecha
+    // se consideran del día de hoy para mantener compatibilidad.
+
+    final selectedDayItems = store.items.where((item) {
+      final itemDate = DateUtils.dateOnly(item.scheduledDate ?? dashboard.date);
+
+      // Las actividades demo deben respetar la fecha
+      // del HomeRepository, aunque tengan otra fecha inicial.
+      final isInitialDemo =
+          initialDemoIds.contains(item.id) &&
+          dashboardIds.contains(_homeIdForAgendaId(item.id));
+
+      return DateUtils.isSameDay(itemDate, day) || isInitialDemo;
+    });
+
+    // Solo mostrar las actividades iniciales que también
+    // existen en HomeRepository, o actividades creadas por el usuario.
+    final visibleItems = selectedDayItems.where((item) {
+      final homeId = _homeIdForAgendaId(item.id);
+
+      return dashboardIds.contains(homeId) || !initialDemoIds.contains(item.id);
+    });
+
+    final agendaActivities = visibleItems.map((item) {
+      final time = item.time;
+
+      final startsAt = time == null
+          ? DateTime(day.year, day.month, day.day, 23, 59)
+          : DateTime(day.year, day.month, day.day, time.hour, time.minute);
+
+      return AgendaActivity(
+        id: _homeIdForAgendaId(item.id),
+        startsAt: startsAt,
+        title: item.title,
+        category: switch (item.kind) {
+          AgendaActivityKind.personal => AgendaCategory.personal,
+          AgendaActivityKind.study => AgendaCategory.study,
+          AgendaActivityKind.wellbeing => AgendaCategory.wellbeing,
+          AgendaActivityKind.work => AgendaCategory.other,
+        },
+        completed: item.completed,
+        hasFixedTime: time != null,
+      );
+    }).toList();
+
+    final habits = dashboard.activities
+        .where((activity) => activity.id.startsWith('habit:'))
+        .toList();
+
+    return [...agendaActivities, ...habits]
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.userStore?.addListener(_handleUserChanged);
+    widget.agendaStore?.addListener(_handleAgendaChanged);
     _loadToday(showLoading: false);
   }
 
   @override
   void dispose() {
     widget.userStore?.removeListener(_handleUserChanged);
+    widget.agendaStore?.removeListener(_handleAgendaChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -90,10 +195,20 @@ class _EunoraHomePageState extends State<EunoraHomePage>
       _loadFailed = false;
       _loadToday(showLoading: false);
     }
+    if (oldWidget.agendaStore != widget.agendaStore) {
+      oldWidget.agendaStore?.removeListener(_handleAgendaChanged);
+      widget.agendaStore?.addListener(_handleAgendaChanged);
+    }
   }
 
   void _handleUserChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _handleAgendaChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _loadToday({bool showLoading = true}) async {
@@ -161,38 +276,96 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     if (mounted) await _loadToday(showLoading: false);
   }
 
+  Future<void> _openIntention() async {
+    final open = widget.onOpenIntention;
+    if (open == null) return;
+    await open();
+    if (mounted) await _loadToday(showLoading: false);
+  }
+
   Future<void> _openPause() async {
     await widget.onOpenPause?.call();
   }
 
   Future<void> _toggleActivity(AgendaActivity activity) async {
     if (_savingActivityIds.contains(activity.id)) return;
-    setState(() => _savingActivityIds.add(activity.id));
-    try {
-      // La tarjeta puede pertenecer al día anterior si la app permaneció
-      // abierta durante la medianoche. Se consulta el estado vigente antes
-      // de decidir si corresponde marcar o desmarcar.
-      final current = await widget.repository.loadToday();
-      if (!mounted) return;
-      final matching = current.activities.where(
-        (candidate) => candidate.id == activity.id,
-      );
-      setState(() => _dashboard = current);
-      if (matching.isEmpty) return;
 
-      await widget.repository.setActivityCompleted(
-        activityId: activity.id,
-        completed: !matching.first.completed,
-      );
-      final updated = await widget.repository.loadToday();
+    setState(() {
+      _savingActivityIds.add(activity.id);
+    });
+
+    try {
+      // Obtener el estado actualizado del día actual.
+      final current = await widget.repository.loadToday();
+
       if (!mounted) return;
-      setState(() => _dashboard = updated);
+
+      final matching = current.activities
+          .where((candidate) => candidate.id == activity.id)
+          .toList();
+
+      // Buscar también la actividad en Agenda.
+      final store = widget.agendaStore;
+      final agendaId = _agendaIdForHomeId(activity.id);
+
+      AgendaItem? agendaItem;
+
+      if (store != null) {
+        for (final item in store.items) {
+          if (item.id == agendaId) {
+            agendaItem = item;
+            break;
+          }
+        }
+      }
+
+      // Si no existe en ninguno de los dos repositorios,
+      // no hay nada que actualizar.
+      if (matching.isEmpty && agendaItem == null) return;
+
+      // Determinar el nuevo estado utilizando los datos actuales.
+      late final bool nextCompleted;
+
+      if (matching.isNotEmpty) {
+        nextCompleted = !matching.first.completed;
+      } else if (agendaItem != null) {
+        nextCompleted = !agendaItem.completed;
+      } else {
+        return;
+      }
+
+      // Actualizar HomeRepository.
+      if (matching.isNotEmpty) {
+        await widget.repository.setActivityCompleted(
+          activityId: activity.id,
+          completed: nextCompleted,
+        );
+      }
+
+      if (!mounted) return;
+
+      // Actualizar AgendaSessionStore.
+      if (store != null && agendaItem != null) {
+        store.update(agendaItem.copyWith(completed: nextCompleted));
+      }
+
+      // Recargar Inicio con los datos actualizados.
+      final updated = await widget.repository.loadToday();
+
+      if (!mounted) return;
+
+      setState(() {
+        _dashboard = updated;
+      });
     } catch (_) {
       if (!mounted) return;
+
       _notice('No fue posible actualizar esta actividad.');
     } finally {
       if (mounted) {
-        setState(() => _savingActivityIds.remove(activity.id));
+        setState(() {
+          _savingActivityIds.remove(activity.id);
+        });
       }
     }
   }
@@ -258,8 +431,7 @@ class _EunoraHomePageState extends State<EunoraHomePage>
 
     final dashboard = _dashboard;
     if (dashboard == null) return const SizedBox.shrink();
-    final activities = [...dashboard.activities]
-      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    final activities = _activitiesForHome(dashboard);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF9),
@@ -385,7 +557,16 @@ class _EunoraHomePageState extends State<EunoraHomePage>
           maxLines: 2,
           height: 1.15,
         ),
-        _at(17, 72, 324, 96, _hitTarget(() => _unavailable('Intenciones'))),
+        _at(
+          17,
+          72,
+          324,
+          96,
+          KeyedSubtree(
+            key: const ValueKey('home_current_intention'),
+            child: _hitTarget(_openIntention),
+          ),
+        ),
 
         _text(
           'Menos prisa.\nMás intención.',

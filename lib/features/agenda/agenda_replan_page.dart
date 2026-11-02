@@ -158,18 +158,35 @@ class EunoraAgendaPreviewPage extends StatelessWidget {
   final List<AgendaItem> items;
   final TimeOfDay projectTime;
 
+  List<AgendaItem> get _itemsForSelectedDate {
+    final selectedDate = DateUtils.dateOnly(
+      newItem.scheduledDate ?? DateTime.now(),
+    );
+    return items.where((item) {
+      final itemDate = DateUtils.dateOnly(item.scheduledDate ?? DateTime.now());
+      return DateUtils.isSameDay(itemDate, selectedDate);
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final selectedDayItems = _itemsForSelectedDate;
+    final existingProject = selectedDayItems.where(
+      (item) => item.id == 'project',
+    );
+    final project = existingProject.isEmpty ? null : existingProject.first;
+
     final preview =
         <AgendaItem>[
           newItem.copyWith(time: const TimeOfDay(hour: 9, minute: 0)),
-          ...items.where((item) => item.title != 'Trabajo proyecto'),
+          ...selectedDayItems.where((item) => item.title != 'Trabajo proyecto'),
           AgendaItem(
             id: 'replanned-project',
             title: 'Trabajo proyecto',
             subtitle: 'Estudio',
             kind: AgendaActivityKind.study,
             time: projectTime,
+            scheduledDate: newItem.scheduledDate,
           ),
         ]..sort((a, b) {
           final at = a.time == null ? 9999 : a.time!.hour * 60 + a.time!.minute;
@@ -221,13 +238,14 @@ class EunoraAgendaPreviewPage extends StatelessWidget {
                       AgendaPrimaryButton(
                         label: 'Aplicar cambios',
                         onPressed: () {
-                          final projectIndex = items.indexWhere(
-                            (item) => item.id == 'project',
-                          );
-                          if (projectIndex >= 0) {
-                            items[projectIndex] = items[projectIndex].copyWith(
-                              time: projectTime,
+                          if (project != null) {
+                            final projectIndex = items.indexWhere(
+                              (item) => item.id == project.id,
                             );
+                            if (projectIndex >= 0) {
+                              items[projectIndex] = items[projectIndex]
+                                  .copyWith(time: projectTime);
+                            }
                           }
                           Navigator.pop(context);
                           Navigator.pop(context, newItem);

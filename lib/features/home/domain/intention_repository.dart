@@ -1,0 +1,20 @@
+import 'home_dashboard.dart';
+
+/// Una única intención predeterminada activa en la sesión DEMO.
+class IntentionSelection {
+  const IntentionSelection({required this.categoryId, required this.title});
+
+  final String categoryId;
+  final String title;
+
+  ActiveIntention toActiveIntention() => ActiveIntention(
+    id: 'intention:$categoryId',
+    title: title,
+    supportingMessage: 'Tu intención te acompaña durante el día',
+  );
+}
+
+abstract class IntentionRepository {
+  Future<IntentionSelection?> loadSelection();
+  Future<void> saveSelection(IntentionSelection selection);
+}
