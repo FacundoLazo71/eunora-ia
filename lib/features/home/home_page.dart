@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
+import '../../shared/state/eunora_user_store.dart';
 import '../../shared/widgets/eunora_bottom_nav.dart';
 import 'data/mood_energy_store.dart';
 import 'domain/home_dashboard.dart';
@@ -19,7 +20,10 @@ class EunoraHomePage extends StatefulWidget {
     this.onOpenFocusTimes,
     this.onOpenMoodEnergy,
     this.moodEnergyStore,
+    this.userStore,
     this.onOpenConsciousUse,
+    this.onOpenAgenda,
+    this.onOpenPause,
   });
 
   final HomeRepository repository;
@@ -28,7 +32,10 @@ class EunoraHomePage extends StatefulWidget {
   final Future<void> Function()? onOpenFocusTimes;
   final Future<void> Function()? onOpenMoodEnergy;
   final MoodEnergyStore? moodEnergyStore;
+  final EunoraUserStore? userStore;
   final Future<void> Function()? onOpenConsciousUse;
+  final Future<void> Function()? onOpenAgenda;
+  final Future<void> Function()? onOpenPause;
 
   @override
   State<EunoraHomePage> createState() => _EunoraHomePageState();
@@ -52,11 +59,13 @@ class _EunoraHomePageState extends State<EunoraHomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.userStore?.addListener(_handleUserChanged);
     _loadToday(showLoading: false);
   }
 
   @override
   void dispose() {
+    widget.userStore?.removeListener(_handleUserChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -71,12 +80,20 @@ class _EunoraHomePageState extends State<EunoraHomePage>
   @override
   void didUpdateWidget(covariant EunoraHomePage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.userStore != widget.userStore) {
+      oldWidget.userStore?.removeListener(_handleUserChanged);
+      widget.userStore?.addListener(_handleUserChanged);
+    }
     if (oldWidget.repository != widget.repository) {
       _dashboard = null;
       _loading = true;
       _loadFailed = false;
       _loadToday(showLoading: false);
     }
+  }
+
+  void _handleUserChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadToday({bool showLoading = true}) async {
@@ -137,6 +154,15 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     // El mismo Home vuelve a renderizar el último registro tras cerrar
     // la pantalla de valoración; no depende del texto estático del demo.
     if (mounted) setState(() {});
+  }
+
+  Future<void> _openAgenda() async {
+    await widget.onOpenAgenda?.call();
+    if (mounted) await _loadToday(showLoading: false);
+  }
+
+  Future<void> _openPause() async {
+    await widget.onOpenPause?.call();
   }
 
   Future<void> _toggleActivity(AgendaActivity activity) async {
@@ -306,7 +332,9 @@ class _EunoraHomePageState extends State<EunoraHomePage>
         // Encabezado del diseño original; el nombre puede ser anónimo.
         _at(10, 24, 40, 40, Image.asset('${_imageDir}logo_eunora.png')),
         _text(
-          HomeFormatters.greeting(dashboard.displayName),
+          HomeFormatters.greeting(
+            widget.userStore?.savedDisplayName ?? dashboard.displayName,
+          ),
           57,
           26,
           18,
@@ -465,17 +493,11 @@ class _EunoraHomePageState extends State<EunoraHomePage>
           FontWeight.w400,
           color: EunoraTokens.purple700,
         ),
-        _at(
-          8,
-          359,
-          341,
-          50,
-          _hitTarget(() => _unavailable('Pausa consciente')),
-        ),
+        _at(8, 359, 341, 50, _hitTarget(_openPause)),
 
         _text('Mi agenda de hoy', 17, 421, 14, FontWeight.w600),
         _text('Ver todo', 289, 422, 11, FontWeight.w500, color: _green),
-        _at(279, 415, 68, 27, _hitTarget(() => _unavailable('Agenda'))),
+        _at(279, 415, 68, 27, _hitTarget(_openAgenda)),
         if (activities.isEmpty)
           _at(
             17,

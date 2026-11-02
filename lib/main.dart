@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'app/app_dependencies.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/eunora_tokens.dart';
+import 'features/agenda/agenda_models.dart';
+import 'features/agenda/agenda_page.dart';
 import 'features/analytics/analytics_page.dart';
+import 'features/analytics/analytics_interventions_page.dart';
 import 'features/analytics/analytics_progress_page.dart';
 import 'features/analytics/analytics_times_page.dart';
 import 'features/analytics/analytics_wellbeing_page.dart';
@@ -25,6 +28,8 @@ import 'features/onboarding/onboarding_permissions_page.dart';
 import 'features/onboarding/onboarding_sign_in_page.dart';
 import 'features/onboarding/onboarding_transition.dart';
 import 'features/onboarding/onboarding_welcome_page.dart';
+import 'features/pause/pause_catalog_page.dart';
+import 'features/profile/profile_pages.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,8 +61,15 @@ class EunoraApp extends StatelessWidget {
 
   void _finishOnboarding(
     BuildContext context,
-    EunoraOnboardingAccountResult _,
+    EunoraOnboardingAccountResult result,
   ) {
+    final name = result.displayName?.trim();
+    if (name != null && name.isNotEmpty) {
+      dependencies.userStore.setDisplayName(name);
+    }
+    dependencies.userStore.setHasAccount(
+      result.mode != EunoraAccountMode.anonymous,
+    );
     Navigator.of(context).pushAndRemoveUntil(
       eunoraOnboardingRoute(
         builder: (_) => EunoraShell(dependencies: dependencies),
@@ -189,9 +201,10 @@ class EunoraShell extends StatefulWidget {
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
   final MoodEnergyStore _moodEnergyStore = MoodEnergyStore.shared;
+  final AgendaSessionStore _agendaStore = AgendaSessionStore();
 
   void _selectTab(int index) {
-    if (index == 0 || index == 1 || index == 2) {
+    if (index == 0 || index == 1 || index == 2 || index == 3) {
       Navigator.of(context).popUntil((route) => route.isFirst);
       if (index == _selectedIndex) return;
       setState(() => _selectedIndex = index);
@@ -298,6 +311,32 @@ class _EunoraShellState extends State<EunoraShell> {
     );
   }
 
+  Future<void> _openAgenda() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            EunoraAgendaPage(onTabSelected: _selectTab, store: _agendaStore),
+      ),
+    );
+  }
+
+  Future<void> _openPause() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const EunoraPauseCatalogPage()),
+    );
+  }
+
+  Future<void> _openInterventionsHistory() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsInterventionsPage(
+          repository: widget.dependencies.messagesInterventionsRepository,
+          onTabSelected: _selectTab,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => switch (_selectedIndex) {
     1 => EunoraFocusPage(
@@ -319,13 +358,21 @@ class _EunoraShellState extends State<EunoraShell> {
       moodEnergyStore: _moodEnergyStore,
       onTabSelected: _selectTab,
     ),
+    3 => EunoraProfilePage(
+      onTabSelected: _selectTab,
+      userStore: widget.dependencies.userStore,
+      onOpenInterventionsHistory: _openInterventionsHistory,
+    ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
       onTabSelected: _selectTab,
       onOpenFocusTimes: _openFocusTimes,
       onOpenMoodEnergy: _openMoodEnergy,
       moodEnergyStore: _moodEnergyStore,
+      userStore: widget.dependencies.userStore,
       onOpenConsciousUse: _openConsciousUse,
+      onOpenAgenda: _openAgenda,
+      onOpenPause: _openPause,
       onOpenHabits: () async {
         await Navigator.of(context).push<void>(
           MaterialPageRoute<void>(

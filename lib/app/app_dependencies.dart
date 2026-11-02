@@ -19,6 +19,7 @@ import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/domain/focus_task_completion_store.dart';
 import '../features/home/data/demo_home_repository.dart';
 import '../features/home/domain/home_repository.dart';
+import '../shared/state/eunora_user_store.dart';
 
 /// Dependencias creadas una sola vez por ejecución.
 class AppDependencies {
@@ -32,7 +33,9 @@ class AppDependencies {
     ProgressRepository? progressRepository,
     HabitRepository? habitRepository,
     MessagesInterventionsRepository? messagesInterventionsRepository,
-  }) : taskCompletionStore =
+    EunoraUserStore? userStore,
+  }) : userStore = userStore ?? EunoraUserStore.shared,
+       taskCompletionStore =
            taskCompletionStore ?? InMemoryFocusTaskCompletionStore(),
        analyticsRepository = analyticsRepository ?? EmptyAnalyticsRepository(),
        habitRepository = habitRepository ?? EmptyHabitRepository(),
@@ -69,6 +72,7 @@ class AppDependencies {
   late final ProgressRepository progressRepository;
   final HabitRepository habitRepository;
   final MessagesInterventionsRepository messagesInterventionsRepository;
+  final EunoraUserStore userStore;
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
