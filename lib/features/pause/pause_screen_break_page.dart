@@ -71,7 +71,7 @@ class _EunoraPauseScreenBreakPageState
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
+            errorBuilder: (_, _, _) =>
                 const ColoredBox(color: EunoraTokens.coral50),
           ),
           SafeArea(
@@ -174,7 +174,7 @@ class _EunoraPauseScreenBreakPageState
       child: Image.asset(
         _iconAsset,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => const Icon(
+        errorBuilder: (_, _, _) => const Icon(
           Icons.self_improvement,
           size: 70,
           color: EunoraTokens.coral600,

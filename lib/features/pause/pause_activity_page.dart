@@ -236,8 +236,9 @@ class _EunoraPauseActivityPageState extends State<EunoraPauseActivityPage>
         '¿Qué necesitas ahora?',
       ][_step.clamp(0, 2)];
     }
-    if (widget.kind == PauseKind.screenBreak)
+    if (widget.kind == PauseKind.screenBreak) {
       return 'Aleja la mirada de la pantalla';
+    }
     if (widget.kind == PauseKind.environment) return 'Prueba un cambio pequeño';
     return _spec.headline;
   }

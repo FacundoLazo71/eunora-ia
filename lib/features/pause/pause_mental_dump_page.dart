@@ -53,7 +53,7 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
+            errorBuilder: (_, _, _) =>
                 const ColoredBox(color: Color(0xFFF5FBFA)),
           ),
           SafeArea(

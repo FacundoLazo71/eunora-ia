@@ -70,7 +70,7 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
+            errorBuilder: (_, _, _) =>
                 const ColoredBox(color: EunoraTokens.teal50),
           ),
           SafeArea(
@@ -173,7 +173,7 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
       child: Image.asset(
         _walkImage,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           color: EunoraTokens.blue100,
           alignment: Alignment.center,
           child: const Icon(

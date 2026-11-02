@@ -57,7 +57,7 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) {
+            errorBuilder: (_, _, _) {
               return const ColoredBox(color: EunoraTokens.pink50);
             },
           ),
@@ -334,7 +334,7 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
           width: 170,
           height: 170,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) {
+          errorBuilder: (_, _, _) {
             return const Icon(
               Icons.description_outlined,
               size: 110,

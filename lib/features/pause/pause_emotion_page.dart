@@ -81,7 +81,7 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) {
+            errorBuilder: (_, _, _) {
               return const ColoredBox(color: EunoraTokens.pink50);
             },
           ),
@@ -226,7 +226,7 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
                 width: 170,
                 height: 170,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(
+                errorBuilder: (_, _, _) => const Icon(
                   Icons.self_improvement_outlined,
                   size: 120,
                   color: EunoraTokens.pink600,
@@ -338,7 +338,7 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
           width: 205,
           height: 205,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) {
+          errorBuilder: (_, _, _) {
             return const Icon(
               Icons.accessibility_new,
               size: 130,

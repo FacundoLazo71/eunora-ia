@@ -89,7 +89,7 @@ class _EunoraPauseEnvironmentPageState
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) {
+            errorBuilder: (_, _, _) {
               return const ColoredBox(color: EunoraTokens.coral50);
             },
           ),
@@ -276,7 +276,7 @@ class _EunoraPauseEnvironmentPageState
               width: 132,
               height: 132,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) {
+              errorBuilder: (_, _, _) {
                 return const Icon(
                   Icons.door_front_door_outlined,
                   size: 86,
