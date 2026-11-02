@@ -15,6 +15,7 @@ import 'features/analytics/data/demo_wellbeing_repository.dart';
 import 'features/analytics/domain/wellbeing_data.dart';
 import 'features/focus/focus_page.dart';
 import 'features/home/home_page.dart';
+import 'features/home/mi_intencion_page.dart';
 import 'features/home/data/mood_energy_store.dart';
 import 'features/home/registrar_animo_energia_page.dart';
 import 'features/analytics/mis_habitos_page.dart';
@@ -311,11 +312,24 @@ class _EunoraShellState extends State<EunoraShell> {
     );
   }
 
+  Future<void> _openIntention() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => EunoraMiIntencionPage(
+          repository: widget.dependencies.intentionRepository,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openAgenda() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            EunoraAgendaPage(onTabSelected: _selectTab, store: _agendaStore),
+        builder: (_) => EunoraAgendaPage(
+          onTabSelected: _selectTab,
+          store: _agendaStore,
+          goalsRepository: widget.dependencies.goalsRepository,
+        ),
       ),
     );
   }
@@ -365,6 +379,7 @@ class _EunoraShellState extends State<EunoraShell> {
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
+      agendaStore: _agendaStore,
       onTabSelected: _selectTab,
       onOpenFocusTimes: _openFocusTimes,
       onOpenMoodEnergy: _openMoodEnergy,
@@ -373,6 +388,7 @@ class _EunoraShellState extends State<EunoraShell> {
       onOpenConsciousUse: _openConsciousUse,
       onOpenAgenda: _openAgenda,
       onOpenPause: _openPause,
+      onOpenIntention: _openIntention,
       onOpenHabits: () async {
         await Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
