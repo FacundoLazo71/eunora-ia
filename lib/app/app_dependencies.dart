@@ -18,13 +18,16 @@ import '../features/focus/domain/focus_preparation_repository.dart';
 import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/domain/focus_task_completion_store.dart';
 import '../features/home/data/demo_home_repository.dart';
+import '../features/home/data/intention_backed_home_repository.dart';
+import '../features/home/data/in_memory_intention_repository.dart';
+import '../features/home/domain/intention_repository.dart';
 import '../features/home/domain/home_repository.dart';
 import '../shared/state/eunora_user_store.dart';
 
 /// Dependencias creadas una sola vez por ejecución.
 class AppDependencies {
   AppDependencies({
-    required this.homeRepository,
+    required HomeRepository homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
     FocusTaskCompletionStore? taskCompletionStore,
@@ -34,6 +37,7 @@ class AppDependencies {
     HabitRepository? habitRepository,
     MessagesInterventionsRepository? messagesInterventionsRepository,
     EunoraUserStore? userStore,
+    IntentionRepository? intentionRepository,
   }) : userStore = userStore ?? EunoraUserStore.shared,
        taskCompletionStore =
            taskCompletionStore ?? InMemoryFocusTaskCompletionStore(),
@@ -42,13 +46,24 @@ class AppDependencies {
        messagesInterventionsRepository =
            messagesInterventionsRepository ??
            EmptyMessagesInterventionsRepository() {
+    this.intentionRepository =
+        intentionRepository ??
+        (homeRepository is IntentionBackedHomeRepository
+            ? homeRepository.intentionRepository
+            : InMemoryIntentionRepository());
+    this.homeRepository = homeRepository is IntentionBackedHomeRepository
+        ? homeRepository
+        : IntentionBackedHomeRepository(
+            baseRepository: homeRepository,
+            intentionRepository: this.intentionRepository,
+          );
     this.goalsRepository =
         goalsRepository ??
         SharedGoalsRepository(taskCompletionStore: this.taskCompletionStore);
     this.focusRepository =
         focusRepository ??
         HomeBackedFocusRepository(
-          homeRepository: homeRepository,
+          homeRepository: this.homeRepository,
           goalsRepository: this.goalsRepository,
         );
     this.focusPreparationRepository =
@@ -57,13 +72,14 @@ class AppDependencies {
         progressRepository ??
         GoalsBackedProgressRepository(
           goalsRepository: this.goalsRepository,
-          homeRepository: homeRepository,
+          homeRepository: this.homeRepository,
           baseRepository: EmptyProgressRepository(),
           messagesRepository: this.messagesInterventionsRepository,
         );
   }
 
-  final HomeRepository homeRepository;
+  late final HomeRepository homeRepository;
+  late final IntentionRepository intentionRepository;
   late final FocusRepository focusRepository;
   late final FocusPreparationRepository focusPreparationRepository;
   final FocusTaskCompletionStore taskCompletionStore;
@@ -83,13 +99,18 @@ class AppDependencies {
           seedDemo: true,
         );
         final habits = DemoHabitRepository();
-        final home = DemoHomeRepository(
-          goalsRepository: goals,
-          habitRepository: habits,
+        final intentions = InMemoryIntentionRepository();
+        final home = IntentionBackedHomeRepository(
+          baseRepository: DemoHomeRepository(
+            goalsRepository: goals,
+            habitRepository: habits,
+          ),
+          intentionRepository: intentions,
         );
         final messages = DemoMessagesInterventionsRepository();
         return AppDependencies(
           homeRepository: home,
+          intentionRepository: intentions,
           goalsRepository: goals,
           habitRepository: habits,
           taskCompletionStore: store,
@@ -113,10 +134,15 @@ class AppDependencies {
         final store = InMemoryFocusTaskCompletionStore();
         final goals = SharedGoalsRepository(taskCompletionStore: store);
         final habits = EmptyHabitRepository();
-        final home = EmptyHomeRepository(habitRepository: habits);
+        final intentions = InMemoryIntentionRepository();
+        final home = IntentionBackedHomeRepository(
+          baseRepository: EmptyHomeRepository(habitRepository: habits),
+          intentionRepository: intentions,
+        );
         final messages = EmptyMessagesInterventionsRepository();
         return AppDependencies(
           homeRepository: home,
+          intentionRepository: intentions,
           goalsRepository: goals,
           habitRepository: habits,
           taskCompletionStore: store,

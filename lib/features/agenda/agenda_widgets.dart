@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/theme/eunora_tokens.dart';
 
 class AgendaBackground extends StatelessWidget {
-  const AgendaBackground({super.key, required this.child});
+  const AgendaBackground({
+    super.key,
+    required this.child,
+    this.flipHorizontally = false,
+  });
 
   final Widget child;
+  final bool flipHorizontally;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -14,10 +19,13 @@ class AgendaBackground extends StatelessWidget {
       const ColoredBox(color: Color(0xFFFBFCFA)),
       Opacity(
         opacity: .20,
-        child: Image.asset(
-          'assets/images/onboarding/profile_background.png',
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
+        child: Transform.flip(
+          flipX: flipHorizontally,
+          child: Image.asset(
+            'assets/images/onboarding/profile_background.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+          ),
         ),
       ),
       child,
@@ -26,10 +34,16 @@ class AgendaBackground extends StatelessWidget {
 }
 
 class AgendaHeader extends StatelessWidget {
-  const AgendaHeader({super.key, required this.title, required this.subtitle});
+  const AgendaHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.trailing,
+  });
 
   final String title;
   final String subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -69,6 +83,13 @@ class AgendaHeader extends StatelessWidget {
             ),
           ),
         ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 12, right: 4),
+            child: trailing!,
+          ),
+        ],
       ],
     ),
   );
@@ -111,6 +132,7 @@ class AgendaChoiceChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.selectedColor = EunoraTokens.blue100,
+    this.alwaysColored = false,
   });
 
   final String label;
@@ -118,16 +140,46 @@ class AgendaChoiceChip extends StatelessWidget {
   final VoidCallback onTap;
   final Color selectedColor;
 
+  /// Las categorías mantienen su color incluso sin seleccionar.
+  final bool alwaysColored;
+
   @override
-  Widget build(BuildContext context) => ChoiceChip(
-    label: Text(label),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
     selected: selected,
-    onSelected: (_) => onTap(),
-    showCheckmark: false,
-    selectedColor: selectedColor,
-    backgroundColor: Colors.white,
-    side: const BorderSide(color: EunoraTokens.border),
-    shape: const StadiumBorder(),
-    labelStyle: const TextStyle(color: EunoraTokens.ink, fontSize: 11),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(50),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: selected || alwaysColored ? selectedColor : Colors.white,
+            borderRadius: BorderRadius.circular(50),
+            border: Border.all(
+              color: selected ? EunoraTokens.ink : EunoraTokens.border,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: EunoraTokens.ink,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
