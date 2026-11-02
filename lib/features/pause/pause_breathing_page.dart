@@ -14,8 +14,7 @@ class EunoraPauseBreathingPage extends StatefulWidget {
       _EunoraPauseBreathingPageState();
 }
 
-class _EunoraPauseBreathingPageState
-    extends State<EunoraPauseBreathingPage>
+class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
     with SingleTickerProviderStateMixin {
   static const _lungsAsset = 'assets/images/pause/icons/lungs.png';
   static const _totalSeconds = 120;
@@ -154,9 +153,8 @@ class _EunoraPauseBreathingPageState
     _timer?.cancel();
     _phaseTimer?.cancel();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Respiración registrada.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Respiración registrada.')));
     Navigator.pop(context);
   }
 
@@ -319,7 +317,11 @@ class _EunoraPauseBreathingPageState
         shape: const StadiumBorder(),
       ),
       child: Text(
-        !_started ? 'Iniciar' : _playing ? 'Pausar' : 'Reanudar',
+        !_started
+            ? 'Iniciar'
+            : _playing
+            ? 'Pausar'
+            : 'Reanudar',
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
     ),

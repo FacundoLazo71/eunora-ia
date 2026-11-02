@@ -10,24 +10,19 @@ class EunoraPauseSituationPage extends StatefulWidget {
       _EunoraPauseSituationPageState();
 }
 
-class _EunoraPauseSituationPageState
-    extends State<EunoraPauseSituationPage> {
-  static const String _backgroundAsset =
-      'assets/images/pause/pause_pink.png';
+class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
+  static const String _backgroundAsset = 'assets/images/pause/pause_pink.png';
 
   static const String _situationIcon =
       'assets/images/pause/icons/situation.png';
 
   int _step = 0;
 
-  final TextEditingController _whatHappenedController =
-  TextEditingController();
+  final TextEditingController _whatHappenedController = TextEditingController();
 
-  final TextEditingController _whatFeltController =
-  TextEditingController();
+  final TextEditingController _whatFeltController = TextEditingController();
 
-  final TextEditingController _whatCanDoController =
-  TextEditingController();
+  final TextEditingController _whatCanDoController = TextEditingController();
 
   @override
   void dispose() {
@@ -63,9 +58,7 @@ class _EunoraPauseSituationPageState
             _backgroundAsset,
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) {
-              return const ColoredBox(
-                color: EunoraTokens.pink50,
-              );
+              return const ColoredBox(color: EunoraTokens.pink50);
             },
           ),
 
@@ -145,7 +138,7 @@ class _EunoraPauseSituationPageState
 
         const Text(
           'Cuéntalo como si lo hubieras visto una cámara:\n'
-              'solo lo que pasó, sin explicar por qué.',
+          'solo lo que pasó, sin explicar por qué.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: EunoraTokens.textSecondary,
@@ -168,10 +161,7 @@ class _EunoraPauseSituationPageState
           alignment: Alignment.centerLeft,
           child: Text(
             'No necesitas escribir todos los detalles.',
-            style: TextStyle(
-              color: EunoraTokens.textSecondary,
-              fontSize: 11,
-            ),
+            style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 11),
           ),
         ),
 
@@ -179,7 +169,7 @@ class _EunoraPauseSituationPageState
 
         _adviceCard(
           'En el siguiente paso revisarás qué pensaste sobre la situación, '
-              'y luego qué puedes hacer.',
+          'y luego qué puedes hacer.',
         ),
       ],
     );
@@ -259,7 +249,7 @@ class _EunoraPauseSituationPageState
 
           const Text(
             'Piensa en una acción pequeña y posible para abordar '
-                'la situación.',
+            'la situación.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: EunoraTokens.textSecondary,
@@ -272,7 +262,8 @@ class _EunoraPauseSituationPageState
 
           _textArea(
             controller: _whatCanDoController,
-            hint: 'Por ejemplo: hablarlo con calma o esperar antes de responder.',
+            hint:
+                'Por ejemplo: hablarlo con calma o esperar antes de responder.',
             height: 128,
           ),
         ],
@@ -291,10 +282,7 @@ class _EunoraPauseSituationPageState
           color: EunoraTokens.ink,
           iconSize: 25,
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(
-            minWidth: 42,
-            minHeight: 42,
-          ),
+          constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
         ),
 
         const SizedBox(width: 4),
@@ -313,10 +301,7 @@ class _EunoraPauseSituationPageState
 
   Widget _pill(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
       decoration: BoxDecoration(
         color: EunoraTokens.pink100,
         borderRadius: BorderRadius.circular(22),
@@ -381,24 +366,17 @@ class _EunoraPauseSituationPageState
         ),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
-            color: EunoraTokens.muted,
-            fontSize: 10,
-          ),
+          hintStyle: const TextStyle(color: EunoraTokens.muted, fontSize: 10),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.86),
           contentPadding: const EdgeInsets.all(13),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(
-              color: EunoraTokens.pink300,
-            ),
+            borderSide: const BorderSide(color: EunoraTokens.pink300),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(
-              color: EunoraTokens.pink300,
-            ),
+            borderSide: const BorderSide(color: EunoraTokens.pink300),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
@@ -415,13 +393,8 @@ class _EunoraPauseSituationPageState
   Widget _adviceCard(String text) {
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(
-        minHeight: 72,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 13,
-        vertical: 13,
-      ),
+      constraints: const BoxConstraints(minHeight: 72),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       decoration: BoxDecoration(
         color: EunoraTokens.pink100.withValues(alpha: 0.90),
         borderRadius: BorderRadius.circular(10),
@@ -468,10 +441,7 @@ class _EunoraPauseSituationPageState
         ),
         child: const Text(
           'Continuar',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ),
     );

@@ -211,51 +211,48 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
     ],
   );
 
-  Widget _squareBanner(({
-    String number,
-    String title,
-    IconData icon,
-    List<String> options,
-  }) current) =>
-      AspectRatio(
-        aspectRatio: 1,
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: EunoraTokens.teal100.withValues(alpha: .82),
-            borderRadius: BorderRadius.circular(16),
+  Widget _squareBanner(
+    ({String number, String title, IconData icon, List<String> options})
+    current,
+  ) => AspectRatio(
+    aspectRatio: 1,
+    child: Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: EunoraTokens.teal100.withValues(alpha: .82),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 34,
+            backgroundColor: EunoraTokens.teal200,
+            child: Icon(current.icon, size: 42, color: EunoraTokens.teal700),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundColor: EunoraTokens.teal200,
-                child: Icon(current.icon, size: 42, color: EunoraTokens.teal700),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                current.number,
-                style: const TextStyle(
-                  color: EunoraTokens.teal700,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                current.title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: EunoraTokens.teal700,
-                  fontSize: 18,
-                  height: 1.12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          const SizedBox(height: 5),
+          Text(
+            current.number,
+            style: const TextStyle(
+              color: EunoraTokens.teal700,
+              fontSize: 38,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      );
+          Text(
+            current.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: EunoraTokens.teal700,
+              fontSize: 18,
+              height: 1.12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _selectionSquares(int target) => Wrap(
     spacing: 8,
@@ -302,8 +299,8 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
       onPressed: !_started
           ? _start
           : _canContinue
-              ? _continue
-              : null,
+          ? _continue
+          : null,
       style: FilledButton.styleFrom(
         backgroundColor: EunoraTokens.teal600,
         disabledBackgroundColor: EunoraTokens.teal600.withValues(alpha: .30),

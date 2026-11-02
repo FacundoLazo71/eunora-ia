@@ -53,9 +53,8 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
           Image.asset(
             _backgroundAsset,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const ColoredBox(
-              color: Color(0xFFF5FBFA),
-            ),
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: Color(0xFFF5FBFA)),
           ),
           SafeArea(
             child: LayoutBuilder(
@@ -63,7 +62,9 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(14, 10, 14, 18 + bottomInset),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 28,
+                    ),
                     child: Column(
                       children: [
                         _header(context),
@@ -178,10 +179,7 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
             ),
             decoration: InputDecoration(
               hintText: 'Tengo dando vueltas...',
-              hintStyle: TextStyle(
-                color: EunoraTokens.muted,
-                fontSize: 12,
-              ),
+              hintStyle: TextStyle(color: EunoraTokens.muted, fontSize: 12),
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
               isCollapsed: true,

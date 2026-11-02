@@ -14,8 +14,7 @@ class EunoraPauseEnvironmentPage extends StatefulWidget {
 
 class _EunoraPauseEnvironmentPageState
     extends State<EunoraPauseEnvironmentPage> {
-  static const String _backgroundAsset =
-      'assets/images/pause/pause_coral.png';
+  static const String _backgroundAsset = 'assets/images/pause/pause_coral.png';
 
   static const String _environmentIcon =
       'assets/images/pause/icons/ambient.png';
@@ -91,9 +90,7 @@ class _EunoraPauseEnvironmentPageState
             _backgroundAsset,
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) {
-              return const ColoredBox(
-                color: EunoraTokens.coral50,
-              );
+              return const ColoredBox(color: EunoraTokens.coral50);
             },
           ),
 
@@ -139,7 +136,7 @@ class _EunoraPauseEnvironmentPageState
 
                   const Text(
                     'Moverte a otro espacio puede ayudar a cortar\n'
-                        'el piloto automático.',
+                    'el piloto automático.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: EunoraTokens.textSecondary,
@@ -204,10 +201,7 @@ class _EunoraPauseEnvironmentPageState
           color: EunoraTokens.ink,
           iconSize: 25,
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(
-            minWidth: 42,
-            minHeight: 42,
-          ),
+          constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
         ),
 
         const SizedBox(width: 4),
@@ -226,10 +220,7 @@ class _EunoraPauseEnvironmentPageState
 
   Widget _pill(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 22,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 7),
       decoration: BoxDecoration(
         color: EunoraTokens.coral100,
         borderRadius: BorderRadius.circular(22),
@@ -311,10 +302,7 @@ class _EunoraPauseEnvironmentPageState
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.88),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: EunoraTokens.coral300,
-          width: 1,
-        ),
+        border: Border.all(color: EunoraTokens.coral300, width: 1),
       ),
       child: Column(
         children: [
@@ -336,18 +324,12 @@ class _EunoraPauseEnvironmentPageState
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 11,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
         border: showDivider
             ? const Border(
-          bottom: BorderSide(
-            color: EunoraTokens.coral200,
-            width: 1,
-          ),
-        )
+                bottom: BorderSide(color: EunoraTokens.coral200, width: 1),
+              )
             : null,
       ),
       child: Row(
@@ -412,10 +394,7 @@ class _EunoraPauseEnvironmentPageState
         ),
         child: Text(
           text,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ),
     );

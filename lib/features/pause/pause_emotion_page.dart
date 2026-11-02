@@ -6,17 +6,13 @@ class EunoraPauseEmotionPage extends StatefulWidget {
   const EunoraPauseEmotionPage({super.key});
 
   @override
-  State<EunoraPauseEmotionPage> createState() =>
-      _EunoraPauseEmotionPageState();
+  State<EunoraPauseEmotionPage> createState() => _EunoraPauseEmotionPageState();
 }
 
-class _EunoraPauseEmotionPageState
-    extends State<EunoraPauseEmotionPage> {
-  static const _backgroundAsset =
-      'assets/images/pause/pause_pink.png';
+class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
+  static const _backgroundAsset = 'assets/images/pause/pause_pink.png';
 
-  static const _bodyIcon =
-      'assets/images/pause/icons/body.png';
+  static const _bodyIcon = 'assets/images/pause/icons/body.png';
 
   static const _zones = [
     'Cabeza o mandíbula',
@@ -86,21 +82,14 @@ class _EunoraPauseEmotionPageState
             _backgroundAsset,
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) {
-              return const ColoredBox(
-                color: EunoraTokens.pink50,
-              );
+              return const ColoredBox(color: EunoraTokens.pink50);
             },
           ),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    16,
-                    8,
-                    16,
-                    16,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight - 24,
@@ -164,10 +153,7 @@ class _EunoraPauseEmotionPageState
           const Text(
             'Puedes elegir una o varias zonas.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: EunoraTokens.textSecondary,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 10),
           ),
 
           const SizedBox(height: 10),
@@ -178,10 +164,7 @@ class _EunoraPauseEmotionPageState
 
           const Text(
             'No logro ubicarlo todavía',
-            style: TextStyle(
-              color: EunoraTokens.textSecondary,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 10),
           ),
         ],
       );
@@ -215,10 +198,7 @@ class _EunoraPauseEmotionPageState
             const Text(
               'Elige una o varias sensaciones que reconozcas.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: EunoraTokens.textSecondary,
-                fontSize: 10,
-              ),
+              style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 10),
             ),
 
             const SizedBox(height: 12),
@@ -283,13 +263,8 @@ class _EunoraPauseEmotionPageState
 
           Container(
             width: double.infinity,
-            constraints: const BoxConstraints(
-              minHeight: 105,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 18,
-              vertical: 16,
-            ),
+            constraints: const BoxConstraints(minHeight: 105),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             decoration: BoxDecoration(
               color: EunoraTokens.pink100.withValues(alpha: 0.90),
               borderRadius: BorderRadius.circular(14),
@@ -318,14 +293,8 @@ class _EunoraPauseEmotionPageState
             Navigator.of(context).maybePop();
           },
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(
-            minWidth: 36,
-            minHeight: 36,
-          ),
-          icon: const Icon(
-            Icons.arrow_back,
-            size: 24,
-          ),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          icon: const Icon(Icons.arrow_back, size: 24),
           color: EunoraTokens.ink,
         ),
         const SizedBox(width: 6),
@@ -343,10 +312,7 @@ class _EunoraPauseEmotionPageState
 
   Widget _pill(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       decoration: BoxDecoration(
         color: EunoraTokens.pink100,
         borderRadius: BorderRadius.circular(20),
@@ -389,8 +355,7 @@ class _EunoraPauseEmotionPageState
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _zones.length,
-      gridDelegate:
-      const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 9,
         mainAxisSpacing: 9,
@@ -422,8 +387,7 @@ class _EunoraPauseEmotionPageState
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _sensations.length,
-      gridDelegate:
-      const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 7,
         mainAxisSpacing: 6,
@@ -459,18 +423,12 @@ class _EunoraPauseEmotionPageState
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 13,
-          vertical: 6,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
         decoration: BoxDecoration(
           color: selected
               ? EunoraTokens.pink100
               : Colors.white.withValues(alpha: .90),
-          border: Border.all(
-            color: EunoraTokens.pink300,
-            width: 1,
-          ),
+          border: Border.all(color: EunoraTokens.pink300, width: 1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -491,20 +449,11 @@ class _EunoraPauseEmotionPageState
               height: 21,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected
-                    ? EunoraTokens.pink500
-                    : Colors.transparent,
-                border: Border.all(
-                  color: EunoraTokens.pink300,
-                  width: 1.2,
-                ),
+                color: selected ? EunoraTokens.pink500 : Colors.transparent,
+                border: Border.all(color: EunoraTokens.pink300, width: 1.2),
               ),
               child: selected
-                  ? const Icon(
-                Icons.circle,
-                size: 8,
-                color: Colors.white,
-              )
+                  ? const Icon(Icons.circle, size: 8, color: Colors.white)
                   : null,
             ),
           ],
@@ -522,15 +471,11 @@ class _EunoraPauseEmotionPageState
         style: FilledButton.styleFrom(
           backgroundColor: EunoraTokens.pink500,
           foregroundColor: Colors.white,
-          disabledBackgroundColor:
-          EunoraTokens.pink300.withValues(alpha: .55),
+          disabledBackgroundColor: EunoraTokens.pink300.withValues(alpha: .55),
         ),
         child: const Text(
           'Continuar',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ),
     );

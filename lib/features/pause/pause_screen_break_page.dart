@@ -8,10 +8,12 @@ class EunoraPauseScreenBreakPage extends StatefulWidget {
   const EunoraPauseScreenBreakPage({super.key});
 
   @override
-  State<EunoraPauseScreenBreakPage> createState() => _EunoraPauseScreenBreakPageState();
+  State<EunoraPauseScreenBreakPage> createState() =>
+      _EunoraPauseScreenBreakPageState();
 }
 
-class _EunoraPauseScreenBreakPageState extends State<EunoraPauseScreenBreakPage> {
+class _EunoraPauseScreenBreakPageState
+    extends State<EunoraPauseScreenBreakPage> {
   static const _backgroundAsset = 'assets/images/pause/pause_coral.png';
   static const _iconAsset = 'assets/images/pause/icons/screen.png';
   static const _totalSeconds = 120;
@@ -66,8 +68,12 @@ class _EunoraPauseScreenBreakPageState extends State<EunoraPauseScreenBreakPage>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(_backgroundAsset, fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: EunoraTokens.coral50)),
+          Image.asset(
+            _backgroundAsset,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: EunoraTokens.coral50),
+          ),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
@@ -79,17 +85,39 @@ class _EunoraPauseScreenBreakPageState extends State<EunoraPauseScreenBreakPage>
                   const SizedBox(height: 14),
                   _iconPlaceholder(),
                   const SizedBox(height: 22),
-                  Text(_timeText, style: const TextStyle(color: EunoraTokens.coral700, fontSize: 30, fontWeight: FontWeight.w800)),
+                  Text(
+                    _timeText,
+                    style: const TextStyle(
+                      color: EunoraTokens.coral700,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: 12),
-                  const Text('Aleja la mirada de la\npantalla', textAlign: TextAlign.center,
-                      style: TextStyle(color: EunoraTokens.coral700, fontSize: 21, height: 1.08, fontWeight: FontWeight.w800)),
+                  const Text(
+                    'Aleja la mirada de la\npantalla',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: EunoraTokens.coral700,
+                      fontSize: 21,
+                      height: 1.08,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: 22),
                   _numberedList(),
                   const SizedBox(height: 30),
                   _actionButton(),
                   const SizedBox(height: 4),
-                  TextButton(onPressed: _started ? () => Navigator.of(context).pop() : null,
-                      child: const Text('Terminar antes', style: TextStyle(color: EunoraTokens.teal700))),
+                  TextButton(
+                    onPressed: _started
+                        ? () => Navigator.of(context).pop()
+                        : null,
+                    child: const Text(
+                      'Terminar antes',
+                      style: TextStyle(color: EunoraTokens.teal700),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -99,81 +127,94 @@ class _EunoraPauseScreenBreakPageState extends State<EunoraPauseScreenBreakPage>
     );
   }
 
-  Widget _header(BuildContext context) => Row(children: [
-        IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back), color: EunoraTokens.ink),
-        const SizedBox(width: 2),
-        const Text('Pausa sin pantalla', style: TextStyle(color: EunoraTokens.ink, fontSize: 15, fontWeight: FontWeight.w800)),
-      ]);
+  Widget _header(BuildContext context) => Row(
+    children: [
+      IconButton(
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: const Icon(Icons.arrow_back),
+        color: EunoraTokens.ink,
+      ),
+      const SizedBox(width: 2),
+      const Text(
+        'Pausa sin pantalla',
+        style: TextStyle(
+          color: EunoraTokens.ink,
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ],
+  );
 
   Widget _pill(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-        decoration: BoxDecoration(color: EunoraTokens.coral100, borderRadius: BorderRadius.circular(20)),
-        child: Text(text, style: const TextStyle(color: EunoraTokens.coral700, fontSize: 10, fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+    decoration: BoxDecoration(
+      color: EunoraTokens.coral100,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: EunoraTokens.coral700,
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 
   Widget _iconPlaceholder() => Container(
-        width: 240,
-        height: 240,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: EunoraTokens.coral100.withValues(alpha: .9)),
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Image.asset(_iconAsset, fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(Icons.self_improvement, size: 70, color: EunoraTokens.coral600)),
+    width: 240,
+    height: 240,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: EunoraTokens.coral100.withValues(alpha: .9),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(2),
+      child: Image.asset(
+        _iconAsset,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.self_improvement,
+          size: 70,
+          color: EunoraTokens.coral600,
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _numberedList() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(
-          color: EunoraTokens.coral300,
-          width: 1,
-        ),
+        border: Border.all(color: EunoraTokens.coral300, width: 1),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
-        children: List.generate(
-          _items.length,
-              (index) {
-            return _numberedRow(
-              index + 1,
-              _items[index],
-              index < _items.length - 1,
-            );
-          },
-        ),
+        children: List.generate(_items.length, (index) {
+          return _numberedRow(
+            index + 1,
+            _items[index],
+            index < _items.length - 1,
+          );
+        }),
       ),
     );
   }
 
-  Widget _numberedRow(
-      int number,
-      String text,
-      bool showDivider,
-      ) {
+  Widget _numberedRow(int number, String text, bool showDivider) {
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(
-        minHeight: 42,
-      ),
-      padding: const EdgeInsets.symmetric(
-        vertical: 7,
-      ),
+      constraints: const BoxConstraints(minHeight: 42),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white,
         border: showDivider
             ? const Border(
-          bottom: BorderSide(
-            color: EunoraTokens.coral300,
-            width: 1,
-          ),
-        )
+                bottom: BorderSide(color: EunoraTokens.coral300, width: 1),
+              )
             : null,
       ),
       child: Row(
@@ -213,11 +254,24 @@ class _EunoraPauseScreenBreakPageState extends State<EunoraPauseScreenBreakPage>
 
   Widget _actionButton() {
     final enabled = _started && _remaining == 0;
-    return SizedBox(width: double.infinity, height: 46, child: FilledButton(
-          onPressed: !_started ? _start : (enabled ? _finish : null),
-          style: FilledButton.styleFrom(backgroundColor: EunoraTokens.coral600, foregroundColor: Colors.white, disabledBackgroundColor: EunoraTokens.coral600.withValues(alpha: .35)),
-          child: Text(!_started ? 'Iniciar' : (enabled ? 'Continuar' : (_paused ? 'En pausa' : 'Descansando...'))),
-        ));
+    return SizedBox(
+      width: double.infinity,
+      height: 46,
+      child: FilledButton(
+        onPressed: !_started ? _start : (enabled ? _finish : null),
+        style: FilledButton.styleFrom(
+          backgroundColor: EunoraTokens.coral600,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: EunoraTokens.coral600.withValues(alpha: .35),
+        ),
+        child: Text(
+          !_started
+              ? 'Iniciar'
+              : (enabled
+                    ? 'Continuar'
+                    : (_paused ? 'En pausa' : 'Descansando...')),
+        ),
+      ),
+    );
   }
 }
-

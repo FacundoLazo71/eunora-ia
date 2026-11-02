@@ -118,9 +118,7 @@ class _ChoiceGroup extends StatelessWidget {
         onSelected: (_) => onSelected(option),
         selectedColor: _choiceColor(option),
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         side: BorderSide(
           color: isSelected ? EunoraTokens.purple400 : EunoraTokens.border,
         ),

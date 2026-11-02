@@ -117,7 +117,10 @@ class EunoraPauseCatalogPage extends StatelessWidget {
                       SizedBox(height: 8),
                       Text(
                         'Pequeñas pausas también cuentan.',
-                        style: TextStyle(color: EunoraTokens.muted, fontSize: 10),
+                        style: TextStyle(
+                          color: EunoraTokens.muted,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -269,7 +272,11 @@ class _PauseCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 18, color: EunoraTokens.muted),
+            const Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: EunoraTokens.muted,
+            ),
           ],
         ),
       ),

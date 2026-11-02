@@ -34,29 +34,28 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
 
   static const _advice = [
     (
-    title: 'Acomódate y llega al momento',
-    description:
-    'Busca una postura cómoda y permite que tu cuerpo se quede tranquilo\n Intenta cerrar tus ojos',
+      title: 'Acomódate y llega al momento',
+      description: 'Busca una postura cómoda y permite que tu cuerpo se quede tranquilo\n Intenta cerrar tus ojos',
     ),
     (
-    title: 'Observa tu respiración',
-    description:
-    'Siente el aire entrar y salir sin intentar cambiar su ritmo',
+      title: 'Observa tu respiración',
+      description:
+          'Siente el aire entrar y salir sin intentar cambiar su ritmo',
     ),
     (
-    title: 'Relaja tu cuerpo',
-    description:
-    'Suelta poco a poco la tensión de tus hombros, mandíbula y manos',
+      title: 'Relaja tu cuerpo',
+      description:
+          'Suelta poco a poco la tensión de tus hombros, mandíbula y manos',
     ),
     (
-    title: 'Observa tus pensamientos',
-    description:
-    'Déjalos pasar sin perseguirlos y vuelve suavemente a tu respiración',
+      title: 'Observa tus pensamientos',
+      description:
+          'Déjalos pasar sin perseguirlos y vuelve suavemente a tu respiración',
     ),
     (
-    title: 'Vuelve poco a poco',
-    description:
-    'Nota tu entorno y abre los ojos cuando te sientas preparado',
+      title: 'Vuelve poco a poco',
+      description:
+          'Nota tu entorno y abre los ojos cuando te sientas preparado',
     ),
   ];
 
