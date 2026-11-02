@@ -33,12 +33,28 @@ class EunoraUserStore extends ChangeNotifier {
   bool get hasAccount => _hasAccount;
 
   void setDisplayName(String value) {
-    final normalized = value.trim();
-    if (normalized.isEmpty || normalized == _savedDisplayName) return;
+    final normalized = _normalizeName(value);
+
+    if (normalized.isEmpty || normalized == _savedDisplayName) {
+      return;
+    }
+
     _savedDisplayName = normalized;
     _revision++;
     notifyListeners();
     _save();
+  }
+
+  String _normalizeName(String value) {
+    return value
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .map(
+          (word) =>
+              '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
+        )
+        .join(' ');
   }
 
   void setHasAccount(bool value) {

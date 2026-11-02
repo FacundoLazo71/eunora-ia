@@ -116,8 +116,9 @@ class _ChoiceGroup extends StatelessWidget {
         label: Text(option),
         selected: isSelected,
         onSelected: (_) => onSelected(option),
-        selectedColor: EunoraTokens.purple200,
+        selectedColor: _choiceColor(option),
         backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         side: BorderSide(
           color: isSelected ? EunoraTokens.purple400 : EunoraTokens.border,
         ),
@@ -130,4 +131,21 @@ class _ChoiceGroup extends StatelessWidget {
       );
     }).toList(),
   );
+}
+
+Color _choiceColor(String option) {
+  switch (option) {
+    case 'Calmarme':
+      return EunoraTokens.purple200;
+    case 'Despejarme':
+      return EunoraTokens.teal200;
+    case 'Moverme':
+      return EunoraTokens.blue200;
+    case 'Entenderme':
+      return EunoraTokens.pink200;
+    case 'Desconectarme':
+      return EunoraTokens.coral100;
+    default:
+      return EunoraTokens.purple200;
+  }
 }

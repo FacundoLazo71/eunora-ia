@@ -25,6 +25,7 @@ class PauseSpec {
     required this.color,
     required this.softColor,
     required this.icon,
+    required this.backgroundAsset,
   });
 
   final PauseKind kind;
@@ -35,6 +36,7 @@ class PauseSpec {
   final Color color;
   final Color softColor;
   final IconData icon;
+  final String backgroundAsset;
 }
 
 const pauseSpecs = <PauseSpec>[
@@ -47,6 +49,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.purple700,
     softColor: EunoraTokens.purple100,
     icon: Icons.air,
+    backgroundAsset: 'assets/images/pause/pause_purple.png',
   ),
   PauseSpec(
     kind: PauseKind.meditation,
@@ -57,6 +60,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.purple700,
     softColor: EunoraTokens.purple100,
     icon: Icons.self_improvement,
+    backgroundAsset: 'assets/images/pause/pause_purple.png',
   ),
   PauseSpec(
     kind: PauseKind.sensory,
@@ -67,6 +71,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.teal700,
     softColor: EunoraTokens.teal100,
     icon: Icons.visibility_outlined,
+    backgroundAsset: 'assets/images/pause/pause_teal.png',
   ),
   PauseSpec(
     kind: PauseKind.mentalDump,
@@ -77,6 +82,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.teal700,
     softColor: EunoraTokens.teal100,
     icon: Icons.edit_note,
+    backgroundAsset: 'assets/images/pause/pause_teal.png',
   ),
   PauseSpec(
     kind: PauseKind.stretch,
@@ -87,6 +93,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.blue700,
     softColor: EunoraTokens.blue100,
     icon: Icons.accessibility_new,
+    backgroundAsset: 'assets/images/pause/pause_blue.png',
   ),
   PauseSpec(
     kind: PauseKind.walk,
@@ -97,6 +104,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.blue700,
     softColor: EunoraTokens.blue100,
     icon: Icons.directions_walk,
+    backgroundAsset: 'assets/images/pause/pause_blue.png',
   ),
   PauseSpec(
     kind: PauseKind.emotion,
@@ -107,6 +115,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.pink700,
     softColor: EunoraTokens.pink100,
     icon: Icons.sentiment_satisfied_alt,
+    backgroundAsset: 'assets/images/pause/pause_pink.png',
   ),
   PauseSpec(
     kind: PauseKind.situation,
@@ -117,6 +126,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.pink700,
     softColor: EunoraTokens.pink100,
     icon: Icons.psychology_alt_outlined,
+    backgroundAsset: 'assets/images/pause/pause_pink.png',
   ),
   PauseSpec(
     kind: PauseKind.screenBreak,
@@ -127,6 +137,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.coral700,
     softColor: EunoraTokens.coral100,
     icon: Icons.phone_android,
+    backgroundAsset: 'assets/images/pause/pause_coral.png',
   ),
   PauseSpec(
     kind: PauseKind.environment,
@@ -138,5 +149,6 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.coral700,
     softColor: EunoraTokens.coral100,
     icon: Icons.door_front_door_outlined,
+    backgroundAsset: 'assets/images/pause/pause_coral.png',
   ),
 ];

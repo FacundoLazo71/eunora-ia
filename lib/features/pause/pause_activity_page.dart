@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import '../../core/theme/eunora_tokens.dart';
 import 'pause_models.dart';
 
+enum BreathingPhase { inhale, hold, exhale }
+
 class EunoraPauseActivityPage extends StatefulWidget {
   const EunoraPauseActivityPage({super.key, required this.kind});
+
   final PauseKind kind;
 
   @override
@@ -14,21 +17,45 @@ class EunoraPauseActivityPage extends StatefulWidget {
       _EunoraPauseActivityPageState();
 }
 
-class _EunoraPauseActivityPageState extends State<EunoraPauseActivityPage> {
-  int step = 0;
-  bool playing = true;
-  bool pulse = false;
-  late int secondsRemaining;
-  Timer? timer;
-  final Set<String> selectedZones = {};
-  final TextEditingController note = TextEditingController();
+class _EunoraPauseActivityPageState extends State<EunoraPauseActivityPage>
+    with SingleTickerProviderStateMixin {
+  String get _backgroundAsset => switch (widget.kind) {
+    PauseKind.breathing => 'assets/images/pause/pause_purple.png',
+    PauseKind.meditation => 'assets/images/pause/pause_purple.png',
+    PauseKind.sensory => 'assets/images/pause/pause_teal.png',
+    PauseKind.mentalDump => 'assets/images/pause/pause_teal.png',
+    PauseKind.stretch => 'assets/images/pause/pause_blue.png',
+    PauseKind.walk => 'assets/images/pause/pause_blue.png',
+    PauseKind.emotion => 'assets/images/pause/pause_pink.png',
+    PauseKind.situation => 'assets/images/pause/pause_pink.png',
+    PauseKind.screenBreak => 'assets/images/pause/pause_coral.png',
+    PauseKind.environment => 'assets/images/pause/pause_coral.png',
+  };
 
-  PauseSpec get spec => pauseSpecs[widget.kind.index];
+  late final AnimationController _breathingController;
+  Timer? _timer;
+  Timer? _breathingTimer;
+  final TextEditingController _note = TextEditingController();
+
+  int _step = 0;
+  late int _secondsRemaining;
+  bool _started = false;
+  bool _playing = false;
+  BreathingPhase _breathingPhase = BreathingPhase.inhale;
+  int _breathingPhaseSeconds = 4;
+  String? _selectedSensory;
+  String? _selectedEnvironment;
+  final Set<int> _screenBreakChecks = {};
+  final Set<String> _selectedZones = {};
+
+  PauseSpec get _spec => pauseSpecs[widget.kind.index];
+
+  bool get _isBreathing => widget.kind == PauseKind.breathing;
 
   @override
   void initState() {
     super.initState();
-    secondsRemaining = switch (widget.kind) {
+    _secondsRemaining = switch (widget.kind) {
       PauseKind.breathing => 120,
       PauseKind.meditation => 300,
       PauseKind.stretch => 180,
@@ -37,208 +64,200 @@ class _EunoraPauseActivityPageState extends State<EunoraPauseActivityPage> {
       PauseKind.environment => 300,
       _ => 0,
     };
-    if (secondsRemaining > 0) _startTimer();
-  }
 
-  void _startTimer() {
-    timer?.cancel();
-    timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || !playing) return;
-      if (secondsRemaining <= 1) {
-        timer?.cancel();
-        _finish();
-        return;
-      }
-      setState(() {
-        secondsRemaining -= 1;
-        pulse = !pulse;
-      });
-    });
+    _breathingController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+      lowerBound: 0,
+      upperBound: 1,
+      value: 0,
+    );
   }
 
   @override
   void dispose() {
-    timer?.cancel();
-    note.dispose();
+    _timer?.cancel();
+    _breathingTimer?.cancel();
+    _breathingController.dispose();
+    _note.dispose();
     super.dispose();
   }
 
+  void _startPause() {
+    setState(() {
+      _started = true;
+      _playing = true;
+    });
+
+    if (_secondsRemaining > 0) _startTimer();
+    if (_isBreathing) _startBreathingCycle();
+    if (_isBreathing) _breathingController.forward();
+  }
+
+  void _togglePlaying() {
+    if (!_started) {
+      _startPause();
+      return;
+    }
+
+    setState(() => _playing = !_playing);
+    if (_playing) {
+      if (_secondsRemaining > 0) _startTimer();
+      if (_isBreathing) {
+        _startBreathingCycle();
+        _resumeBreathingAnimation();
+      }
+    } else {
+      _timer?.cancel();
+      _breathingTimer?.cancel();
+      _breathingController.stop();
+    }
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_playing) return;
+      if (_secondsRemaining <= 1) {
+        _timer?.cancel();
+        _finish();
+        return;
+      }
+      setState(() => _secondsRemaining -= 1);
+    });
+  }
+
+  void _startBreathingCycle() {
+    _breathingTimer?.cancel();
+    _breathingTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_playing) return;
+
+      setState(() {
+        _breathingPhaseSeconds -= 1;
+        if (_breathingPhaseSeconds > 0) return;
+
+        switch (_breathingPhase) {
+          case BreathingPhase.inhale:
+            _breathingPhase = BreathingPhase.hold;
+            _breathingPhaseSeconds = 2;
+            _breathingController.stop();
+          case BreathingPhase.hold:
+            _breathingPhase = BreathingPhase.exhale;
+            _breathingPhaseSeconds = 6;
+            _breathingController.duration = const Duration(seconds: 6);
+            _breathingController.reverse();
+          case BreathingPhase.exhale:
+            _breathingPhase = BreathingPhase.inhale;
+            _breathingPhaseSeconds = 4;
+            _breathingController.duration = const Duration(seconds: 4);
+            _breathingController.forward(from: 0);
+        }
+      });
+    });
+  }
+
+  void _resumeBreathingAnimation() {
+    switch (_breathingPhase) {
+      case BreathingPhase.inhale:
+        _breathingController.duration = Duration(
+          seconds: _breathingPhaseSeconds,
+        );
+        _breathingController.forward();
+      case BreathingPhase.hold:
+        _breathingController.stop();
+      case BreathingPhase.exhale:
+        _breathingController.duration = Duration(
+          seconds: _breathingPhaseSeconds,
+        );
+        _breathingController.reverse();
+    }
+  }
+
   void _finish() {
+    _timer?.cancel();
+    _breathingTimer?.cancel();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Pausa registrada. Gracias por darte este momento.'),
+        content: Text('Pausa registrada. Gracias por este momento.'),
       ),
     );
     Navigator.pop(context);
   }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(
-            color: Color.alphaBlend(
-              spec.softColor.withValues(alpha: .28),
-              Colors.white,
-            ),
-          ),
-          Opacity(
-            opacity: .14,
-            child: Image.asset(
-              'assets/images/onboarding/botanical.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 18, 0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.maybePop(context),
-                      icon: const Icon(Icons.arrow_back),
-                    ),
-                    const SizedBox(width: 2),
-                    Expanded(
-                      child: Text(
-                        spec.title,
-                        style: const TextStyle(
-                          color: Color(0xFF102A31),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: spec.softColor,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          _badge,
-                          style: TextStyle(color: spec.color, fontSize: 10),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      _HeroVisual(spec: spec, step: step, pulse: pulse),
-                      const SizedBox(height: 24),
-                      if (_showsTimer)
-                        Text(
-                          _timer,
-                          style: TextStyle(
-                            color: spec.color,
-                            fontSize: 36,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      Text(
-                        _headline,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: spec.color,
-                          fontSize: 24,
-                          height: 1.15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        _description,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: EunoraTokens.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      _interactiveContent(),
-                      const SizedBox(height: 24),
-                      _controls(),
-                      const SizedBox(height: 6),
-                      TextButton(
-                        onPressed: _finish,
-                        child: const Text('Terminar antes'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
 
   String get _badge => switch (widget.kind) {
     PauseKind.breathing => 'Pausa de 2 minutos',
     PauseKind.meditation => 'Pausa de 5 minutos',
     PauseKind.sensory => 'Pausa 5-4-3-2-1',
     PauseKind.mentalDump => '3 minutos sugeridos',
-    PauseKind.stretch => 'Paso ${(step + 1).clamp(1, 3)} de 3',
+    PauseKind.stretch => 'Paso ${(_step + 1).clamp(1, 3)} de 3',
     PauseKind.walk => 'Caminata de 10 minutos',
-    PauseKind.emotion => 'Paso 1 de 3 · Observar',
-    PauseKind.situation => 'Paso 1 de 3 · Lo que pasó',
-    PauseKind.screenBreak => 'Descanso de 2 minutos',
+    PauseKind.emotion => 'Paso ${(_step + 1).clamp(1, 3)} de 3',
+    PauseKind.situation => 'Paso ${(_step + 1).clamp(1, 3)} de 3',
+    PauseKind.screenBreak => 'Descanso de 5 minutos',
     PauseKind.environment => 'Pausa de 5 minutos',
   };
 
   String get _headline {
-    if (widget.kind == PauseKind.stretch) {
-      return [
-        'Suelta los hombros',
-        'Estira suavemente',
-        'Respira y afloja',
-      ][step.clamp(0, 2)];
+    if (_isBreathing) {
+      return switch (_breathingPhase) {
+        BreathingPhase.inhale => 'Inhala lentamente',
+        BreathingPhase.hold => 'Mantén el aire',
+        BreathingPhase.exhale => 'Exhala lentamente',
+      };
     }
     if (widget.kind == PauseKind.sensory) {
-      return [
+      return const [
         'Encuentra 5 cosas que puedas ver',
         'Nota 4 cosas que puedas tocar',
         'Escucha 3 sonidos a tu alrededor',
         'Reconoce 2 aromas',
         'Nota 1 sabor o sensación',
-      ][step.clamp(0, 4)];
+      ][_step.clamp(0, 4)];
+    }
+    if (widget.kind == PauseKind.stretch) {
+      return const [
+        'Suelta los hombros',
+        'Estira suavemente',
+        'Respira y afloja',
+      ][_step.clamp(0, 2)];
     }
     if (widget.kind == PauseKind.emotion) {
-      return [
+      return const [
         '¿Dónde lo notas?',
         '¿Qué emoción se acerca?',
         '¿Qué necesitas ahora?',
-      ][step.clamp(0, 2)];
+      ][_step.clamp(0, 2)];
     }
     if (widget.kind == PauseKind.situation) {
-      return ['¿Qué ocurrió?', '¿Qué pensaste?', '¿Qué necesitas ahora?'][step
-          .clamp(0, 2)];
+      return const [
+        '¿Qué ocurrió?',
+        '¿Qué pensaste?',
+        '¿Qué necesitas ahora?',
+      ][_step.clamp(0, 2)];
     }
-    return spec.headline;
+    if (widget.kind == PauseKind.screenBreak) {
+      return 'Aleja la mirada de la pantalla';
+    }
+    if (widget.kind == PauseKind.environment) return 'Prueba un cambio pequeño';
+    return _spec.headline;
   }
 
   String get _description {
-    if (widget.kind == PauseKind.stretch) {
-      return [
-        'Inhala, sube los hombros y suéltalos despacio al exhalar.',
-        'Alarga los brazos sin forzar el movimiento.',
-        'Nota cómo se siente tu cuerpo antes de continuar.',
-      ][step.clamp(0, 2)];
+    if (_isBreathing) {
+      return switch (_breathingPhase) {
+        BreathingPhase.inhale => 'Inhala por la nariz durante 4 segundos',
+        BreathingPhase.hold => 'Mantén el aire durante 2 segundos',
+        BreathingPhase.exhale => 'Exhala por la boca durante 6 segundos',
+      };
     }
-    return spec.description;
+    if (widget.kind == PauseKind.screenBreak) {
+      return 'Completa estos pasos en la misma pantalla, sin volver a mirar el teléfono.';
+    }
+    if (widget.kind == PauseKind.environment) {
+      return 'Elige un cambio posible y hazlo antes de continuar.';
+    }
+    return _spec.description;
   }
 
   bool get _showsTimer => const {
@@ -246,321 +265,470 @@ class _EunoraPauseActivityPageState extends State<EunoraPauseActivityPage> {
     PauseKind.meditation,
     PauseKind.stretch,
     PauseKind.walk,
-    PauseKind.screenBreak,
-    PauseKind.environment,
   }.contains(widget.kind);
 
-  String get _timer {
-    final minutes = secondsRemaining ~/ 60;
-    final seconds = secondsRemaining % 60;
+  String get _timerText {
+    final minutes = _secondsRemaining ~/ 60;
+    final seconds = _secondsRemaining % 60;
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  Widget _interactiveContent() => switch (widget.kind) {
-    PauseKind.breathing => const Text(
-      'Sigue el ritmo del círculo',
-      style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 12),
-    ),
-    PauseKind.meditation => Column(
-      children: [
-        LinearProgressIndicator(
-          value: .62,
-          color: spec.color,
-          backgroundColor: spec.softColor,
-        ),
-        const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton.filledTonal(
-              onPressed: () => setState(
-                () => secondsRemaining = (secondsRemaining + 15)
-                    .clamp(0, 300)
-                    .toInt(),
-              ),
-              icon: const Icon(Icons.replay_10_rounded),
-            ),
-            const SizedBox(width: 14),
-            IconButton.filled(
-              onPressed: () => setState(() => playing = !playing),
-              style: IconButton.styleFrom(
-                backgroundColor: EunoraTokens.teal600,
-                minimumSize: const Size(68, 68),
-              ),
-              icon: Icon(playing ? Icons.pause : Icons.play_arrow, size: 36),
-            ),
-            const SizedBox(width: 14),
-            IconButton.filledTonal(
-              onPressed: () => setState(
-                () => secondsRemaining = (secondsRemaining - 15)
-                    .clamp(0, 300)
-                    .toInt(),
-              ),
-              icon: const Icon(Icons.forward_10_rounded),
-            ),
-          ],
-        ),
-      ],
-    ),
-    PauseKind.sensory => Column(
-      children: [
-        Text(
-          'Paso ${step + 1} de 5',
-          style: const TextStyle(color: EunoraTokens.muted, fontSize: 10),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: List.generate(
-            5,
-            (index) => Expanded(
-              child: Container(
-                height: 10,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: index <= step
-                      ? EunoraTokens.teal300
-                      : EunoraTokens.neutral300,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-            ),
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: Image.asset(_backgroundAsset, fit: BoxFit.cover),
           ),
-        ),
-      ],
-    ),
-    PauseKind.mentalDump => TextField(
-      controller: note,
-      minLines: 8,
-      maxLines: 12,
-      decoration: InputDecoration(
-        hintText: 'Tengo dando vueltas...',
-        filled: true,
-        fillColor: Colors.white.withValues(alpha: .86),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide(color: spec.color),
-        ),
-      ),
-    ),
-    PauseKind.stretch => Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(
-        3,
-        (index) => Container(
-          width: 18,
-          height: 18,
-          margin: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: index == step
-                ? EunoraTokens.blue400
-                : EunoraTokens.neutral300,
-          ),
-        ),
-      ),
-    ),
-    PauseKind.walk => Row(
-      children: [
-        Expanded(
-          child: _Tip(
-            icon: Icons.directions_walk,
-            text: 'Camina a tu ritmo',
-            color: spec.softColor,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _Tip(
-            icon: Icons.visibility_outlined,
-            text: 'Mira por dónde vas',
-            color: spec.softColor,
-          ),
-        ),
-      ],
-    ),
-    PauseKind.emotion => Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children:
-          (step == 0
-                  ? [
-                      'Cabeza o mandíbula',
-                      'Garganta',
-                      'Pecho',
-                      'Estómago',
-                      'Hombros o cuello',
-                      'Manos o brazos',
-                      'Piernas',
-                      'Todo el cuerpo',
-                    ]
-                  : step == 1
-                  ? [
-                      'Alegría',
-                      'Calma',
-                      'Tristeza',
-                      'Enojo',
-                      'Miedo',
-                      'Cansancio',
-                      'No lo sé todavía',
-                    ]
-                  : [
-                      'Descansar',
-                      'Hablar con alguien',
-                      'Moverme',
-                      'Respirar',
-                      'Estar a solas',
-                    ])
-              .map(
-                (zone) => FilterChip(
-                  label: Text(zone),
-                  selected: selectedZones.contains(zone),
-                  onSelected: (_) => setState(
-                    () => selectedZones.contains(zone)
-                        ? selectedZones.remove(zone)
-                        : selectedZones.add(zone),
+          ColoredBox(color: Colors.white.withValues(alpha: .18)),
+          SafeArea(
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+                    child: Column(
+                      children: [
+                        _badgeWidget(),
+                        const SizedBox(height: 18),
+                        _HeroVisual(
+                          spec: _spec,
+                          breathingAnimation: _breathingController,
+                        ),
+                        const SizedBox(height: 52),
+                        if (_showsTimer) ...[
+                          Text(
+                            _timerText,
+                            style: TextStyle(
+                              color: _spec.color,
+                              fontSize: 34,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        Text(
+                          _headline,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: _spec.color,
+                            fontSize: 23,
+                            height: 1.15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _description,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: EunoraTokens.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        _interactiveContent(),
+                        const SizedBox(height: 22),
+                        _controls(),
+                        const SizedBox(height: 6),
+                        if (_started &&
+                            const {
+                              PauseKind.breathing,
+                              PauseKind.meditation,
+                              PauseKind.stretch,
+                              PauseKind.walk,
+                            }.contains(widget.kind))
+                          TextButton(
+                            onPressed: _finish,
+                            child: const Text('Terminar antes'),
+                          ),
+                      ],
+                    ),
                   ),
-                  selectedColor: EunoraTokens.pink200,
-                  side: const BorderSide(color: EunoraTokens.pink300),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header() => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 4, 18, 0),
+    child: Row(
+      children: [
+        IconButton(
+          onPressed: () => Navigator.maybePop(context),
+          icon: const Icon(Icons.arrow_back),
+        ),
+        Expanded(
+          child: Text(
+            _spec.title,
+            style: const TextStyle(
+              color: Color(0xFF102A31),
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _badgeWidget() => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+    decoration: BoxDecoration(
+      color: _spec.softColor,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Text(_badge, style: TextStyle(color: _spec.color, fontSize: 10)),
+  );
+
+  Widget _interactiveContent() {
+    switch (widget.kind) {
+      case PauseKind.breathing:
+        return const Text(
+          'Sigue el ritmo del círculo',
+          style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 12),
+        );
+      case PauseKind.sensory:
+        return _sensoryContent();
+      case PauseKind.screenBreak:
+        return _screenBreakContent();
+      case PauseKind.environment:
+        return _environmentContent();
+      case PauseKind.mentalDump:
+        return TextField(
+          controller: _note,
+          minLines: 6,
+          maxLines: 9,
+          decoration: InputDecoration(
+            hintText: 'Tengo dando vueltas...',
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: .88),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: _spec.color),
+            ),
+          ),
+        );
+      case PauseKind.emotion:
+        return _emotionContent();
+      case PauseKind.situation:
+        return TextField(
+          controller: _note,
+          minLines: 5,
+          maxLines: 8,
+          decoration: InputDecoration(
+            hintText: 'Escribe aquí...',
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: .9),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: _spec.color),
+            ),
+          ),
+        );
+      case PauseKind.meditation:
+      case PauseKind.stretch:
+      case PauseKind.walk:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _sensoryContent() {
+    const options = [
+      ['Un objeto', 'Un color', 'Una forma'],
+      ['La textura de tu ropa', 'Tus pies en el suelo', 'La temperatura'],
+      ['Una voz', 'Un sonido lejano', 'Un sonido cercano'],
+      ['Un aroma agradable', 'El aire', 'No noto ninguno'],
+      ['Un sabor', 'Tu respiración', 'Otra sensación'],
+    ];
+    final current = options[_step];
+    return Column(
+      children: [
+        // Espacio reservado para el banner de Figma de esta pausa.
+        Container(
+          width: double.infinity,
+          height: 84,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .44),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _spec.color.withValues(alpha: .22)),
+          ),
+          alignment: Alignment.center,
+          child: Icon(Icons.visibility_outlined, size: 34, color: _spec.color),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: current
+              .map(
+                (label) => ChoiceChip(
+                  label: Text(label, textAlign: TextAlign.center),
+                  selected: _selectedSensory == label,
+                  onSelected: (_) => setState(() => _selectedSensory = label),
+                  selectedColor: _spec.softColor,
+                  side: BorderSide(color: _spec.color.withValues(alpha: .5)),
+                  labelStyle: TextStyle(color: _spec.color, fontSize: 11),
                 ),
               )
               .toList(),
-    ),
-    PauseKind.situation => TextField(
-      controller: note,
-      minLines: 5,
-      maxLines: 8,
-      decoration: InputDecoration(
-        hintText: switch (step) {
-          0 => 'Por ejemplo: envié un mensaje y no recibí respuesta.',
-          1 => 'Escribe el pensamiento que apareció.',
-          _ => 'Escribe qué te ayudaría en este momento.',
-        },
-        filled: true,
-        fillColor: Colors.white.withValues(alpha: .9),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: EunoraTokens.pink300),
         ),
-      ),
-    ),
-    PauseKind.screenBreak => const _Steps(
-      items: [
-        'Deja el teléfono boca abajo',
-        'Respira y mira a tu alrededor',
-        'Vuelve cuando te sientas listo',
       ],
-    ),
-    PauseKind.environment => const _Steps(
-      items: [
-        'Levántate con calma',
-        'Ve a otro lugar cercano',
-        'Busca un poco de luz o aire',
+    );
+  }
+
+  Widget _screenBreakContent() {
+    const items = [
+      'Deja el teléfono boca abajo',
+      'Mira un punto lejano durante unos segundos',
+      'Respira y observa tu entorno',
+      'Vuelve cuando te sientas listo',
+    ];
+    return _ChecklistCard(
+      items: items,
+      checked: _screenBreakChecks,
+      color: _spec.color,
+      softColor: _spec.softColor,
+      onChanged: (index, value) => setState(() {
+        if (value) {
+          _screenBreakChecks.add(index);
+        } else {
+          _screenBreakChecks.remove(index);
+        }
+      }),
+    );
+  }
+
+  Widget _environmentContent() {
+    const options = [
+      'Otra habitación',
+      'Ventana o exterior',
+      'Un lugar con luz',
+    ];
+    return Column(
+      children: [
+        // Espacio reservado para reemplazar por el icono de ambiente de Figma.
+        Container(
+          width: 118,
+          height: 118,
+          decoration: BoxDecoration(
+            color: _spec.softColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.door_front_door_outlined,
+            size: 54,
+            color: _spec.color,
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...options.map(
+          (option) => Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: _SelectableTile(
+              label: option,
+              selected: _selectedEnvironment == option,
+              color: _spec.color,
+              softColor: _spec.softColor,
+              onTap: () => setState(() => _selectedEnvironment = option),
+            ),
+          ),
+        ),
       ],
-    ),
-  };
+    );
+  }
+
+  Widget _emotionContent() {
+    final values = _step == 0
+        ? [
+            'Cabeza o mandíbula',
+            'Garganta',
+            'Pecho',
+            'Estómago',
+            'Hombros o cuello',
+          ]
+        : _step == 1
+        ? ['Alegría', 'Calma', 'Tristeza', 'Enojo', 'Miedo', 'Cansancio']
+        : [
+            'Descansar',
+            'Hablar con alguien',
+            'Moverme',
+            'Respirar',
+            'Estar a solas',
+          ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: values
+          .map(
+            (value) => FilterChip(
+              label: Text(value),
+              selected: _selectedZones.contains(value),
+              onSelected: (_) => setState(() {
+                if (_selectedZones.contains(value)) {
+                  _selectedZones.remove(value);
+                } else {
+                  _selectedZones.add(value);
+                }
+              }),
+              selectedColor: _spec.softColor,
+              side: BorderSide(color: _spec.color.withValues(alpha: .5)),
+            ),
+          )
+          .toList(),
+    );
+  }
 
   Widget _controls() {
     if (widget.kind == PauseKind.mentalDump) {
       return Column(
         children: [
           _PrimaryButton(
-            label: 'Terminar y borrar',
-            color: spec.color,
-            onPressed: _finish,
+            label: _started ? 'Terminar y borrar' : 'Iniciar',
+            color: _spec.color,
+            onPressed: _started ? _finish : _startPause,
           ),
           const SizedBox(height: 10),
           OutlinedButton(
-            onPressed: _finish,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: spec.color,
-              side: BorderSide(color: spec.color),
-            ),
-            child: const Text('Guardar para después'),
+            onPressed: _started ? _finish : null,
+            child: const Text('Terminar y guardar'),
           ),
         ],
       );
     }
 
+    final interactive =
+        widget.kind == PauseKind.sensory ||
+        widget.kind == PauseKind.screenBreak ||
+        widget.kind == PauseKind.environment;
+    final canContinue = widget.kind == PauseKind.sensory
+        ? _selectedSensory != null
+        : widget.kind == PauseKind.screenBreak
+        ? _screenBreakChecks.length == 4
+        : _selectedEnvironment != null;
+
+    final label = !_started
+        ? 'Iniciar'
+        : interactive
+        ? 'Continuar'
+        : _playing
+        ? 'Pausar'
+        : 'Reanudar';
+
     return _PrimaryButton(
-      label:
-          widget.kind == PauseKind.sensory ||
-              widget.kind == PauseKind.stretch ||
-              widget.kind == PauseKind.emotion ||
-              widget.kind == PauseKind.situation ||
-              widget.kind == PauseKind.screenBreak ||
-              widget.kind == PauseKind.environment
-          ? 'Continuar'
-          : playing
-          ? 'Pausar'
-          : 'Reanudar',
-      color: spec.color,
+      label: label,
+      color: _spec.color,
+      enabled: !_started || !interactive || canContinue,
       onPressed: () {
+        if (!_started) {
+          _startPause();
+          return;
+        }
         if (widget.kind == PauseKind.sensory) {
-          if (step >= 4) {
-            _finish();
-            return;
-          }
-          setState(() => step += 1);
-        } else if (widget.kind == PauseKind.stretch) {
-          if (step >= 2) {
-            _finish();
-            return;
-          }
-          setState(() => step += 1);
-        } else if (widget.kind == PauseKind.emotion ||
-            widget.kind == PauseKind.situation) {
-          if (step >= 2) {
+          if (_step == 4) {
             _finish();
           } else {
-            setState(() => step += 1);
+            setState(() {
+              _step += 1;
+              _selectedSensory = null;
+            });
           }
-        } else if (widget.kind == PauseKind.screenBreak ||
+          return;
+        }
+        if (widget.kind == PauseKind.screenBreak ||
             widget.kind == PauseKind.environment) {
           _finish();
-        } else {
-          setState(() => playing = !playing);
+          return;
         }
+        if (widget.kind == PauseKind.stretch) {
+          if (_step == 2) {
+            _finish();
+          } else {
+            setState(() => _step += 1);
+          }
+          return;
+        }
+        if (widget.kind == PauseKind.emotion ||
+            widget.kind == PauseKind.situation) {
+          if (_step == 2) {
+            _finish();
+          } else {
+            setState(() {
+              _step += 1;
+              _selectedZones.clear();
+              _note.clear();
+            });
+          }
+          return;
+        }
+        _togglePlaying();
       },
     );
   }
 }
 
 class _HeroVisual extends StatelessWidget {
-  const _HeroVisual({
-    required this.spec,
-    required this.step,
-    required this.pulse,
-  });
+  const _HeroVisual({required this.spec, required this.breathingAnimation});
+
   final PauseSpec spec;
-  final int step;
-  final bool pulse;
+  final Animation<double> breathingAnimation;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 900),
-    curve: Curves.easeInOut,
-    width: spec.kind == PauseKind.breathing && pulse ? 270 : 250,
-    height: spec.kind == PauseKind.breathing && pulse ? 270 : 250,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: spec.softColor.withValues(alpha: .72),
-      boxShadow: [
-        BoxShadow(color: spec.softColor, blurRadius: 30, spreadRadius: 12),
-      ],
-    ),
-    child: Center(
-      child: Container(
-        width: 112,
-        height: 112,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-        ),
-        child: Icon(spec.icon, size: 58, color: spec.color),
+  Widget build(BuildContext context) {
+    final breathing = spec.kind == PauseKind.breathing;
+    final visual = AnimatedBuilder(
+      animation: breathingAnimation,
+      builder: (context, child) => Transform.scale(
+        scale: breathing ? .82 + (breathingAnimation.value * .22) : 1,
+        child: child,
       ),
-    ),
-  );
+      child: Container(
+        width: 252,
+        height: 252,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: spec.softColor.withValues(alpha: .88),
+          boxShadow: [
+            BoxShadow(
+              color: spec.color.withValues(alpha: .20),
+              blurRadius: 32,
+              spreadRadius: 14,
+            ),
+          ],
+        ),
+        child: Center(
+          child: breathing
+              ? Image.asset(
+                  'assets/images/pause/icons/lungs.png',
+                  width: 260,
+                  height: 260,
+                  fit: BoxFit.contain,
+                )
+              : Container(
+                  width: 112,
+                  height: 112,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                  ),
+                  child: Icon(spec.icon, size: 58, color: spec.color),
+                ),
+        ),
+      ),
+    );
+
+    return SizedBox(width: 300, height: 300, child: Center(child: visual));
+  }
 }
 
 class _PrimaryButton extends StatelessWidget {
@@ -568,19 +736,23 @@ class _PrimaryButton extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onPressed,
+    this.enabled = true,
   });
+
   final String label;
   final Color color;
   final VoidCallback onPressed;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: 48,
+    height: 50,
     child: FilledButton(
-      onPressed: onPressed,
+      onPressed: enabled ? onPressed : null,
       style: FilledButton.styleFrom(
         backgroundColor: color,
+        disabledBackgroundColor: color.withValues(alpha: .28),
         shape: const StadiumBorder(),
       ),
       child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -588,78 +760,94 @@ class _PrimaryButton extends StatelessWidget {
   );
 }
 
-class _Tip extends StatelessWidget {
-  const _Tip({required this.icon, required this.text, required this.color});
-  final IconData icon;
-  final String text;
+class _ChecklistCard extends StatelessWidget {
+  const _ChecklistCard({
+    required this.items,
+    required this.checked,
+    required this.color,
+    required this.softColor,
+    required this.onChanged,
+  });
+
+  final List<String> items;
+  final Set<int> checked;
   final Color color;
+  final Color softColor;
+  final void Function(int index, bool value) onChanged;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(12),
+      color: Colors.white.withValues(alpha: .86),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: color.withValues(alpha: .3)),
     ),
-    child: Row(
+    child: Column(
       children: [
-        Icon(icon, color: EunoraTokens.blue700),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(color: EunoraTokens.ink, fontSize: 11),
+        for (var i = 0; i < items.length; i++)
+          CheckboxListTile(
+            value: checked.contains(i),
+            onChanged: (value) => onChanged(i, value ?? false),
+            activeColor: color,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(items[i], style: TextStyle(color: color, fontSize: 12)),
+            secondary: CircleAvatar(
+              radius: 14,
+              backgroundColor: softColor,
+              child: Text(
+                '${i + 1}',
+                style: TextStyle(color: color, fontSize: 11),
+              ),
+            ),
           ),
-        ),
       ],
     ),
   );
 }
 
-class _Steps extends StatelessWidget {
-  const _Steps({required this.items});
-  final List<String> items;
+class _SelectableTile extends StatelessWidget {
+  const _SelectableTile({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.softColor,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color color;
+  final Color softColor;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .85),
-      border: Border.all(color: EunoraTokens.coral300),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      children: [
-        for (var index = 0; index < items.length; index++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 14,
-                  backgroundColor: EunoraTokens.coral200,
-                  child: Text(
-                    (index + 1).toString(),
-                    style: const TextStyle(
-                      color: EunoraTokens.coral700,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    items[index],
-                    style: const TextStyle(
-                      color: EunoraTokens.coral700,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(16),
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: selected ? softColor : Colors.white.withValues(alpha: .78),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color, width: selected ? 2.5 : 1),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            selected ? Icons.check_circle : Icons.radio_button_unchecked,
+            color: color,
           ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label, style: TextStyle(color: color, fontSize: 13)),
+          ),
+        ],
+      ),
     ),
   );
 }

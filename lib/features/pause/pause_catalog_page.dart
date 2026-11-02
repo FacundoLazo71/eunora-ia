@@ -2,7 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
 import 'pause_activity_page.dart';
+import 'pause_breathing_page.dart';
+import 'pause_meditation_page.dart';
+import 'pause_mental_dump_page.dart';
 import 'pause_models.dart';
+import 'pause_sensory_page.dart';
+import 'pause_screen_break_page.dart';
+import 'pause_stretch_page.dart';
+import 'pause_walk_page.dart';
+import 'pause_environment_page.dart';
+import 'pause_emotion_page.dart';
+import 'pause_situation_page.dart';
 
 class EunoraPauseCatalogPage extends StatelessWidget {
   const EunoraPauseCatalogPage({super.key});
@@ -11,7 +21,39 @@ class EunoraPauseCatalogPage extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => EunoraPauseActivityPage(kind: kind),
+        builder: (_) {
+          if (kind == PauseKind.breathing) {
+            return const EunoraPauseBreathingPage();
+          }
+          if (kind == PauseKind.meditation) {
+            return const EunoraPauseMeditationPage();
+          }
+          if (kind == PauseKind.sensory) {
+            return const EunoraPauseSensoryPage();
+          }
+          if (kind == PauseKind.mentalDump) {
+            return const EunoraPauseMentalDumpPage();
+          }
+          if (kind == PauseKind.stretch) {
+            return const EunoraPauseStretchPage();
+          }
+          if (kind == PauseKind.walk) {
+            return const EunoraPauseWalkPage();
+          }
+          if (kind == PauseKind.screenBreak) {
+            return const EunoraPauseScreenBreakPage();
+          }
+          if (kind == PauseKind.environment) {
+            return const EunoraPauseEnvironmentPage();
+          }
+          if (kind == PauseKind.emotion) {
+            return const EunoraPauseEmotionPage();
+          }
+          if (kind == PauseKind.situation) {
+            return const EunoraPauseSituationPage();
+          }
+          return EunoraPauseActivityPage(kind: kind);
+        },
       ),
     );
   }
@@ -139,6 +181,7 @@ class _CategoryCard extends StatelessWidget {
     required this.items,
     required this.onOpen,
   });
+
   final String title;
   final Color color;
   final List<PauseKind> items;
@@ -155,14 +198,12 @@ class _CategoryCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: EunoraTokens.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+        Text(
+          title,
+          style: const TextStyle(
+            color: EunoraTokens.ink,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 10),
@@ -186,6 +227,7 @@ class _CategoryCard extends StatelessWidget {
 
 class _PauseCard extends StatelessWidget {
   const _PauseCard({required this.spec, required this.onTap});
+
   final PauseSpec spec;
   final VoidCallback onTap;
 
