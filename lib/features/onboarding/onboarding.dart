@@ -1,12 +1,7 @@
-export 'models/onboarding_account_models.dart';
 export 'navigation/onboarding_transition.dart';
 export 'pages/onboarding_account_choice_page.dart';
 export 'pages/onboarding_accompaniment_page.dart';
-export 'pages/onboarding_anonymous_profile_page.dart';
-export 'pages/onboarding_create_account_page.dart';
 export 'pages/onboarding_features_page.dart';
 export 'pages/onboarding_permissions_page.dart';
-export 'pages/onboarding_sign_in_page.dart';
 export 'pages/onboarding_welcome_page.dart';
-export 'widgets/onboarding_account_widgets.dart';
 export 'widgets/onboarding_progress.dart';

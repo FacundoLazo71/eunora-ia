@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
-import '../../shared/state/eunora_user_store.dart';
+import '../auth/auth.dart';
 import '../../shared/widgets/eunora_bottom_nav.dart';
-import '../onboarding/onboarding.dart';
 
 // Configuración visual y valores temporales.
 part 'constants/profile_assets.dart';
@@ -30,3 +29,4 @@ part 'widgets/preferences/profile_preference_widgets.dart';
 part 'widgets/data/profile_data_widgets.dart';
 part 'widgets/notifications/profile_notification_widgets.dart';
 part 'widgets/focus_reminders/profile_focus_reminder_widgets.dart';
+

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
-import '../../../shared/state/eunora_user_store.dart';
+import '../../auth/auth.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
-import '../../mood_energy/data/mood_energy_store.dart';
+import '../../wellbeing/wellbeing.dart';
 import '../domain/home_dashboard.dart';
 import '../domain/home_repository.dart';
 import '../presentation/home_formatters.dart';
-import '../../agenda/agenda_models.dart';
+import '../../agenda/agenda.dart';
 
 part '../widgets/home_dashboard_widgets.dart';
 
@@ -497,3 +497,4 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     );
   }
 }
+

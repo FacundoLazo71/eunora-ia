@@ -55,7 +55,10 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   visualDensity: VisualDensity.compact,
                 ),
-                child: Text('Ver todos', style: _style(10, color: _WellbeingState._teal)),
+                child: Text(
+                  'Ver todos',
+                  style: _style(10, color: _WellbeingState._teal),
+                ),
               ),
             ],
           ),
@@ -156,7 +159,11 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         children: [
           Row(
             children: [
-              const Icon(Icons.schedule_outlined, size: 15, color: _WellbeingState._teal),
+              const Icon(
+                Icons.schedule_outlined,
+                size: 15,
+                color: _WellbeingState._teal,
+              ),
               const SizedBox(width: 5),
               Text(time, style: _style(12, weight: FontWeight.w600)),
             ],
@@ -229,7 +236,9 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                         style: _style(
                           9.4,
                           weight: FontWeight.w500,
-                          color: _period.index == index ? Colors.white : _WellbeingState._teal,
+                          color: _period.index == index
+                              ? Colors.white
+                              : _WellbeingState._teal,
                         ),
                       ),
                     ),
@@ -322,7 +331,10 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                                 child: Text(
                                   emptyMessage,
                                   textAlign: TextAlign.center,
-                                  style: _style(9, color: _WellbeingState._muted),
+                                  style: _style(
+                                    9,
+                                    color: _WellbeingState._muted,
+                                  ),
                                 ),
                               ),
                             ),
@@ -555,14 +567,18 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(13),
-                      color: _metric == metric ? _WellbeingState._teal : Colors.transparent,
+                      color: _metric == metric
+                          ? _WellbeingState._teal
+                          : Colors.transparent,
                     ),
                     child: Text(
                       metric == WellbeingMetric.mood ? 'Ánimo' : 'Energía',
                       style: _style(
                         13,
                         weight: FontWeight.w500,
-                        color: _metric == metric ? Colors.white : _WellbeingState._teal,
+                        color: _metric == metric
+                            ? Colors.white
+                            : _WellbeingState._teal,
                       ),
                     ),
                   ),

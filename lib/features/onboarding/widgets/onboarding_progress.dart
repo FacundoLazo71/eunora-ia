@@ -76,3 +76,4 @@ class _EunoraOnboardingProgressState extends State<EunoraOnboardingProgress> {
     );
   }
 }
+

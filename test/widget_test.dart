@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:eunora/app/app_dependencies.dart';
 import 'package:eunora/features/habits/habits.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 
 void main() {
   void setDesignViewport(WidgetTester tester) {
@@ -79,3 +79,4 @@ void main() {
     );
   });
 }
+

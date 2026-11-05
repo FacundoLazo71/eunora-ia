@@ -815,3 +815,4 @@ class _PermissionNote extends StatelessWidget {
     );
   }
 }
+

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/onboarding_account_widgets.dart';
+import '../../auth/widgets/auth_account_widgets.dart';
 import '../widgets/onboarding_progress.dart';
 
 class EunoraOnboardingAccountChoicePage extends StatelessWidget {
@@ -323,3 +323,4 @@ class _ActiveBadge extends StatelessWidget {
     );
   }
 }
+

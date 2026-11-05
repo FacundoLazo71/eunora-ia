@@ -10,7 +10,7 @@ import '../data/demo_wellbeing_repository.dart';
 import '../../goals/domain/progress_data.dart';
 import 'analytics_focus_pattern_page.dart';
 import '../domain/wellbeing_data.dart';
-import '../../mood_energy/data/mood_energy_store.dart';
+import '../data/mood_energy_store.dart';
 import '../../analytics/widgets/analytics_section_header.dart';
 
 part '../widgets/analytics_wellbeing_page_widgets.dart';
@@ -267,5 +267,4 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
       ),
     );
   }
-
 }

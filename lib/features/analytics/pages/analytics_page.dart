@@ -5,7 +5,6 @@ import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/analytics_repository.dart';
 import '../domain/analytics_summary.dart';
 import 'analytics_times_page.dart';
-import '../../wellbeing/pages/analytics_wellbeing_page.dart';
 import '../../goals/pages/analytics_progress_page.dart';
 import '../../goals/data/demo_progress_repository.dart';
 import '../../goals/domain/progress_data.dart';
@@ -13,11 +12,8 @@ import '../../goals/domain/goals_data.dart';
 import '../../home/domain/home_repository.dart';
 import '../../habits/domain/habit_repository.dart';
 import '../../messages_interventions/domain/messages_interventions.dart';
-import '../../wellbeing/data/demo_wellbeing_repository.dart';
-import '../../wellbeing/domain/wellbeing_data.dart';
-import '../../mood_energy/data/mood_energy_store.dart';
+import '../../wellbeing/wellbeing.dart';
 import '../widgets/analytics_section_header.dart';
-import '../../wellbeing/pages/analytics_patterns_page.dart';
 
 part '../widgets/analytics_page_widgets.dart';
 

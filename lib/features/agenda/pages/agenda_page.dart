@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/eunora_tokens.dart';
+import '../../goals/domain/goals_data.dart';
+import '../../../shared/widgets/eunora_bottom_nav.dart';
+import 'agenda_editor_page.dart';
+import 'agenda_edit_page.dart';
+import '../data/agenda_session_store.dart';
+import '../domain/agenda_item.dart';
+import 'agenda_replan_page.dart';
+import '../widgets/agenda_shared_widgets.dart';
+
+part '../widgets/agenda_page_sections.dart';
+part '../widgets/agenda_day_widgets.dart';
+part '../widgets/agenda_item_widgets.dart';
+
+// Recupera el ancho del viewport cuando los tests proporcionan un
+// MediaQuery sin tamaño explícito.
+double _agendaScreenWidth(BuildContext context) {
+  final width = MediaQuery.sizeOf(context).width;
+  if (width > 0) return width;
+  final view = View.of(context);
+  return view.physicalSize.width / view.devicePixelRatio;
+}
+
+/// 05.1 · Agenda · Mi día. Distribución basada en el frame Figma 82:10.
+/// Los datos siguen viviendo en AgendaSessionStore: no se inventa persistencia.
+class EunoraAgendaPage extends StatefulWidget {
+  const EunoraAgendaPage({
+    super.key,
+    this.onTabSelected,
+    this.store,
+    this.goalsRepository,
+  });
+
+  final ValueChanged<int>? onTabSelected;
+  final AgendaSessionStore? store;
+  final GoalsRepository? goalsRepository;
+
+  @override
+  State<EunoraAgendaPage> createState() => _EunoraAgendaPageState();
+}
+
+class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
+  static const _ink = Color(0xFF26385A);
+  static const _subtle = Color(0xFF667980);
+
+  bool scheduled = true;
+  late final List<AgendaItem> _items;
+  late final AgendaSessionStore _store;
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _store = widget.store ?? AgendaSessionStore();
+    _items = _store.items;
+    _selectedDate = DateUtils.dateOnly(DateTime.now());
+  }
+
+  void _selectDate(DateTime date) {
+    setState(() {
+      _selectedDate = DateUtils.dateOnly(date);
+    });
+  }
+
+  Future<void> _chooseDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(today.year - 5),
+      lastDate: DateTime(today.year + 5),
+      helpText: 'Selecciona un día',
+      cancelText: 'Cancelar',
+      confirmText: 'Ver día',
+    );
+
+    if (selected != null && mounted) {
+      _selectDate(selected);
+    }
+  }
+
+  static const _weekdays = <String>[
+    'lunes',
+    'martes',
+    'miércoles',
+    'jueves',
+    'viernes',
+    'sábado',
+    'domingo',
+  ];
+
+  static const _months = <String>[
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ];
+
+  String _formatSelectedDate(DateTime date) {
+    final weekday = _weekdays[date.weekday - 1];
+    final month = _months[date.month - 1];
+    final capitalizedWeekday =
+        '${weekday[0].toUpperCase()}${weekday.substring(1)}';
+    return '$capitalizedWeekday, ${date.day} de $month';
+  }
+
+  String get _agendaListTitle =>
+      DateUtils.isSameDay(_selectedDate, DateTime.now())
+      ? 'Agenda de hoy'
+      : 'Agenda del día';
+
+  DateTime _dateOf(AgendaItem item) =>
+      DateUtils.dateOnly(item.scheduledDate ?? DateTime.now());
+
+  List<AgendaItem> get _dayItems => _items
+      .where((item) => DateUtils.isSameDay(_dateOf(item), _selectedDate))
+      .toList();
+
+  List<AgendaItem> get _visible =>
+      _dayItems
+          .where((item) => scheduled ? item.time != null : item.time == null)
+          .toList()
+        ..sort((a, b) {
+          final aMinutes = a.time == null
+              ? 24 * 60
+              : a.time!.hour * 60 + a.time!.minute;
+          final bMinutes = b.time == null
+              ? 24 * 60
+              : b.time!.hour * 60 + b.time!.minute;
+          return aMinutes.compareTo(bMinutes);
+        });
+
+  int get _planned => _dayItems.where((item) => item.time != null).length;
+
+  int get _done =>
+      _dayItems.where((item) => item.time != null && item.completed).length;
+
+  double get _progress => _planned == 0 ? 0 : _done / _planned;
+
+  // El diseño de referencia es de 360 px. A 320 px evitamos que el
+  // contenido de las tarjetas se comprima verticalmente: la lista ya es
+  // desplazable, por lo que puede crecer sin desbordar los RenderFlex.
+  bool get _narrowScreen => _agendaScreenWidth(context) < 340;
+
+  void _selectTab(int index) {
+    Navigator.pop(context);
+    widget.onTabSelected?.call(index);
+  }
+
+  Future<void> _add({bool unexpected = false}) async {
+    final item = await Navigator.push<AgendaItem>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EunoraAgendaEditorPage(
+          unexpected: unexpected,
+          goalsRepository: widget.goalsRepository,
+          selectedDate: _selectedDate,
+        ),
+      ),
+    );
+    if (!mounted || item == null) return;
+    if (unexpected) {
+      final replanned = await Navigator.push<AgendaItem>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EunoraAgendaReplanPage(newItem: item, items: _items),
+        ),
+      );
+      if (!mounted || replanned == null) return;
+      setState(() => _store.add(replanned));
+    } else {
+      setState(() => _store.add(item));
+    }
+  }
+
+  Future<void> _edit(AgendaItem item) async {
+    final result = await Navigator.push<Object>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EunoraAgendaEditPage(
+          initial: item,
+          goalsRepository: widget.goalsRepository,
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    setState(() {
+      if (result == 'delete') {
+        _store.remove(item.id);
+      } else if (result is AgendaItem) {
+        _store.update(result);
+      }
+    });
+  }
+
+  void _toggle(AgendaItem item) {
+    setState(() {
+      _store.toggleCompleted(item.id);
+    });
+  }
+
+  void _showScheduledActivities() => setState(() => scheduled = true);
+
+  void _showFlexibleActivities() => setState(() => scheduled = false);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: AgendaBackground(
+        flipHorizontally: true, // 05.1: ramas arriba a la derecha como Figma.
+        child: Column(
+          children: [
+            AgendaHeader(
+              title: 'Mi día',
+              subtitle: _formatSelectedDate(_selectedDate),
+              trailing: IconButton(
+                key: const ValueKey('agenda_header_calendar'),
+                tooltip: 'Seleccionar fecha',
+                onPressed: _chooseDate,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                icon: Image.asset(
+                  'assets/images/enfoque/opcion_agenda.png',
+                  width: 23,
+                  height: 23,
+                  color: EunoraTokens.purple600,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // En móviles compactos comprimimos solamente las separaciones,
+                  // no las tarjetas ni la barra de navegación.
+                  final compact = constraints.maxHeight < 650;
+                  final shortGap = compact ? 5.0 : 12.0;
+                  return SingleChildScrollView(
+                    key: const ValueKey('agenda_scroll'),
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          child: _days(),
+                        ),
+                        SizedBox(height: compact ? 8 : 20),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          child: _tabs(),
+                        ),
+                        SizedBox(height: compact ? 6 : 14),
+                        if (scheduled) ...[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: _summary(),
+                          ),
+                          SizedBox(height: shortGap),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: _listHeader(),
+                          ),
+                        ] else ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Actividades sin horario',
+                                  style: TextStyle(
+                                    color: _ink,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                const Text(
+                                  'Elige cuándo hacerlas o complétalas cuando tengas un momento.',
+                                  style: TextStyle(
+                                    color: _subtle,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        SizedBox(height: compact ? 3 : 6),
+                        if (_visible.isEmpty)
+                          _emptyState()
+                        else
+                          for (final item in _visible)
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                scheduled ? 19 : 18,
+                                0,
+                                18,
+                                scheduled ? 5 : 8,
+                              ),
+                              child: scheduled
+                                  ? _AgendaItemCard(
+                                      key: ValueKey(
+                                        'agenda_activity_${item.id}',
+                                      ),
+                                      item: item,
+                                      scheduled: scheduled,
+                                      onToggle: () => _toggle(item),
+                                      onEdit: () => _edit(item),
+                                    )
+                                  : _AgendaFlexibleCard(
+                                      key: ValueKey(
+                                        'agenda_activity_${item.id}',
+                                      ),
+                                      item: item,
+                                      onComplete: () => _toggle(item),
+                                      onPlan: () => _edit(item),
+                                    ),
+                            ),
+                        if (!scheduled && _visible.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 18),
+                            child: _AgendaFlexibleNotice(),
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                        if (scheduled && _visible.isNotEmpty) ...[
+                          SizedBox(height: compact ? 3 : 12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: _replanNotice(
+                              compact: compact && !_narrowScreen,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            EunoraBottomNav(
+              selectedIndex: 0,
+              onDestinationSelected: _selectTab,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

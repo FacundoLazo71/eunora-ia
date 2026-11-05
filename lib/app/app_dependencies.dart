@@ -10,11 +10,9 @@ import '../features/focus/domain/focus_preparation_repository.dart';
 import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/domain/focus_task_completion_store.dart';
 import '../features/home/data/demo_home_repository.dart';
-import '../features/home/data/intention_backed_home_repository.dart';
 import '../features/intentions/data/in_memory_intention_repository.dart';
 import '../features/intentions/domain/intention_repository.dart';
-import '../features/home/domain/home_repository.dart';
-import '../shared/state/eunora_user_store.dart';
+import '../features/auth/auth.dart';
 
 /// Dependencias creadas una sola vez por ejecución.
 class AppDependencies {
@@ -159,3 +157,4 @@ class AppDependencies {
     }
   }
 }
+
