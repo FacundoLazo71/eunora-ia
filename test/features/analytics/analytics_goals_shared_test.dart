@@ -1,7 +1,5 @@
-import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
-import 'package:eunora/features/analytics/habits/data/demo_habit_repository.dart';
-import 'package:eunora/features/analytics/data/goals_backed_progress_repository.dart';
-import 'package:eunora/features/analytics/data/demo_progress_repository.dart';
+import 'package:eunora/features/goals/goals.dart';
+import 'package:eunora/features/habits/habits.dart';
 import 'package:eunora/features/focus/data/demo_focus_preparation_repository.dart';
 import 'package:eunora/features/focus/data/home_backed_focus_repository.dart';
 import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';

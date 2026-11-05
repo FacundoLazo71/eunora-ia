@@ -1,8 +1,7 @@
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/analytics/analytics_wellbeing_page.dart';
-import 'package:eunora/features/analytics/domain/wellbeing_data.dart';
+import 'package:eunora/features/wellbeing/wellbeing.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/features/home/data/mood_energy_store.dart';
+import 'package:eunora/features/mood_energy/mood_energy.dart';
 import 'package:eunora/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

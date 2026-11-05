@@ -1,5 +1,4 @@
-import 'package:eunora/features/analytics/analytics_interventions_page.dart';
-import 'package:eunora/features/analytics/domain/messages_interventions.dart';
+import 'package:eunora/features/messages_interventions/messages_interventions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

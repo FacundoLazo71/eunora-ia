@@ -1,8 +1,4 @@
-import 'package:eunora/features/analytics/analytics_focus_pattern_page.dart';
-import 'package:eunora/features/analytics/analytics_patterns_page.dart';
-import 'package:eunora/features/analytics/analytics_wellbeing_page.dart';
-import 'package:eunora/features/analytics/data/demo_wellbeing_repository.dart';
-import 'package:eunora/features/analytics/domain/wellbeing_data.dart';
+import 'package:eunora/features/wellbeing/wellbeing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -17,16 +17,90 @@ class EunoraPrivacyPage extends StatefulWidget {
 }
 
 class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
+  // Estado local de los permisos.
   late bool usagePermission;
-  bool notificationsPermission = true;
-  bool calendarPermission = false;
+  bool notificationsPermission = _ProfileDefaults.notificationsPermission;
+  bool calendarPermission = _ProfileDefaults.calendarPermission;
 
+  // Ciclo de vida.
   @override
   void initState() {
     super.initState();
     usagePermission = widget.usagePermission;
   }
 
+  // Acciones del usuario.
+  Future<void> _setUsagePermission(bool value) async {
+    final accepted =
+        !value ||
+        await _requestSimulatedPermission(
+          context,
+          title: 'Permitir uso de apps',
+          text: 'Eunora podrá considerar tiempo en pantalla y patrones, pero nunca leerá el contenido de tus aplicaciones.',
+        );
+    if (!accepted || !mounted) return;
+    setState(() => usagePermission = value);
+    widget.onUsagePermissionChanged(value);
+  }
+
+  Future<void> _setNotificationsPermission(bool value) async {
+    final accepted =
+        !value ||
+        await _requestSimulatedPermission(
+          context,
+          title: 'Permitir notificaciones',
+          text:
+              'Eunora podrá mostrar pausas y recordatorios que tú configures.',
+        );
+    if (!accepted || !mounted) return;
+    setState(() => notificationsPermission = value);
+  }
+
+  Future<void> _setCalendarPermission(bool value) async {
+    final accepted =
+        !value ||
+        await _requestSimulatedPermission(
+          context,
+          title: 'Permitir calendario',
+          text: 'Eunora usará horarios para ayudarte a planificar, sin modificar eventos sin tu confirmación.',
+        );
+    if (!accepted || !mounted) return;
+    setState(() => calendarPermission = value);
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Eliminar datos locales?'),
+        content: const Text(
+          'Esta acción quitará los datos guardados en este dispositivo.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: EunoraTokens.attention,
+            ),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (result == true && context.mounted) {
+      await _showMessage(
+        context,
+        'Datos eliminados',
+        'La acción está simulada y queda preparada para el backend.',
+      );
+    }
+  }
+
+  // Composición visual de la página.
   @override
   Widget build(BuildContext context) => _ProfileSubpage(
     title: 'Privacidad y permisos',
@@ -39,40 +113,9 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
           usagePermission: usagePermission,
           notificationsPermission: notificationsPermission,
           calendarPermission: calendarPermission,
-          onUsageChanged: (value) async {
-            final accepted =
-                !value ||
-                await _requestSimulatedPermission(
-                  context,
-                  title: 'Permitir uso de apps',
-                  text: 'Eunora podrá considerar tiempo en pantalla y patrones, pero nunca leerá el contenido de tus aplicaciones.',
-                );
-            if (!accepted || !mounted) return;
-            setState(() => usagePermission = value);
-            widget.onUsagePermissionChanged(value);
-          },
-          onNotificationsChanged: (value) async {
-            final accepted =
-                !value ||
-                await _requestSimulatedPermission(
-                  context,
-                  title: 'Permitir notificaciones',
-                  text: 'Eunora podrá mostrar pausas y recordatorios que tú configures.',
-                );
-            if (!accepted || !mounted) return;
-            setState(() => notificationsPermission = value);
-          },
-          onCalendarChanged: (value) async {
-            final accepted =
-                !value ||
-                await _requestSimulatedPermission(
-                  context,
-                  title: 'Permitir calendario',
-                  text: 'Eunora usará horarios para ayudarte a planificar, sin modificar eventos sin tu confirmación.',
-                );
-            if (!accepted || !mounted) return;
-            setState(() => calendarPermission = value);
-          },
+          onUsageChanged: _setUsagePermission,
+          onNotificationsChanged: _setNotificationsPermission,
+          onCalendarChanged: _setCalendarPermission,
         ),
         const SizedBox(height: 12),
         const _SectionTitle('Control de tus datos'),
@@ -121,36 +164,4 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
       ],
     ),
   );
-
-  Future<void> _confirmDelete(BuildContext context) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('¿Eliminar datos locales?'),
-        content: const Text(
-          'Esta acción quitará los datos guardados en este dispositivo.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: EunoraTokens.attention,
-            ),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
-    );
-    if (result == true && context.mounted) {
-      await _showMessage(
-        context,
-        'Datos eliminados',
-        'La acción está simulada y queda preparada para el backend.',
-      );
-    }
-  }
 }

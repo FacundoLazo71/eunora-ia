@@ -1,8 +1,4 @@
-import 'package:eunora/features/onboarding/onboarding_features_page.dart';
-import 'package:eunora/features/onboarding/onboarding_account_choice_page.dart';
-import 'package:eunora/features/onboarding/onboarding_progress.dart';
-import 'package:eunora/features/onboarding/onboarding_transition.dart';
-import 'package:eunora/features/onboarding/onboarding_welcome_page.dart';
+import 'package:eunora/features/onboarding/onboarding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

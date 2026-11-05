@@ -1,7 +1,5 @@
-import 'package:eunora/features/analytics/habits/data/in_memory_habit_repository.dart';
-import 'package:eunora/features/analytics/habits/domain/habit.dart';
-import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/features/home/home_page.dart';
+import 'package:eunora/features/habits/habits.dart';
+import 'package:eunora/features/home/home.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

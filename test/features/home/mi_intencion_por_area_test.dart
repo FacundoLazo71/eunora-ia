@@ -1,7 +1,4 @@
-import 'package:eunora/features/home/data/in_memory_intention_repository.dart';
-import 'package:eunora/features/home/domain/intention_catalog.dart';
-import 'package:eunora/features/home/domain/intention_repository.dart';
-import 'package:eunora/features/home/mi_intencion_page.dart';
+import 'package:eunora/features/intentions/intentions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

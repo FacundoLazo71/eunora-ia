@@ -1,0 +1,287 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../shared/widgets/eunora_bottom_nav.dart';
+import '../domain/analytics_repository.dart';
+import '../domain/analytics_summary.dart';
+import 'analytics_times_page.dart';
+import '../../wellbeing/pages/analytics_wellbeing_page.dart';
+import '../../goals/pages/analytics_progress_page.dart';
+import '../../goals/data/demo_progress_repository.dart';
+import '../../goals/domain/progress_data.dart';
+import '../../goals/domain/goals_data.dart';
+import '../../home/domain/home_repository.dart';
+import '../../habits/domain/habit_repository.dart';
+import '../../messages_interventions/domain/messages_interventions.dart';
+import '../../wellbeing/data/demo_wellbeing_repository.dart';
+import '../../wellbeing/domain/wellbeing_data.dart';
+import '../../mood_energy/data/mood_energy_store.dart';
+import '../widgets/analytics_section_header.dart';
+import '../../wellbeing/pages/analytics_patterns_page.dart';
+
+part '../widgets/analytics_page_widgets.dart';
+
+/// Pantalla Figma 03.1 · Estadísticas · Resumen (360 × 800 de referencia).
+/// El tamaño del contenido determina el scroll: sin alturas vacías ni fondos
+/// que se estiren al expandirse tarjetas o textos accesibles.
+class EunoraAnalyticsPage extends StatefulWidget {
+  const EunoraAnalyticsPage({
+    super.key,
+    required this.repository,
+    required this.onTabSelected,
+    this.goalsRepository,
+    this.progressRepository,
+    this.homeRepository,
+    this.habitRepository,
+    this.messagesInterventionsRepository,
+    this.wellbeingRepository,
+    this.moodEnergyStore,
+  });
+
+  final AnalyticsRepository repository;
+  final ValueChanged<int> onTabSelected;
+  final GoalsRepository? goalsRepository;
+  final ProgressRepository? progressRepository;
+  final HomeRepository? homeRepository;
+  final HabitRepository? habitRepository;
+  final MessagesInterventionsRepository? messagesInterventionsRepository;
+  final WellbeingRepository? wellbeingRepository;
+  final MoodEnergyStore? moodEnergyStore;
+
+  @override
+  State<EunoraAnalyticsPage> createState() => _EunoraAnalyticsPageState();
+}
+
+class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
+  static const _bg = Color(0xFFF7FAF9);
+  static const _ink = Color(0xFF102A31);
+  static const _muted = Color(0xFF667980);
+  static const _teal = Color(0xFF176B66);
+  static const _border = Color(0xFFE4E9F0);
+  static const _assets = 'assets/images/analitica/';
+
+  AnalyticsSummary? _summary;
+  bool _loading = true;
+  bool _failed = false;
+  int _request = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant EunoraAnalyticsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.repository != widget.repository) _load();
+  }
+
+  Future<void> _load() async {
+    final request = ++_request;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final summary = await widget.repository.loadSummary();
+      if (!mounted || request != _request) return;
+      setState(() {
+        _summary = summary;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted || request != _request) return;
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
+    }
+  }
+
+  void _openTimes() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsTimesPage(
+          isDemo: _summary?.isDemo ?? false,
+          onTabSelected: (index) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            widget.onTabSelected(index);
+          },
+          onSelectSection: (tab) {
+            if (tab == 'Resumen') {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            } else if (tab == 'Bienestar') {
+              _openWellbeing();
+            } else if (tab == 'Progreso') {
+              _openProgress();
+            } else {
+              _comingSoon(tab);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  WellbeingRepository get _wellbeingRepository =>
+      widget.wellbeingRepository ??
+      ((_summary?.isDemo ?? false)
+          ? DemoWellbeingRepository()
+          : EmptyWellbeingRepository());
+
+  ProgressRepository get _progressRepository =>
+      widget.progressRepository ??
+      ((_summary?.isDemo ?? false)
+          ? DemoProgressRepository()
+          : EmptyProgressRepository());
+
+  void _openProgress() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsProgressPage(
+          repository: _progressRepository,
+          goalsRepository: widget.goalsRepository,
+          homeRepository: widget.homeRepository,
+          habitRepository: widget.habitRepository,
+          messagesInterventionsRepository:
+              widget.messagesInterventionsRepository,
+          onTabSelected: (index) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            widget.onTabSelected(index);
+          },
+          onSelectSection: (tab) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            if (tab == 'Tiempos') {
+              _openTimes();
+            } else if (tab == 'Bienestar') {
+              _openWellbeing();
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openWellbeing() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraAnalyticsWellbeingPage(
+          repository: _wellbeingRepository,
+          moodEnergyStore: widget.moodEnergyStore,
+          onTabSelected: (index) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            widget.onTabSelected(index);
+          },
+          onSelectSection: (tab) {
+            if (tab == 'Resumen') {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            } else if (tab == 'Tiempos') {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              _openTimes();
+            } else if (tab == 'Progreso') {
+              _openProgress();
+            } else {
+              _comingSoon(tab);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  void _comingSoon(String screen) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('$screen: disponible en una próxima pantalla.'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _bg,
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: _bg),
+                  // A diferencia de Positioned.fill dentro de una lista, el
+                  // fondo depende SOLO del viewport, no del alto del contenido.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: .20,
+                        child: Image.asset(
+                          '${_assets}resumen_fondo.png',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Encabezado y pestañas fuera del scroll: posición estable.
+                  Column(
+                    children: [
+                      EunoraAnalyticsSectionHeader(
+                        title: 'Tu progreso',
+                        subtitle: 'Una mirada amable a tu semana.',
+                        selectedTab: 'Resumen',
+                        keyPrefix: 'analytics_tab',
+                        backKey: const ValueKey('analytics_back'),
+                        backIconAsset: '${_assets}volver.svg',
+                        onBack: () => widget.onTabSelected(0),
+                        onSelectTab: (tab) {
+                          if (tab == 'Tiempos') {
+                            _openTimes();
+                          } else if (tab == 'Bienestar') {
+                            _openWellbeing();
+                          } else if (tab == 'Progreso') {
+                            _openProgress();
+                          } else {
+                            _comingSoon(tab);
+                          }
+                        },
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: const ValueKey('analytics_scroll'),
+                          physics: const ClampingScrollPhysics(),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 440),
+                              child: _content(
+                                compact: constraints.maxHeight < 760,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 56,
+            child: EunoraBottomNav(
+              selectedIndex: 2,
+              onDestinationSelected: widget.onTabSelected,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+}

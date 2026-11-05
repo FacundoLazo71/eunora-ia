@@ -1,4 +1,4 @@
-import '../../analytics/domain/goals_data.dart';
+import '../../goals/domain/goals_data.dart';
 import '../../home/domain/home_dashboard.dart';
 import '../../home/domain/home_repository.dart';
 import '../domain/focus_overview.dart';

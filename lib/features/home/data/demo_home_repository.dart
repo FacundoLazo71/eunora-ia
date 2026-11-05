@@ -1,6 +1,6 @@
-import '../../analytics/domain/goals_data.dart';
-import '../../analytics/habits/domain/habit.dart';
-import '../../analytics/habits/domain/habit_repository.dart';
+import '../../goals/domain/goals_data.dart';
+import '../../habits/domain/habit.dart';
+import '../../habits/domain/habit_repository.dart';
 import '../domain/home_dashboard.dart';
 import '../domain/home_repository.dart';
 

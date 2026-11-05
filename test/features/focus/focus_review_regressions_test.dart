@@ -2,15 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/focus/data/demo_focus_preparation_repository.dart';
-import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
-import 'package:eunora/features/focus/domain/focus_preparation.dart';
-import 'package:eunora/features/focus/domain/focus_session_plan.dart';
-import 'package:eunora/features/focus/domain/focus_session_progress.dart';
-import 'package:eunora/features/focus/focus_result_page.dart';
-import 'package:eunora/features/focus/presentation/focus_activity_task_section.dart';
-import 'package:eunora/features/focus/presentation/focus_canvas_viewport.dart';
-import 'package:eunora/features/focus/presentation/focus_current_task_row.dart';
+import 'package:eunora/features/focus/focus.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
 import 'package:eunora/main.dart';
 

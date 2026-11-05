@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
-import '../analytics/domain/goals_data.dart';
+import '../goals/domain/goals_data.dart';
 import 'agenda_models.dart';
 import 'agenda_widgets.dart';
 

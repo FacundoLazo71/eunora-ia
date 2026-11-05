@@ -16,12 +16,38 @@ class EunoraInterventionsPage extends StatefulWidget {
 }
 
 class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
-  bool enabled = true;
-  bool intentionDeviation = true;
-  bool longSession = true;
-  bool helpfulPattern = true;
-  final selectedSupport = <String>{'Calmarme', 'Despejarme'};
+  // Estado local de las preferencias.
+  bool enabled = _ProfileDefaults.interventionsEnabled;
+  bool intentionDeviation = _ProfileDefaults.intentionDeviation;
+  bool longSession = _ProfileDefaults.longSession;
+  bool helpfulPattern = _ProfileDefaults.helpfulPattern;
+  final selectedSupport = <String>{..._ProfileDefaults.selectedSupport};
 
+  // Acciones del usuario.
+  void _toggleSupport(String value) {
+    setState(() {
+      if (selectedSupport.contains(value)) {
+        selectedSupport.remove(value);
+      } else {
+        selectedSupport.add(value);
+      }
+    });
+  }
+
+  Future<void> _openInterventionsHistory() async {
+    final openHistory = widget.onOpenHistory;
+    if (openHistory == null) {
+      _showMessage(
+        context,
+        'Historial de intervenciones',
+        'El historial estará disponible al conectar Analítica.',
+      );
+      return;
+    }
+    await openHistory();
+  }
+
+  // Composición visual de la página.
   @override
   Widget build(BuildContext context) => _ProfileSubpage(
     title: 'Intervenciones y sugerencias',
@@ -81,15 +107,7 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
                 ],
                 selected: selectedSupport,
                 multiSelect: true,
-                onSelected: (value) {
-                  setState(() {
-                    if (selectedSupport.contains(value)) {
-                      selectedSupport.remove(value);
-                    } else {
-                      selectedSupport.add(value);
-                    }
-                  });
-                },
+                onSelected: _toggleSupport,
               ),
 
               const SizedBox(height: 16),
@@ -99,18 +117,7 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton(
-                  onPressed: () async {
-                    final openHistory = widget.onOpenHistory;
-                    if (openHistory == null) {
-                      _showMessage(
-                        context,
-                        'Historial de intervenciones',
-                        'El historial estará disponible al conectar Analítica.',
-                      );
-                      return;
-                    }
-                    await openHistory();
-                  },
+                  onPressed: _openInterventionsHistory,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: EunoraTokens.brandPurple,
                     backgroundColor: Colors.white,

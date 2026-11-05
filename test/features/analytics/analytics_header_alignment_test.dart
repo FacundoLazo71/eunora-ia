@@ -1,5 +1,4 @@
-import 'package:eunora/features/analytics/analytics_page.dart';
-import 'package:eunora/features/analytics/data/demo_analytics_repository.dart';
+import 'package:eunora/features/analytics/analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

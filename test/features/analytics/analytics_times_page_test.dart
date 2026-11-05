@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:eunora/features/analytics/analytics_times_page.dart';
+import 'package:eunora/features/analytics/analytics.dart';
 
 void main() {
   void viewport(WidgetTester tester, Size size) {

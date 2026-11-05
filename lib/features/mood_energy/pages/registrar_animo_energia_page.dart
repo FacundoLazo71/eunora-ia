@@ -1,0 +1,387 @@
+import 'package:flutter/material.dart';
+
+import '../../../shared/widgets/eunora_bottom_nav.dart';
+import '../data/mood_energy_store.dart';
+
+/// Registro breve de ánimo y energía, accesible desde el indicador de Inicio.
+/// El diseño adapta las tarjetas al ancho disponible y no necesita assets nuevos.
+class EunoraRegistrarAnimoEnergiaPage extends StatefulWidget {
+  const EunoraRegistrarAnimoEnergiaPage({
+    super.key,
+    required this.store,
+    required this.onTabSelected,
+  });
+
+  final MoodEnergyStore store;
+  final ValueChanged<int> onTabSelected;
+
+  @override
+  State<EunoraRegistrarAnimoEnergiaPage> createState() =>
+      _EunoraRegistrarAnimoEnergiaPageState();
+}
+
+class _EunoraRegistrarAnimoEnergiaPageState
+    extends State<EunoraRegistrarAnimoEnergiaPage> {
+  static const _ink = Color(0xFF102A31);
+  static const _muted = Color(0xFF667980);
+  static const _teal = Color(0xFF176B66);
+  static const _pink = Color(0xFFB6538F);
+  static const _purple = Color(0xFF7165BE);
+  static const _background = Color(0xFFF7FAF9);
+
+  static const _moodLabels = ['Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'];
+  static const _energyLabels = [
+    'Muy baja',
+    'Baja',
+    'Media',
+    'Alta',
+    'Muy alta',
+  ];
+  static const _moodIcons = [
+    Icons.sentiment_very_dissatisfied_outlined,
+    Icons.sentiment_dissatisfied_outlined,
+    Icons.sentiment_neutral_outlined,
+    Icons.sentiment_satisfied_outlined,
+    Icons.sentiment_very_satisfied_outlined,
+  ];
+
+  final TextEditingController _note = TextEditingController();
+  int? _mood;
+  int? _energy;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final last = widget.store.latest;
+    final now = DateTime.now();
+    if (last != null &&
+        last.recordedAt.year == now.year &&
+        last.recordedAt.month == now.month &&
+        last.recordedAt.day == now.day) {
+      _mood = last.mood;
+      _energy = last.energy;
+      _note.text = last.note ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving || _mood == null || _energy == null) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.store.save(mood: _mood!, energy: _energy!, note: _note.text);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'No pudimos guardar tu registro. Inténtalo nuevamente.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _background,
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: .14,
+                      child: Image.asset(
+                        'assets/images/analitica/resumen_fondo.png',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+                SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _header(context),
+                          const SizedBox(height: 23),
+                          const Text(
+                            '¿Cómo te sientes hoy?',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              color: _ink,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          const Text(
+                            'Registra cómo estás en este momento, sin juicios ni presión.',
+                            style: TextStyle(
+                              color: _muted,
+                              fontFamily: 'Inter',
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          _scaleCard(
+                            title: 'Tu ánimo',
+                            subtitle: '¿Qué emoción describe mejor tu momento?',
+                            labels: _moodLabels,
+                            selected: _mood,
+                            tone: _pink,
+                            background: const Color(0xFFFFF2F8),
+                            keyPrefix: 'mood_value_',
+                            iconFor: (i) => _moodIcons[i],
+                            onSelect: (value) => setState(() => _mood = value),
+                          ),
+                          const SizedBox(height: 14),
+                          _scaleCard(
+                            title: 'Tu energía',
+                            subtitle: '¿Cuánta energía sientes que tienes?',
+                            labels: _energyLabels,
+                            selected: _energy,
+                            tone: _teal,
+                            background: const Color(0xFFF0FBF8),
+                            keyPrefix: 'energy_value_',
+                            iconFor: (_) => Icons.bolt_outlined,
+                            onSelect: (value) =>
+                                setState(() => _energy = value),
+                          ),
+                          const SizedBox(height: 14),
+                          _noteCard(),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              _error!,
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                          ],
+                          const SizedBox(height: 22),
+                          SizedBox(
+                            height: 48,
+                            child: FilledButton(
+                              key: const ValueKey('mood_energy_save'),
+                              onPressed:
+                                  _mood != null && _energy != null && !_saving
+                                  ? _save
+                                  : null,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _purple,
+                                shape: const StadiumBorder(),
+                              ),
+                              child: _saving
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text('Guardar registro'),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Tu registro es personal. Puedes volver a registrar cómo te sientes más tarde.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 11, color: _muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 56,
+            child: EunoraBottomNav(
+              selectedIndex: 0,
+              onDestinationSelected: widget.onTabSelected,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _header(BuildContext context) => Row(
+    children: [
+      IconButton(
+        key: const ValueKey('mood_energy_back'),
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+        tooltip: 'Volver a Inicio',
+      ),
+      const SizedBox(width: 8),
+      const Expanded(
+        child: Text(
+          'Registrar ánimo y energía',
+          maxLines: 2,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: _ink,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _scaleCard({
+    required String title,
+    required String subtitle,
+    required List<String> labels,
+    required int? selected,
+    required Color tone,
+    required Color background,
+    required String keyPrefix,
+    required IconData Function(int) iconFor,
+    required ValueChanged<int> onSelect,
+  }) => Container(
+    padding: const EdgeInsets.fromLTRB(12, 16, 12, 17),
+    decoration: BoxDecoration(
+      color: background,
+      border: Border.all(color: tone.withValues(alpha: .24)),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: _ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(subtitle, style: const TextStyle(color: _muted, fontSize: 11)),
+        const SizedBox(height: 15),
+        Row(
+          children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: 5),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: selected == i + 1,
+                  label: '${labels[i]}, nivel ${i + 1}',
+                  child: Material(
+                    color: selected == i + 1
+                        ? tone.withValues(alpha: .15)
+                        : Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: selected == i + 1
+                            ? tone
+                            : tone.withValues(alpha: .18),
+                        width: selected == i + 1 ? 1.5 : 1,
+                      ),
+                    ),
+                    child: InkWell(
+                      key: ValueKey('$keyPrefix${i + 1}'),
+                      onTap: () => onSelect(i + 1),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(iconFor(i), color: tone, size: 23),
+                            const SizedBox(height: 7),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                labels[i],
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                  color: _ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _noteCard() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: const Color(0xFFE4E9F0)),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '¿Quieres agregar algo? (opcional)',
+          style: TextStyle(
+            color: _ink,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const ValueKey('mood_energy_note'),
+          controller: _note,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 300,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: '¿Qué ocurrió o qué necesitas ahora?',
+            hintStyle: const TextStyle(color: _muted, fontSize: 12),
+            filled: true,
+            fillColor: _background,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}

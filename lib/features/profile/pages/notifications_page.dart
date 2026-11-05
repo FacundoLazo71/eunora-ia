@@ -11,14 +11,56 @@ class EunoraNotificationsPage extends StatefulWidget {
 }
 
 class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
-  bool enabled = true;
-  bool interventions = true;
-  bool habits = true;
-  bool weeklySummary = true;
-  bool silentHours = true;
-  TimeOfDay silentFrom = const TimeOfDay(hour: 22, minute: 0);
-  TimeOfDay silentUntil = const TimeOfDay(hour: 8, minute: 0);
+  // Estado local de las preferencias.
+  bool enabled = _ProfileDefaults.notificationsEnabled;
+  bool interventions = _ProfileDefaults.interventionNotifications;
+  bool habits = _ProfileDefaults.habitNotifications;
+  bool weeklySummary = _ProfileDefaults.weeklySummaryNotifications;
+  bool silentHours = _ProfileDefaults.silentHoursEnabled;
+  TimeOfDay silentFrom = const TimeOfDay(
+    hour: _ProfileDefaults.silentFromHour,
+    minute: 0,
+  );
+  TimeOfDay silentUntil = const TimeOfDay(
+    hour: _ProfileDefaults.silentUntilHour,
+    minute: 0,
+  );
 
+  // Acciones del usuario.
+  Future<void> _setNotificationsEnabled(bool value) async {
+    if (!value) {
+      setState(() => enabled = false);
+      return;
+    }
+    final allowed = await _requestSimulatedPermission(
+      context,
+      title: 'Permitir notificaciones',
+      text: 'Eunora usará avisos solo para los recordatorios que elijas. Este permiso está simulado por ahora.',
+    );
+    if (allowed && mounted) setState(() => enabled = true);
+  }
+
+  Future<void> _chooseSilentHours() async {
+    final from = await showTimePicker(
+      context: context,
+      initialTime: silentFrom,
+      helpText: 'Comenzar silencio',
+    );
+    if (from == null || !mounted) return;
+    final until = await showTimePicker(
+      context: context,
+      initialTime: silentUntil,
+      helpText: 'Finalizar silencio',
+    );
+    if (until == null || !mounted) return;
+    setState(() {
+      silentFrom = from;
+      silentUntil = until;
+      silentHours = true;
+    });
+  }
+
+  // Composición visual de la página.
   @override
   Widget build(BuildContext context) => _ProfileSubpage(
     title: 'Notificaciones',
@@ -31,18 +73,7 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
           iconPath: _wellbeingIcon,
           title: 'Permitir notificaciones',
           value: enabled,
-          onChanged: (value) async {
-            if (!value) {
-              setState(() => enabled = false);
-              return;
-            }
-            final allowed = await _requestSimulatedPermission(
-              context,
-              title: 'Permitir notificaciones',
-              text: 'Eunora usará avisos solo para los recordatorios que elijas. Este permiso está simulado por ahora.',
-            );
-            if (allowed && mounted) setState(() => enabled = true);
-          },
+          onChanged: _setNotificationsEnabled,
         ),
         const SizedBox(height: 18),
         const _SectionTitle('Qué quieres recibir'),
@@ -90,101 +121,6 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
           color: EunoraTokens.purple50,
           borderColor: EunoraTokens.purple300,
           iconBackground: Colors.white,
-        ),
-      ],
-    ),
-  );
-
-  Future<void> _chooseSilentHours() async {
-    final from = await showTimePicker(
-      context: context,
-      initialTime: silentFrom,
-      helpText: 'Comenzar silencio',
-    );
-    if (from == null || !mounted) return;
-    final until = await showTimePicker(
-      context: context,
-      initialTime: silentUntil,
-      helpText: 'Finalizar silencio',
-    );
-    if (until == null || !mounted) return;
-    setState(() {
-      silentFrom = from;
-      silentUntil = until;
-      silentHours = true;
-    });
-  }
-}
-
-class _SilentHoursRow extends StatelessWidget {
-  const _SilentHoursRow({
-    required this.iconPath,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-    required this.onEdit,
-  });
-
-  final String iconPath;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final VoidCallback? onEdit;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    constraints: const BoxConstraints(minHeight: 72),
-    padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: EunoraTokens.border),
-      borderRadius: BorderRadius.circular(18),
-    ),
-    child: Row(
-      children: [
-        _AssetIcon(path: iconPath, background: EunoraTokens.purple50),
-        const SizedBox(width: 12),
-        Expanded(
-          child: InkWell(
-            onTap: onEdit,
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'No molestar',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      color: EunoraTokens.blue700,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      color: EunoraTokens.muted,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeThumbColor: Colors.white,
-          activeTrackColor: EunoraTokens.brandTeal,
-          inactiveThumbColor: Colors.white,
-          inactiveTrackColor: EunoraTokens.neutral200,
         ),
       ],
     ),

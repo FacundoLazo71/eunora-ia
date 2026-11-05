@@ -1,14 +1,10 @@
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/analytics/analytics_goals_page.dart';
-import 'package:eunora/features/analytics/analytics_progress_page.dart';
-import 'package:eunora/features/analytics/data/empty_messages_interventions_repository.dart';
-import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
-import 'package:eunora/features/analytics/domain/messages_interventions.dart';
-import 'package:eunora/features/analytics/domain/progress_data.dart';
+import 'package:eunora/features/messages_interventions/messages_interventions.dart';
 import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eunora/features/goals/goals.dart';
 
 void main() {
   test(
