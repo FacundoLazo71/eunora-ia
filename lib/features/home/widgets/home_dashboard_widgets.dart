@@ -273,7 +273,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           width: iconW,
           height: iconH,
           child: Image.asset(
-            '$_EunoraHomePageState._imageDir$iconName',
+            '${_EunoraHomePageState._imageDir}$iconName',
             fit: BoxFit.fill,
           ),
         ),

@@ -1,82 +1,132 @@
-# Eunora · Entrega 03.12–03.15
+# Eunora
 
-Rama de referencia: `dev/facundo` · commit consultado `6464870a8bedffbd17d6b2a4e0009ab1c7373aa8`.
-Figma: `02 · App Screens / 03 · Estadísticas`.
+Aplicación móvil de bienestar digital desarrollada en Flutter. Eunora apoya la gestión de intenciones, foco, hábitos, agenda, pausas conscientes, bienestar y uso responsable de la tecnología.
 
-## Árbol de archivos
+## Tecnologías
+
+- Flutter y Dart
+- FastAPI
+- PostgreSQL
+- API REST bajo `/api/v1`
+- GitHub Actions para formato, análisis, pruebas y compilación Android
+
+## Estructura principal
 
 ```text
 lib/
-├── app/app_dependencies.dart                         REEMPLAZO COMPLETO
-└── features/analytics/
-    ├── analytics_messages_page.dart                  NUEVO · 03.12
-    ├── analytics_message_editor_page.dart            NUEVO · 03.13
-    ├── analytics_interventions_page.dart             NUEVO · 03.14
-    ├── analytics_intervention_detail_page.dart       NUEVO · 03.15
-    ├── data/
-    │   ├── demo_messages_interventions_repository.dart NUEVO
-    │   └── empty_messages_interventions_repository.dart NUEVO
-    └── domain/messages_interventions.dart            NUEVO
-
-integracion/
-├── main.dart.fragment
-├── analytics_page.dart.fragment
-├── analytics_progress_page.dart.fragment
-└── pubspec_assets.txt
-
-docs/
-├── ARQUITECTURA.md
-├── CHANGELOG.md
-└── PENDIENTES.md
-
-test/features/analytics/messages_interventions_repository_test.dart
+├── main.dart
+├── app/
+│   ├── app_dependencies.dart
+│   ├── eunora_app.dart
+│   └── eunora_shell.dart
+├── core/
+│   ├── config/
+│   ├── network/
+│   ├── storage/
+│   └── theme/
+├── features/
+│   ├── agenda/
+│   ├── analytics/
+│   ├── auth/
+│   ├── focus/
+│   ├── goals/
+│   ├── habits/
+│   ├── home/
+│   ├── intentions/
+│   ├── messages_interventions/
+│   ├── onboarding/
+│   ├── pause/
+│   ├── profile/
+│   └── wellbeing/
+└── shared/
+    └── widgets/
 ```
 
-## Integración local
+Cada feature separa, según corresponda:
 
-1. Copia las carpetas `lib/features/analytics/...` nuevas respetando las rutas.
-2. Reemplaza `lib/app/app_dependencies.dart` por el incluido.
-3. Aplica los fragmentos de `integracion/` en `main.dart`, `analytics_page.dart` y `analytics_progress_page.dart`. Son bloques puntuales, no reemplazos completos de esos archivos.
-4. Actualiza los tres documentos de `docs/` con las versiones incluidas.
-5. No se modifica `pubspec.yaml`: los directorios de assets usados ya están declarados.
-6. Ejecuta:
+- `domain/`: modelos y contratos.
+- `data/`: implementaciones demo, locales o remotas.
+- `pages/`: pantallas.
+- `widgets/`: componentes visuales.
+- Archivo barrel de la feature para centralizar exports.
+
+## Modos de datos
+
+Actualmente se encuentran disponibles:
+
+```text
+demo
+empty
+```
+
+El modo se selecciona con `EUNORA_DATA_MODE`.
+
+Ejecutar con datos demo:
 
 ```powershell
-dart format lib/app lib/features/analytics test/features/analytics
-flutter analyze
-flutter test
+flutter run --dart-define=EUNORA_DATA_MODE=demo
 ```
 
-## Flujos
+Ejecutar con estados vacíos:
 
-- 03.6 “Mis mensajes / Ver todos” abre 03.12.
-- 03.12 “Crear mensaje” abre 03.13; guardar vuelve a 03.12 y refresca la lista.
-- Switch activa/desactiva mensajes; lápiz abre edición.
-- 03.6 “Intervenciones / Ver todas” abre 03.14.
-- Filtros actualizan la lista; tocar una tarjeta abre 03.15.
-- En 03.15 se puede consultar la información usada, volver a la lista o marcar la sugerencia como aceptada nuevamente.
+```powershell
+flutter run --dart-define=EUNORA_DATA_MODE=empty
+```
 
-## Datos
+El modo remoto `api` se incorporará al conectar los adaptadores HTTP con FastAPI.
 
-03.13 consulta la intención vigente en `HomeRepository` y los objetivos en `GoalsRepository`. Mensajes e intervenciones comparten una instancia de `MessagesInterventionsRepository`.
+## Backend
 
-Los ejemplos de Figma se cargan solo en modo demo. No son datos reales del usuario. El modo empty devuelve listas vacías. La persistencia es temporal en memoria: aún no hay endpoints de mensajes/intervenciones conectados en la rama consultada.
+El backend se ejecuta de manera independiente. No es necesario que ambos repositorios estén dentro de una misma carpeta.
 
-## Límites y validación
+URL esperada para Android Emulator:
 
-La acción “Repetir actividad” de 03.15 actualiza el registro a aceptado nuevamente; no inicia la pausa porque el flujo 06 no existe todavía en la rama consultada. No se modificó GitHub. No se ejecutó Flutter en el entorno de generación: valida localmente con los comandos anteriores y comparte cualquier error para ajustar los archivos exactos.
+```text
+http://10.0.2.2:8000/api/v1
+```
 
+La URL puede configurarse al ejecutar Flutter:
 
-## Corrección de sintaxis (31-10-2026)
+```powershell
+flutter run `
+  --dart-define=EUNORA_API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
 
-Esta versión corrige los cierres de listas/widgets en los `build()` de 03.12,
-03.13, 03.14 y 03.15, que provocaban `Expected to find ']'` y
-`Expected to find ')'`. También reemplaza los parámetros `__` y `___` de
-`errorBuilder` por comodines `_` para eliminar `unnecessary_underscores`.
+Para un dispositivo físico debe utilizarse la IP local del computador que ejecuta FastAPI.
 
-Se ajustó además `_information()` para esperar el `showModalBottomSheet`
-explícitamente y se esperan las recargas posteriores a la navegación.
+## Sesiones
 
-La verificación estructural de delimitadores de los archivos Dart del paquete
-quedó equilibrada. Este entorno no tiene Flutter/Dart SDK instalado, por lo que
-no se afirma que `flutter analyze` o `flutter test` hayan sido ejecutados aquí.
+El backend utiliza sesiones anónimas con token opaco y encabezado:
+
+```text
+Authorization: Bearer <session_token>
+```
+
+Los tokens deben persistirse mediante almacenamiento seguro. `SharedPreferences` solo se utiliza para información local no sensible.
+
+## Validación
+
+Antes de subir cambios:
+
+```powershell
+dart format lib test
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+El workflow de GitHub ejecuta automáticamente estas comprobaciones en `main` y ramas `dev/**`.
+
+## Documentación
+
+La documentación complementaria se encuentra en `docs/`:
+
+- `ARQUITECTURA.md`
+- `NAVEGACION.md`
+- `PENDIENTES.md`
+- `CHANGELOG.md`
+- Documentos técnicos de cada flujo implementado
+
+## Estado de integración
+
+La interfaz y los contratos de repositorio están implementados para los flujos principales. La siguiente etapa consiste en agregar adaptadores HTTP, sesión anónima segura, DTOs y mapeo de errores para conectar Flutter con FastAPI sin incorporar solicitudes HTTP directamente en los widgets.

@@ -28,9 +28,7 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
               child: IgnorePointer(
                 child: Image.asset(
                   '${_EunoraFocusBreakPageState._assets}descanso_fondo.png',
-                  key: const ValueKey(
-                    'focus_break_EunoraFocusBreakPageState._background_image',
-                  ),
+                  key: const ValueKey('focus_break_background_image'),
                   fit: BoxFit.fill,
                 ),
               ),
@@ -43,9 +41,7 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
               height: 800,
               child: IgnorePointer(
                 child: DecoratedBox(
-                  key: const ValueKey(
-                    'focus_break_EunoraFocusBreakPageState._background_gradient',
-                  ),
+                  key: const ValueKey('focus_break_background_gradient'),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,

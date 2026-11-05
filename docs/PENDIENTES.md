@@ -1,15 +1,64 @@
-# Pendientes identificados
+# Pendientes de Eunora Frontend
 
-- **03.12–03.15 Backend:** implementar adaptador HTTP para `MessagesInterventionsRepository` cuando estén definidos endpoints y esquemas reales de mensajes e intervenciones.
-- **03.15 Repetir actividad:** conectar con el flujo de pausa correspondiente cuando se integre el módulo 06. Actualmente solo actualiza el registro a aceptado nuevamente.
-- **Persistencia offline:** los repositorios demo son en memoria y reinician al cerrar la app.
-- **Privacidad:** validar que la información mostrada en 03.15 corresponda a los campos y permisos reales que entregue backend.
-- **Perfil:** implementar la pantalla correspondiente; el ítem de la barra inferior todavía muestra un aviso.
-- **03.2 Tiempos:** implementar selección de fechas personalizadas y pantallas de detalle por categoría si se mantienen en el alcance de Figma.
-- **02.3 Temporizador:** implementar inicio, pausa, reanudación y finalización de sesión, con reglas acordadas y manejo de estados.
-- **Backend:** incorporar adaptadores HTTP a los contratos `HomeRepository`, `FocusRepository`, `FocusPreparationRepository`, `GoalsRepository` y `HabitRepository`; verificar contratos API reales, autenticación/autorización y persistencia.
-- **Tiempo recomendado:** la sugerencia 30/10 del repositorio demo no representa aún una recomendación calculada. Definir algoritmo, personalización y límites con el equipo.
-- **Notificaciones:** decidir qué permisos/políticas Android permiten gestionar avisos y solicitar consentimiento explícito cuando corresponda; el interruptor actual no silencia nada.
-- **Crear objetivo:** pendiente el flujo referido en 02.1, independiente de la sesión de enfoque.
-- **Pruebas visuales:** comprobar 02.2 y 03.10–03.15 frente a Figma en 360 × 800 y distintos tamaños Android, validando textos largos y accesibilidad.
-- **Datos vacíos y errores:** probar modo `EUNORA_DATA_MODE=empty` y reintentos de carga.
+## Prioridad 0 · Estabilidad
+
+- Ejecutar `dart format lib test`.
+- Confirmar que `flutter analyze` finalice sin problemas.
+- Confirmar que todos los tests sean exitosos.
+- Confirmar compilación Android mediante `flutter build apk --debug`.
+- Mantener verde el workflow Flutter CI.
+- Eliminar archivos duplicados u obsoletos que no sean importados.
+
+## Prioridad 1 · Infraestructura de integración
+
+- Crear un cliente HTTP común para `/api/v1`.
+- Normalizar errores `401`, `403`, `404`, `409`, `422`, `429`, `500` y `503`.
+- Agregar automáticamente `Authorization: Bearer <token>`.
+- Guardar el token opaco mediante almacenamiento seguro.
+- Configurar URL y timeout mediante `--dart-define`.
+- Incorporar un modo de datos `api` en `AppDependencies`.
+- Restaurar y validar la sesión al iniciar la aplicación.
+- Implementar rotación y revocación de sesión.
+
+## Prioridad 2 · Adaptadores remotos
+
+- Sesión anónima: `/sessions`.
+- Intenciones: `/intentions` y `/guiding-intentions`.
+- Sesiones de foco: `/focus-sessions`.
+- Agenda: `/agenda`.
+- Objetivos y tareas: `/goals`.
+- Hábitos y completados: `/habits`.
+- Mensajes personales: `/personal-messages`.
+- Intervenciones, respuestas y feedback: `/interventions`.
+- Métricas de uso: `/usage-metrics`.
+- Analítica semanal: `/summaries/weekly`.
+- Perfil y preferencias: `/profiles/me`.
+- Privacidad y consentimientos: `/privacy`.
+- Ejercicios y pausas: `/exercises`.
+
+## Prioridad 3 · Arquitectura
+
+- Evitar que las páginas creen repositorios `Demo` o `Empty`.
+- Entregar todas las dependencias mediante `AppDependencies`.
+- Crear contratos para Agenda, Sesiones, Mood/Energy, Profile, Privacy y Exercises.
+- Separar DTOs de API de los modelos utilizados por la interfaz.
+- Sustituir errores genéricos por excepciones tipadas.
+- Reducir imports entre páginas de distintas features.
+- Centralizar progresivamente la navegación entre features.
+- Mantener el dominio independiente de widgets y tipos de Flutter cuando sea posible.
+
+## Prioridad 4 · Mantenibilidad
+
+- Dividir páginas o widgets que superen aproximadamente 600 líneas cuando vuelvan a modificarse.
+- Agregar pruebas para autenticación, almacenamiento seguro y cliente HTTP.
+- Agregar pruebas de mapeo entre respuestas JSON y modelos de dominio.
+- Agregar pruebas de sesión expirada y errores del backend.
+- Actualizar documentación al integrar cada endpoint.
+
+## Seguridad
+
+- No almacenar tokens en `SharedPreferences`.
+- No registrar cuerpos completos que puedan contener datos personales.
+- No incluir tokens en logs, mensajes de error o capturas.
+- Solicitar consentimiento antes de enviar métricas de uso.
+- Mantener separación por propietario en todas las solicitudes autenticadas.
