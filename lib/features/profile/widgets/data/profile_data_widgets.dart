@@ -1,4 +1,4 @@
-part of '../../profile_pages.dart';
+part of '../../profile.dart';
 
 class _StatusChip extends StatelessWidget {
   const _StatusChip({required this.active, this.label});

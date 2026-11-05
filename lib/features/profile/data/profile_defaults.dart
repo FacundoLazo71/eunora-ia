@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 /// Valores temporales usados mientras Perfil todavía no consume el backend.
 ///

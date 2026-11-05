@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 class EunoraFocusRemindersPage extends StatefulWidget {
   const EunoraFocusRemindersPage({super.key, this.onTabSelected});

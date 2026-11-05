@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 const _background = 'assets/images/onboarding/profile_background.png';
 const _fallbackBackground = 'assets/images/onboarding/background_subtle.png';

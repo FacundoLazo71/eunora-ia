@@ -1,4 +1,4 @@
-part of '../../profile_pages.dart';
+part of '../../profile.dart';
 
 class _ControlRow extends StatelessWidget {
   const _ControlRow({

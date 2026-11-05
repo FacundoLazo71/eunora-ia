@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/config/app_config.dart';
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/focus/focus.dart';
@@ -10,7 +9,7 @@ import '../features/home/home.dart';
 import '../features/intentions/intentions.dart';
 import '../features/messages_interventions/messages_interventions.dart';
 import '../features/pause/pause.dart';
-import '../features/profile/profile_pages.dart';
+import '../features/profile/profile.dart';
 import '../features/wellbeing/wellbeing.dart';
 import 'app_dependencies.dart';
 
@@ -28,8 +27,6 @@ class EunoraShell extends StatefulWidget {
 
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
-  final MoodEnergyStore _moodEnergyStore = MoodEnergyStore.shared;
-  final AgendaSessionStore _agendaStore = AgendaSessionStore();
 
   void _selectTab(int index) {
     if (index == 0 || index == 1 || index == 2 || index == 3) {
@@ -59,12 +56,6 @@ class _EunoraShellState extends State<EunoraShell> {
       return false;
     }
   }
-
-  WellbeingRepository _wellbeingRepository(bool demo) =>
-      MoodEnergyWellbeingRepository(
-        base: demo ? DemoWellbeingRepository() : EmptyWellbeingRepository(),
-        store: _moodEnergyStore,
-      );
 
   void _openAnalyticsSection(String section) {
     if (!mounted) return;
@@ -114,13 +105,13 @@ class _EunoraShellState extends State<EunoraShell> {
   }
 
   Future<void> _openConsciousUse() async {
-    final demo = await _isAnalyticsDemo();
     if (!mounted) return;
+
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsWellbeingPage(
-          repository: _wellbeingRepository(demo),
-          moodEnergyStore: _moodEnergyStore,
+          repository: widget.dependencies.wellbeingRepository,
+          moodEnergyStore: widget.dependencies.moodEnergyStore,
           onTabSelected: _selectTab,
           onSelectSection: _openAnalyticsSection,
         ),
@@ -132,7 +123,7 @@ class _EunoraShellState extends State<EunoraShell> {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => EunoraRegistrarAnimoEnergiaPage(
-          store: _moodEnergyStore,
+          store: widget.dependencies.moodEnergyStore,
           onTabSelected: _selectTab,
         ),
       ),
@@ -154,7 +145,7 @@ class _EunoraShellState extends State<EunoraShell> {
       MaterialPageRoute<void>(
         builder: (_) => EunoraAgendaPage(
           onTabSelected: _selectTab,
-          store: _agendaStore,
+          store: widget.dependencies.agendaStore,
           goalsRepository: widget.dependencies.goalsRepository,
         ),
       ),
@@ -195,8 +186,8 @@ class _EunoraShellState extends State<EunoraShell> {
       habitRepository: widget.dependencies.habitRepository,
       messagesInterventionsRepository:
           widget.dependencies.messagesInterventionsRepository,
-      wellbeingRepository: _wellbeingRepository(AppConfig.dataMode == 'demo'),
-      moodEnergyStore: _moodEnergyStore,
+      wellbeingRepository: widget.dependencies.wellbeingRepository,
+      moodEnergyStore: widget.dependencies.moodEnergyStore,
       onTabSelected: _selectTab,
     ),
     3 => EunoraProfilePage(
@@ -206,11 +197,11 @@ class _EunoraShellState extends State<EunoraShell> {
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
-      agendaStore: _agendaStore,
+      agendaStore: widget.dependencies.agendaStore,
       onTabSelected: _selectTab,
       onOpenFocusTimes: _openFocusTimes,
       onOpenMoodEnergy: _openMoodEnergy,
-      moodEnergyStore: _moodEnergyStore,
+      moodEnergyStore: widget.dependencies.moodEnergyStore,
       userStore: widget.dependencies.userStore,
       onOpenConsciousUse: _openConsciousUse,
       onOpenAgenda: _openAgenda,

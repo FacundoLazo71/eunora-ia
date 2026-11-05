@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 class EunoraNotificationsPage extends StatefulWidget {
   const EunoraNotificationsPage({super.key, this.onTabSelected});

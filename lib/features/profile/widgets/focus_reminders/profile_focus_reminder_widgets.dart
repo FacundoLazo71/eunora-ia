@@ -1,4 +1,4 @@
-part of '../../profile_pages.dart';
+part of '../../profile.dart';
 
 class _FocusReminderRow extends StatelessWidget {
   const _FocusReminderRow({

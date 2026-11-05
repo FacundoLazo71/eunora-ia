@@ -1,4 +1,4 @@
-part of '../../profile_pages.dart';
+part of '../../profile.dart';
 
 class _AccountNameCard extends StatelessWidget {
   const _AccountNameCard({required this.name, required this.onEdit});
