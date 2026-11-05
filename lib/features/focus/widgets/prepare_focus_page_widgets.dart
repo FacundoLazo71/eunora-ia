@@ -35,13 +35,20 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
           height: 330 + belowDurationShift,
           child: Stack(
             children: [
-              const Positioned.fill(child: ColoredBox(color: _EunoraPrepareFocusPageState._background)),
+              const Positioned.fill(
+                child: ColoredBox(
+                  color: _EunoraPrepareFocusPageState._background,
+                ),
+              ),
               _at(
                 17,
                 26,
                 22,
                 22,
-                SvgPicture.asset('${_EunoraPrepareFocusPageState._assets}volver.svg', fit: BoxFit.contain),
+                SvgPicture.asset(
+                  '${_EunoraPrepareFocusPageState._assets}volver.svg',
+                  fit: BoxFit.contain,
+                ),
               ),
               _at(
                 9,
@@ -82,7 +89,14 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                 color: _EunoraPrepareFocusPageState._green,
                 width: 210,
               ),
-              _text('Cambiar ›', 276, 88, 11, FontWeight.w500, color: _EunoraPrepareFocusPageState._green),
+              _text(
+                'Cambiar ›',
+                276,
+                88,
+                11,
+                FontWeight.w500,
+                color: _EunoraPrepareFocusPageState._green,
+              ),
               _at(
                 267,
                 75,
@@ -196,7 +210,11 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                       Text(
                         data.suggestionExplanation ??
                             'Sugerencia de duración para esta sesión.',
-                        style: _style(10, FontWeight.w400, color: _EunoraPrepareFocusPageState._secondary),
+                        style: _style(
+                          10,
+                          FontWeight.w400,
+                          color: _EunoraPrepareFocusPageState._secondary,
+                        ),
                         softWrap: true,
                       ),
                     ],
@@ -278,13 +296,15 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                                 height: 23,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: _EunoraPrepareFocusPageState._background,
+                                    color: _EunoraPrepareFocusPageState
+                                        ._background,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: _preferQuiet
                                       ? const Icon(
                                           Icons.check,
-                                          color: _EunoraPrepareFocusPageState._green,
+                                          color: _EunoraPrepareFocusPageState
+                                              ._green,
                                           size: 16,
                                         )
                                       : const SizedBox.shrink(),
@@ -318,7 +338,11 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                     pendingCount == 0
                         ? 'Todas las tareas completadas'
                         : '$pendingLabel · $completedLabel',
-                    style: _style(10, FontWeight.w400, color: _EunoraPrepareFocusPageState._secondary),
+                    style: _style(
+                      10,
+                      FontWeight.w400,
+                      color: _EunoraPrepareFocusPageState._secondary,
+                    ),
                   ),
                 )
               else
@@ -477,10 +501,18 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                 ),
                 child: Center(
                   child: completed
-                      ? const Icon(Icons.check, size: 14, color: _EunoraPrepareFocusPageState._green)
+                      ? const Icon(
+                          Icons.check,
+                          size: 14,
+                          color: _EunoraPrepareFocusPageState._green,
+                        )
                       : Text(
                           '${index + 1}',
-                          style: _style(10, FontWeight.w700, color: _EunoraPrepareFocusPageState._green),
+                          style: _style(
+                            10,
+                            FontWeight.w700,
+                            color: _EunoraPrepareFocusPageState._green,
+                          ),
                         ),
                 ),
               ),
@@ -498,7 +530,9 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                       _style(
                         11,
                         FontWeight.w400,
-                        color: completed ? _EunoraPrepareFocusPageState._secondary : _EunoraPrepareFocusPageState._ink,
+                        color: completed
+                            ? _EunoraPrepareFocusPageState._secondary
+                            : _EunoraPrepareFocusPageState._ink,
                       ).copyWith(
                         decoration: completed
                             ? TextDecoration.lineThrough
@@ -560,7 +594,9 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                   child: Container(
                     height: 23,
                     decoration: BoxDecoration(
-                      color: active ? _EunoraPrepareFocusPageState._green : _EunoraPrepareFocusPageState._soft,
+                      color: active
+                          ? _EunoraPrepareFocusPageState._green
+                          : _EunoraPrepareFocusPageState._soft,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Center(
@@ -571,7 +607,9 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                         style: _style(
                           11,
                           active ? FontWeight.w600 : FontWeight.w500,
-                          color: active ? Colors.white : _EunoraPrepareFocusPageState._green,
+                          color: active
+                              ? Colors.white
+                              : _EunoraPrepareFocusPageState._green,
                         ),
                       ),
                     ),

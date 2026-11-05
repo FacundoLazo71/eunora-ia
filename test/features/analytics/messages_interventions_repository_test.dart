@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eunora/features/messages_interventions/messages_interventions.dart';
 
-
 void main() {
   test(
     'los mensajes activos se pueden actualizar en el repositorio compartido',

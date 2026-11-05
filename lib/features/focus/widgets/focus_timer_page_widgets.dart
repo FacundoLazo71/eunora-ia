@@ -66,7 +66,9 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
                         26,
                         22,
                         22,
-                        SvgPicture.asset('${_EunoraFocusTimerPageState._assetDir}volver.svg'),
+                        SvgPicture.asset(
+                          '${_EunoraFocusTimerPageState._assetDir}volver.svg',
+                        ),
                       ),
                       _at(
                         5,
@@ -155,150 +157,162 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
 
   /// Parte variable del reloj. La tarea larga y «Ver más» ocupan la altura
   /// necesaria; la lista, avisos y acciones dejan de superponerse.
-  Widget _adaptiveBottomContent(LocalFocusStatus status, bool running) =>
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 26),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 90),
-              child: FocusActivityTaskSection(
-                activityTitle: widget.plan.title,
-                currentTaskRow: FocusCurrentTaskRow(
-                  title:
-                      _progress.currentStepTitle ??
-                      (widget.plan.steps.isEmpty
-                          ? 'Sin tarea asignada'
-                          : 'Todas las tareas completadas'),
-                  expanded: _expandedTasks,
-                  showToggle: widget.plan.steps.isNotEmpty,
-                  onToggle: _toggleTasks,
-                  toggleKey: const ValueKey('focus_tasks_toggle'),
-                ),
+  Widget _adaptiveBottomContent(
+    LocalFocusStatus status,
+    bool running,
+  ) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 90),
+          child: FocusActivityTaskSection(
+            activityTitle: widget.plan.title,
+            currentTaskRow: FocusCurrentTaskRow(
+              title:
+                  _progress.currentStepTitle ??
+                  (widget.plan.steps.isEmpty
+                      ? 'Sin tarea asignada'
+                      : 'Todas las tareas completadas'),
+              expanded: _expandedTasks,
+              showToggle: widget.plan.steps.isNotEmpty,
+              onToggle: _toggleTasks,
+              toggleKey: const ValueKey('focus_tasks_toggle'),
+            ),
+          ),
+        ),
+      ),
+      if (_expandedTasks && widget.plan.steps.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .84),
+              ),
+              child: FocusTaskList(
+                progress: _progress,
+                shrinkWrap: true,
+                onToggleStep: _toggleStep,
               ),
             ),
           ),
-          if (_expandedTasks && widget.plan.steps.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 26),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .84),
+        ),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.only(left: 84, right: 23),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 25),
+          child: Row(
+            children: [
+              Image.asset(
+                '${_EunoraFocusTimerPageState._assetDir}preparar_campana.png',
+                width: 19,
+                height: 19,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  widget.plan.quietNotificationsRequested
+                      ? 'Silenciar avisos: pendiente de Android ›'
+                      : 'Avisos sin silenciar ›',
+                  style: _style(
+                    11,
+                    FontWeight.w400,
+                    color: _EunoraFocusTimerPageState._ink,
                   ),
-                  child: FocusTaskList(
-                    progress: _progress,
-                    shrinkWrap: true,
-                    onToggleStep: _toggleStep,
-                  ),
+                  softWrap: true,
                 ),
               ),
-            ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.only(left: 84, right: 23),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 25),
-              child: Row(
-                children: [
-                  Image.asset(
-                    '${_EunoraFocusTimerPageState._assetDir}preparar_campana.png',
-                    width: 19,
-                    height: 19,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      widget.plan.quietNotificationsRequested
-                          ? 'Silenciar avisos: pendiente de Android ›'
-                          : 'Avisos sin silenciar ›',
-                      style: _style(11, FontWeight.w400, color: _EunoraFocusTimerPageState._ink),
-                      softWrap: true,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 46),
-                    child: Material(
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: _EunoraFocusTimerPageState._green),
-                      ),
-                      child: InkWell(
-                        onTap: status == LocalFocusStatus.timeUp
-                            ? (widget.plan.breakDuration == Duration.zero
-                                  ? _restartFocus
-                                  : null)
-                            : (running ? _timer.pause : _timer.resume),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Center(
-                          child: Text(
-                            running
-                                ? 'Pausar sesión'
-                                : status == LocalFocusStatus.timeUp
-                                ? (widget.plan.breakDuration == Duration.zero
-                                      ? 'Otro bloque'
-                                      : 'Tiempo cumplido')
-                                : 'Reanudar sesión',
-                            style: _style(14, FontWeight.w600, color: _EunoraFocusTimerPageState._green),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 46),
-                    child: Material(
+        ),
+      ),
+      const SizedBox(height: 4),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 46),
+                child: Material(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(
                       color: _EunoraFocusTimerPageState._green,
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        onTap: _finish,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Center(
-                          child: Text(
-                            'Finalizar sesión',
-                            style: _style(
-                              14,
-                              FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
+                    ),
+                  ),
+                  child: InkWell(
+                    onTap: status == LocalFocusStatus.timeUp
+                        ? (widget.plan.breakDuration == Duration.zero
+                              ? _restartFocus
+                              : null)
+                        : (running ? _timer.pause : _timer.resume),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Center(
+                      child: Text(
+                        running
+                            ? 'Pausar sesión'
+                            : status == LocalFocusStatus.timeUp
+                            ? (widget.plan.breakDuration == Duration.zero
+                                  ? 'Otro bloque'
+                                  : 'Tiempo cumplido')
+                            : 'Reanudar sesión',
+                        style: _style(
+                          14,
+                          FontWeight.w600,
+                          color: _EunoraFocusTimerPageState._green,
                         ),
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 5),
-          Center(
-            child: Text(
-              'Puedes pausar cuando lo necesites.',
-              style: _style(11, FontWeight.w400, color: _EunoraFocusTimerPageState._secondary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 46),
+                child: Material(
+                  color: _EunoraFocusTimerPageState._green,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: _finish,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Center(
+                      child: Text(
+                        'Finalizar sesión',
+                        style: _style(14, FontWeight.w600, color: Colors.white),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 5),
+      Center(
+        child: Text(
+          'Puedes pausar cuando lo necesites.',
+          style: _style(
+            11,
+            FontWeight.w400,
+            color: _EunoraFocusTimerPageState._secondary,
           ),
-          const SizedBox(height: 11),
-        ],
-      );
+        ),
+      ),
+      const SizedBox(height: 11),
+    ],
+  );
 
   Widget _tap(VoidCallback callback, String label) => Semantics(
     label: label,

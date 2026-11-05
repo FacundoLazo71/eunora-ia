@@ -27,4 +27,3 @@ PageRoute<T> eunoraOnboardingRoute<T>({required WidgetBuilder builder}) {
     },
   );
 }
-

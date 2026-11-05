@@ -8,7 +8,13 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
       clipBehavior: Clip.none,
       children: [
         // Encabezado del diseño original; el nombre puede ser anónimo.
-        _at(10, 24, 40, 40, Image.asset('${_EunoraHomePageState._imageDir}logo_eunora.png')),
+        _at(
+          10,
+          24,
+          40,
+          40,
+          Image.asset('${_EunoraHomePageState._imageDir}logo_eunora.png'),
+        ),
         _text(
           HomeFormatters.greeting(
             widget.userStore?.savedDisplayName ?? dashboard.displayName,
@@ -31,7 +37,13 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
         // Intención activa. Una ausencia real muestra un estado vacío.
         _at(17, 72, 324, 96, _card(radius: 18)),
         _at(30, 89, 38, 38, _circle(const Color(0xFFDDF4EC), radius: 19)),
-        _at(37, 97, 25, 25, Image.asset('${_EunoraHomePageState._imageDir}intencion_brujula.png')),
+        _at(
+          37,
+          97,
+          25,
+          25,
+          Image.asset('${_EunoraHomePageState._imageDir}intencion_brujula.png'),
+        ),
         _text(
           'Tu intención actual',
           78,
@@ -150,7 +162,13 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           ),
         ),
         _at(17, 369, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
-        _at(20, 372, 22, 22, Image.asset('${_EunoraHomePageState._imageDir}loto_pausa.png')),
+        _at(
+          20,
+          372,
+          22,
+          22,
+          Image.asset('${_EunoraHomePageState._imageDir}loto_pausa.png'),
+        ),
         _text('Pausa consciente', 55, 367, 14, FontWeight.w600),
         _text(
           '¿Necesitas un momento?',
@@ -183,7 +201,14 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
         _at(8, 359, 341, 50, _hitTarget(_openPause)),
 
         _text('Mi agenda de hoy', 17, 421, 14, FontWeight.w600),
-        _text('Ver todo', 289, 422, 11, FontWeight.w500, color: _EunoraHomePageState._green),
+        _text(
+          'Ver todo',
+          289,
+          422,
+          11,
+          FontWeight.w500,
+          color: _EunoraHomePageState._green,
+        ),
         _at(279, 415, 68, 27, _hitTarget(_openAgenda)),
         if (activities.isEmpty)
           _at(
@@ -247,7 +272,10 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           top: iconY,
           width: iconW,
           height: iconH,
-          child: Image.asset('$_EunoraHomePageState._imageDir$iconName', fit: BoxFit.fill),
+          child: Image.asset(
+            '$_EunoraHomePageState._imageDir$iconName',
+            fit: BoxFit.fill,
+          ),
         ),
         Positioned(
           left: textX,
@@ -268,7 +296,11 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _style(10, FontWeight.w400, color: _EunoraHomePageState._secondary),
+            style: _style(
+              10,
+              FontWeight.w400,
+              color: _EunoraHomePageState._secondary,
+            ),
           ),
         ),
         if (onTap != null)
@@ -349,7 +381,11 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
                       HomeFormatters.category(activity.category),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _style(10, FontWeight.w400, color: _EunoraHomePageState._secondary),
+                      style: _style(
+                        10,
+                        FontWeight.w400,
+                        color: _EunoraHomePageState._secondary,
+                      ),
                     ),
                   ),
                   Positioned(
@@ -362,7 +398,10 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          border: Border.all(color: _EunoraHomePageState._green, width: 1),
+                          border: Border.all(
+                            color: _EunoraHomePageState._green,
+                            width: 1,
+                          ),
                         ),
                         child: busy
                             ? const Padding(
@@ -373,7 +412,11 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
                                 ),
                               )
                             : activity.completed
-                            ? const Icon(Icons.check, size: 14, color: _EunoraHomePageState._green)
+                            ? const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: _EunoraHomePageState._green,
+                              )
                             : null,
                       ),
                     ),

@@ -102,7 +102,9 @@ extension _GoalEditorPageWidgets on _EditorState {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
                   side: BorderSide(
-                    color: _duration == d ? const Color(0xFFA9C8F2) : _EditorState._border,
+                    color: _duration == d
+                        ? const Color(0xFFA9C8F2)
+                        : _EditorState._border,
                   ),
                 ),
                 child: InkWell(
@@ -148,7 +150,11 @@ extension _GoalEditorPageWidgets on _EditorState {
         ),
         child: Row(
           children: [
-            const Icon(Icons.info_outline, size: 20, color: _EditorState._purple),
+            const Icon(
+              Icons.info_outline,
+              size: 20,
+              color: _EditorState._purple,
+            ),
             const SizedBox(width: 7),
             Expanded(
               child: Text(
@@ -245,7 +251,11 @@ extension _GoalEditorPageWidgets on _EditorState {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: _t(12, color: _EditorState._muted),
-          suffixIcon: const Icon(Icons.edit_outlined, color: _EditorState._purple, size: 20),
+          suffixIcon: const Icon(
+            Icons.edit_outlined,
+            color: _EditorState._purple,
+            size: 20,
+          ),
           filled: true,
           fillColor: Colors.white,
           contentPadding: const EdgeInsets.symmetric(

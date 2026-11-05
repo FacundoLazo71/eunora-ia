@@ -89,5 +89,4 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
       ),
     ),
   );
-
 }

@@ -15,7 +15,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
             child: const SizedBox(
               width: 28,
               height: 28,
-              child: Icon(Icons.arrow_back, size: 22, color: _EunoraMisHabitosPageState._ink),
+              child: Icon(
+                Icons.arrow_back,
+                size: 22,
+                color: _EunoraMisHabitosPageState._ink,
+              ),
             ),
           ),
           const SizedBox(width: 17),
@@ -34,7 +38,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                 const SizedBox(height: 5),
                 Text(
                   'Pequeñas acciones que te ayudan a avanzar.',
-                  style: _text(12, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                  style: _text(
+                    12,
+                    FontWeight.w400,
+                    color: _EunoraMisHabitosPageState._muted,
+                  ),
                 ),
               ],
             ),
@@ -76,7 +84,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                 ),
                 Text(
                   '${(fraction * 100).round()}%',
-                  style: _text(21, FontWeight.w600, color: _EunoraMisHabitosPageState._teal),
+                  style: _text(
+                    21,
+                    FontWeight.w600,
+                    color: _EunoraMisHabitosPageState._teal,
+                  ),
                 ),
               ],
             ),
@@ -89,13 +101,21 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               children: [
                 Text(
                   '$done de $total',
-                  style: _text(24, FontWeight.w600, color: _EunoraMisHabitosPageState._teal),
+                  style: _text(
+                    24,
+                    FontWeight.w600,
+                    color: _EunoraMisHabitosPageState._teal,
+                  ),
                 ),
                 Text(
                   total == 0
                       ? 'sin hábitos\nprogramados hoy'
                       : 'hábitos\ncompletados hoy',
-                  style: _text(16, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                  style: _text(
+                    16,
+                    FontWeight.w400,
+                    color: _EunoraMisHabitosPageState._muted,
+                  ),
                 ),
               ],
             ),
@@ -183,7 +203,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                   schedule,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _text(9, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                  style: _text(
+                    9,
+                    FontWeight.w400,
+                    color: _EunoraMisHabitosPageState._muted,
+                  ),
                 ),
                 const SizedBox(height: 5),
                 FittedBox(
@@ -216,7 +240,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                 const SizedBox(height: 2),
                 Text(
                   '$progress de ${habit.targetPerWeek} ${habit.frequency == HabitFrequency.daily ? 'días' : 'veces'}',
-                  style: _text(8, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                  style: _text(
+                    8,
+                    FontWeight.w400,
+                    color: _EunoraMisHabitosPageState._muted,
+                  ),
                 ),
               ],
             ),
@@ -248,7 +276,9 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               style: _text(
                 8,
                 FontWeight.w600,
-                color: completed ? const Color(0xFF1F806E) : _EunoraMisHabitosPageState._purple,
+                color: completed
+                    ? const Color(0xFF1F806E)
+                    : _EunoraMisHabitosPageState._purple,
               ),
             ),
           ],
@@ -269,7 +299,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
         child: Center(
           child: Text(
             '＋  Agregar hábito',
-            style: _text(14, FontWeight.w600, color: _EunoraMisHabitosPageState._purple),
+            style: _text(
+              14,
+              FontWeight.w600,
+              color: _EunoraMisHabitosPageState._purple,
+            ),
           ),
         ),
       ),
@@ -300,7 +334,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               const SizedBox(height: 4),
               Text(
                 'La constancia también cuenta.',
-                style: _text(11, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                style: _text(
+                  11,
+                  FontWeight.w400,
+                  color: _EunoraMisHabitosPageState._muted,
+                ),
               ),
             ],
           ),
@@ -325,7 +363,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
           const SizedBox(height: 6),
           Text(
             'Puedes crear uno pequeño y adaptado a tu rutina.',
-            style: _text(12, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+            style: _text(
+              12,
+              FontWeight.w400,
+              color: _EunoraMisHabitosPageState._muted,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -352,7 +394,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
     padding: const EdgeInsets.symmetric(vertical: 18),
     child: Text(
       message,
-      style: _text(12, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+      style: _text(
+        12,
+        FontWeight.w400,
+        color: _EunoraMisHabitosPageState._muted,
+      ),
       textAlign: TextAlign.center,
     ),
   );
@@ -376,7 +422,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                 const SizedBox(height: 8),
                 Text(
                   'Puedes activar o pausar cualquier hábito cuando quieras.',
-                  style: _text(11, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                  style: _text(
+                    11,
+                    FontWeight.w400,
+                    color: _EunoraMisHabitosPageState._muted,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 for (final habit in _habits)
@@ -390,7 +440,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                     ),
                     subtitle: Text(
                       '${habit.category} · ${habit.active ? 'Activo' : 'Inactivo'}',
-                      style: _text(11, FontWeight.w400, color: _EunoraMisHabitosPageState._muted),
+                      style: _text(
+                        11,
+                        FontWeight.w400,
+                        color: _EunoraMisHabitosPageState._muted,
+                      ),
                     ),
                     trailing: Switch.adaptive(
                       key: ValueKey('habit_active_toggle_${habit.id}'),

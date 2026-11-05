@@ -279,5 +279,4 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
       ),
     ),
   );
-
 }

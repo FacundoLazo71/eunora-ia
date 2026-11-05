@@ -292,4 +292,3 @@ Future<bool> showEunoraGoogleSessionDialog(
   );
   return shouldContinue ?? false;
 }
-

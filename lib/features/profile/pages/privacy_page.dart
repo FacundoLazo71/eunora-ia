@@ -49,7 +49,8 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
         await _requestSimulatedPermission(
           context,
           title: 'Permitir notificaciones',
-          text: 'Eunora podrá mostrar pausas y recordatorios que tú configures.',
+          text:
+              'Eunora podrá mostrar pausas y recordatorios que tú configures.',
         );
     if (!accepted || !mounted) return;
     setState(() => notificationsPermission = value);

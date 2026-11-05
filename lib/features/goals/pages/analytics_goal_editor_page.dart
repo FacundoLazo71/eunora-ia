@@ -261,5 +261,4 @@ class _EditorState extends State<EunoraGoalEditorPage> {
       ),
     ),
   );
-
 }

@@ -198,5 +198,4 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
       ),
     ),
   );
-
 }

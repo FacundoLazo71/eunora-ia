@@ -323,4 +323,3 @@ class _ActiveBadge extends StatelessWidget {
     );
   }
 }
-

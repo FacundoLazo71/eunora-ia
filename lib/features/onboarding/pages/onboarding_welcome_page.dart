@@ -195,4 +195,3 @@ class _OnboardingArtwork extends StatelessWidget {
     );
   }
 }
-

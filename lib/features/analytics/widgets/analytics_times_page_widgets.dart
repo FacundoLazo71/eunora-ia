@@ -55,7 +55,9 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                       style: _style(
                         9.4,
                         weight: FontWeight.w500,
-                        color: _period == i ? Colors.white : _EunoraAnalyticsTimesPageState._teal,
+                        color: _period == i
+                            ? Colors.white
+                            : _EunoraAnalyticsTimesPageState._teal,
                       ),
                     ),
                   ),
@@ -108,7 +110,10 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                 _excludeProductive
                     ? 'Excluye apps productivas'
                     : 'Incluye todas las apps',
-                style: _style(9, color: _EunoraAnalyticsTimesPageState._secondary),
+                style: _style(
+                  9,
+                  color: _EunoraAnalyticsTimesPageState._secondary,
+                ),
               ),
             ],
           ),
@@ -130,7 +135,10 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
               ),
             ),
           ),
-          child: Text('Editar', style: _style(10, color: _EunoraAnalyticsTimesPageState._teal)),
+          child: Text(
+            'Editar',
+            style: _style(10, color: _EunoraAnalyticsTimesPageState._teal),
+          ),
         ),
       ],
     ),
@@ -158,7 +166,11 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
           spacing: 13,
           runSpacing: 3,
           children: [
-            _legend(_EunoraAnalyticsTimesPageState._blue, 'Recreativo', '14h 20m'),
+            _legend(
+              _EunoraAnalyticsTimesPageState._blue,
+              'Recreativo',
+              '14h 20m',
+            ),
             _legend(_EunoraAnalyticsTimesPageState._focus, 'Enfoque', '6h 20m'),
           ],
         ),
@@ -173,9 +185,15 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     children: [
       CircleAvatar(radius: 4, backgroundColor: color),
       const SizedBox(width: 5),
-      Text(label, style: _style(9, color: _EunoraAnalyticsTimesPageState._secondary)),
+      Text(
+        label,
+        style: _style(9, color: _EunoraAnalyticsTimesPageState._secondary),
+      ),
       const SizedBox(width: 4),
-      Text(total, style: _style(9, color: _EunoraAnalyticsTimesPageState._secondary)),
+      Text(
+        total,
+        style: _style(9, color: _EunoraAnalyticsTimesPageState._secondary),
+      ),
     ],
   );
 
@@ -212,14 +230,26 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          _bar(recreation[i].toDouble(), _EunoraAnalyticsTimesPageState._blue),
+                          _bar(
+                            recreation[i].toDouble(),
+                            _EunoraAnalyticsTimesPageState._blue,
+                          ),
                           const SizedBox(width: 3),
-                          _bar(focus[i].toDouble(), _EunoraAnalyticsTimesPageState._focus),
+                          _bar(
+                            focus[i].toDouble(),
+                            _EunoraAnalyticsTimesPageState._focus,
+                          ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(days[i], style: _style(9, color: _EunoraAnalyticsTimesPageState._secondary)),
+                    Text(
+                      days[i],
+                      style: _style(
+                        9,
+                        color: _EunoraAnalyticsTimesPageState._secondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -383,7 +413,12 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: _EunoraAnalyticsTimesPageState._border),
+            if (i > 0)
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: _EunoraAnalyticsTimesPageState._border,
+              ),
             Material(
               color: Colors.transparent,
               child: InkWell(
@@ -452,7 +487,11 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
     child: Column(
       children: [
-        const Icon(Icons.bar_chart_outlined, size: 42, color: _EunoraAnalyticsTimesPageState._secondary),
+        const Icon(
+          Icons.bar_chart_outlined,
+          size: 42,
+          color: _EunoraAnalyticsTimesPageState._secondary,
+        ),
         const SizedBox(height: 12),
         Text(
           widget.isDemo

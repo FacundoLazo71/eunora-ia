@@ -29,4 +29,3 @@ part 'widgets/preferences/profile_preference_widgets.dart';
 part 'widgets/data/profile_data_widgets.dart';
 part 'widgets/notifications/profile_notification_widgets.dart';
 part 'widgets/focus_reminders/profile_focus_reminder_widgets.dart';
-

@@ -313,5 +313,4 @@ class _EunoraAnalyticsProgressPageState
       ),
     ),
   );
-
 }

@@ -6,7 +6,11 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     if (_loading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 76),
-        child: Center(child: CircularProgressIndicator(color: _EunoraAnalyticsProgressPageState._teal)),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: _EunoraAnalyticsProgressPageState._teal,
+          ),
+        ),
       );
     }
     if (_failed) {
@@ -46,7 +50,8 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 background: const Color(0xFFFFF9F0),
                 border: const Color(0xFFEBC879),
                 foreground: const Color(0xFF7E581F),
-                asset: '${_EunoraAnalyticsProgressPageState._assets}objetivos.png',
+                asset:
+                    '${_EunoraAnalyticsProgressPageState._assets}objetivos.png',
               ),
             ),
             const SizedBox(width: 10),
@@ -187,7 +192,13 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 value,
                 style: _style(19, weight: FontWeight.bold, color: foreground),
               ),
-              Text(detail, style: _style(9, color: _EunoraAnalyticsProgressPageState._muted)),
+              Text(
+                detail,
+                style: _style(
+                  9,
+                  color: _EunoraAnalyticsProgressPageState._muted,
+                ),
+              ),
             ],
           ),
         ),
@@ -221,8 +232,11 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
               width: 34,
               height: 30,
               fit: BoxFit.contain,
-              errorBuilder: (_, _, _) =>
-                  const Icon(Icons.autorenew, size: 29, color: _EunoraAnalyticsProgressPageState._teal),
+              errorBuilder: (_, _, _) => const Icon(
+                Icons.autorenew,
+                size: 29,
+                color: _EunoraAnalyticsProgressPageState._teal,
+              ),
             ),
             const SizedBox(width: 9),
             Expanded(
@@ -232,18 +246,32 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 children: [
                   Text(
                     'Mis hábitos',
-                    style: _style(9, weight: FontWeight.w600, color: _EunoraAnalyticsProgressPageState._teal),
+                    style: _style(
+                      9,
+                      weight: FontWeight.w600,
+                      color: _EunoraAnalyticsProgressPageState._teal,
+                    ),
                   ),
                   Text(
                     '${_fraction(progress.habitsCompletedToday, progress.habitsPlannedToday)} completados hoy',
-                    style: _style(9, color: _EunoraAnalyticsProgressPageState._muted),
+                    style: _style(
+                      9,
+                      color: _EunoraAnalyticsProgressPageState._muted,
+                    ),
                   ),
                 ],
               ),
             ),
-            Text('Ver todos', style: _style(10, color: _EunoraAnalyticsProgressPageState._teal)),
+            Text(
+              'Ver todos',
+              style: _style(10, color: _EunoraAnalyticsProgressPageState._teal),
+            ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, size: 19, color: _EunoraAnalyticsProgressPageState._teal),
+            const Icon(
+              Icons.chevron_right,
+              size: 19,
+              color: _EunoraAnalyticsProgressPageState._teal,
+            ),
           ],
         ),
       ),
@@ -270,7 +298,10 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
             visualDensity: VisualDensity.compact,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: Text(link, style: _style(10, color: _EunoraAnalyticsProgressPageState._teal)),
+          child: Text(
+            link,
+            style: _style(10, color: _EunoraAnalyticsProgressPageState._teal),
+          ),
         ),
     ],
   );
@@ -304,7 +335,10 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                   children: [
                     Text(
                       'Categoría: ${goal.category}',
-                      style: _style(12, color: _EunoraAnalyticsProgressPageState._muted),
+                      style: _style(
+                        12,
+                        color: _EunoraAnalyticsProgressPageState._muted,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -402,7 +436,10 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                     ),
                     Text(
                       '${goal.completedTasks} de ${goal.totalTasks} tareas',
-                      style: _style(10, color: _EunoraAnalyticsProgressPageState._muted),
+                      style: _style(
+                        10,
+                        color: _EunoraAnalyticsProgressPageState._muted,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     ClipRRect(
@@ -475,7 +512,10 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                   ),
                   Text(
                     'Consideraste ${progress.helpfulInterventions?.toString() ?? '—'} útiles',
-                    style: _style(9, color: _EunoraAnalyticsProgressPageState._muted),
+                    style: _style(
+                      9,
+                      color: _EunoraAnalyticsProgressPageState._muted,
+                    ),
                   ),
                 ],
               ),
@@ -512,7 +552,7 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
             height: 25,
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) =>
-              const Icon(Icons.favorite_border, color: Color(0xFFC16A83)),
+                const Icon(Icons.favorite_border, color: Color(0xFFC16A83)),
           ),
         ),
         const SizedBox(width: 14),
@@ -537,7 +577,9 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     decoration: BoxDecoration(
       color: const Color(0xFFFFF3CE),
       image: const DecorationImage(
-        image: AssetImage('${_EunoraAnalyticsProgressPageState._assets}progress_suggestion_banner.png'),
+        image: AssetImage(
+          '${_EunoraAnalyticsProgressPageState._assets}progress_suggestion_banner.png',
+        ),
         fit: BoxFit.fill,
       ),
       border: Border.all(color: const Color(0xFFFECF79)),

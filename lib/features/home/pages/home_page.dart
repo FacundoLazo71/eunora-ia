@@ -497,4 +497,3 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     );
   }
 }
-

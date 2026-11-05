@@ -231,4 +231,3 @@ class _EunoraShellState extends State<EunoraShell> {
     ),
   };
 }
-

@@ -94,10 +94,7 @@ class _JourneyStats extends StatelessWidget {
     child: IntrinsicHeight(
       child: Row(
         children: [
-          _Stat(
-            value: _ProfileDefaults.journeyDays,
-            label: 'días con Eunora',
-          ),
+          _Stat(value: _ProfileDefaults.journeyDays, label: 'días con Eunora'),
           const VerticalDivider(
             width: 22,
             thickness: 1,
@@ -105,10 +102,7 @@ class _JourneyStats extends StatelessWidget {
             endIndent: 2,
             color: EunoraTokens.teal300,
           ),
-          _Stat(
-            value: _ProfileDefaults.focusTotal,
-            label: 'de foco total',
-          ),
+          _Stat(value: _ProfileDefaults.focusTotal, label: 'de foco total'),
           const VerticalDivider(
             width: 22,
             thickness: 1,

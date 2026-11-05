@@ -11,7 +11,11 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
         child: const SizedBox(
           width: 28,
           height: 28,
-          child: Icon(Icons.arrow_back, size: 22, color: _EunoraAgregarHabitoPageState._ink),
+          child: Icon(
+            Icons.arrow_back,
+            size: 22,
+            color: _EunoraAgregarHabitoPageState._ink,
+          ),
         ),
       ),
       const SizedBox(width: 17),
@@ -60,7 +64,11 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
             style: _text(14),
           ),
         ),
-        const Icon(Icons.edit_outlined, size: 20, color: _EunoraAgregarHabitoPageState._purple),
+        const Icon(
+          Icons.edit_outlined,
+          size: 20,
+          color: _EunoraAgregarHabitoPageState._purple,
+        ),
       ],
     ),
   );
@@ -75,7 +83,10 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
         Row(
           children: [
             Expanded(child: _fieldLabel('Objetivo relacionado')),
-            Text('Opcional', style: _text(10, color: _EunoraAgregarHabitoPageState._muted)),
+            Text(
+              'Opcional',
+              style: _text(10, color: _EunoraAgregarHabitoPageState._muted),
+            ),
           ],
         ),
         const SizedBox(height: 7),
@@ -118,7 +129,10 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                         ),
                       ),
                     ),
-                    const Icon(Icons.keyboard_arrow_down, color: _EunoraAgregarHabitoPageState._amber),
+                    const Icon(
+                      Icons.keyboard_arrow_down,
+                      color: _EunoraAgregarHabitoPageState._amber,
+                    ),
                   ],
                 ),
               ),
@@ -184,10 +198,16 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
     final selected = _frequency == value;
     return Expanded(
       child: Material(
-        color: selected ? _EunoraAgregarHabitoPageState._tealSoft : Colors.white,
+        color: selected
+            ? _EunoraAgregarHabitoPageState._tealSoft
+            : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: selected ? _EunoraAgregarHabitoPageState._tealBorder : _EunoraAgregarHabitoPageState._border),
+          side: BorderSide(
+            color: selected
+                ? _EunoraAgregarHabitoPageState._tealBorder
+                : _EunoraAgregarHabitoPageState._border,
+          ),
         ),
         child: InkWell(
           key: ValueKey('add_habit_frequency_${value.name}'),
@@ -231,14 +251,20 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
         decoration: BoxDecoration(
           color: selected ? _EunoraAgregarHabitoPageState._teal : Colors.white,
           shape: BoxShape.circle,
-          border: Border.all(color: selected ? _EunoraAgregarHabitoPageState._teal : _EunoraAgregarHabitoPageState._border),
+          border: Border.all(
+            color: selected
+                ? _EunoraAgregarHabitoPageState._teal
+                : _EunoraAgregarHabitoPageState._border,
+          ),
         ),
         child: Text(
           labels[day - 1],
           style: _text(
             10,
             weight: FontWeight.w500,
-            color: selected ? Colors.white : _EunoraAgregarHabitoPageState._muted,
+            color: selected
+                ? Colors.white
+                : _EunoraAgregarHabitoPageState._muted,
           ),
         ),
       ),
@@ -286,7 +312,9 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
           ),
           style: OutlinedButton.styleFrom(
             foregroundColor: _EunoraAgregarHabitoPageState._teal,
-            side: const BorderSide(color: _EunoraAgregarHabitoPageState._tealBorder),
+            side: const BorderSide(
+              color: _EunoraAgregarHabitoPageState._tealBorder,
+            ),
           ),
         ),
       ],
@@ -303,7 +331,11 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
     color: selected ? _EunoraAgregarHabitoPageState._tealSoft : Colors.white,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
-      side: BorderSide(color: selected ? _EunoraAgregarHabitoPageState._tealBorder : _EunoraAgregarHabitoPageState._border),
+      side: BorderSide(
+        color: selected
+            ? _EunoraAgregarHabitoPageState._tealBorder
+            : _EunoraAgregarHabitoPageState._border,
+      ),
     ),
     child: InkWell(
       key: ValueKey(
@@ -325,7 +357,11 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                   color: Color(0xFFDDF4EC),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 17, color: _EunoraAgregarHabitoPageState._teal),
+                child: Icon(
+                  icon,
+                  size: 17,
+                  color: _EunoraAgregarHabitoPageState._teal,
+                ),
               ),
               const SizedBox(width: 7),
               Expanded(
@@ -342,7 +378,10 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                     Text(
                       detail,
                       maxLines: 3,
-                      style: _text(8, color: _EunoraAgregarHabitoPageState._muted).copyWith(height: 1.25),
+                      style: _text(
+                        8,
+                        color: _EunoraAgregarHabitoPageState._muted,
+                      ).copyWith(height: 1.25),
                     ),
                   ],
                 ),
@@ -353,7 +392,9 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
                 size: 19,
-                color: selected ? _EunoraAgregarHabitoPageState._teal : _EunoraAgregarHabitoPageState._border,
+                color: selected
+                    ? _EunoraAgregarHabitoPageState._teal
+                    : _EunoraAgregarHabitoPageState._border,
               ),
             ],
           ),
@@ -404,7 +445,11 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
         const CircleAvatar(
           radius: 14,
           backgroundColor: Color(0xFFDDF4EC),
-          child: Icon(Icons.eco_outlined, size: 17, color: _EunoraAgregarHabitoPageState._teal),
+          child: Icon(
+            Icons.eco_outlined,
+            size: 17,
+            color: _EunoraAgregarHabitoPageState._teal,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(child: Text('Hábito activo', style: _text(12))),
@@ -425,7 +470,8 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
       onPressed: _canSave ? _save : null,
       style: FilledButton.styleFrom(
         backgroundColor: _EunoraAgregarHabitoPageState._purple,
-        disabledBackgroundColor: _EunoraAgregarHabitoPageState._purple.withValues(alpha: .45),
+        disabledBackgroundColor: _EunoraAgregarHabitoPageState._purple
+            .withValues(alpha: .45),
         shape: const StadiumBorder(),
       ),
       child: _saving

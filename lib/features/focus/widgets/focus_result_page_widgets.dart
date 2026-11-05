@@ -8,7 +8,9 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
-        const Positioned.fill(child: ColoredBox(color: _EunoraFocusResultPageState._bg)),
+        const Positioned.fill(
+          child: ColoredBox(color: _EunoraFocusResultPageState._bg),
+        ),
         Positioned(
           left: 0,
           top: -105,
@@ -24,7 +26,13 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
             ),
           ),
         ),
-        _at(17, 26, 22, 22, SvgPicture.asset('${_EunoraFocusResultPageState._assets}volver.svg')),
+        _at(
+          17,
+          26,
+          22,
+          22,
+          SvgPicture.asset('${_EunoraFocusResultPageState._assets}volver.svg'),
+        ),
         _at(6, 9, 46, 51, _tap(() => _selectTab(1), 'Volver a Enfoque')),
         _text('Sesión finalizada', 62, 26, 18, FontWeight.w600, width: 280),
         _text(
@@ -75,7 +83,10 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           120,
           36,
           35,
-          Image.asset('${_EunoraFocusResultPageState._assets}resultado_reloj.png', fit: BoxFit.contain),
+          Image.asset(
+            '${_EunoraFocusResultPageState._assets}resultado_reloj.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _text(
           '${result.completedBlocks}',
@@ -93,7 +104,11 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           33,
           Text(
             'bloques\ncompletados',
-            style: _style(11, FontWeight.w500, color: _EunoraFocusResultPageState._secondary),
+            style: _style(
+              11,
+              FontWeight.w500,
+              color: _EunoraFocusResultPageState._secondary,
+            ),
           ),
         ),
         _text(
@@ -112,7 +127,11 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           33,
           Text(
             'min de\nenfoque',
-            style: _style(11, FontWeight.w500, color: _EunoraFocusResultPageState._secondary),
+            style: _style(
+              11,
+              FontWeight.w500,
+              color: _EunoraFocusResultPageState._secondary,
+            ),
           ),
         ),
 
@@ -130,7 +149,10 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           233,
           40,
           38,
-          Image.asset('${_EunoraFocusResultPageState._assets}resultado_objetivo.png', fit: BoxFit.contain),
+          Image.asset(
+            '${_EunoraFocusResultPageState._assets}resultado_objetivo.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _text(plan.title, 77, 238, 13, FontWeight.w500, width: 190),
         _text(
@@ -215,7 +237,11 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
                     padding: const EdgeInsets.only(top: 7),
                     child: Text(
                       'Esta sesión no tiene tareas asociadas.',
-                      style: _style(12, FontWeight.w400, color: _EunoraFocusResultPageState._secondary),
+                      style: _style(
+                        12,
+                        FontWeight.w400,
+                        color: _EunoraFocusResultPageState._secondary,
+                      ),
                     ),
                   ),
                 )
@@ -295,7 +321,11 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
             child: Text(
               'Cada paso cuenta. Hoy avanzaste en tu objetivo. Sigue así.',
               textAlign: TextAlign.center,
-              style: _style(16, FontWeight.w600, color: _EunoraFocusResultPageState._ink),
+              style: _style(
+                16,
+                FontWeight.w600,
+                color: _EunoraFocusResultPageState._ink,
+              ),
             ),
           ),
         ),
@@ -339,7 +369,11 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
               child: Center(
                 child: Text(
                   'Continuar con otro bloque',
-                  style: _style(14, FontWeight.w600, color: _EunoraFocusResultPageState._green),
+                  style: _style(
+                    14,
+                    FontWeight.w600,
+                    color: _EunoraFocusResultPageState._green,
+                  ),
                 ),
               ),
             ),

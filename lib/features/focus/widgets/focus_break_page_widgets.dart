@@ -28,7 +28,9 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
               child: IgnorePointer(
                 child: Image.asset(
                   '${_EunoraFocusBreakPageState._assets}descanso_fondo.png',
-                  key: const ValueKey('focus_break_EunoraFocusBreakPageState._background_image'),
+                  key: const ValueKey(
+                    'focus_break_EunoraFocusBreakPageState._background_image',
+                  ),
                   fit: BoxFit.fill,
                 ),
               ),
@@ -41,7 +43,9 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
               height: 800,
               child: IgnorePointer(
                 child: DecoratedBox(
-                  key: const ValueKey('focus_break_EunoraFocusBreakPageState._background_gradient'),
+                  key: const ValueKey(
+                    'focus_break_EunoraFocusBreakPageState._background_gradient',
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -50,7 +54,9 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
                       colors: [
                         Colors.white.withValues(alpha: .2),
                         Colors.white.withValues(alpha: .2),
-                        _EunoraFocusBreakPageState._background.withValues(alpha: .94),
+                        _EunoraFocusBreakPageState._background.withValues(
+                          alpha: .94,
+                        ),
                         _EunoraFocusBreakPageState._background,
                       ],
                     ),
@@ -70,7 +76,9 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
                         26,
                         22,
                         22,
-                        SvgPicture.asset('${_EunoraFocusBreakPageState._assets}volver.svg'),
+                        SvgPicture.asset(
+                          '${_EunoraFocusBreakPageState._assets}volver.svg',
+                        ),
                       ),
                       _at(
                         5,
@@ -161,193 +169,201 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
     );
   }
 
-  Widget _adaptiveBottomContent(LocalFocusStatus status, bool running) =>
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 26),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 90),
-              child: FocusActivityTaskSection(
-                activityTitle: widget.plan.title,
-                currentTaskRow: FocusCurrentTaskRow(
-                  title:
-                      _progress.currentStepTitle ??
-                      (widget.plan.steps.isEmpty
-                          ? 'Sin tarea asignada'
-                          : 'Todas las tareas completadas'),
-                  expanded: _showTasks,
-                  showToggle: widget.plan.steps.isNotEmpty,
-                  onToggle: _toggleTasks,
-                  toggleKey: const ValueKey('break_tasks_toggle'),
+  Widget _adaptiveBottomContent(
+    LocalFocusStatus status,
+    bool running,
+  ) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 90),
+          child: FocusActivityTaskSection(
+            activityTitle: widget.plan.title,
+            currentTaskRow: FocusCurrentTaskRow(
+              title:
+                  _progress.currentStepTitle ??
+                  (widget.plan.steps.isEmpty
+                      ? 'Sin tarea asignada'
+                      : 'Todas las tareas completadas'),
+              expanded: _showTasks,
+              showToggle: widget.plan.steps.isNotEmpty,
+              onToggle: _toggleTasks,
+              toggleKey: const ValueKey('break_tasks_toggle'),
+            ),
+          ),
+        ),
+      ),
+      if (_showTasks && widget.plan.steps.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .84),
+              ),
+              child: FocusTaskList(
+                progress: _progress,
+                shrinkWrap: true,
+                onToggleStep: _toggleStep,
+              ),
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+      if (status != LocalFocusStatus.timeUp)
+        SizedBox(
+          height: 28,
+          child: Center(
+            child: SizedBox(
+              width: 122,
+              height: 28,
+              child: _tap(
+                _nextBlock,
+                'Saltar descanso',
+                key: const ValueKey('break_skip'),
+                child: Center(
+                  child: Text(
+                    'Saltar descanso',
+                    style: _style(
+                      10,
+                      FontWeight.w500,
+                      color: _EunoraFocusBreakPageState._green,
+                    ).copyWith(decoration: TextDecoration.underline),
+                  ),
                 ),
               ),
             ),
           ),
-          if (_showTasks && widget.plan.steps.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 26),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .84),
+        )
+      else
+        const SizedBox(height: 28),
+      Padding(
+        padding: const EdgeInsets.only(left: 94, right: 21),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 25),
+          child: Row(
+            children: [
+              Image.asset(
+                '${_EunoraFocusBreakPageState._assets}descanso_notificacion.png',
+                width: 12,
+                height: 12,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  widget.plan.quietNotificationsRequested
+                      ? 'Silenciar avisos: pendiente de Android ›'
+                      : 'Avisos sin silenciar ›',
+                  style: _style(
+                    11,
+                    FontWeight.w400,
+                    color: _EunoraFocusBreakPageState._ink,
                   ),
-                  child: FocusTaskList(
-                    progress: _progress,
-                    shrinkWrap: true,
-                    onToggleStep: _toggleStep,
-                  ),
+                  softWrap: true,
                 ),
               ),
-            ),
-          const SizedBox(height: 8),
-          if (status != LocalFocusStatus.timeUp)
-            SizedBox(
-              height: 28,
-              child: Center(
-                child: SizedBox(
-                  width: 122,
-                  height: 28,
-                  child: _tap(
-                    _nextBlock,
-                    'Saltar descanso',
-                    key: const ValueKey('break_skip'),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 46),
+                child: Material(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(
+                      color: _EunoraFocusBreakPageState._green,
+                    ),
+                  ),
+                  child: InkWell(
+                    key: const ValueKey('break_pause_toggle'),
+                    onTap: status == LocalFocusStatus.timeUp
+                        ? _nextBlock
+                        : (running ? _timer.pause : _timer.resume),
+                    borderRadius: BorderRadius.circular(16),
                     child: Center(
                       child: Text(
-                        'Saltar descanso',
+                        status == LocalFocusStatus.timeUp
+                            ? 'Otro bloque'
+                            : running
+                            ? 'Pausar descanso'
+                            : 'Reanudar descanso',
                         style: _style(
-                          10,
-                          FontWeight.w500,
+                          14,
+                          FontWeight.w600,
                           color: _EunoraFocusBreakPageState._green,
-                        ).copyWith(decoration: TextDecoration.underline),
+                        ),
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),
                 ),
               ),
-            )
-          else
-            const SizedBox(height: 28),
-          Padding(
-            padding: const EdgeInsets.only(left: 94, right: 21),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 25),
-              child: Row(
-                children: [
-                  Image.asset(
-                    '${_EunoraFocusBreakPageState._assets}descanso_notificacion.png',
-                    width: 12,
-                    height: 12,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      widget.plan.quietNotificationsRequested
-                          ? 'Silenciar avisos: pendiente de Android ›'
-                          : 'Avisos sin silenciar ›',
-                      style: _style(11, FontWeight.w400, color: _EunoraFocusBreakPageState._ink),
-                      softWrap: true,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 46),
+                child: Material(
+                  color: _EunoraFocusBreakPageState._green,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    key: const ValueKey('break_finish'),
+                    onTap: status == LocalFocusStatus.timeUp
+                        ? _showSummary
+                        : _finishDay,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Center(
+                      child: Text(
+                        status == LocalFocusStatus.timeUp
+                            ? 'Ver resumen'
+                            : 'Terminar por hoy',
+                        style: _style(14, FontWeight.w600, color: Colors.white),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 5),
+      Center(
+        child: Text(
+          'Puedes pausar cuando lo necesites.',
+          style: _style(
+            11,
+            FontWeight.w400,
+            color: _EunoraFocusBreakPageState._secondary,
           ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 46),
-                    child: Material(
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: _EunoraFocusBreakPageState._green),
-                      ),
-                      child: InkWell(
-                        key: const ValueKey('break_pause_toggle'),
-                        onTap: status == LocalFocusStatus.timeUp
-                            ? _nextBlock
-                            : (running ? _timer.pause : _timer.resume),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Center(
-                          child: Text(
-                            status == LocalFocusStatus.timeUp
-                                ? 'Otro bloque'
-                                : running
-                                ? 'Pausar descanso'
-                                : 'Reanudar descanso',
-                            style: _style(14, FontWeight.w600, color: _EunoraFocusBreakPageState._green),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 46),
-                    child: Material(
-                      color: _EunoraFocusBreakPageState._green,
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        key: const ValueKey('break_finish'),
-                        onTap: status == LocalFocusStatus.timeUp
-                            ? _showSummary
-                            : _finishDay,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Center(
-                          child: Text(
-                            status == LocalFocusStatus.timeUp
-                                ? 'Ver resumen'
-                                : 'Terminar por hoy',
-                            style: _style(
-                              14,
-                              FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 5),
-          Center(
-            child: Text(
-              'Puedes pausar cuando lo necesites.',
-              style: _style(11, FontWeight.w400, color: _EunoraFocusBreakPageState._secondary),
-            ),
-          ),
-          const SizedBox(height: 11),
-        ],
-      );
-
-  Widget _tap(
-    VoidCallback callback,
-    String label, {
-    Widget? child,
-    Key? key,
-  }) => Semantics(
-    label: label,
-    button: true,
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(key: key, onTap: callback, child: child),
-    ),
+        ),
+      ),
+      const SizedBox(height: 11),
+    ],
   );
+
+  Widget _tap(VoidCallback callback, String label, {Widget? child, Key? key}) =>
+      Semantics(
+        label: label,
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(key: key, onTap: callback, child: child),
+        ),
+      );
 
   Widget _at(double x, double y, double w, double h, Widget child) =>
       Positioned(left: x, top: y, width: w, height: h, child: child);

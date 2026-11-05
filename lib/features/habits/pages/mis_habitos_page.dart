@@ -221,5 +221,4 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
       ),
     ),
   );
-
 }

@@ -140,5 +140,4 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
       ),
     ),
   );
-
 }

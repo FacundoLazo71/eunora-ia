@@ -326,9 +326,8 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
   void _selectFrequency(HabitFrequency value) =>
       setState(() => _frequency = value);
 
-  void _toggleDay(int day) => setState(
-    () => _days.contains(day) ? _days.remove(day) : _days.add(day),
-  );
+  void _toggleDay(int day) =>
+      setState(() => _days.contains(day) ? _days.remove(day) : _days.add(day));
 
   void _selectWithoutSchedule() => setState(() {
     _withSchedule = false;
@@ -341,5 +340,4 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
   }
 
   void _setActive(bool value) => setState(() => _active = value);
-
 }

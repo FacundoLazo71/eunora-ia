@@ -368,5 +368,4 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       ),
     );
   }
-
 }

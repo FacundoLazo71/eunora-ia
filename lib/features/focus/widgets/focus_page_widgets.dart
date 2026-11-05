@@ -24,7 +24,10 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           26,
           22,
           22,
-          SvgPicture.asset('${_EunoraFocusPageState._assets}volver.svg', fit: BoxFit.contain),
+          SvgPicture.asset(
+            '${_EunoraFocusPageState._assets}volver.svg',
+            fit: BoxFit.contain,
+          ),
         ),
         _at(
           10,
@@ -48,13 +51,22 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
         ),
 
         // Contenedor principal sugerido para ahora: x19 y106 w320 h170.
-        _at(19, 106, 320, 170, _panel(Colors.white, _EunoraFocusPageState._border, 16)),
+        _at(
+          19,
+          106,
+          320,
+          170,
+          _panel(Colors.white, _EunoraFocusPageState._border, 16),
+        ),
         _at(
           28,
           117,
           26,
           25,
-          Image.asset('${_EunoraFocusPageState._assets}sugerencia_agenda.png', fit: BoxFit.contain),
+          Image.asset(
+            '${_EunoraFocusPageState._assets}sugerencia_agenda.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _text(
           'Sugerido para ahora',
@@ -89,7 +101,9 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           294,
           38,
           Material(
-            color: suggested == null ? const Color(0xFFBFCFCC) : _EunoraFocusPageState._green,
+            color: suggested == null
+                ? const Color(0xFFBFCFCC)
+                : _EunoraFocusPageState._green,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
@@ -107,7 +121,13 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
         ),
 
         _text('O también puedes...', 109, 297, 14, FontWeight.w600),
-        _at(19, 335, 320, 152, _panel(const Color(0xFFF7FAF9), _EunoraFocusPageState._border, 16)),
+        _at(
+          19,
+          335,
+          320,
+          152,
+          _panel(const Color(0xFFF7FAF9), _EunoraFocusPageState._border, 16),
+        ),
         _at(19, 384, 320, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
         _at(19, 435, 320, 1, const ColoredBox(color: Color(0xFFD7E4E0))),
         _at(
@@ -115,21 +135,30 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           351,
           20,
           22,
-          Image.asset('${_EunoraFocusPageState._assets}opcion_agenda.png', fit: BoxFit.contain),
+          Image.asset(
+            '${_EunoraFocusPageState._assets}opcion_agenda.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _at(
           27,
           396,
           29,
           27,
-          Image.asset('${_EunoraFocusPageState._assets}opcion_objetivo.png', fit: BoxFit.contain),
+          Image.asset(
+            '${_EunoraFocusPageState._assets}opcion_objetivo.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _at(
           32,
           452,
           21,
           20,
-          Image.asset('${_EunoraFocusPageState._assets}opcion_libre.png', fit: BoxFit.contain),
+          Image.asset(
+            '${_EunoraFocusPageState._assets}opcion_libre.png',
+            fit: BoxFit.contain,
+          ),
         ),
         _text(
           'Elegir otro objetivo de mi agenda',
@@ -207,22 +236,16 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
     );
   }
 
-  Widget _at(
-    double x,
-    double y,
-    double width,
-    double height,
-    Widget child,
-  ) => Positioned(left: x, top: y, width: width, height: height, child: child);
+  Widget _at(double x, double y, double width, double height, Widget child) =>
+      Positioned(left: x, top: y, width: width, height: height, child: child);
 
-  Widget _panel(Color background, Color border, double radius) =>
-      DecoratedBox(
-        decoration: BoxDecoration(
-          color: background,
-          border: Border.all(color: border, width: 1),
-          borderRadius: BorderRadius.circular(radius),
-        ),
-      );
+  Widget _panel(Color background, Color border, double radius) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: background,
+      border: Border.all(color: border, width: 1),
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
 
   Widget _text(
     String value,

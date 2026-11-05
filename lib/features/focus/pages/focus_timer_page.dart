@@ -247,5 +247,4 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
       ),
     ),
   );
-
 }

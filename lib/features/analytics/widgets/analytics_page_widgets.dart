@@ -14,7 +14,11 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
           if (_loading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 80),
-              child: Center(child: CircularProgressIndicator(color: _EunoraAnalyticsPageState._teal)),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: _EunoraAnalyticsPageState._teal,
+                ),
+              ),
             )
           else if (_failed)
             _messageState('No pudimos cargar tu progreso.', 'Reintentar', _load)
@@ -76,7 +80,11 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
                 demo
                     ? 'Has mantenido un equilibrio entre tus objetivos, tu foco y tu bienestar.'
                     : 'Consulta aquí la evolución de tus objetivos, tu foco y tu bienestar.',
-                style: _style(10, FontWeight.w400, color: _EunoraAnalyticsPageState._muted),
+                style: _style(
+                  10,
+                  FontWeight.w400,
+                  color: _EunoraAnalyticsPageState._muted,
+                ),
               ),
             ],
           ),
@@ -172,7 +180,14 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         ),
         Text(label, style: _style(10, FontWeight.w500)),
         const SizedBox(height: 2),
-        Text(detail, style: _style(9, FontWeight.w400, color: _EunoraAnalyticsPageState._muted)),
+        Text(
+          detail,
+          style: _style(
+            9,
+            FontWeight.w400,
+            color: _EunoraAnalyticsPageState._muted,
+          ),
+        ),
       ],
     ),
   );
@@ -208,7 +223,11 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         ),
         child: Text(
           'Ver todos',
-          style: _style(10, FontWeight.w500, color: _EunoraAnalyticsPageState._teal),
+          style: _style(
+            10,
+            FontWeight.w500,
+            color: _EunoraAnalyticsPageState._teal,
+          ),
         ),
       ),
     ],
@@ -263,7 +282,11 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
               const SizedBox(height: 2),
               Text(
                 pattern.description,
-                style: _style(9, FontWeight.w400, color: _EunoraAnalyticsPageState._muted),
+                style: _style(
+                  9,
+                  FontWeight.w400,
+                  color: _EunoraAnalyticsPageState._muted,
+                ),
                 softWrap: true,
               ),
             ],
@@ -288,7 +311,11 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
       children: [
         Text(
           'Comparado con la semana anterior',
-          style: _style(9, FontWeight.w500, color: _EunoraAnalyticsPageState._muted),
+          style: _style(
+            9,
+            FontWeight.w500,
+            color: _EunoraAnalyticsPageState._muted,
+          ),
         ),
         const SizedBox(height: 7),
         Row(
@@ -319,14 +346,21 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
               '${_EunoraAnalyticsPageState._assets}check.svg',
               width: 10,
               height: 10,
-              placeholderBuilder: (_) =>
-                  const Icon(Icons.check_circle, color: _EunoraAnalyticsPageState._teal, size: 10),
+              placeholderBuilder: (_) => const Icon(
+                Icons.check_circle,
+                color: _EunoraAnalyticsPageState._teal,
+                size: 10,
+              ),
             ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
                 'Apps productivas no cuentan como tiempo recreativo.',
-                style: _style(8, FontWeight.w400, color: _EunoraAnalyticsPageState._muted),
+                style: _style(
+                  8,
+                  FontWeight.w400,
+                  color: _EunoraAnalyticsPageState._muted,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -340,9 +374,23 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(value, style: _style(18, FontWeight.bold, color: _EunoraAnalyticsPageState._teal)),
+      Text(
+        value,
+        style: _style(
+          18,
+          FontWeight.bold,
+          color: _EunoraAnalyticsPageState._teal,
+        ),
+      ),
       const SizedBox(height: 1),
-      Text(label, style: _style(9, FontWeight.w400, color: _EunoraAnalyticsPageState._muted)),
+      Text(
+        label,
+        style: _style(
+          9,
+          FontWeight.w400,
+          color: _EunoraAnalyticsPageState._muted,
+        ),
+      ),
     ],
   );
 
@@ -361,7 +409,11 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: _style(12, FontWeight.w400, color: _EunoraAnalyticsPageState._muted),
+              style: _style(
+                12,
+                FontWeight.w400,
+                color: _EunoraAnalyticsPageState._muted,
+              ),
             ),
             const SizedBox(height: 12),
             TextButton(onPressed: callback, child: Text(action)),
