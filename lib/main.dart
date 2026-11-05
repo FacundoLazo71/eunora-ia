@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'features/app/app_dependencies.dart';
-import 'features/app/eunora_app.dart';
+import 'app/app_dependencies.dart';
+import 'app/eunora_app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

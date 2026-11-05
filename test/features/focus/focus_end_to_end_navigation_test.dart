@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:eunora/app/app_dependencies.dart';
 import 'package:eunora/features/focus/focus.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 
 /// Real widget-navigation regression coverage for 02.1 -> 02.2 -> 02.3 -> 02.5.
 /// Uses the same repositories and shared task store as the demo application.

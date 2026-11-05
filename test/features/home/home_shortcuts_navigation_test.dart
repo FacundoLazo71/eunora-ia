@@ -2,7 +2,7 @@ import 'package:eunora/app/app_dependencies.dart';
 import 'package:eunora/features/analytics/analytics.dart';
 import 'package:eunora/features/wellbeing/wellbeing.dart';
 import 'package:eunora/features/home/home.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -9,7 +9,7 @@ import '../features/focus/data/in_memory_focus_task_completion_store.dart';
 import '../features/focus/domain/focus_preparation_repository.dart';
 import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/domain/focus_task_completion_store.dart';
-import '../features/home/data/demo_home_repository.dart';
+import '../features/home/home.dart';
 import '../features/intentions/data/in_memory_intention_repository.dart';
 import '../features/intentions/domain/intention_repository.dart';
 import '../features/auth/auth.dart';

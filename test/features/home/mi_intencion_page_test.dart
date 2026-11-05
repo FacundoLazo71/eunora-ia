@@ -2,7 +2,7 @@ import 'package:eunora/app/app_dependencies.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
 import 'package:eunora/features/intentions/intentions.dart';
 import 'package:eunora/features/home/data/intention_backed_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

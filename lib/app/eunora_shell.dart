@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/config/app_config.dart';
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/focus/focus.dart';
@@ -8,9 +9,10 @@ import '../features/habits/habits.dart';
 import '../features/home/home.dart';
 import '../features/intentions/intentions.dart';
 import '../features/messages_interventions/messages_interventions.dart';
-import '../features/pause/pause_catalog_page.dart';
+import '../features/pause/pause.dart';
 import '../features/profile/profile_pages.dart';
 import '../features/wellbeing/wellbeing.dart';
+import 'app_dependencies.dart';
 
 /// Controlador de navegación entre Inicio, Enfoque y Analítica.
 /// Las rutas secundarias se cierran antes de cambiar de pestaña para evitar
