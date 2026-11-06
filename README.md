@@ -1,5 +1,10 @@
 # Eunora · Entrega 03.12–03.15
 
+## Conexión local con FastAPI
+
+Esta rama incluye el modo `EUNORA_DATA_MODE=api` para pruebas web sin Android
+Studio. Véase [integración, ejecución y límites](docs/INTEGRACION_API.md).
+
 Rama de referencia: `dev/facundo` · commit consultado `6464870a8bedffbd17d6b2a4e0009ab1c7373aa8`.
 Figma: `02 · App Screens / 03 · Estadísticas`.
 

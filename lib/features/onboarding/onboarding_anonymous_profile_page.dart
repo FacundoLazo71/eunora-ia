@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/api/api_client.dart';
+
 import 'onboarding_account_models.dart';
 import 'onboarding_account_widgets.dart';
 
@@ -8,10 +10,12 @@ class EunoraOnboardingAnonymousProfilePage extends StatefulWidget {
     super.key,
     this.onBack,
     required this.onFinished,
+    this.onConnect,
   });
 
   final VoidCallback? onBack;
   final ValueChanged<EunoraOnboardingAccountResult> onFinished;
+  final Future<void> Function()? onConnect;
 
   @override
   State<EunoraOnboardingAnonymousProfilePage> createState() =>
@@ -22,6 +26,8 @@ class _EunoraOnboardingAnonymousProfilePageState
     extends State<EunoraOnboardingAnonymousProfilePage> {
   final _nameController = TextEditingController();
   String? _error;
+  bool _busy = false;
+  bool _noticeAccepted = false;
 
   @override
   void initState() {
@@ -44,12 +50,36 @@ class _EunoraOnboardingAnonymousProfilePageState
     return value.isEmpty ? '?' : value.substring(0, 1).toUpperCase();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy) return;
     FocusScope.of(context).unfocus();
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() => _error = 'Escribe un nombre o apodo para continuar.');
       return;
+    }
+    if (widget.onConnect != null) {
+      if (!_noticeAccepted) {
+        setState(() => _error = 'Lee y confirma el aviso para continuar.');
+        return;
+      }
+      setState(() {
+        _busy = true;
+        _error = null;
+      });
+      try {
+        await widget.onConnect!();
+      } catch (error) {
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _error = error is ApiException ? error.message : 'No pudimos guardar la sesión en este dispositivo. Intenta nuevamente.';
+          });
+        }
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _busy = false);
     }
     widget.onFinished(
       EunoraOnboardingAccountResult(
@@ -317,10 +347,28 @@ class _EunoraOnboardingAnonymousProfilePageState
                     ),
                   ),
                   SizedBox(height: compact ? 48 : 112),
+                  if (widget.onConnect != null)
+                    CheckboxListTile(
+                      key: const Key('anonymous-privacy-notice'),
+                      contentPadding: EdgeInsets.zero,
+                      value: _noticeAccepted,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(
+                              () => _noticeAccepted = value ?? false,
+                            ),
+                      title: const Text('He leído el aviso de privacidad.'),
+                      subtitle: const Text(
+                        'Eunora creará un perfil técnico anónimo en el servidor para guardar tus registros. '
+                        'Tu apodo y los textos privados de hábitos y objetivos permanecen en este dispositivo. '
+                        'Los mensajes personales se guardan en el servidor. '
+                        'Esto no autoriza el procesamiento de estadísticas de uso.',
+                      ),
+                    ),
                   EunoraAccountPrimaryButton(
-                    label: 'Comenzar sin cuenta',
+                    label: _busy ? 'Conectando…' : 'Comenzar sin cuenta',
                     buttonKey: const Key('anonymous-submit'),
-                    onPressed: _submit,
+                    onPressed: _busy ? null : _submit,
                   ),
                 ],
               ),

@@ -1,0 +1,176 @@
+import 'package:eunora/core/api/api_agenda_store.dart';
+import 'package:eunora/core/api/api_client.dart';
+import 'package:eunora/core/api/api_repositories.dart';
+import 'package:eunora/core/api/local_content.dart';
+import 'package:eunora/features/agenda/agenda_models.dart';
+import 'package:eunora/features/analytics/domain/goals_data.dart';
+import 'package:eunora/features/analytics/domain/messages_interventions.dart';
+import 'package:eunora/features/analytics/habits/domain/habit.dart';
+import 'package:eunora/features/home/domain/intention_repository.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/api_client_test.dart' show MemoryCredentials;
+
+void main() {
+  const enabled = bool.fromEnvironment('EUNORA_LIVE_API');
+  test(
+    'real Flutter repositories persist and recover data in the local API',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final credentials = MemoryCredentials();
+      final transport = ApiTransport(
+        baseUrl: const String.fromEnvironment(
+          'EUNORA_API_BASE_URL',
+          defaultValue: 'http://127.0.0.1:8000/api/v1',
+        ),
+      );
+      final api = ApiClient(
+        transport,
+        AnonymousSessions(transport, credentials),
+      );
+      await api.sessions.connect();
+      addTearDown(() async {
+        await api.request('DELETE', 'profiles/me');
+        await api.sessions.forgetDeletedProfile();
+        transport.client.close();
+      });
+      final local = LocalContent(api);
+      final intentions = ApiIntentionRepository(api, local);
+      await intentions.saveSelection(
+        const IntentionSelection(
+          categoryId: 'enfoque',
+          title: 'Un paso a la vez',
+        ),
+      );
+      final intention = await intentions.loadSelection();
+      expect(isServerId(intention!.resourceId!), isTrue);
+
+      final goals = ApiGoalsRepository(api, local);
+      await goals.saveGoal(
+        const EunoraGoal(
+          id: 'local-test-goal',
+          title: 'Objetivo privado',
+          category: GoalCategory.study,
+          duration: GoalDuration.noDate,
+          steps: [GoalStep(id: 'local-task', title: 'Tarea privada')],
+        ),
+      );
+      final goal = (await goals.loadGoals()).single;
+      expect(goal.title, 'Objetivo privado');
+      expect(isServerId(goal.id), isTrue);
+      await goals.setTaskCompleted(goal.id, goal.steps.single.id, true);
+      expect((await goals.loadGoal(goal.id))!.steps.single.completed, isTrue);
+      final rawGoal = await api.request('GET', 'goals/${goal.id}') as Json;
+      expect(rawGoal.containsKey('title'), isFalse);
+
+      final habits = ApiHabitRepository(api, local);
+      await habits.saveHabit(
+        Habit(
+          id: 'local-test-habit',
+          title: 'Hábito privado',
+          category: 'Estudio',
+          frequency: HabitFrequency.daily,
+          targetPerWeek: 7,
+          relatedGoalId: goal.id,
+        ),
+      );
+      final habit = (await habits.loadHabits()).single;
+      expect(habit.title, 'Hábito privado');
+      expect(habit.relatedGoalId, goal.id);
+      await habits.setCompleted(
+        habitId: habit.id,
+        date: DateTime.now(),
+        completed: true,
+      );
+      expect(
+        (await habits.loadHabits()).single.isCompletedOn(DateTime.now()),
+        isTrue,
+      );
+      await habits.setCompleted(
+        habitId: habit.id,
+        date: DateTime.now(),
+        completed: false,
+      );
+      expect(
+        (await habits.loadHabits()).single.isCompletedOn(DateTime.now()),
+        isFalse,
+      );
+
+      final messages = ApiMessagesRepository(api, local);
+      await messages.saveMessage(
+        EunoraMessage(
+          id: 'local-test-message',
+          text: 'Un paso a la vez',
+          triggers: const {EunoraMessageTrigger.home},
+          active: true,
+          intentionId: intention.resourceId,
+          goalId: goal.id,
+        ),
+      );
+      final message = (await messages.loadMessages()).single;
+      expect(message.intentionId, intention.resourceId);
+      await messages.setMessageActive(messageId: message.id, active: false);
+      expect((await messages.loadMessages()).single.active, isFalse);
+
+      final agenda = ApiAgendaStore(api, local);
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      await agenda.add(
+        AgendaItem(
+          id: 'local-test-agenda',
+          title: 'Actividad privada',
+          subtitle: 'Estudio',
+          kind: AgendaActivityKind.study,
+          scheduledDate: tomorrow,
+          time: const TimeOfDay(hour: 9, minute: 0),
+          durationMinutes: 30,
+        ),
+      );
+      expect(agenda.items.single.title, 'Actividad privada');
+      final id = agenda.items.single.id;
+      expect(isServerId(id), isTrue);
+      final preview = await api.request(
+        'POST',
+        'agenda/replanning/preview',
+        body: {
+          'date': localDate(tomorrow),
+          'time_zone': 'America/Santiago',
+          'movable_item_ids': [id],
+          'window_start': '10:00:00',
+          'window_end': '12:00:00',
+        },
+      ) as Json;
+      expect(preview['status'], 'ready');
+      final proposal = (preview['proposals'] as List).first as Json;
+      await api.request(
+        'POST',
+        'agenda/replanning/apply',
+        body: {'client_application_id': newClientId(), 'proposal': proposal},
+      );
+      await agenda.load();
+      expect(agenda.items.single.time!.hour, greaterThanOrEqualTo(10));
+      await agenda.toggleCompleted(id);
+      expect(agenda.items.single.completed, isTrue);
+      await agenda.remove(id);
+      expect(agenda.items, isEmpty);
+
+      final restored = AnonymousSessions(transport, credentials);
+      await restored.connect();
+      expect(restored.profileId, api.sessions.profileId);
+      expect(
+        (await ApiHomeRepository(
+          api,
+          local,
+          intentions,
+        ).loadToday()).currentIntention!.id,
+        intention.resourceId,
+      );
+      await goals.deleteGoal(goal.id);
+      expect(await goals.loadGoals(), isEmpty);
+    },
+    skip: !enabled
+        ? 'Run explicitly with --dart-define=EUNORA_LIVE_API=true against development Docker.'
+        : false,
+  );
+}

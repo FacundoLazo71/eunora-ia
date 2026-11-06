@@ -166,7 +166,7 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
       ),
     );
     if (!mounted || item == null) return;
-    if (unexpected) {
+    if (unexpected && _store.supportsLocalReplanning) {
       final replanned = await Navigator.push<AgendaItem>(
         context,
         MaterialPageRoute(
@@ -174,9 +174,9 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
         ),
       );
       if (!mounted || replanned == null) return;
-      setState(() => _store.add(replanned));
+      await _save(() => _store.add(replanned));
     } else {
-      setState(() => _store.add(item));
+      await _save(() => _store.add(item));
     }
   }
 
@@ -191,19 +191,31 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
       ),
     );
     if (!mounted || result == null) return;
-    setState(() {
+    await _save(() async {
       if (result == 'delete') {
-        _store.remove(item.id);
+        await _store.remove(item.id);
       } else if (result is AgendaItem) {
-        _store.update(result);
+        await _store.update(result);
       }
     });
   }
 
-  void _toggle(AgendaItem item) {
-    setState(() {
-      _store.toggleCompleted(item.id);
-    });
+  Future<void> _toggle(AgendaItem item) =>
+      _save(() => _store.toggleCompleted(item.id));
+
+  Future<void> _save(Future<void> Function() operation) async {
+    try {
+      await operation();
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos guardar el cambio. Intenta nuevamente.'),
+          ),
+        );
+      }
+    }
   }
 
   @override

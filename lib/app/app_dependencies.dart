@@ -1,4 +1,8 @@
 import '../core/config/app_config.dart';
+import '../core/api/api_client.dart';
+import '../core/api/api_repositories.dart';
+import '../core/api/local_content.dart';
+import '../core/api/secure_credential_store.dart';
 import '../features/analytics/data/demo_analytics_repository.dart';
 import '../features/analytics/data/demo_messages_interventions_repository.dart';
 import '../features/analytics/data/demo_progress_repository.dart';
@@ -27,6 +31,7 @@ import '../shared/state/eunora_user_store.dart';
 /// Dependencias creadas una sola vez por ejecución.
 class AppDependencies {
   AppDependencies({
+    this.api,
     required HomeRepository homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
@@ -79,6 +84,7 @@ class AppDependencies {
   }
 
   late final HomeRepository homeRepository;
+  final ApiClient? api;
   late final IntentionRepository intentionRepository;
   late final FocusRepository focusRepository;
   late final FocusPreparationRepository focusPreparationRepository;
@@ -92,6 +98,25 @@ class AppDependencies {
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
+      case 'api':
+        final transport = ApiTransport(baseUrl: AppConfig.apiBaseUrl);
+        final sessions = AnonymousSessions(
+          transport,
+          SecureCredentialStore(apiBaseUrl: AppConfig.apiBaseUrl),
+          noticeVersion: AppConfig.privacyNoticeVersion,
+        );
+        final api = ApiClient(transport, sessions);
+        final local = LocalContent(api);
+        final intentions = ApiIntentionRepository(api, local);
+        final home = ApiHomeRepository(api, local, intentions);
+        return AppDependencies(
+          api: api,
+          homeRepository: home,
+          intentionRepository: intentions,
+          goalsRepository: ApiGoalsRepository(api, local),
+          habitRepository: ApiHabitRepository(api, local),
+          messagesInterventionsRepository: ApiMessagesRepository(api, local),
+        );
       case 'demo':
         final store = InMemoryFocusTaskCompletionStore();
         final goals = SharedGoalsRepository(

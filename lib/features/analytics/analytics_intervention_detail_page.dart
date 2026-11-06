@@ -28,6 +28,7 @@ class _EunoraAnalyticsInterventionDetailPageState
   bool busy = false;
   EunoraIntervention get item => widget.intervention;
   String get status => switch (item.status) {
+    EunoraInterventionStatus.pending => 'Pendiente',
     EunoraInterventionStatus.completed => 'Realizada',
     EunoraInterventionStatus.accepted => 'Aceptada',
     EunoraInterventionStatus.postponed => 'Pospuesta',

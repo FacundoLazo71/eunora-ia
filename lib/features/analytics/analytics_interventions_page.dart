@@ -449,6 +449,11 @@ class _EunoraAnalyticsInterventionsPageState
   }
 
   (String, Color, Color) _status(EunoraInterventionStatus s) => switch (s) {
+    EunoraInterventionStatus.pending => (
+      'Pendiente',
+      const Color(0xFF5F708F),
+      const Color(0xFFF0F3F5),
+    ),
     EunoraInterventionStatus.completed => (
       'Realizada',
       const Color(0xFFDDF4EC),

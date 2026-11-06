@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'app/app_dependencies.dart';
 import 'core/config/app_config.dart';
+import 'core/api/api_agenda_store.dart';
+import 'core/api/local_content.dart';
 import 'core/theme/eunora_tokens.dart';
 import 'features/agenda/agenda_models.dart';
 import 'features/agenda/agenda_page.dart';
@@ -32,7 +34,7 @@ import 'features/onboarding/onboarding_welcome_page.dart';
 import 'features/pause/pause_catalog_page.dart';
 import 'features/profile/profile_pages.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -42,12 +44,18 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-  runApp(
-    EunoraApp(
-      dependencies: AppDependencies.forEnvironment(),
-      showOnboarding: true,
-    ),
-  );
+  final dependencies = AppDependencies.forEnvironment();
+  var showOnboarding = true;
+  final api = dependencies.api;
+  if (api != null) {
+    try {
+      showOnboarding = !await api.sessions.restore();
+    } catch (_) {
+      // Preserve the credential and allow an explicit retry from onboarding.
+      showOnboarding = true;
+    }
+  }
+  runApp(EunoraApp(dependencies: dependencies, showOnboarding: showOnboarding));
 }
 
 class EunoraApp extends StatelessWidget {
@@ -96,6 +104,11 @@ class EunoraApp extends StatelessWidget {
   void _openAnonymousProfile(BuildContext context, {bool replace = false}) {
     final route = eunoraOnboardingRoute<void>(
       builder: (pageContext) => EunoraOnboardingAnonymousProfilePage(
+        onConnect: dependencies.api == null
+            ? null
+            : () async {
+                await dependencies.api!.sessions.connect();
+              },
         onBack: () => Navigator.of(pageContext).pop(),
         onFinished: (result) => _finishOnboarding(pageContext, result),
       ),
@@ -121,6 +134,10 @@ class EunoraApp extends StatelessWidget {
   }
 
   void _openAccountChoice(BuildContext context) {
+    if (dependencies.api != null) {
+      _openAnonymousProfile(context);
+      return;
+    }
     Navigator.of(context).push(
       eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingAccountChoicePage(
@@ -202,7 +219,12 @@ class EunoraShell extends StatefulWidget {
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
   final MoodEnergyStore _moodEnergyStore = MoodEnergyStore.shared;
-  final AgendaSessionStore _agendaStore = AgendaSessionStore();
+  late final AgendaSessionStore _agendaStore = widget.dependencies.api == null
+      ? AgendaSessionStore(seedDemo: AppConfig.dataMode == 'demo')
+      : ApiAgendaStore(
+          widget.dependencies.api!,
+          LocalContent(widget.dependencies.api!),
+        );
 
   void _selectTab(int index) {
     if (index == 0 || index == 1 || index == 2 || index == 3) {
@@ -323,6 +345,19 @@ class _EunoraShellState extends State<EunoraShell> {
   }
 
   Future<void> _openAgenda() async {
+    try {
+      await _agendaStore.load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos cargar tu agenda. Intenta nuevamente.'),
+          ),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAgendaPage(
@@ -379,7 +414,7 @@ class _EunoraShellState extends State<EunoraShell> {
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
-      agendaStore: _agendaStore,
+      agendaStore: widget.dependencies.api == null ? _agendaStore : null,
       onTabSelected: _selectTab,
       onOpenFocusTimes: _openFocusTimes,
       onOpenMoodEnergy: _openMoodEnergy,
