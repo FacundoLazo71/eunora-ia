@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:eunora/features/focus/presentation/focus_current_task_row.dart';
+import 'package:eunora/features/focus/focus.dart';
 
 void main() {
   const toggleKey = ValueKey('focus_tasks_toggle');

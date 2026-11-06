@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 class EunoraDataPage extends StatefulWidget {
   const EunoraDataPage({super.key, this.onTabSelected});
@@ -10,52 +10,7 @@ class EunoraDataPage extends StatefulWidget {
 }
 
 class _EunoraDataPageState extends State<EunoraDataPage> {
-  @override
-  Widget build(BuildContext context) => _ProfileSubpage(
-    title: 'Datos de Eunora',
-    subtitle: 'Revisa qué información puede orientar tus sugerencias.',
-    onTabSelected: widget.onTabSelected,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _DataSummaryCard(),
-        const SizedBox(height: 18),
-        const _SectionTitle('Lo que Eunora puede usar'),
-        const SizedBox(height: 8),
-        _DataRow(
-          iconPath: _focusIcon,
-          title: 'Tus objetivos y hábitos',
-          subtitle: 'Para acompañar tu progreso',
-          value: 'Usado',
-        ),
-        _DataRow(
-          iconPath: _intentIcon,
-          title: 'Sesiones e intervenciones',
-          subtitle: 'Para detectar qué te ayuda',
-          value: 'Usado',
-        ),
-        _DataRow(
-          iconPath: _wellbeingIcon,
-          title: 'Emociones y energía',
-          subtitle: 'Registro opcional para observar bienestar',
-          value: 'Opcional',
-        ),
-        const SizedBox(height: 14),
-        const _InfoCard(
-          iconPath: _privacyIcon,
-          title: 'Recomendaciones con IA',
-          text: 'Eunora busca relaciones en tus patrones. Sus sugerencias orientan, pero no son diagnósticos.',
-          color: EunoraTokens.purple50,
-          borderColor: EunoraTokens.purple300,
-        ),
-        const SizedBox(height: 18),
-        const _SectionTitle('Gestionar información'),
-        const SizedBox(height: 8),
-        _ManageDataCard(onTap: _manageData),
-      ],
-    ),
-  );
-
+  // Acciones del usuario.
   Future<void> _manageData() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -111,4 +66,51 @@ class _EunoraDataPageState extends State<EunoraDataPage> {
       ),
     );
   }
+
+  // Composición visual de la página.
+  @override
+  Widget build(BuildContext context) => _ProfileSubpage(
+    title: 'Datos de Eunora',
+    subtitle: 'Revisa qué información puede orientar tus sugerencias.',
+    onTabSelected: widget.onTabSelected,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DataSummaryCard(),
+        const SizedBox(height: 18),
+        const _SectionTitle('Lo que Eunora puede usar'),
+        const SizedBox(height: 8),
+        _DataRow(
+          iconPath: _focusIcon,
+          title: 'Tus objetivos y hábitos',
+          subtitle: 'Para acompañar tu progreso',
+          value: _ProfileDefaults.goalsAndHabitsDataStatus,
+        ),
+        _DataRow(
+          iconPath: _intentIcon,
+          title: 'Sesiones e intervenciones',
+          subtitle: 'Para detectar qué te ayuda',
+          value: _ProfileDefaults.sessionsAndInterventionsDataStatus,
+        ),
+        _DataRow(
+          iconPath: _wellbeingIcon,
+          title: 'Emociones y energía',
+          subtitle: 'Registro opcional para observar bienestar',
+          value: _ProfileDefaults.moodAndEnergyDataStatus,
+        ),
+        const SizedBox(height: 14),
+        const _InfoCard(
+          iconPath: _privacyIcon,
+          title: 'Recomendaciones con IA',
+          text: 'Eunora busca relaciones en tus patrones. Sus sugerencias orientan, pero no son diagnósticos.',
+          color: EunoraTokens.purple50,
+          borderColor: EunoraTokens.purple300,
+        ),
+        const SizedBox(height: 18),
+        const _SectionTitle('Gestionar información'),
+        const SizedBox(height: 8),
+        _ManageDataCard(onTap: _manageData),
+      ],
+    ),
+  );
 }

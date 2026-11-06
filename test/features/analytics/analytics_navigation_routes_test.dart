@@ -1,19 +1,11 @@
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/analytics/analytics_intervention_detail_page.dart';
-import 'package:eunora/features/analytics/analytics_interventions_page.dart';
-import 'package:eunora/features/analytics/analytics_message_editor_page.dart';
-import 'package:eunora/features/analytics/analytics_messages_page.dart';
-import 'package:eunora/features/analytics/analytics_progress_page.dart';
-import 'package:eunora/features/analytics/agregar_habito_page.dart';
-import 'package:eunora/features/analytics/data/demo_analytics_repository.dart';
-import 'package:eunora/features/analytics/data/demo_messages_interventions_repository.dart';
-import 'package:eunora/features/analytics/data/demo_progress_repository.dart';
-import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
-import 'package:eunora/features/analytics/habits/data/demo_habit_repository.dart';
-import 'package:eunora/features/analytics/mis_habitos_page.dart';
+import 'package:eunora/features/messages_interventions/messages_interventions.dart';
+import 'package:eunora/features/analytics/analytics.dart';
+import 'package:eunora/features/goals/goals.dart';
+import 'package:eunora/features/habits/habits.dart';
 import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

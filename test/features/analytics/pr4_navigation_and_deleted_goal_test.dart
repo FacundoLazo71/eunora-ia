@@ -1,14 +1,12 @@
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/analytics/analytics_page.dart';
-import 'package:eunora/features/analytics/analytics_times_page.dart';
-import 'package:eunora/features/analytics/data/demo_analytics_repository.dart';
-import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
+import 'package:eunora/features/analytics/analytics.dart';
 import 'package:eunora/features/focus/data/home_backed_focus_repository.dart';
 import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eunora/features/goals/goals.dart';
 
 void main() {
   testWidgets('Desde Inicio, Tiempos > Resumen abre Analítica 03.1', (

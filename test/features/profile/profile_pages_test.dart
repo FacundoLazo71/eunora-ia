@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:eunora/features/profile/profile_pages.dart';
-import 'package:eunora/shared/state/eunora_user_store.dart';
+import 'package:eunora/features/profile/profile.dart';
+import 'package:eunora/features/auth/auth.dart';
 
 void main() {
   testWidgets('Perfil abre las pantallas de datos, cuenta y preferencias', (

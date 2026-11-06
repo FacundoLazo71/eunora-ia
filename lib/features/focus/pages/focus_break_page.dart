@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../domain/focus_session_plan.dart';
+import '../domain/focus_session_progress.dart';
+import '../widgets/focus_task_list.dart';
+import '../widgets/focus_current_task_row.dart';
+import '../widgets/focus_activity_task_section.dart';
+import '../widgets/focus_canvas_viewport.dart';
+import '../widgets/focus_ring_painter.dart';
+import '../controllers/focus_timer_controller.dart';
+
+part '../widgets/focus_break_page_widgets.dart';
+
+/// Decisión explícita al terminar o saltar el descanso.
+/// La página que lo abrió decide qué navegación realizar después.
+enum FocusBreakResult { nextBlock, finish }
+
+/// Figma: 02.4 · Enfoque · Descanso entre bloques (nodo 1:175, 360×800).
+/// Contador local. No comunica datos al backend ni modifica notificaciones.
+class EunoraFocusBreakPage extends StatefulWidget {
+  const EunoraFocusBreakPage({
+    super.key,
+    required this.plan,
+    this.progress,
+    this.debugBreakDuration,
+  });
+
+  final FocusSessionPlan plan;
+  final FocusSessionProgress? progress;
+
+  /// Permite probar el vencimiento sin esperar varios minutos; no se configura en producción.
+  final Duration? debugBreakDuration;
+
+  @override
+  State<EunoraFocusBreakPage> createState() => _EunoraFocusBreakPageState();
+}
+
+class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
+    with WidgetsBindingObserver {
+  static const _green = Color(0xFF176B66);
+  static const _ink = Color(0xFF102A31);
+  static const _secondary = Color(0xFF667980);
+  static const _background = Color(0xFFF7FAF9);
+  static const _assets = 'assets/images/enfoque/';
+
+  late final FocusTimerController _timer;
+  late final FocusSessionProgress _progress;
+  bool _showTasks = false;
+  bool _closing = false;
+  bool _confirmingFinish = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _progress = widget.progress ?? FocusSessionProgress(widget.plan);
+    // Reutilizamos el mismo controlador de 02.3, con duración de descanso.
+    _timer = FocusTimerController(
+      widget.plan,
+      duration: widget.debugBreakDuration ?? widget.plan.breakDuration,
+    );
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _timer.pause();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer.dispose();
+    super.dispose();
+  }
+
+  // El descanso terminado permanece visible hasta que la persona decida.
+  // Nunca comenzar otro bloque automáticamente.
+  void _resolveBreak(FocusBreakResult decision) {
+    if (_closing) return;
+    setState(() => _closing = true);
+    _timer.finish();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop(decision);
+    });
+  }
+
+  void _nextBlock() => _resolveBreak(FocusBreakResult.nextBlock);
+
+  void _showSummary() => _resolveBreak(FocusBreakResult.finish);
+
+  Future<void> _finishDay() async {
+    if (_closing || _confirmingFinish) return;
+    _confirmingFinish = true;
+    final wasRunning = _timer.running;
+    _timer.pause();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Terminar por hoy?'),
+        content: const Text(
+          'Finalizarás el descanso y la sesión local. '
+          'Todavía no se registra el progreso en el backend.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Seguir aquí'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Terminar'),
+          ),
+        ],
+      ),
+    );
+    _confirmingFinish = false;
+    if (!mounted) return;
+    if (confirmed != true) {
+      if (wasRunning) _timer.resume();
+      return;
+    }
+    _showSummary();
+  }
+
+  void _toggleTasks() => setState(() => _showTasks = !_showTasks);
+
+  void _toggleStep(String id) => setState(() => _progress.toggleStep(id));
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _background,
+    body: SafeArea(
+      child: PopScope(
+        canPop: _closing,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !_closing) _finishDay();
+        },
+        child: FocusIntrinsicCanvasViewport(child: _canvas()),
+      ),
+    ),
+  );
+}

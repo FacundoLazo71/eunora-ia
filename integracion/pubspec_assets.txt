@@ -1,5 +1,0 @@
-No se requieren cambios en pubspec.yaml. Las pantallas reutilizan assets ya declarados:
-- assets/images/analitica/resumen_fondo.png
-- assets/images/analitica/progress_intervention.png
-- assets/images/analitica/focus_detail_sprout.png
-- assets/images/shared/* (barra de navegación reutilizada por EunoraBottomNav)

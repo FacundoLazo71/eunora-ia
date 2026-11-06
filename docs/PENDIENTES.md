@@ -1,15 +1,67 @@
-# Pendientes identificados
+# Pendientes de Eunora Frontend
 
-- **03.12–03.15 Backend:** implementar adaptador HTTP para `MessagesInterventionsRepository` cuando estén definidos endpoints y esquemas reales de mensajes e intervenciones.
-- **03.15 Repetir actividad:** conectar con el flujo de pausa correspondiente cuando se integre el módulo 06. Actualmente solo actualiza el registro a aceptado nuevamente.
-- **Persistencia offline:** los repositorios demo son en memoria y reinician al cerrar la app.
-- **Privacidad:** validar que la información mostrada en 03.15 corresponda a los campos y permisos reales que entregue backend.
-- **Perfil:** implementar la pantalla correspondiente; el ítem de la barra inferior todavía muestra un aviso.
-- **03.2 Tiempos:** implementar selección de fechas personalizadas y pantallas de detalle por categoría si se mantienen en el alcance de Figma.
-- **02.3 Temporizador:** implementar inicio, pausa, reanudación y finalización de sesión, con reglas acordadas y manejo de estados.
-- **Backend:** incorporar adaptadores HTTP a los contratos `HomeRepository`, `FocusRepository`, `FocusPreparationRepository`, `GoalsRepository` y `HabitRepository`; verificar contratos API reales, autenticación/autorización y persistencia.
-- **Tiempo recomendado:** la sugerencia 30/10 del repositorio demo no representa aún una recomendación calculada. Definir algoritmo, personalización y límites con el equipo.
-- **Notificaciones:** decidir qué permisos/políticas Android permiten gestionar avisos y solicitar consentimiento explícito cuando corresponda; el interruptor actual no silencia nada.
-- **Crear objetivo:** pendiente el flujo referido en 02.1, independiente de la sesión de enfoque.
-- **Pruebas visuales:** comprobar 02.2 y 03.10–03.15 frente a Figma en 360 × 800 y distintos tamaños Android, validando textos largos y accesibilidad.
-- **Datos vacíos y errores:** probar modo `EUNORA_DATA_MODE=empty` y reintentos de carga.
+## Estado validado
+
+- Estructura organizada por features.
+- Modos locales `demo` y `empty`.
+- Cliente HTTP común creado.
+- Errores HTTP representados mediante `ApiException`.
+- Encabezado Bearer centralizado mediante `AuthInterceptor`.
+- Almacenamiento seguro disponible mediante `SecureSessionStorage`.
+- URL y timeout configurables mediante `--dart-define`.
+- Stores compartidos centralizados en `AppDependencies`.
+- Formato, análisis, tests y compilación Android validados por CI.
+
+## Integración futura con backend
+
+- Confirmar con Sebastián los contratos definitivos antes de implementar cada endpoint.
+- Crear un contrato y repositorio para la sesión anónima.
+- Crear, recuperar, rotar y revocar la sesión.
+- Incorporar el modo `api` en `AppDependencies`.
+- Crear DTOs separados de los modelos usados por la interfaz.
+- Crear implementaciones `Remote*Repository` dentro de `data/`.
+- Mapear errores del backend a excepciones de frontend.
+- Mantener las solicitudes HTTP fuera de páginas y widgets.
+
+## Endpoints que deberán validarse
+
+- Sesión anónima: `/sessions/anonymous`.
+- Recuperación de sesión: `/sessions/me`.
+- Intenciones: `/intentions` y `/guiding-intentions`.
+- Sesiones de foco: `/focus-sessions`.
+- Agenda: `/agenda`.
+- Objetivos y tareas: `/goals`.
+- Hábitos y completados: `/habits`.
+- Mensajes personales: `/personal-messages`.
+- Intervenciones, respuestas y feedback: `/interventions`.
+- Métricas de uso: `/usage-metrics`.
+- Analítica semanal: `/summaries/weekly`.
+- Perfil y preferencias: `/profiles/me`.
+- Privacidad y consentimientos: `/privacy`.
+- Ejercicios y pausas: `/exercises`.
+
+## Pruebas futuras
+
+- Mapeo entre DTOs y modelos de dominio.
+- Creación y recuperación de sesión.
+- Rotación y revocación de sesión.
+- Sesión expirada.
+- Respuestas `401`, `403`, `404`, `409`, `422`, `429` y `503`.
+- Reintentos controlados cuando corresponda.
+- Integración de repositorios remotos con FastAPI.
+
+## Seguridad
+
+- No almacenar tokens en `SharedPreferences`.
+- No registrar tokens ni cuerpos con datos personales.
+- No incluir tokens en mensajes de error o capturas.
+- Solicitar consentimiento antes de enviar métricas de uso.
+- Utilizar HTTPS en producción.
+- Mantener separación por propietario en todas las solicitudes autenticadas.
+
+## Preparación para release
+
+- Definir el `applicationId` oficial.
+- Definir la firma Android de release.
+- Configurar la URL HTTPS de producción.
+- Revisar permisos Android definitivos.

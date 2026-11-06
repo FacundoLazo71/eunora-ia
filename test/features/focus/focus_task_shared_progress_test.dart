@@ -8,7 +8,7 @@ import 'package:eunora/features/focus/domain/focus_session_plan.dart';
 import 'package:eunora/features/focus/domain/focus_preparation.dart';
 import 'package:eunora/features/focus/domain/focus_session_progress.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 
 void main() {
   test(

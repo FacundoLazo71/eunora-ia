@@ -1,15 +1,12 @@
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/analytics/analytics_progress_page.dart';
-import 'package:eunora/features/analytics/analytics_times_page.dart';
-import 'package:eunora/features/analytics/analytics_wellbeing_page.dart';
-import 'package:eunora/features/analytics/data/demo_analytics_repository.dart';
-import 'package:eunora/features/analytics/habits/data/in_memory_habit_repository.dart';
-import 'package:eunora/features/analytics/habits/domain/habit.dart';
-import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/features/home/home_page.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/features/analytics/analytics.dart';
+import 'package:eunora/features/wellbeing/wellbeing.dart';
+import 'package:eunora/features/habits/habits.dart';
+import 'package:eunora/features/home/home.dart';
+import 'package:eunora/app/eunora_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eunora/features/goals/goals.dart';
 
 void main() {
   void viewport(WidgetTester tester, Size size) {

@@ -1,10 +1,7 @@
-import 'package:eunora/features/analytics/analytics_page.dart';
-import 'package:eunora/features/analytics/analytics_progress_page.dart';
-import 'package:eunora/features/analytics/data/demo_analytics_repository.dart';
-import 'package:eunora/features/analytics/data/demo_progress_repository.dart';
-import 'package:eunora/features/analytics/domain/progress_data.dart';
+import 'package:eunora/features/analytics/analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eunora/features/goals/goals.dart';
 
 void main() {
   void viewport(WidgetTester tester, Size size) {

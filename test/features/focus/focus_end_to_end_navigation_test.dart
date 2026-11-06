@@ -2,13 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:eunora/app/app_dependencies.dart';
-import 'package:eunora/features/focus/data/demo_focus_preparation_repository.dart';
-import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
-import 'package:eunora/features/focus/focus_result_page.dart';
-import 'package:eunora/features/focus/focus_timer_page.dart';
-import 'package:eunora/features/focus/prepare_focus_page.dart';
+import 'package:eunora/features/focus/focus.dart';
 import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/main.dart';
+import 'package:eunora/app/eunora_app.dart';
 
 /// Real widget-navigation regression coverage for 02.1 -> 02.2 -> 02.3 -> 02.5.
 /// Uses the same repositories and shared task store as the demo application.

@@ -1,10 +1,6 @@
-import 'package:eunora/features/agenda/agenda_editor_page.dart';
-import 'package:eunora/features/agenda/agenda_models.dart';
-import 'package:eunora/features/agenda/agenda_page.dart';
-import 'package:eunora/features/agenda/agenda_widgets.dart';
+import 'package:eunora/features/agenda/agenda.dart';
 import 'package:eunora/core/theme/eunora_tokens.dart';
-import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
-import 'package:eunora/features/analytics/domain/goals_data.dart';
+import 'package:eunora/features/goals/goals.dart';
 import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

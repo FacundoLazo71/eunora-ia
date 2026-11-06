@@ -1,7 +1,4 @@
-import 'package:eunora/features/focus/domain/focus_preparation.dart';
-import 'package:eunora/features/focus/domain/focus_session_plan.dart';
-import 'package:eunora/features/focus/domain/focus_session_progress.dart';
-import 'package:eunora/features/focus/presentation/focus_task_list.dart';
+import 'package:eunora/features/focus/focus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 class EunoraProfilePage extends StatefulWidget {
   const EunoraProfilePage({
@@ -17,10 +17,12 @@ class EunoraProfilePage extends StatefulWidget {
 }
 
 class _EunoraProfilePageState extends State<EunoraProfilePage> {
+  // Estado y datos derivados.
   late final EunoraUserStore _userStore;
 
   String get name => _userStore.displayName;
 
+  // Ciclo de vida.
   @override
   void initState() {
     super.initState();
@@ -38,6 +40,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
     if (mounted) setState(() {});
   }
 
+  // Navegación y acciones del usuario.
   void _open(Widget page) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
@@ -77,6 +80,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
     }
   }
 
+  // Composición visual de la página.
   @override
   Widget build(BuildContext context) => _ProfileShell(
     onTabSelected: widget.onTabSelected,
@@ -123,7 +127,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _privacyIcon,
           title: 'Permisos del dispositivo',
           subtitle: 'Revisa qué puede usar Eunora',
-          value: '2 activos',
+          value: _ProfileDefaults.activePermissions,
           onTap: () => _open(
             EunoraPrivacyPage(
               usagePermission: true,
@@ -136,7 +140,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _privacyIcon,
           title: 'Lo que Eunora conoce',
           subtitle: 'Datos y patrones guardados',
-          value: 'Revisar',
+          value: _ProfileDefaults.dataStatus,
           onTap: () =>
               _open(EunoraDataPage(onTabSelected: widget.onTabSelected)),
         ),
@@ -144,7 +148,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _privacyIcon,
           title: 'Cuenta y acceso',
           subtitle: 'Modo local en este dispositivo',
-          value: 'Opcional',
+          value: _ProfileDefaults.accountStatus,
           onTap: () => _open(
             EunoraAccountPage(
               onTabSelected: widget.onTabSelected,
@@ -159,7 +163,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _wellbeingIcon,
           title: 'Notificaciones',
           subtitle: 'Recordatorios y pausas suaves',
-          value: 'Activadas',
+          value: _ProfileDefaults.notificationsStatus,
           onTap: () => _open(
             EunoraNotificationsPage(onTabSelected: widget.onTabSelected),
           ),
@@ -168,7 +172,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _focusIcon,
           title: 'Recordatorios de foco',
           subtitle: 'Según tus objetivos',
-          value: 'Activados',
+          value: _ProfileDefaults.focusRemindersStatus,
           onTap: () => _open(
             EunoraFocusRemindersPage(onTabSelected: widget.onTabSelected),
           ),
@@ -177,7 +181,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _intentIcon,
           title: 'Intervenciones y sugerencias',
           subtitle: 'Según tus preferencias',
-          value: 'Configurar',
+          value: _ProfileDefaults.interventionsStatus,
           onTap: () => _open(
             EunoraInterventionsPage(
               onTabSelected: widget.onTabSelected,

@@ -1,4 +1,4 @@
-import 'package:eunora/features/analytics/analytics_advice_page.dart';
+import 'package:eunora/features/wellbeing/wellbeing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

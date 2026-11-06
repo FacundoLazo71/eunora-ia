@@ -1,4 +1,4 @@
-part of '../profile_pages.dart';
+part of '../profile.dart';
 
 class EunoraFocusRemindersPage extends StatefulWidget {
   const EunoraFocusRemindersPage({super.key, this.onTabSelected});
@@ -11,18 +11,21 @@ class EunoraFocusRemindersPage extends StatefulWidget {
 }
 
 class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
-  bool enabled = true;
-  bool postponedSession = true;
-  bool afterPause = true;
-  String frequency = 'Equilibrada';
-  int activityLeadMinutes = 10;
+  // Estado local de los recordatorios.
+  bool enabled = _ProfileDefaults.focusRemindersEnabled;
+  bool postponedSession = _ProfileDefaults.postponedSessionReminder;
+  bool afterPause = _ProfileDefaults.afterPauseReminder;
+  String frequency = _ProfileDefaults.focusReminderFrequency;
+  int activityLeadMinutes = _ProfileDefaults.activityLeadMinutes;
 
+  // Datos derivados del estado.
   String get _activityLeadLabel => activityLeadMinutes == 0
       ? 'Al comenzar la actividad'
       : activityLeadMinutes == 60
       ? '1 hora antes'
       : '$activityLeadMinutes minutos antes';
 
+  // Acciones del usuario.
   Future<void> _chooseActivityLeadTime() async {
     const options = <int>[0, 5, 10, 15, 30, 60];
     final selected = await showModalBottomSheet<int>(
@@ -90,6 +93,23 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
     }
   }
 
+  void _setEnabled(bool value) {
+    setState(() => enabled = value);
+  }
+
+  void _setPostponedSession(bool value) {
+    setState(() => postponedSession = value);
+  }
+
+  void _setAfterPause(bool value) {
+    setState(() => afterPause = value);
+  }
+
+  void _setFrequency(String value) {
+    setState(() => frequency = value);
+  }
+
+  // Composición visual de la página.
   @override
   Widget build(BuildContext context) => _ProfileSubpage(
     title: 'Recordatorios de foco',
@@ -144,9 +164,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
               ),
               Switch(
                 value: enabled,
-                onChanged: (value) {
-                  setState(() => enabled = value);
-                },
+                onChanged: _setEnabled,
                 activeThumbColor: Colors.white,
                 activeTrackColor: EunoraTokens.brandTeal,
                 inactiveThumbColor: Colors.white,
@@ -180,11 +198,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
           title: 'Si postergo una sesión',
           subtitle: 'Recordar una sola vez',
           switchValue: postponedSession && enabled,
-          onSwitchChanged: enabled
-              ? (value) {
-                  setState(() => postponedSession = value);
-                }
-              : null,
+          onSwitchChanged: enabled ? _setPostponedSession : null,
         ),
 
         const SizedBox(height: 2),
@@ -197,11 +211,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
           title: 'Después de una pausa',
           subtitle: 'Preguntar si quiero retomar',
           switchValue: afterPause && enabled,
-          onSwitchChanged: enabled
-              ? (value) {
-                  setState(() => afterPause = value);
-                }
-              : null,
+          onSwitchChanged: enabled ? _setAfterPause : null,
         ),
 
         const SizedBox(height: 18),
@@ -215,9 +225,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
               child: _FrequencyButton(
                 label: 'Suave',
                 selected: frequency == 'Suave',
-                onPressed: () {
-                  setState(() => frequency = 'Suave');
-                },
+                onPressed: () => _setFrequency('Suave'),
               ),
             ),
             const SizedBox(width: 8),
@@ -225,9 +233,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
               child: _FrequencyButton(
                 label: 'Equilibrada',
                 selected: frequency == 'Equilibrada',
-                onPressed: () {
-                  setState(() => frequency = 'Equilibrada');
-                },
+                onPressed: () => _setFrequency('Equilibrada'),
               ),
             ),
             const SizedBox(width: 8),
@@ -235,9 +241,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
               child: _FrequencyButton(
                 label: 'Frecuente',
                 selected: frequency == 'Frecuente',
-                onPressed: () {
-                  setState(() => frequency = 'Frecuente');
-                },
+                onPressed: () => _setFrequency('Frecuente'),
               ),
             ),
           ],
@@ -301,165 +305,6 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class _FocusReminderRow extends StatelessWidget {
-  const _FocusReminderRow({
-    required this.icon,
-    required this.iconBackground,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-    this.switchValue,
-    this.onSwitchChanged,
-  });
-
-  final IconData icon;
-  final Color iconBackground;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-  final bool? switchValue;
-  final ValueChanged<bool>? onSwitchChanged;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: switchValue == null ? onTap : null,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          width: double.infinity,
-          height: 72,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: EunoraTokens.border),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(
-            children: [
-              _FocusIconCircle(
-                icon: icon,
-                backgroundColor: iconBackground,
-                iconColor: iconColor,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        color: EunoraTokens.blue700,
-                        fontSize: 14,
-                        height: 1.15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        color: EunoraTokens.muted,
-                        fontSize: 11,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              if (switchValue != null)
-                Switch(
-                  value: switchValue!,
-                  onChanged: onSwitchChanged,
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: EunoraTokens.brandTeal,
-                  inactiveThumbColor: Colors.white,
-                  inactiveTrackColor: EunoraTokens.neutral200,
-                )
-              else
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: EunoraTokens.blue500,
-                  size: 27,
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _FocusIconCircle extends StatelessWidget {
-  const _FocusIconCircle({
-    required this.icon,
-    required this.backgroundColor,
-    required this.iconColor,
-  });
-
-  final IconData icon;
-  final Color backgroundColor;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 42,
-    height: 42,
-    decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
-    child: Icon(icon, color: iconColor, size: 26),
-  );
-}
-
-class _FrequencyButton extends StatelessWidget {
-  const _FrequencyButton({
-    required this.label,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 36,
-    child: OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: selected ? Colors.white : EunoraTokens.brandPurple,
-        backgroundColor: selected ? EunoraTokens.brandPurple : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        side: const BorderSide(color: EunoraTokens.purple300),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
     ),
   );
 }

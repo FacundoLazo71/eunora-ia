@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../domain/home_dashboard.dart';
 import '../domain/home_repository.dart';
-import '../domain/intention_repository.dart';
+import '../../intentions/domain/intention_repository.dart';
 
 /// Aplica la intención personal sobre Inicio sin duplicar datos demo ni
 /// modificar los contratos de actividad y hábitos.

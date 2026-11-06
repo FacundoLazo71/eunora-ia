@@ -16,7 +16,8 @@
 - `GoalsRepository`: objetivos y tareas compartidas con Enfoque.
 - `HabitRepository`: hábitos y sus registros de cumplimiento.
 - `MessagesInterventionsRepository`: mensajes, estado activo/inactivo e historial de intervenciones.
-- `AppDependencies`: crea e inyecta los repositorios. Las pantallas no crean repositorios demo ni llaman directamente a HTTP.
+- `AppDependencies`: crea e inyecta repositorios, stores compartidos y fuentes de datos. Las páginas y widgets reciben estas dependencias y no construyen implementaciones demo, empty o remotas.
+- `EunoraShell`: coordina navegación y entrega las dependencias creadas por `AppDependencies`; no selecciona implementaciones de datos.
 - `Demo*Repository`: datos ilustrativos en memoria.
 - `Empty*Repository`: respuestas vacías para comprobar estados sin datos.
 
@@ -27,7 +28,7 @@
 - `assets/images/shared`: iconos de navegación por estado.
 - `assets/images/inicio`: recursos exclusivos de Inicio.
 - `assets/images/enfoque`: recursos exclusivos de Enfoque.
-- `assets/images/analitica` y `assets/images/analitica_habitos`: recursos de Analítica.
+- `assets/images/analitica`: recursos exclusivos de Analítica, bienestar, hábitos y progreso.
 
 No se duplican iconos compartidos ni se usan frames completos como imágenes de UI.
 

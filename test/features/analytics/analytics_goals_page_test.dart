@@ -1,6 +1,4 @@
-import 'package:eunora/features/analytics/analytics_goals_page.dart';
-import 'package:eunora/features/analytics/analytics_goal_editor_page.dart';
-import 'package:eunora/features/analytics/data/shared_goals_repository.dart';
+import 'package:eunora/features/goals/goals.dart';
 import 'package:eunora/features/focus/data/in_memory_focus_task_completion_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

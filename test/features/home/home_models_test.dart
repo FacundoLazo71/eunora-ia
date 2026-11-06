@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:eunora/features/home/data/demo_home_repository.dart';
-import 'package:eunora/features/home/domain/home_dashboard.dart';
-import 'package:eunora/features/home/presentation_formatters.dart';
+import 'package:eunora/features/home/home.dart';
 
 void main() {
   test('Las métricas ausentes se distinguen de cero', () {

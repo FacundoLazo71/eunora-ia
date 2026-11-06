@@ -1,28 +1,20 @@
 import '../core/config/app_config.dart';
-import '../features/analytics/data/demo_analytics_repository.dart';
-import '../features/analytics/data/demo_messages_interventions_repository.dart';
-import '../features/analytics/data/demo_progress_repository.dart';
-import '../features/analytics/data/empty_messages_interventions_repository.dart';
-import '../features/analytics/data/goals_backed_progress_repository.dart';
-import '../features/analytics/data/shared_goals_repository.dart';
-import '../features/analytics/domain/analytics_repository.dart';
-import '../features/analytics/domain/goals_data.dart';
-import '../features/analytics/domain/messages_interventions.dart';
-import '../features/analytics/domain/progress_data.dart';
-import '../features/analytics/habits/data/demo_habit_repository.dart';
-import '../features/analytics/habits/domain/habit_repository.dart';
+import '../features/agenda/agenda.dart';
+import '../features/analytics/analytics.dart';
+import '../features/auth/auth.dart';
 import '../features/focus/data/demo_focus_preparation_repository.dart';
 import '../features/focus/data/home_backed_focus_repository.dart';
 import '../features/focus/data/in_memory_focus_task_completion_store.dart';
 import '../features/focus/domain/focus_preparation_repository.dart';
 import '../features/focus/domain/focus_repository.dart';
 import '../features/focus/domain/focus_task_completion_store.dart';
-import '../features/home/data/demo_home_repository.dart';
-import '../features/home/data/intention_backed_home_repository.dart';
-import '../features/home/data/in_memory_intention_repository.dart';
-import '../features/home/domain/intention_repository.dart';
-import '../features/home/domain/home_repository.dart';
-import '../shared/state/eunora_user_store.dart';
+import '../features/goals/goals.dart';
+import '../features/habits/habits.dart';
+import '../features/home/home.dart';
+import '../features/intentions/data/in_memory_intention_repository.dart';
+import '../features/intentions/domain/intention_repository.dart';
+import '../features/messages_interventions/messages_interventions.dart';
+import '../features/wellbeing/wellbeing.dart';
 
 /// Dependencias creadas una sola vez por ejecución.
 class AppDependencies {
@@ -38,7 +30,12 @@ class AppDependencies {
     MessagesInterventionsRepository? messagesInterventionsRepository,
     EunoraUserStore? userStore,
     IntentionRepository? intentionRepository,
+    AgendaSessionStore? agendaStore,
+    MoodEnergyStore? moodEnergyStore,
+    WellbeingRepository? wellbeingRepository,
   }) : userStore = userStore ?? EunoraUserStore.shared,
+       agendaStore = agendaStore ?? AgendaSessionStore(),
+       moodEnergyStore = moodEnergyStore ?? MoodEnergyStore.shared,
        taskCompletionStore =
            taskCompletionStore ?? InMemoryFocusTaskCompletionStore(),
        analyticsRepository = analyticsRepository ?? EmptyAnalyticsRepository(),
@@ -51,23 +48,28 @@ class AppDependencies {
         (homeRepository is IntentionBackedHomeRepository
             ? homeRepository.intentionRepository
             : InMemoryIntentionRepository());
+
     this.homeRepository = homeRepository is IntentionBackedHomeRepository
         ? homeRepository
         : IntentionBackedHomeRepository(
             baseRepository: homeRepository,
             intentionRepository: this.intentionRepository,
           );
+
     this.goalsRepository =
         goalsRepository ??
         SharedGoalsRepository(taskCompletionStore: this.taskCompletionStore);
+
     this.focusRepository =
         focusRepository ??
         HomeBackedFocusRepository(
           homeRepository: this.homeRepository,
           goalsRepository: this.goalsRepository,
         );
+
     this.focusPreparationRepository =
         focusPreparationRepository ?? EmptyFocusPreparationRepository();
+
     this.progressRepository =
         progressRepository ??
         GoalsBackedProgressRepository(
@@ -75,6 +77,13 @@ class AppDependencies {
           homeRepository: this.homeRepository,
           baseRepository: EmptyProgressRepository(),
           messagesRepository: this.messagesInterventionsRepository,
+        );
+
+    this.wellbeingRepository =
+        wellbeingRepository ??
+        MoodEnergyWellbeingRepository(
+          base: EmptyWellbeingRepository(),
+          store: this.moodEnergyStore,
         );
   }
 
@@ -89,17 +98,25 @@ class AppDependencies {
   final HabitRepository habitRepository;
   final MessagesInterventionsRepository messagesInterventionsRepository;
   final EunoraUserStore userStore;
+  final AgendaSessionStore agendaStore;
+  final MoodEnergyStore moodEnergyStore;
+  late final WellbeingRepository wellbeingRepository;
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
       case 'demo':
-        final store = InMemoryFocusTaskCompletionStore();
+        final taskStore = InMemoryFocusTaskCompletionStore();
+        final agendaStore = AgendaSessionStore();
+        final moodEnergyStore = MoodEnergyStore.shared;
+
         final goals = SharedGoalsRepository(
-          taskCompletionStore: store,
+          taskCompletionStore: taskStore,
           seedDemo: true,
         );
+
         final habits = DemoHabitRepository();
         final intentions = InMemoryIntentionRepository();
+
         final home = IntentionBackedHomeRepository(
           baseRepository: DemoHomeRepository(
             goalsRepository: goals,
@@ -107,13 +124,23 @@ class AppDependencies {
           ),
           intentionRepository: intentions,
         );
+
         final messages = DemoMessagesInterventionsRepository();
+
+        final wellbeing = MoodEnergyWellbeingRepository(
+          base: DemoWellbeingRepository(),
+          store: moodEnergyStore,
+        );
+
         return AppDependencies(
           homeRepository: home,
           intentionRepository: intentions,
           goalsRepository: goals,
           habitRepository: habits,
-          taskCompletionStore: store,
+          taskCompletionStore: taskStore,
+          agendaStore: agendaStore,
+          moodEnergyStore: moodEnergyStore,
+          wellbeingRepository: wellbeing,
           focusRepository: HomeBackedFocusRepository(
             homeRepository: home,
             goalsRepository: goals,
@@ -130,22 +157,38 @@ class AppDependencies {
           ),
           messagesInterventionsRepository: messages,
         );
+
       case 'empty':
-        final store = InMemoryFocusTaskCompletionStore();
-        final goals = SharedGoalsRepository(taskCompletionStore: store);
+        final taskStore = InMemoryFocusTaskCompletionStore();
+        final agendaStore = AgendaSessionStore();
+        final moodEnergyStore = MoodEnergyStore.shared;
+
+        final goals = SharedGoalsRepository(taskCompletionStore: taskStore);
+
         final habits = EmptyHabitRepository();
         final intentions = InMemoryIntentionRepository();
+
         final home = IntentionBackedHomeRepository(
           baseRepository: EmptyHomeRepository(habitRepository: habits),
           intentionRepository: intentions,
         );
+
         final messages = EmptyMessagesInterventionsRepository();
+
+        final wellbeing = MoodEnergyWellbeingRepository(
+          base: EmptyWellbeingRepository(),
+          store: moodEnergyStore,
+        );
+
         return AppDependencies(
           homeRepository: home,
           intentionRepository: intentions,
           goalsRepository: goals,
           habitRepository: habits,
-          taskCompletionStore: store,
+          taskCompletionStore: taskStore,
+          agendaStore: agendaStore,
+          moodEnergyStore: moodEnergyStore,
+          wellbeingRepository: wellbeing,
           focusRepository: HomeBackedFocusRepository(
             homeRepository: home,
             goalsRepository: goals,
@@ -160,6 +203,7 @@ class AppDependencies {
           ),
           messagesInterventionsRepository: messages,
         );
+
       default:
         throw StateError(
           'EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}',
