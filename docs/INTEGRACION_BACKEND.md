@@ -32,7 +32,7 @@ Reglas de integración
 8. AppDependencies selecciona el modo demo, empty o api.
 9. Los contratos definitivos se validan con el responsable del backend antes de implementarlos.
 10. Los datos personales y tokens no deben aparecer en logs.
-11. 
+ 
 Estructura esperada por feature
 feature/
 ├── data/
