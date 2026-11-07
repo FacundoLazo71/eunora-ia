@@ -80,6 +80,16 @@ void main() {
       final goal = await store.goals.loadGoal(serverId(1));
       expect(goal!.steps.single.completed, isTrue);
       expect(goal.isCompleted, isFalse);
+      await tap(tester, find.byKey(ValueKey('agenda_complete_$plannedId')));
+      await tap(tester, find.byKey(ValueKey('agenda_plan_$plannedId')));
+      await tap(tester, find.text('Quitar de la agenda'));
+      await tap(tester, find.byKey(ValueKey('agenda_plan_task:${task['id']}')));
+      await tap(tester, find.text('Guardar cambios'));
+      expect(server.agenda, hasLength(2));
+      expect(
+        server.agenda.values.where((row) => row['archived_at'] == null),
+        hasLength(1),
+      );
       expect(tester.takeException(), isNull);
     },
   );

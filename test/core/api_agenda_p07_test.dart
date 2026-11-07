@@ -21,6 +21,8 @@ class AgendaServer extends ProductServer {
   final agendaRequests = <http.Request>[];
   bool loseCreation = false;
   bool loseApplication = false;
+  bool loseRemoval = false;
+  int? rejectItemRead;
   bool stale = false;
   int? rejectApply;
   int? rejectDay;
@@ -215,6 +217,9 @@ class AgendaServer extends ProductServer {
       return response(row, existing == null ? 201 : 200);
     }
     if (path.startsWith('agenda/items/')) {
+      if (request.method == 'GET' && rejectItemRead != null) {
+        return response({}, rejectItemRead!);
+      }
       final row = agenda[path.split('/').last]!;
       if (request.method == 'PATCH') {
         row.addAll(body);
@@ -230,6 +235,10 @@ class AgendaServer extends ProductServer {
       }
       if (request.method == 'DELETE') {
         row['archived_at'] = '2030-01-02T12:00:00Z';
+        if (loseRemoval) {
+          loseRemoval = false;
+          throw http.ClientException('committed removal response lost');
+        }
         return response(null, 204);
       }
       return response(row);
@@ -410,6 +419,59 @@ void main() {
     await store.remove(store.items.single.id);
     expect(store.items.single.source, AgendaSource.unplannedTask);
     expect(task['archived_at'], isNull);
+    final originalClientId =
+        server.agenda.values.single['client_agenda_item_id'];
+    await store.update(
+      store.items.single.copyWith(
+        time: const TimeOfDay(hour: 10, minute: 0),
+        durationMinutes: 30,
+      ),
+    );
+    expect(store.items.single.source, AgendaSource.goalTask);
+    final active = server.agenda.values.singleWhere(
+      (row) => row['archived_at'] == null,
+    );
+    expect(active['client_agenda_item_id'], isNot(originalClientId));
+    expect(server.agenda, hasLength(2));
+  });
+
+  test('lost task removal is reconciled before replan; a failed absence check retains the creation key', () async {
+    final server = AgendaServer();
+    final task = server.task(1);
+    server.tasks[task['id'] as String] = task;
+    var store = agendaStore(server);
+    await store.loadDay(day);
+    await store.update(
+      store.items.single.copyWith(
+        time: const TimeOfDay(hour: 9, minute: 0),
+        durationMinutes: 30,
+      ),
+    );
+    server.loseRemoval = true;
+    await expectLater(
+      store.remove(store.items.single.id),
+      throwsA(isA<ApiException>()),
+    );
+    store = agendaStore(server);
+    await store.loadDay(day);
+    expect(store.items.single.source, AgendaSource.unplannedTask);
+    final key = 'agenda.task:${task['id']}';
+    final original = await store.local.read('client_ids', key);
+    server.rejectItemRead = 503;
+    final next = store.items.single.copyWith(
+      time: const TimeOfDay(hour: 10, minute: 0),
+      durationMinutes: 30,
+    );
+    await expectLater(store.update(next), throwsA(isA<ApiException>()));
+    expect(await store.local.read('client_ids', key), original);
+    server.rejectItemRead = null;
+    await store.update(next);
+    expect(server.agenda, hasLength(2));
+    expect(
+      server.agenda.values.where((row) => row['archived_at'] == null),
+      hasLength(1),
+    );
+    expect(store.items.single.source, AgendaSource.goalTask);
   });
 
   test('habit completion uses the selected local date and survives recreation without a copied activity', () async {

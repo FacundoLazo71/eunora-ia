@@ -216,7 +216,13 @@ class ApiAgendaStore extends AgendaSessionStore {
 
   @override
   Future<void> add(AgendaItem item) async {
-    final clientId = await local.clientId('agenda', item.id);
+    if (item.taskId != null) {
+      await _reconcileTaskRemoval(item.taskId!);
+    }
+    final clientId = await local.clientId(
+      'agenda',
+      item.taskId == null ? item.id : 'task:${item.taskId}',
+    );
     final schedule = _schedule(item);
     if (item.source == AgendaSource.habit) {
       throw const ApiException(
@@ -299,8 +305,37 @@ class ApiAgendaStore extends AgendaSessionStore {
         'Este elemento se administra desde su origen.',
       );
     }
+    if (item.taskId != null) {
+      await local.write('agenda_task_removals', item.taskId!, {
+        'planning_id': id,
+      });
+    }
     await api.request('DELETE', 'agenda/items/$id');
+    if (item.taskId != null) {
+      await _reconcileTaskRemoval(item.taskId!);
+    }
     await load();
+  }
+
+  Future<void> _reconcileTaskRemoval(String taskId) async {
+    final pending = await local.read('agenda_task_removals', taskId);
+    if (pending.isEmpty) return;
+    final removed = await api.request(
+      'GET',
+      'agenda/items/${pending['planning_id']}',
+    ) as Json;
+    if (removed['archived_at'] == null) {
+      throw const ApiException(
+        409,
+        'La planificación anterior sigue activa. Actualiza la agenda antes de volver a planificar.',
+      );
+    }
+    final key = 'agenda.task:$taskId';
+    final current = await local.read('client_ids', key);
+    if (current['id'] == removed['client_agenda_item_id']) {
+      await local.write('client_ids', key, {'id': newClientId()});
+    }
+    await local.write('agenda_task_removals', taskId, {});
   }
 
   @override

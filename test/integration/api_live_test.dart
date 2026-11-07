@@ -190,6 +190,21 @@ void main() {
         ),
         isTrue,
       );
+      final backlogAgain = agenda.items.singleWhere(
+        (item) => item.source == AgendaSource.unplannedTask,
+      );
+      await agenda.update(
+        backlogAgain.copyWith(
+          time: const TimeOfDay(hour: 14, minute: 0),
+          durationMinutes: 30,
+        ),
+      );
+      final plannedAgain = agenda.items.singleWhere(
+        (item) => item.source == AgendaSource.goalTask,
+      );
+      expect(plannedAgain.id, isNot(taskPlanning.id));
+      expect(plannedAgain.taskId, taskPlanning.taskId);
+      await agenda.remove(plannedAgain.id);
       await agenda.loadDay(now);
       final habitProjection = agenda.items.singleWhere(
         (item) => item.habitId == habit.id,
