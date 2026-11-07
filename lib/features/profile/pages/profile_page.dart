@@ -7,12 +7,14 @@ class EunoraProfilePage extends StatefulWidget {
     this.userStore,
     this.onOpenInterventionsHistory,
     this.sessions,
+    this.api,
   });
 
   final ValueChanged<int> onTabSelected;
   final EunoraUserStore? userStore;
   final Future<void> Function()? onOpenInterventionsHistory;
   final AnonymousSessions? sessions;
+  final ApiClient? api;
 
   @override
   State<EunoraProfilePage> createState() => _EunoraProfilePageState();
@@ -127,15 +129,24 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
         const SizedBox(height: 9),
         _SummaryRow(
           iconPath: _privacyIcon,
-          title: 'Permisos del dispositivo',
+          title: widget.api == null
+              ? 'Permisos del dispositivo'
+              : 'Privacidad y consentimientos',
           subtitle: 'Revisa qué puede usar Eunora',
-          value: _ProfileDefaults.activePermissions,
+          value: widget.api == null
+              ? _ProfileDefaults.activePermissions
+              : 'Revisar',
           onTap: () => _open(
-            EunoraPrivacyPage(
-              usagePermission: true,
-              onUsagePermissionChanged: (_) {},
-              onTabSelected: widget.onTabSelected,
-            ),
+            widget.api != null
+                ? EunoraApiSettingsPage(
+                    settings: ApiSettings(widget.api!),
+                    section: ApiSettingsSection.privacy,
+                  )
+                : EunoraPrivacyPage(
+                    usagePermission: true,
+                    onUsagePermissionChanged: (_) {},
+                    onTabSelected: widget.onTabSelected,
+                  ),
           ),
         ),
         _SummaryRow(
@@ -170,18 +181,32 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _wellbeingIcon,
           title: 'Notificaciones',
           subtitle: 'Recordatorios y pausas suaves',
-          value: _ProfileDefaults.notificationsStatus,
+          value: widget.api == null
+              ? _ProfileDefaults.notificationsStatus
+              : 'Preferencia',
           onTap: () => _open(
-            EunoraNotificationsPage(onTabSelected: widget.onTabSelected),
+            widget.api != null
+                ? EunoraApiSettingsPage(
+                    settings: ApiSettings(widget.api!),
+                    section: ApiSettingsSection.notifications,
+                  )
+                : EunoraNotificationsPage(onTabSelected: widget.onTabSelected),
           ),
         ),
         _SummaryRow(
           iconPath: _focusIcon,
           title: 'Recordatorios de foco',
           subtitle: 'Según tus objetivos',
-          value: _ProfileDefaults.focusRemindersStatus,
+          value: widget.api == null
+              ? _ProfileDefaults.focusRemindersStatus
+              : 'Pendiente',
           onTap: () => _open(
-            EunoraFocusRemindersPage(onTabSelected: widget.onTabSelected),
+            widget.api != null
+                ? EunoraApiSettingsPage(
+                    settings: ApiSettings(widget.api!),
+                    section: ApiSettingsSection.notifications,
+                  )
+                : EunoraFocusRemindersPage(onTabSelected: widget.onTabSelected),
           ),
         ),
         _SummaryRow(
@@ -190,10 +215,15 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           subtitle: 'Según tus preferencias',
           value: _ProfileDefaults.interventionsStatus,
           onTap: () => _open(
-            EunoraInterventionsPage(
-              onTabSelected: widget.onTabSelected,
-              onOpenHistory: widget.onOpenInterventionsHistory,
-            ),
+            widget.api != null
+                ? EunoraApiSettingsPage(
+                    settings: ApiSettings(widget.api!),
+                    onOpenHistory: widget.onOpenInterventionsHistory,
+                  )
+                : EunoraInterventionsPage(
+                    onTabSelected: widget.onTabSelected,
+                    onOpenHistory: widget.onOpenInterventionsHistory,
+                  ),
           ),
         ),
       ],

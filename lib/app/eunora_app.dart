@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/eunora_tokens.dart';
 import '../core/api/api_client.dart';
+import '../core/api/api_settings.dart';
+import '../core/config/app_config.dart';
 import '../features/auth/auth.dart';
 import '../features/onboarding/onboarding.dart';
 import 'app_dependencies.dart';
 import 'eunora_shell.dart';
+import 'api_onboarding_gate.dart';
 
 class EunoraApp extends StatefulWidget {
   const EunoraApp({
@@ -25,6 +28,17 @@ class _EunoraAppState extends State<EunoraApp> {
   AppDependencies get dependencies => widget.dependencies;
   Future<bool>? _restoration;
   int _sessionRevision = 0;
+  EunoraAccompanimentPreferences? _accompaniment;
+
+  Widget _product() {
+    final shell = EunoraShell(dependencies: dependencies);
+    return dependencies.api == null
+        ? shell
+        : ApiOnboardingGate(
+            settings: ApiSettings(dependencies.api!),
+            child: shell,
+          );
+  }
 
   @override
   void initState() {
@@ -74,6 +88,7 @@ class _EunoraAppState extends State<EunoraApp> {
     if (confirmed != true || !mounted) return;
     try {
       await dependencies.api!.sessions.startNew();
+      await ApiSettings(dependencies.api!).completeOnboarding();
       if (mounted) _sessionChanged();
     } catch (_) {
       if (mounted) _retry();
@@ -122,7 +137,7 @@ class _EunoraAppState extends State<EunoraApp> {
         );
       }
       return snapshot.data == true
-          ? EunoraShell(dependencies: dependencies)
+          ? _product()
           : EunoraOnboardingWelcomePage(onFinished: _openFeatures);
     },
   );
@@ -139,9 +154,7 @@ class _EunoraAppState extends State<EunoraApp> {
       dependencies.api == null && result.mode != EunoraAccountMode.anonymous,
     );
     Navigator.of(context).pushAndRemoveUntil(
-      eunoraOnboardingRoute(
-        builder: (_) => EunoraShell(dependencies: dependencies),
-      ),
+      eunoraOnboardingRoute(builder: (_) => _product()),
       (route) => false,
     );
   }
@@ -166,6 +179,20 @@ class _EunoraAppState extends State<EunoraApp> {
         onConnect: dependencies.api == null
             ? null
             : () async {
+                final choice = _accompaniment;
+                await ApiSettings(dependencies.api!).prepareOnboarding({
+                  'frequency': choice?.frequency.name ?? 'balanced',
+                  'improvement_areas': [
+                    switch (choice?.intention) {
+                      EunoraCareIntention.appTime =>
+                        'social_media_relationship',
+                      EunoraCareIntention.sleep => 'rest',
+                      EunoraCareIntention.emotions => 'wellbeing',
+                      _ => 'focus',
+                    },
+                  ],
+                  'time_zone': AppConfig.timeZone,
+                });
                 await dependencies.api!.sessions.connect();
               },
         onBack: () => Navigator.of(pageContext).pop(),
@@ -213,8 +240,12 @@ class _EunoraAppState extends State<EunoraApp> {
     Navigator.of(context).push(
       eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingAccompanimentPage(
+          showEmotionLogging: dependencies.api == null,
           onBack: () => Navigator.of(pageContext).pop(),
-          onFinished: (pageContext, _) => _openAccountChoice(pageContext),
+          onFinished: (pageContext, preferences) {
+            _accompaniment = preferences;
+            _openAccountChoice(pageContext);
+          },
         ),
       ),
     );
@@ -223,10 +254,47 @@ class _EunoraAppState extends State<EunoraApp> {
   void _openPermissions(BuildContext context) {
     Navigator.of(context).push(
       eunoraOnboardingRoute<void>(
-        builder: (pageContext) => EunoraOnboardingPermissionsPage(
-          onBack: () => Navigator.of(pageContext).pop(),
-          onFinished: _openAccompaniment,
-        ),
+        builder: (pageContext) => dependencies.api != null
+            ? Scaffold(
+                appBar: AppBar(title: const Text('Permisos del dispositivo')),
+                body: SafeArea(
+                  child: ListView(
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      const ListTile(
+                        title: Text('Uso de apps'),
+                        subtitle: Text(
+                          'Permiso Android pendiente de integración. No hay captura activa en esta entrega.',
+                        ),
+                      ),
+                      const ListTile(
+                        title: Text('Notificaciones'),
+                        subtitle: Text(
+                          'Permiso y avisos locales pendientes de integración.',
+                        ),
+                      ),
+                      const ListTile(
+                        title: Text('Calendario externo'),
+                        subtitle: Text(
+                          'Fuera de esta versión. Puedes usar la agenda propia.',
+                        ),
+                      ),
+                      const Text(
+                        'Los consentimientos de procesamiento y entrenamiento se eligen por separado después de crear tu sesión anónima.',
+                      ),
+                      FilledButton(
+                        key: const Key('permissions-continue-button'),
+                        onPressed: () => _openAccompaniment(pageContext),
+                        child: const Text('Continuar'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : EunoraOnboardingPermissionsPage(
+                onBack: () => Navigator.of(pageContext).pop(),
+                onFinished: _openAccompaniment,
+              ),
       ),
     );
   }
