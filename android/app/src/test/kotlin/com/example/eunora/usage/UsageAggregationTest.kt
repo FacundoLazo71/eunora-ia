@@ -169,4 +169,19 @@ class UsageAggregationTest {
         assertTrue(clockDiscontinuous(120_000, 60_000))
         assertTrue(clockDiscontinuous(10_000, -1))
     }
+
+    @Test fun unmatchedEventsAfterShutdownAreExcludedUntilStartup() {
+        val rows = mutableListOf<UsageWindow>()
+        val a = UsageAggregation(0, own, true, "focus", rows::add)
+        a.accept(signal(0, SignalKind.RESUME, video))
+        a.accept(signal(10_000, SignalKind.SHUTDOWN))
+        a.accept(signal(12_000, SignalKind.RESUME, social))
+        a.accept(signal(20_000, SignalKind.STARTUP))
+        a.accept(signal(25_000, SignalKind.RESUME, social))
+        a.advance(30_000); a.flush()
+        assertEquals(10_000L, duration(rows, "video"))
+        assertEquals(5_000L, duration(rows, "social"))
+        assertEquals(15_000L, rows.single().unobserved)
+        assertPartition(rows)
+    }
 }

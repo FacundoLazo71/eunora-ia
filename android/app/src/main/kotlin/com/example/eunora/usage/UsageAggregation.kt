@@ -57,6 +57,7 @@ class UsageAggregation(
     private var interactive: Boolean? = null
     private var locked = false
     private var lastForeground: String? = null
+    private var shutdown = false
     private var unobserved = 0L
     private var idle = 0L
     private var excluded = 0L
@@ -75,6 +76,7 @@ class UsageAggregation(
         advance(signal.at)
         when (signal.kind) {
             SignalKind.RESUME -> {
+                if (shutdown) return
                 if (signal.app.isEmpty()) return
                 if (!multiResume) active.clear()
                 // Explicit screen-off/lock evidence takes precedence over a resume.
@@ -98,6 +100,7 @@ class UsageAggregation(
             SignalKind.LOCK -> { locked = true; active.clear() }
             SignalKind.UNLOCK -> { if (locked) active.clear(); locked = false }
             SignalKind.STARTUP, SignalKind.SHUTDOWN -> {
+                shutdown = signal.kind == SignalKind.SHUTDOWN
                 active.clear()
                 interactive = null
                 lastForeground = null

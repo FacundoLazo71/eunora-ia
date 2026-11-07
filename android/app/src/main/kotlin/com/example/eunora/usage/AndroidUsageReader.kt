@@ -36,6 +36,7 @@ class AndroidUsageReader(private val context: Context) {
             val kind = when (event.eventType) {
                 1 -> SignalKind.RESUME // MOVE_TO_FOREGROUND / ACTIVITY_RESUMED
                 2 -> SignalKind.PAUSE  // MOVE_TO_BACKGROUND / ACTIVITY_PAUSED
+                23 -> SignalKind.PAUSE // ACTIVITY_STOPPED also ends visibility
                 15 -> SignalKind.SCREEN_ON
                 16 -> SignalKind.SCREEN_OFF
                 17 -> SignalKind.LOCK
@@ -45,7 +46,8 @@ class AndroidUsageReader(private val context: Context) {
                 else -> continue
             }
             val app = event.packageName ?: ""
-            val instance = if (Build.VERSION.SDK_INT >= 29) "$app:${event.instanceId}" else app
+            // The public SDK exposes the activity class, not an instance identifier.
+            val instance = "$app:${event.className.orEmpty()}"
             output.add(UsageSignal(event.timeStamp, kind, app, instance))
         }
         // Equal-time signals retain their platform order.
