@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+
+import '../core/api/api_client.dart';
+import '../core/api/api_settings.dart';
+import '../features/profile/pages/api_settings_page.dart';
+
+/// A committed session may still have unfinished onboarding after an interruption.
+class ApiOnboardingGate extends StatefulWidget {
+  const ApiOnboardingGate({
+    super.key,
+    required this.settings,
+    required this.child,
+  });
+  final ApiSettings settings;
+  final Widget child;
+
+  @override
+  State<ApiOnboardingGate> createState() => _ApiOnboardingGateState();
+}
+
+class _ApiOnboardingGateState extends State<ApiOnboardingGate> {
+  late Future<Json?> _pending;
+  @override
+  void initState() {
+    super.initState();
+    _pending = widget.settings.pendingOnboarding();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Json?>(
+    future: _pending,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      if (snapshot.hasError) {
+        return Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => setState(() {
+                _pending = widget.settings.pendingOnboarding();
+              }),
+              child: const Text(
+                'No pudimos recuperar tus elecciones. Reintentar',
+              ),
+            ),
+          ),
+        );
+      }
+      if (snapshot.data == null) return widget.child;
+      return EunoraApiSettingsPage(
+        settings: widget.settings,
+        onboarding: snapshot.data,
+        onCompleted: () => setState(() {
+          _pending = Future.value(null);
+        }),
+      );
+    },
+  );
+}

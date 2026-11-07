@@ -300,6 +300,18 @@ class ApiIntentionRepository implements IntentionRepository {
       '${selection.categoryId}.${selection.title}',
     );
     await local.write('intentions', clientId, {'title': selection.title});
+    String frequency;
+    try {
+      final current =
+          await api.request('GET', 'guiding-intentions/current') as Json;
+      frequency = current['suggestion_frequency'] as String;
+    } on ApiException catch (error) {
+      if (error.status != 404) rethrow;
+      frequency =
+          (await local.read('settings', 'onboarding'))['frequency']
+              as String? ??
+          'balanced';
+    }
     await api.request(
       'POST',
       'guiding-intentions',
@@ -307,7 +319,7 @@ class ApiIntentionRepository implements IntentionRepository {
         'client_guiding_intention_id': clientId,
         'area': areas[selection.categoryId],
         'statement_kind': 'custom_local',
-        'suggestion_frequency': 'balanced',
+        'suggestion_frequency': frequency,
       },
     );
     // A later selection, even of the same phrase, is a new activation.

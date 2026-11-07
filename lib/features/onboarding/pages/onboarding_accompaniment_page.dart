@@ -33,11 +33,13 @@ class EunoraOnboardingAccompanimentPage extends StatefulWidget {
     this.onFinished,
     this.onBack,
     this.onPreferencesChanged,
+    this.showEmotionLogging = true,
   });
 
   final EunoraAccompanimentFinished? onFinished;
   final VoidCallback? onBack;
   final EunoraAccompanimentChanged? onPreferencesChanged;
+  final bool showEmotionLogging;
 
   static const purple = Color(0xFF8A78C7);
   static const title = Color(0xFF26385A);
@@ -210,11 +212,16 @@ class _EunoraOnboardingAccompanimentPageState
                             onSelected: _selectIntention,
                           ),
                           SizedBox(height: compact ? 13 : 26),
-                          _EmotionLoggingCard(
-                            enabled: _emotionLoggingEnabled,
-                            compact: compact,
-                            onPressed: _toggleEmotionLogging,
-                          ),
+                          if (widget.showEmotionLogging)
+                            _EmotionLoggingCard(
+                              enabled: _emotionLoggingEnabled,
+                              compact: compact,
+                              onPressed: _toggleEmotionLogging,
+                            ),
+                          if (!widget.showEmotionLogging)
+                            const Text(
+                              'El registro emocional y su almacenamiento se configurarán por separado cuando estén disponibles.',
+                            ),
                         ],
                       ),
                     ),
