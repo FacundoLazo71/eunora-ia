@@ -41,6 +41,7 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
 
   final _titleController = TextEditingController();
   final _titleFocus = FocusNode();
+  final _draftId = 'habit-${DateTime.now().microsecondsSinceEpoch}';
 
   HabitFrequency _frequency = HabitFrequency.daily;
   final Set<int> _days = {DateTime.monday, DateTime.wednesday, DateTime.friday};
@@ -150,7 +151,7 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
 
     try {
       final habit = Habit(
-        id: 'habit-${DateTime.now().microsecondsSinceEpoch}',
+        id: _draftId,
         title: _titleController.text.trim(),
         category: _category,
         frequency: _frequency,

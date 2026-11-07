@@ -1,10 +1,16 @@
 part of '../profile.dart';
 
 class EunoraAccountPage extends StatefulWidget {
-  const EunoraAccountPage({super.key, this.onTabSelected, this.userStore});
+  const EunoraAccountPage({
+    super.key,
+    this.onTabSelected,
+    this.userStore,
+    this.sessions,
+  });
 
   final ValueChanged<int>? onTabSelected;
   final EunoraUserStore? userStore;
+  final AnonymousSessions? sessions;
 
   @override
   State<EunoraAccountPage> createState() => _EunoraAccountPageState();
@@ -122,18 +128,23 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
 
   // Composición visual de la página.
   @override
-  Widget build(BuildContext context) => _ProfileSubpage(
-    title: 'Cuenta y acceso',
-    subtitle: 'Tú eliges cómo usar Eunora.',
-    onTabSelected: widget.onTabSelected,
-    child: _AccountContent(
-      displayName: displayName,
-      hasAccount: hasAccount,
-      onEditName: _editName,
-      onCreateAccount: _openCreateAccount,
-      onSignIn: _openSignIn,
-      onSignOut: _signOut,
-      onShowAccountInfo: _showAccountInfo,
-    ),
-  );
+  Widget build(BuildContext context) => widget.sessions != null
+      ? _AnonymousSessionPage(
+          sessions: widget.sessions!,
+          onTabSelected: widget.onTabSelected,
+        )
+      : _ProfileSubpage(
+          title: 'Cuenta y acceso',
+          subtitle: 'Tú eliges cómo usar Eunora.',
+          onTabSelected: widget.onTabSelected,
+          child: _AccountContent(
+            displayName: displayName,
+            hasAccount: hasAccount,
+            onEditName: _editName,
+            onCreateAccount: _openCreateAccount,
+            onSignIn: _openSignIn,
+            onSignOut: _signOut,
+            onShowAccountInfo: _showAccountInfo,
+          ),
+        );
 }

@@ -6,11 +6,13 @@ class EunoraProfilePage extends StatefulWidget {
     required this.onTabSelected,
     this.userStore,
     this.onOpenInterventionsHistory,
+    this.sessions,
   });
 
   final ValueChanged<int> onTabSelected;
   final EunoraUserStore? userStore;
   final Future<void> Function()? onOpenInterventionsHistory;
+  final AnonymousSessions? sessions;
 
   @override
   State<EunoraProfilePage> createState() => _EunoraProfilePageState();
@@ -147,12 +149,17 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
         _SummaryRow(
           iconPath: _privacyIcon,
           title: 'Cuenta y acceso',
-          subtitle: 'Modo local en este dispositivo',
-          value: _ProfileDefaults.accountStatus,
+          subtitle: widget.sessions == null
+              ? 'Modo local en este dispositivo'
+              : 'Sesión anónima en este dispositivo',
+          value: widget.sessions == null
+              ? _ProfileDefaults.accountStatus
+              : 'Anónima',
           onTap: () => _open(
             EunoraAccountPage(
               onTabSelected: widget.onTabSelected,
               userStore: _userStore,
+              sessions: widget.sessions,
             ),
           ),
         ),

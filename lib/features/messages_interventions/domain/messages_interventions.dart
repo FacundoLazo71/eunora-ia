@@ -2,7 +2,13 @@ import 'package:flutter/foundation.dart';
 
 enum EunoraMessageTrigger { home, intentionDrift, intervention }
 
-enum EunoraInterventionStatus { accepted, postponed, rejected, completed }
+enum EunoraInterventionStatus {
+  pending,
+  accepted,
+  postponed,
+  rejected,
+  completed,
+}
 
 class EunoraMessage {
   const EunoraMessage({

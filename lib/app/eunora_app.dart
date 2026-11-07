@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/eunora_tokens.dart';
+import '../core/api/api_client.dart';
 import '../features/auth/auth.dart';
 import '../features/onboarding/onboarding.dart';
 import 'app_dependencies.dart';
 import 'eunora_shell.dart';
 
-class EunoraApp extends StatelessWidget {
+class EunoraApp extends StatefulWidget {
   const EunoraApp({
     super.key,
     required this.dependencies,
@@ -15,6 +16,116 @@ class EunoraApp extends StatelessWidget {
 
   final AppDependencies dependencies;
   final bool showOnboarding;
+
+  @override
+  State<EunoraApp> createState() => _EunoraAppState();
+}
+
+class _EunoraAppState extends State<EunoraApp> {
+  AppDependencies get dependencies => widget.dependencies;
+  Future<bool>? _restoration;
+  int _sessionRevision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoration = dependencies.api?.sessions.restore();
+    dependencies.api?.sessions.addListener(_sessionChanged);
+  }
+
+  @override
+  void dispose() {
+    dependencies.api?.sessions.removeListener(_sessionChanged);
+    super.dispose();
+  }
+
+  void _sessionChanged() {
+    if (!mounted) return;
+    setState(() {
+      _sessionRevision++;
+      _restoration = dependencies.api!.sessions.restore();
+    });
+  }
+
+  void _retry() => setState(() {
+    _restoration = dependencies.api!.sessions.restore();
+  });
+
+  Future<void> _startNew(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Comenzar con otro perfil?'),
+        content: const Text(
+          'Se descartará la credencial de este dispositivo. Los datos del perfil anterior no se borrarán del servidor y no podrás recuperarlos sin otra credencial. Los títulos y notas locales no se transfieren al nuevo perfil.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Comenzar otro perfil'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await dependencies.api!.sessions.startNew();
+      if (mounted) _sessionChanged();
+    } catch (_) {
+      if (mounted) _retry();
+    }
+  }
+
+  Widget _sessionHome() => FutureBuilder<bool>(
+    future: _restoration,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      if (snapshot.hasError) {
+        final error = snapshot.error;
+        return Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'No pudimos recuperar tu sesión',
+                      style: TextStyle(fontSize: 22),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      error is ApiException ? error.message : 'No pudimos acceder a la sesión guardada. Conservamos la credencial para que puedas reintentar.',
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _retry,
+                      child: const Text('Reintentar'),
+                    ),
+                    if (dependencies.api!.sessions.canStartNew)
+                      TextButton(
+                        onPressed: () => _startNew(context),
+                        child: const Text('Comenzar otro perfil'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      return snapshot.data == true
+          ? EunoraShell(dependencies: dependencies)
+          : EunoraOnboardingWelcomePage(onFinished: _openFeatures);
+    },
+  );
 
   void _finishOnboarding(
     BuildContext context,
@@ -25,7 +136,7 @@ class EunoraApp extends StatelessWidget {
       dependencies.userStore.setDisplayName(name);
     }
     dependencies.userStore.setHasAccount(
-      result.mode != EunoraAccountMode.anonymous,
+      dependencies.api == null && result.mode != EunoraAccountMode.anonymous,
     );
     Navigator.of(context).pushAndRemoveUntil(
       eunoraOnboardingRoute(
@@ -52,6 +163,11 @@ class EunoraApp extends StatelessWidget {
   void _openAnonymousProfile(BuildContext context, {bool replace = false}) {
     final route = eunoraOnboardingRoute<void>(
       builder: (pageContext) => EunoraOnboardingAnonymousProfilePage(
+        onConnect: dependencies.api == null
+            ? null
+            : () async {
+                await dependencies.api!.sessions.connect();
+              },
         onBack: () => Navigator.of(pageContext).pop(),
         onFinished: (result) => _finishOnboarding(pageContext, result),
       ),
@@ -77,6 +193,10 @@ class EunoraApp extends StatelessWidget {
   }
 
   void _openAccountChoice(BuildContext context) {
+    if (dependencies.api != null) {
+      _openAnonymousProfile(context);
+      return;
+    }
     Navigator.of(context).push(
       eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingAccountChoicePage(
@@ -125,6 +245,7 @@ class EunoraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      key: ValueKey(_sessionRevision),
       title: 'Eunora',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -136,7 +257,9 @@ class EunoraApp extends StatelessWidget {
           surface: EunoraTokens.surface,
         ),
       ),
-      home: showOnboarding
+      home: dependencies.api != null
+          ? _sessionHome()
+          : widget.showOnboarding
           ? EunoraOnboardingWelcomePage(onFinished: _openFeatures)
           : EunoraShell(dependencies: dependencies),
     );

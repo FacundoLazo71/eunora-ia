@@ -2,6 +2,13 @@
 
 ## Objetivo
 
+Estado posterior a P-02: existe integración API anónima y repositorios portados a
+la estructura actual. El recorrido activo y la recuperación de credencial están en
+[SESION_ANONIMA_P02.md](SESION_ANONIMA_P02.md). `core/network`/`SessionStorage` que
+se describen abajo son el scaffold anterior del refactor, no el almacenamiento de
+la sesión que usa `AppDependencies.forApi`; no deben mezclarse ambas credenciales.
+Las secciones de integración futura siguientes conservan ese contexto de preparación.
+
 El frontend mantiene separadas la interfaz, los contratos de dominio y las fuentes de datos. 
 La futura integración con FastAPI no debe introducir solicitudes HTTP directamente en páginas o widgets.
 

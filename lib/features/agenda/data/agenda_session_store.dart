@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../domain/agenda_item.dart';
 
 class AgendaSessionStore extends ChangeNotifier {
-  AgendaSessionStore() : items = _initialItems();
+  AgendaSessionStore({bool seedDemo = true})
+    : items = seedDemo ? _initialItems() : [];
+
+  Future<void> load() async {}
+  bool get supportsLocalReplanning => true;
 
   static List<AgendaItem> _initialItems() {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -68,13 +72,13 @@ class AgendaSessionStore extends ChangeNotifier {
 
   final List<AgendaItem> items;
   // Agregar una actividad.
-  void add(AgendaItem item) {
+  Future<void> add(AgendaItem item) async {
     items.add(item);
     notifyListeners();
   }
 
   // Actualizar una actividad existente.
-  void update(AgendaItem updated) {
+  Future<void> update(AgendaItem updated) async {
     final index = items.indexWhere((item) => item.id == updated.id);
 
     if (index == -1) return;
@@ -84,7 +88,7 @@ class AgendaSessionStore extends ChangeNotifier {
   }
 
   // Eliminar una actividad.
-  void remove(String id) {
+  Future<void> remove(String id) async {
     final previousLength = items.length;
 
     items.removeWhere((item) => item.id == id);
@@ -95,7 +99,7 @@ class AgendaSessionStore extends ChangeNotifier {
   }
 
   // Cambiar el estado de una actividad.
-  void toggleCompleted(String id) {
+  Future<void> toggleCompleted(String id) async {
     final index = items.indexWhere((item) => item.id == id);
 
     if (index == -1) return;

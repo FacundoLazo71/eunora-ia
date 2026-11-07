@@ -1,0 +1,485 @@
+import '../../features/goals/domain/goals_data.dart';
+import '../../features/messages_interventions/domain/messages_interventions.dart';
+import '../../features/habits/domain/habit.dart';
+import '../../features/habits/domain/habit_repository.dart';
+import '../../features/home/domain/home_dashboard.dart';
+import '../../features/home/domain/home_repository.dart';
+import '../../features/intentions/domain/intention_repository.dart';
+import '../config/app_config.dart';
+import 'api_client.dart';
+import 'local_content.dart';
+
+class ApiHabitRepository implements HabitRepository {
+  ApiHabitRepository(this.api, this.local);
+  final ApiClient api;
+  final LocalContent local;
+  static const _frequencies = {
+    HabitFrequency.daily: 'daily',
+    HabitFrequency.specificDays: 'specific_days',
+    HabitFrequency.timesPerWeek: 'times_per_week',
+  };
+
+  @override
+  Future<List<Habit>> loadHabits() async {
+    final result = <Habit>[];
+    for (final row in await api.list('habits')) {
+      final id = row['id'] as String;
+      final label = await local.read(
+        'habits',
+        row['client_habit_id'] as String,
+      );
+      final history = await api.list('habits/$id/completions');
+      result.add(
+        Habit(
+          id: id,
+          title: label['title'] as String? ?? 'Hábito sin texto local',
+          category: label['category'] as String? ?? 'Otro',
+          frequency: _frequencies.entries
+              .firstWhere((e) => e.value == row['frequency_type'])
+              .key,
+          targetPerWeek: row['times_per_week'] as int? ?? 7,
+          scheduledDays: (row['days_of_week'] as List? ?? []).cast<int>(),
+          scheduledTime: row['scheduled_time'] as String?,
+          relatedGoalId: row['goal_id'] as String?,
+          active: row['is_active'] as bool,
+          agendaLinked: label['agenda_linked'] as bool? ?? false,
+          completedDates: history
+              .map((e) => habitDay(DateTime.parse(e['completed_on'] as String)))
+              .toSet(),
+        ),
+      );
+    }
+    return result;
+  }
+
+  @override
+  Future<void> saveHabit(Habit habit) async {
+    final existing = isServerId(habit.id)
+        ? await api.request('GET', 'habits/${habit.id}') as Json
+        : null;
+    final clientId =
+        existing?['client_habit_id'] as String? ??
+        await local.clientId('habits', habit.id);
+    await local.write('habits', clientId, {
+      'title': habit.title,
+      'category': habit.category,
+      'agenda_linked': habit.agendaLinked,
+    });
+    final body = <String, dynamic>{
+      'label_kind': 'custom_local',
+      'label_key': null,
+      'goal_id': habit.relatedGoalId,
+      'frequency_type': _frequencies[habit.frequency],
+      'days_of_week': habit.frequency == HabitFrequency.specificDays
+          ? habit.scheduledDays
+          : null,
+      'times_per_week': habit.frequency == HabitFrequency.timesPerWeek
+          ? habit.targetPerWeek
+          : null,
+      'scheduled_time': habit.scheduledTime,
+      'time_zone': AppConfig.timeZone,
+      'is_active': habit.active,
+    };
+    if (existing == null) body['client_habit_id'] = clientId;
+    await api.request(
+      existing == null ? 'POST' : 'PATCH',
+      existing == null ? 'habits' : 'habits/${habit.id}',
+      body: body,
+    );
+  }
+
+  @override
+  Future<void> setActive({
+    required String habitId,
+    required bool active,
+  }) async {
+    await api.request('PATCH', 'habits/$habitId', body: {'is_active': active});
+  }
+
+  @override
+  Future<void> setCompleted({
+    required String habitId,
+    required DateTime date,
+    required bool completed,
+  }) async {
+    final day = localDate(date);
+    if (completed) {
+      await api.request(
+        'POST',
+        'habits/$habitId/completions',
+        body: {
+          'client_completion_id': await local.clientId(
+            'completions',
+            '$habitId.$day',
+          ),
+          'completed_on': day,
+        },
+      );
+    } else {
+      await api.request('DELETE', 'habits/$habitId/completions/$day');
+      // A later completion is a new operation, not a replay of a deleted row.
+      await local.write('client_ids', 'completions.$habitId.$day', {
+        'id': newClientId(),
+      });
+    }
+  }
+}
+
+class ApiGoalsRepository extends GoalsRepository {
+  ApiGoalsRepository(this.api, this.local);
+  final ApiClient api;
+  final LocalContent local;
+
+  Future<EunoraGoal> _goal(Json row) async {
+    final id = row['id'] as String;
+    final label = await local.read('goals', row['client_goal_id'] as String);
+    final steps = <GoalStep>[];
+    for (final task in await api.list('goals/$id/tasks')) {
+      final text = await local.read('tasks', task['client_task_id'] as String);
+      steps.add(
+        GoalStep(
+          id: task['id'] as String,
+          title: text['title'] as String? ?? 'Tarea sin texto local',
+          completed: task['completed_at'] != null,
+        ),
+      );
+    }
+    return EunoraGoal(
+      id: id,
+      title: label['title'] as String? ?? 'Objetivo sin texto local',
+      category: GoalCategory.values.firstWhere(
+        (v) => v.name == label['category'],
+        orElse: () => GoalCategory.other,
+      ),
+      duration: GoalDuration.values.firstWhere(
+        (v) => v.name == label['duration'],
+        orElse: () => GoalDuration.noDate,
+      ),
+      steps: steps,
+      deadline: DateTime.tryParse(label['deadline'] as String? ?? ''),
+      supportMessage: label['support_message'] as String?,
+    );
+  }
+
+  @override
+  Future<List<EunoraGoal>> loadGoals() async =>
+      Future.wait((await api.list('goals')).map(_goal));
+
+  @override
+  Future<EunoraGoal?> loadGoal(String id) async {
+    try {
+      return await _goal(await api.request('GET', 'goals/$id') as Json);
+    } on ApiException catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> saveGoal(EunoraGoal goal) async {
+    final existing = isServerId(goal.id)
+        ? await api.request('GET', 'goals/${goal.id}') as Json
+        : null;
+    final clientId =
+        existing?['client_goal_id'] as String? ??
+        await local.clientId('goals', goal.id);
+    await local.write('goals', clientId, {
+      'title': goal.title,
+      'category': goal.category.name,
+      'duration': goal.duration.name,
+      'deadline': goal.deadline?.toIso8601String(),
+      'support_message': goal.supportMessage,
+    });
+    final row =
+        existing ??
+        await api.request(
+          'POST',
+          'goals',
+          body: {'client_goal_id': clientId, 'label_kind': 'custom_local'},
+        ) as Json;
+    final id = row['id'] as String;
+    final previousTasks = await api.list('goals/$id/tasks');
+    final retainedIds = <String>{};
+    for (var index = 0; index < goal.steps.length; index++) {
+      final step = goal.steps[index];
+      final previous = previousTasks
+          .where((t) => t['id'] == step.id)
+          .firstOrNull;
+      final stepClientId =
+          previous?['client_task_id'] as String? ??
+          await local.clientId('tasks', '$id.${step.id}');
+      await local.write('tasks', stepClientId, {'title': step.title});
+      final task =
+          previous ??
+          await api.request(
+            'POST',
+            'goals/$id/tasks',
+            body: {
+              'client_task_id': stepClientId,
+              'label_kind': 'custom_local',
+              'position': index,
+            },
+          ) as Json;
+      retainedIds.add(task['id'] as String);
+      await api.request(
+        'PATCH',
+        'goals/$id/tasks/${task['id']}',
+        body: {'is_completed': step.completed, 'position': index},
+      );
+    }
+    for (final task in previousTasks) {
+      if (!retainedIds.contains(task['id'])) {
+        await api.request('DELETE', 'goals/$id/tasks/${task['id']}');
+      }
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> deleteGoal(String id) async {
+    await api.request('DELETE', 'goals/$id');
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setTaskCompleted(
+    String goalId,
+    String stepId,
+    bool completed,
+  ) async {
+    await api.request(
+      'PATCH',
+      'goals/$goalId/tasks/$stepId',
+      body: {'is_completed': completed},
+    );
+    notifyListeners();
+  }
+}
+
+class ApiIntentionRepository implements IntentionRepository {
+  ApiIntentionRepository(this.api, this.local);
+  final ApiClient api;
+  final LocalContent local;
+  static const areas = {
+    'redes': 'social_media',
+    'enfoque': 'focus_study',
+    'descanso': 'rest',
+    'organizacion': 'organization_goals',
+    'bienestar': 'emotional_wellbeing',
+  };
+
+  @override
+  Future<IntentionSelection?> loadSelection() async {
+    try {
+      final row =
+          await api.request('GET', 'guiding-intentions/current') as Json;
+      final label = await local.read(
+        'intentions',
+        row['client_guiding_intention_id'] as String,
+      );
+      return IntentionSelection(
+        resourceId: row['id'] as String,
+        categoryId:
+            areas.entries
+                .where((e) => e.value == row['area'])
+                .firstOrNull
+                ?.key ??
+            'redes',
+        title: label['title'] as String? ?? 'Intención sin texto local',
+      );
+    } on ApiException catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> saveSelection(IntentionSelection selection) async {
+    final clientId = await local.clientId(
+      'intentions',
+      '${selection.categoryId}.${selection.title}',
+    );
+    await local.write('intentions', clientId, {'title': selection.title});
+    await api.request(
+      'POST',
+      'guiding-intentions',
+      body: {
+        'client_guiding_intention_id': clientId,
+        'area': areas[selection.categoryId],
+        'statement_kind': 'custom_local',
+        'suggestion_frequency': 'balanced',
+      },
+    );
+    // A later selection, even of the same phrase, is a new activation.
+    await local.write(
+      'client_ids',
+      'intentions.${selection.categoryId}.${selection.title}',
+      {'id': newClientId()},
+    );
+  }
+}
+
+class ApiHomeRepository implements HomeRepository {
+  ApiHomeRepository(this.api, this.local, this.intentions);
+  final ApiClient api;
+  final LocalContent local;
+  final ApiIntentionRepository intentions;
+  @override
+  Future<HomeDashboard> loadToday() async {
+    final now = DateTime.now();
+    final day =
+        await api.request('GET', 'agenda/day?date=${localDate(now)}') as Json;
+    final habits = await api.request(
+      'GET',
+      'habits/daily-summary?date=${localDate(now)}',
+    ) as Json;
+    final activities = <AgendaActivity>[];
+    for (final row in [
+      ...day['scheduled_items'] as List,
+      ...day['unscheduled_items'] as List,
+    ]) {
+      final value = row as Json;
+      final text = await local.read(
+        'agenda',
+        value['client_agenda_item_id'] as String,
+      );
+      final time = value['start_time'] as String?;
+      activities.add(
+        AgendaActivity(
+          id: value['id'] as String,
+          startsAt: time == null
+              ? DateTime(now.year, now.month, now.day, 23, 59)
+              : DateTime.parse('${value['scheduled_date']}T$time'),
+          title: text['title'] as String? ?? 'Actividad sin texto local',
+          category: AgendaCategory.other,
+          completed: value['completed_at'] != null,
+          hasFixedTime: time != null,
+        ),
+      );
+    }
+    final selection = await intentions.loadSelection();
+    return HomeDashboard(
+      date: now,
+      activities: activities,
+      currentIntention: selection?.toActiveIntention(),
+      metrics: HomeMetrics(
+        completedHabits: habits['completed_habits'] as int,
+        totalHabits: habits['total_habits'] as int,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setActivityCompleted({
+    required String activityId,
+    required bool completed,
+  }) async {
+    await api.request(
+      'PATCH',
+      'agenda/items/$activityId',
+      body: {'is_completed': completed},
+    );
+  }
+}
+
+class ApiMessagesRepository extends MessagesInterventionsRepository {
+  ApiMessagesRepository(this.api, this.local);
+  final ApiClient api;
+  final LocalContent local;
+  static const triggers = {
+    EunoraMessageTrigger.home: 'start',
+    EunoraMessageTrigger.intentionDrift: 'intention_deviation',
+    EunoraMessageTrigger.intervention: 'intervention',
+  };
+
+  @override
+  Future<List<EunoraMessage>> loadMessages() async {
+    final result = <EunoraMessage>[];
+    for (final row in await api.list('personal-messages')) {
+      result.add(
+        EunoraMessage(
+          id: row['id'] as String,
+          text: row['content'] as String,
+          triggers: triggers.entries
+              .where((e) => (row['triggers'] as List).contains(e.value))
+              .map((e) => e.key)
+              .toSet(),
+          active: row['active'] as bool,
+          intentionId: row['intention_id'] as String?,
+          goalId: row['goal_id'] as String?,
+        ),
+      );
+    }
+    return result;
+  }
+
+  @override
+  Future<void> saveMessage(EunoraMessage message) async {
+    final existing = isServerId(message.id);
+    await api.request(
+      existing ? 'PATCH' : 'POST',
+      existing ? 'personal-messages/${message.id}' : 'personal-messages',
+      body: {
+        'content': message.text,
+        'triggers': message.triggers.map((t) => triggers[t]).toList(),
+        'active': message.active,
+        'intention_id': message.intentionId,
+        'goal_id': message.goalId,
+      },
+    );
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setMessageActive({
+    required String messageId,
+    required bool active,
+  }) async {
+    await api.request(
+      'PATCH',
+      'personal-messages/$messageId',
+      body: {'active': active},
+    );
+    notifyListeners();
+  }
+
+  @override
+  Future<List<EunoraIntervention>> loadInterventions() async => [
+    for (final row in await api.list('interventions'))
+      EunoraIntervention(
+        id: row['id'] as String,
+        title: row['message'] as String,
+        status: switch (row['status']) {
+          'accepted' => EunoraInterventionStatus.accepted,
+          'postponed' => EunoraInterventionStatus.postponed,
+          'rejected' || 'dismissed' => EunoraInterventionStatus.rejected,
+          _ => EunoraInterventionStatus.pending,
+        },
+        occurredAt: DateTime.parse(row['generated_at'] as String).toLocal(),
+        durationMinutes: 0,
+        reason: row['explanation'] as String,
+        response: row['status'] as String,
+        result: 'Sin resultado de actividad registrado',
+        usedInformation: const ['Categorías y duraciones agregadas de uso'],
+      ),
+  ];
+
+  @override
+  Future<void> updateIntervention(EunoraIntervention intervention) async {
+    if (intervention.status != EunoraInterventionStatus.accepted) {
+      throw const ApiException(null, 'Esta acción todavía no está disponible.');
+    }
+    await api.request(
+      'POST',
+      'interventions/${intervention.id}/responses',
+      body: {
+        'client_response_id': await local.clientId(
+          'responses',
+          '${intervention.id}.accepted',
+        ),
+        'action': 'accepted',
+      },
+    );
+    notifyListeners();
+  }
+}
