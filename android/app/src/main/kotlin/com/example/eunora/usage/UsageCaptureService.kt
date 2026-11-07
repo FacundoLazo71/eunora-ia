@@ -31,7 +31,7 @@ class UsageCaptureService : Service() {
     private val accessListener = AppOpsManager.OnOpChangedListener { _, _ -> runtime.permissionChanged() }
     private val poll = object : Runnable {
         override fun run() {
-            try { runtime.collect() } catch (_: Exception) { runtime.stop("unavailable", System.currentTimeMillis()) }
+            try { runtime.collect() } catch (_: Exception) { runCatching { runtime.stop("unavailable", System.currentTimeMillis()) } }
             if (runtime.serviceRunning) runtime.worker.postDelayed(this, 15_000L)
         }
     }

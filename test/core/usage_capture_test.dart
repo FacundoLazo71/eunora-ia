@@ -21,6 +21,7 @@ class UsagePlatform extends AndroidUsageCapture {
   int pauseVersion = 0;
   bool running = false;
   bool serviceAlive = false;
+  bool failPause = false;
   String state = 'no_active_focus';
   final calls = <Json>[];
   Json? lastPolicy;
@@ -37,6 +38,7 @@ class UsagePlatform extends AndroidUsageCapture {
       state = 'confirmation_required';
     }
     if (method == 'pause') {
+      if (failPause) throw StateError('native storage unavailable');
       final value = arguments!['paused'] as bool;
       if (value || arguments['expected_pause_version'] == pauseVersion) {
         paused = value;
@@ -348,6 +350,55 @@ void main() {
       expect(find.textContaining('Concedido por Android.'), findsOneWidget);
     },
   );
+
+  testWidgets('a native failure does not prevent revoking server consent', (
+    tester,
+  ) async {
+    final server = SettingsServer();
+    await server.api.sessions.connect();
+    server.consent['usage_metrics_processing'] = true;
+    final focus = FocusHarness(FocusServer()).sessions;
+    final platform = UsagePlatform()..failPause = true;
+    final controller = UsageCaptureController(
+      settings: server.settings,
+      focus: focus,
+      platform: platform,
+    );
+    addTearDown(controller.dispose);
+    await controller.refresh();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EunoraApiSettingsPage(
+          settings: server.settings,
+          usageCapture: controller,
+          section: ApiSettingsSection.privacy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('consent-usage_metrics_processing')));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('settings-save'));
+    await tester.scrollUntilVisible(
+      save,
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(server.consent['usage_metrics_processing'], isFalse);
+    expect(platform.running, isFalse);
+    expect(
+      find.textContaining('El consentimiento se revocó en el servidor'),
+      findsOneWidget,
+    );
+    expect(find.text('Ajustes guardados'), findsNothing);
+  });
 
   testWidgets(
     'revocation stops local capture even if saving server consent fails',

@@ -81,7 +81,7 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
                 store.append(it, System.currentTimeMillis())
             }.also {
                 it.seedOwnActivity(context.getSystemService(PowerManager::class.java).isInteractive,
-                    context.getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+                    context.getSystemService(KeyguardManager::class.java).isKeyguardLocked, foreground)
             }
             wall = now
             elapsed = SystemClock.elapsedRealtime()
@@ -120,11 +120,12 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
         serviceRunning = false
         leaseEnd = 0
         reason = state
-        if (current != null) {
-            current.flush()
-            if (current.cursor > at) store.invalidateContextAfter(at)
-        }
-        main.post { context.stopService(Intent(context, UsageCaptureService::class.java)) }
+        try {
+            if (current != null) {
+                current.flush()
+                if (current.cursor > at) store.invalidateContextAfter(at)
+            }
+        } finally { main.post { context.stopService(Intent(context, UsageCaptureService::class.java)) } }
         return mapOf("state" to state)
     }
 
@@ -139,10 +140,16 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
         return mapOf("state" to reason, "running" to false)
     }
 
-    fun serviceStarted(token: Long) { worker.post { if (policy == null) stop(reason, System.currentTimeMillis()) else if (token == generation) { serviceRunning = true; reason = "capturing"; collect() } } }
-    fun serviceStopped(token: Long) { worker.post { if (token == generation) { serviceRunning = false; if (policy != null) stop("service_stopped", System.currentTimeMillis()) } } }
-    fun userStopped() { worker.post { store.setPaused(true); stop("paused", System.currentTimeMillis()) } }
-    fun permissionChanged() { worker.post { if (reader.access() != "granted") stop("denied", System.currentTimeMillis()) } }
+    fun serviceStarted(token: Long) { worker.post {
+        runCatching { if (policy == null) stop(reason, System.currentTimeMillis()) else if (token == generation) { serviceRunning = true; reason = "capturing"; collect() } }
+            .onFailure { runCatching { stop("storage_or_platform_error", System.currentTimeMillis()) } }
+    } }
+    fun serviceStopped(token: Long) { worker.post { runCatching { if (token == generation) { serviceRunning = false; if (policy != null) stop("service_stopped", System.currentTimeMillis()) } } } }
+    fun userStopped() { worker.post {
+        val saved = runCatching { store.setPaused(true) }
+        runCatching { stop(if (saved.isSuccess) "paused" else "storage_or_platform_error", System.currentTimeMillis()) }
+    } }
+    fun permissionChanged() { worker.post { runCatching { if (reader.access() != "granted") stop("denied", System.currentTimeMillis()) } } }
 
     fun screen(kind: SignalKind) {
         worker.post {

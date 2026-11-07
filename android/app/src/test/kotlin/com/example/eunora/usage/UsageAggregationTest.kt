@@ -110,6 +110,7 @@ class UsageAggregationTest {
         assertEquals(15_000L, duration(rows, "video"))
         assertEquals(20_000L, rows.single().idle)
         assertEquals(5_000L, rows.single().unobserved)
+        assertEquals(2, openings(rows, "video"))
         assertPartition(rows)
     }
 
@@ -182,6 +183,16 @@ class UsageAggregationTest {
         assertEquals(10_000L, duration(rows, "video"))
         assertEquals(5_000L, duration(rows, "social"))
         assertEquals(15_000L, rows.single().unobserved)
+        assertPartition(rows)
+    }
+
+    @Test fun backgroundConsentRenewalDoesNotAssumeOwnAppForeground() {
+        val rows = mutableListOf<UsageWindow>()
+        val a = UsageAggregation(0, own, false, "focus", rows::add)
+        a.seedOwnActivity(true, false, ownForeground = false)
+        a.advance(10_000); a.flush()
+        assertEquals(0L, rows.single().excluded)
+        assertEquals(10_000L, rows.single().unobserved)
         assertPartition(rows)
     }
 }

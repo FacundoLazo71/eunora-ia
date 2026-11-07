@@ -62,10 +62,10 @@ class UsageAggregation(
     private var idle = 0L
     private var excluded = 0L
 
-    fun seedOwnActivity(interactiveNow: Boolean, lockedNow: Boolean) {
+    fun seedOwnActivity(interactiveNow: Boolean, lockedNow: Boolean, ownForeground: Boolean = true) {
         interactive = interactiveNow
         locked = lockedNow
-        if (interactiveNow && !lockedNow && !multiResume) {
+        if (ownForeground && interactiveNow && !lockedNow && !multiResume) {
             active["own"] = ownPackage
             lastForeground = ownPackage
         }
@@ -95,9 +95,9 @@ class UsageAggregation(
                 val key = signal.instance.ifEmpty { signal.app }
                 if (active[key] == signal.app) active.remove(key)
             }
-            SignalKind.SCREEN_OFF -> { interactive = false; active.clear() }
+            SignalKind.SCREEN_OFF -> { interactive = false; active.clear(); lastForeground = null }
             SignalKind.SCREEN_ON -> { if (interactive != true) active.clear(); interactive = true }
-            SignalKind.LOCK -> { locked = true; active.clear() }
+            SignalKind.LOCK -> { locked = true; active.clear(); lastForeground = null }
             SignalKind.UNLOCK -> { if (locked) active.clear(); locked = false }
             SignalKind.STARTUP, SignalKind.SHUTDOWN -> {
                 shutdown = signal.kind == SignalKind.SHUTDOWN

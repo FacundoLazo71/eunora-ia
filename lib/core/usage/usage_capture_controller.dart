@@ -174,12 +174,24 @@ class UsageCaptureController extends ChangeNotifier {
   Future<void> pause() async {
     if (_disposed) return;
     _revision++;
-    await platform.stop(now());
+    Object? failure;
+    try {
+      await platform.stop(now());
+    } catch (error) {
+      failure = error;
+    }
     final profile = await settings.api.sessions.localProfileId();
-    if (profile == null) return;
-    _owner = '${settings.api.transport.baseUrl}#$profile';
-    await platform.pause(_owner!, true);
+    if (profile != null) {
+      _owner = '${settings.api.transport.baseUrl}#$profile';
+      try {
+        await platform.pause(_owner!, true);
+        failure = null;
+      } catch (error) {
+        failure = error;
+      }
+    }
     await poll();
+    if (failure != null) throw failure;
   }
 
   Future<void> resume() async {

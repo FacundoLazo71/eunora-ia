@@ -95,8 +95,13 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
         await widget.settings.prepareOnboarding(_onboarding);
       }
       for (final entry in _consentChanges.entries) {
+        Object? captureFailure;
         if (entry.key == 'usage_metrics_processing' && !entry.value) {
-          await widget.usageCapture?.pause();
+          try {
+            await widget.usageCapture?.pause();
+          } catch (error) {
+            captureFailure = error;
+          }
         }
         final state = _consents.singleWhere(
           (s) => s['consent_type'] == entry.key,
@@ -106,6 +111,13 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
           entry.value,
           noticeVersion: state['required_notice_version'] as String,
         );
+        if (captureFailure != null) {
+          await widget.usageCapture?.refresh();
+          throw const ApiException(
+            null,
+            'El consentimiento se revocó en el servidor, pero no pudimos confirmar la captura local. Vuelve a comprobarla.',
+          );
+        }
         if (entry.key == 'usage_metrics_processing' && entry.value) {
           await widget.usageCapture?.resume();
         }
