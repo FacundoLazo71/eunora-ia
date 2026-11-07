@@ -32,29 +32,26 @@ void main() {
     expect(after.metrics.totalHabits, 1);
   });
 
-  test(
-    'Inicio no cuenta como programados los hábitos flexibles semanales',
-    () async {
-      final today = DateTime(2026, 10, 30);
-      final habits = InMemoryHabitRepository([
-        Habit(
-          id: 'flexible-walk',
-          title: 'Caminar',
-          category: 'Bienestar',
-          frequency: HabitFrequency.timesPerWeek,
-          targetPerWeek: 3,
-          completedDates: const {},
-        ),
-      ]);
-      final dashboard = await DemoHomeRepository(
-        date: today,
-        habitRepository: habits,
-      ).loadToday();
+  test('Inicio incluye hábitos flexibles en el resumen diario sin asignarles horario fijo', () async {
+    final today = DateTime(2026, 10, 30);
+    final habits = InMemoryHabitRepository([
+      Habit(
+        id: 'flexible-walk',
+        title: 'Caminar',
+        category: 'Bienestar',
+        frequency: HabitFrequency.timesPerWeek,
+        targetPerWeek: 3,
+        completedDates: const {},
+      ),
+    ]);
+    final dashboard = await DemoHomeRepository(
+      date: today,
+      habitRepository: habits,
+    ).loadToday();
 
-      expect(dashboard.metrics.completedHabits, isNull);
-      expect(dashboard.metrics.totalHabits, isNull);
-    },
-  );
+    expect(dashboard.metrics.completedHabits, 0);
+    expect(dashboard.metrics.totalHabits, 1);
+  });
 
   test('el progreso semanal ignora registros de semanas anteriores', () {
     final habit = Habit(

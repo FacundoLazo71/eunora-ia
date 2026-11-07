@@ -400,10 +400,10 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
       GoalDuration.noDate => 'Sin fecha',
       GoalDuration.continuous => 'Continuo',
     };
-    final summary = goal.isContinuous
-        ? '${goal.completedSteps} acciones realizadas'
-        : goal.isCompleted
+    final summary = goal.isCompleted
         ? 'Objetivo completado · ${goal.totalSteps} tareas'
+        : goal.isContinuous
+        ? '${goal.completedSteps} acciones realizadas'
         : '${goal.completedSteps} de ${goal.totalSteps} tareas';
     return Material(
       color: Colors.white,

@@ -42,6 +42,7 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
   bool _loading = true;
   bool _failed = false;
   int _request = 0;
+  final Set<String> _updating = {};
 
   @override
   void initState() {
@@ -92,13 +93,115 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
       .toList();
 
   Future<void> _toggle(Habit habit) async {
-    final next = !habit.isCompletedOn(_today);
-    await widget.repository.setCompleted(
-      habitId: habit.id,
-      date: _today,
-      completed: next,
+    if (_updating.contains(habit.id)) return;
+    final day = _today;
+    setState(() => _updating.add(habit.id));
+    try {
+      await widget.repository.setCompleted(
+        habitId: habit.id,
+        date: day,
+        completed: !habit.isCompletedOn(day),
+      );
+      if (mounted) await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos guardar el cumplimiento. Reintenta.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _updating.remove(habit.id));
+    }
+  }
+
+  Future<void> _editHabit(Habit habit) async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => EunoraAgregarHabitoPage(
+          habitRepository: widget.repository,
+          goalsRepository: widget.goalsRepository,
+          onTabSelected: widget.onTabSelected,
+          habit: habit,
+        ),
+      ),
     );
-    await _load();
+    if (mounted && result == true) await _load();
+  }
+
+  Future<void> _archiveHabit(Habit habit) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('¿Archivar hábito?'),
+        content: const Text(
+          'Dejará de aparecer en tus hábitos activos. Sus cumplimientos se conservan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Archivar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await widget.repository.archiveHabit(habit.id);
+      if (mounted) await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos archivar el hábito. Reintenta.'),
+          ),
+        );
+      }
+    }
+  }
+
+  void _history(Habit habit) {
+    final since = DateTime.utc(
+      _today.year,
+      _today.month,
+      _today.day,
+    ).subtract(const Duration(days: 365));
+    final dates =
+        habit.completedDates
+            .where((d) => !d.isBefore(habitDay(since)) && !d.isAfter(_today))
+            .toList()
+          ..sort((a, b) => b.compareTo(a));
+    showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Cumplimientos registrados'),
+        scrollable: true,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Últimos 366 días. La meta semanal usa la configuración actual.',
+            ),
+            if (dates.isEmpty) const Text('Sin cumplimientos en este periodo.'),
+            for (final date in dates)
+              Text(
+                '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _openCreateHabit() async {

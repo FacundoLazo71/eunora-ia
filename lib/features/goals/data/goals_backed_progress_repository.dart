@@ -29,14 +29,13 @@ class GoalsBackedProgressRepository implements ProgressRepository {
         : (await messageRepository.loadMessages())
               .map((message) => message.text)
               .toList(growable: false);
-    final bounded = goals.where((g) => !g.isContinuous).toList();
     return ProgressOverview(
       // Estos contadores son del estado actual. Todavía NO hay marcas de
       // tiempo para afirmar que se completaron específicamente esta semana.
-      goalsCompletedThisWeek: bounded.isEmpty
+      goalsCompletedThisWeek: goals.isEmpty
           ? null
-          : bounded.where((g) => g.isCompleted).length,
-      goalsPlannedThisWeek: bounded.isEmpty ? null : bounded.length,
+          : goals.where((g) => g.isCompleted).length,
+      goalsPlannedThisWeek: goals.isEmpty ? null : goals.length,
       habitsCompletedToday: home.metrics.completedHabits,
       habitsPlannedToday: home.metrics.totalHabits,
       interventionsTaken: base.interventionsTaken,

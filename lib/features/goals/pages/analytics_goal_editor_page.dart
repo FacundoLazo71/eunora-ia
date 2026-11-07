@@ -43,12 +43,14 @@ class _EditorState extends State<EunoraGoalEditorPage> {
   final List<_EditableStep> _steps = [];
   int _next = 0;
   bool _busy = false;
+  bool _completed = false;
   final _draftId = 'goal-${DateTime.now().microsecondsSinceEpoch}';
 
   @override
   void initState() {
     super.initState();
     final goal = widget.goal;
+    _completed = goal?.completed ?? false;
     _title = TextEditingController(text: goal?.title ?? '');
     _message = TextEditingController(text: goal?.supportMessage ?? '');
     _category = goal?.category ?? GoalCategory.study;
@@ -98,6 +100,7 @@ class _EditorState extends State<EunoraGoalEditorPage> {
 
   void _selectCategory(GoalCategory category) =>
       setState(() => _category = category);
+  void _setCompleted(bool value) => setState(() => _completed = value);
 
   void _selectDuration(GoalDuration duration) =>
       setState(() => _duration = duration);
@@ -131,6 +134,10 @@ class _EditorState extends State<EunoraGoalEditorPage> {
       _toast('Escribe el nombre del objetivo.');
       return;
     }
+    if (_duration == GoalDuration.date && _date == null) {
+      _toast('Selecciona una fecha para el objetivo.');
+      return;
+    }
     final steps = [
       for (final step in _steps)
         if (step.text.text.trim().isNotEmpty)
@@ -140,10 +147,6 @@ class _EditorState extends State<EunoraGoalEditorPage> {
             completed: step.done,
           ),
     ];
-    if (steps.isEmpty) {
-      _toast('Agrega al menos una tarea o hábito.');
-      return;
-    }
     setState(() => _busy = true);
     try {
       await widget.repository.saveGoal(
@@ -154,6 +157,7 @@ class _EditorState extends State<EunoraGoalEditorPage> {
           duration: _duration,
           deadline: _duration == GoalDuration.date ? _date : null,
           steps: steps,
+          completed: _completed,
           supportMessage: _message.text.trim().isEmpty
               ? null
               : _message.text.trim(),
@@ -174,8 +178,10 @@ class _EditorState extends State<EunoraGoalEditorPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('¿Eliminar objetivo?'),
-        content: Text('Se eliminará «${goal.title}» y sus tareas.'),
+        title: const Text('¿Archivar objetivo?'),
+        content: Text(
+          '«${goal.title}» dejará de aparecer en la lista. Sus tareas y relaciones se conservan.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -183,15 +189,22 @@ class _EditorState extends State<EunoraGoalEditorPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Eliminar'),
+            child: const Text('Archivar'),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
-    await widget.repository.deleteGoal(goal.id);
-    if (mounted) Navigator.of(context).pop(true);
+    try {
+      await widget.repository.deleteGoal(goal.id);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _busy = false);
+        _toast('No se pudo archivar el objetivo.');
+      }
+    }
   }
 
   @override

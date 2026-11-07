@@ -23,7 +23,10 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Crear hábito', style: _text(16, weight: FontWeight.w600)),
+            Text(
+              widget.habit == null ? 'Crear hábito' : 'Editar hábito',
+              style: _text(16, weight: FontWeight.w600),
+            ),
             const SizedBox(height: 2),
             Text(
               'Una acción que quieras repetir',
@@ -99,7 +102,7 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
           child: InkWell(
             key: const ValueKey('add_habit_related_goal'),
             borderRadius: BorderRadius.circular(16),
-            onTap: _goals.isEmpty ? null : _selectGoal,
+            onTap: _loadingGoals ? null : _selectGoal,
             child: SizedBox(
               height: 53,
               child: Padding(
@@ -116,6 +119,8 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                       child: Text(
                         _loadingGoals
                             ? 'Cargando objetivos…'
+                            : _relatedGoalId != null && goal == null
+                            ? 'Objetivo vinculado no disponible'
                             : goal?.title ??
                                   (_goals.isEmpty
                                       ? 'Sin objetivos disponibles'
@@ -139,6 +144,11 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
             ),
           ),
         ),
+        if (_goalsFailed)
+          TextButton(
+            onPressed: _loadGoals,
+            child: const Text('No pudimos cargar los objetivos. Reintentar'),
+          ),
       ],
     );
   }

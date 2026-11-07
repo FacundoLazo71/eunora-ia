@@ -78,7 +78,12 @@ class DemoHomeRepository implements HomeRepository {
     final project = await goalsRepository?.loadGoal('demo-proyecto');
     final habits = await habitRepository?.loadHabits();
     final dueHabits = habits
-        ?.where((habit) => habit.active && _isScheduledToday(habit, day))
+        ?.where(
+          (habit) =>
+              habit.active &&
+              (_isScheduledToday(habit, day) ||
+                  habit.frequency == HabitFrequency.timesPerWeek),
+        )
         .toList();
 
     final activities = [
@@ -160,10 +165,8 @@ class DemoHomeRepository implements HomeRepository {
       throw StateError('Actividad no encontrada');
     }
 
-    if (linked != null && linked.steps.isNotEmpty) {
-      for (final step in linked.steps) {
-        await goalsRepository!.setTaskCompleted(activityId, step.id, completed);
-      }
+    if (linked != null) {
+      await goalsRepository!.setGoalCompleted(activityId, completed);
     }
     _activities[index] = _activities[index].copyWith(completed: completed);
   }
@@ -189,7 +192,12 @@ class EmptyHomeRepository implements HomeRepository {
     final day = _today;
     final habits = await habitRepository?.loadHabits();
     final dueHabits = habits
-        ?.where((habit) => habit.active && _isScheduledToday(habit, day))
+        ?.where(
+          (habit) =>
+              habit.active &&
+              (_isScheduledToday(habit, day) ||
+                  habit.frequency == HabitFrequency.timesPerWeek),
+        )
         .toList();
 
     return HomeDashboard(

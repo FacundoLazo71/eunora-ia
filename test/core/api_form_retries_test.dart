@@ -27,6 +27,16 @@ class CreationServer {
     client: MockClient((request) async {
       final path = request.url.path.replaceFirst('/api/v1/', '');
       if (path == 'sessions/me') return http.Response('{"id":"profile"}', 200);
+      if (request.method == 'GET' && path == 'habits') {
+        return http.Response(jsonEncode(habits.values.toList()), 200);
+      }
+      if (request.method == 'PATCH' && path.startsWith('habits/')) {
+        final row = habits.values.firstWhere(
+          (h) => path == 'habits/${h['id']}',
+        );
+        row.addAll(jsonDecode(request.body) as Json);
+        return http.Response(jsonEncode(row), 200);
+      }
       if (request.method == 'GET' && path.endsWith('/tasks')) {
         final goalId = path.split('/')[1];
         return http.Response(
@@ -149,7 +159,7 @@ void main() {
       expect(server.habits, hasLength(1));
       await save(tester, 'add_habit_save');
       expect(find.byType(EunoraAgregarHabitoPage), findsNothing);
-      expect(server.requests['habits'], hasLength(2));
+      expect(server.requests['habits'], hasLength(1));
       expect(server.requests['habits']!.toSet(), hasLength(1));
       expect(server.habits, hasLength(1));
       expect(tester.takeException(), isNull);

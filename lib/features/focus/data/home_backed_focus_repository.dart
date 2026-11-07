@@ -33,13 +33,12 @@ class HomeBackedFocusRepository implements FocusRepository {
             .toList()
           ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     final goals = await goalsRepository?.loadGoals();
-    final countable = goals?.where((goal) => !goal.isContinuous).toList();
     return FocusOverview(
       eligibleActivities: eligible,
-      completedGoals: countable == null
+      completedGoals: goals == null
           ? previewCompletedGoals
-          : countable.where((goal) => goal.isCompleted).length,
-      totalGoals: countable?.length ?? previewTotalGoals,
+          : goals.where((goal) => goal.isCompleted).length,
+      totalGoals: goals?.length ?? previewTotalGoals,
     );
   }
 }

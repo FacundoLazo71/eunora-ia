@@ -33,7 +33,10 @@ void main() {
 
     expect(find.text('Hola, Alex'), findsOneWidget);
     expect(find.text('Reducir mi tiempo en redes'), findsOneWidget);
-    expect(find.text('1/1'), findsOneWidget);
+    expect(
+      find.text('1/2'),
+      findsOneWidget,
+    ); // Incluye el hábito flexible, como el resumen API.
     expect(find.text('4.5 h'), findsOneWidget);
     expect(find.text('Rutina de mañana'), findsOneWidget);
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
