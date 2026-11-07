@@ -43,6 +43,7 @@ class _EditorState extends State<EunoraGoalEditorPage> {
   final List<_EditableStep> _steps = [];
   int _next = 0;
   bool _busy = false;
+  final _draftId = 'goal-${DateTime.now().microsecondsSinceEpoch}';
 
   @override
   void initState() {
@@ -147,9 +148,7 @@ class _EditorState extends State<EunoraGoalEditorPage> {
     try {
       await widget.repository.saveGoal(
         EunoraGoal(
-          id:
-              widget.goal?.id ??
-              'goal-${DateTime.now().microsecondsSinceEpoch}',
+          id: widget.goal?.id ?? _draftId,
           title: _title.text.trim(),
           category: _category,
           duration: _duration,

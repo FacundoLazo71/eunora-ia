@@ -170,6 +170,45 @@ void main() {
     },
   );
 
+  testWidgets(
+    'recovering a lost revocation response notifies once and opens session recovery',
+    (tester) async {
+      viewport(tester);
+      final server = SessionServer()..loseRevocation = true;
+      final store = MemoryCredentials();
+      await AnonymousSessions(server.transport, store).connect();
+      final deps = dependencies(server.transport, store);
+      await tester.pumpWidget(EunoraApp(dependencies: deps));
+      await tester.pumpAndSettle();
+      final session = deps.api!.sessions;
+      var notifications = 0;
+      session.addListener(() => notifications++);
+      await expectLater(session.revoke(), throwsA(isA<ApiException>()));
+      expect(notifications, 0);
+      expect(server.revocations, 1);
+      expect((jsonDecode(store.value!) as Json)['revocation_pending'], isTrue);
+      expect(find.text('No pudimos recuperar tu sesión'), findsNothing);
+      await expectLater(
+        deps.api!.request('GET', 'sessions/me'),
+        throwsA(isA<SessionRecoveryException>()),
+      );
+      await tester.pumpAndSettle();
+      expect(notifications, 1);
+      expect(find.text('No pudimos recuperar tu sesión'), findsOneWidget);
+      expect(find.text('Comenzar otro perfil'), findsOneWidget);
+      expect((jsonDecode(store.value!) as Json)['revoked'], isTrue);
+      await session.revoke();
+      await expectLater(
+        session.restore(),
+        throwsA(isA<SessionRecoveryException>()),
+      );
+      expect(notifications, 1);
+      expect(server.revocations, 1);
+      expect(server.profiles, hasLength(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('API account view exposes real rotation and no simulated login', (
     tester,
   ) async {

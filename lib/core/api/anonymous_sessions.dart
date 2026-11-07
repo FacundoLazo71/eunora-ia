@@ -184,7 +184,6 @@ class AnonymousSessions extends ChangeNotifier {
     }
     _token = null;
     await _completeRevocation(saved!);
-    notifyListeners();
   });
 
   Future<void> _completeRevocation(Json saved) async {
@@ -202,6 +201,7 @@ class AnonymousSessions extends ChangeNotifier {
     );
     _token = null;
     _unavailable = true;
+    if (saved['revoked'] != true) notifyListeners();
   }
 
   void invalidate() {

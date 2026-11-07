@@ -87,6 +87,25 @@ class SessionServer {
 
 void main() {
   test(
+    'successful revocation notifies exactly once even when repeated',
+    () async {
+      final server = SessionServer();
+      final session = AnonymousSessions(server.transport, MemoryCredentials());
+      await session.connect();
+      var notifications = 0;
+      session.addListener(() => notifications++);
+      await session.revoke();
+      expect(notifications, 1);
+      await session.revoke();
+      await expectLater(
+        session.restore(),
+        throwsA(isA<SessionRecoveryException>()),
+      );
+      expect(notifications, 1);
+      expect(server.revocations, 1);
+    },
+  );
+  test(
     'three restarts and a network interruption preserve one profile',
     () async {
       final server = SessionServer();
