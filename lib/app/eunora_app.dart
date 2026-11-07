@@ -4,6 +4,7 @@ import '../core/theme/eunora_tokens.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_settings.dart';
 import '../core/config/app_config.dart';
+import '../core/usage/usage_capture_widgets.dart';
 import '../features/auth/auth.dart';
 import '../features/onboarding/onboarding.dart';
 import 'app_dependencies.dart';
@@ -31,11 +32,16 @@ class _EunoraAppState extends State<EunoraApp> {
   EunoraAccompanimentPreferences? _accompaniment;
 
   Widget _product() {
-    final shell = EunoraShell(dependencies: dependencies);
+    final base = EunoraShell(dependencies: dependencies);
+    final capture = dependencies.usageCapture;
+    final shell = capture == null
+        ? base
+        : UsageCaptureGate(controller: capture, child: base);
     return dependencies.api == null
         ? shell
         : ApiOnboardingGate(
             settings: ApiSettings(dependencies.api!),
+            usageCapture: capture,
             child: shell,
           );
   }
@@ -284,12 +290,7 @@ class _EunoraAppState extends State<EunoraApp> {
                   child: ListView(
                     padding: const EdgeInsets.all(24),
                     children: [
-                      const ListTile(
-                        title: Text('Uso de apps'),
-                        subtitle: Text(
-                          'Permiso Android pendiente de integración. No hay captura activa en esta entrega.',
-                        ),
-                      ),
+                      const UsageAccessTile(),
                       const ListTile(
                         title: Text('Notificaciones'),
                         subtitle: Text(

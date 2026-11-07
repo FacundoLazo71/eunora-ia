@@ -1,0 +1,54 @@
+package com.example.eunora.usage
+
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
+import android.os.Build
+import android.os.Process
+import android.os.UserManager
+
+class AndroidUsageReader(private val context: Context) {
+    fun access(): String {
+        if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return "locked"
+        val operations = context.getSystemService(AppOpsManager::class.java) ?: return "unavailable"
+        val mode = if (Build.VERSION.SDK_INT >= 29) {
+            operations.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+        } else {
+            @Suppress("DEPRECATION")
+            operations.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+        }
+        return if (mode == AppOpsManager.MODE_ALLOWED) "granted" else "denied"
+    }
+
+    /** null is absence of coverage, never evidence of zero use. */
+    fun read(start: Long, end: Long): List<UsageSignal>? {
+        if (access() != "granted" || start >= end || end - start > 86_400_000L) return null
+        val manager = context.getSystemService(UsageStatsManager::class.java) ?: return null
+        val events = try { manager.queryEvents(start, end) } catch (_: SecurityException) { return null } ?: return null
+        val output = mutableListOf<UsageSignal>()
+        val event = UsageEvents.Event()
+        var count = 0
+        while (events.hasNextEvent()) {
+            if (++count > 50_000) return null
+            events.getNextEvent(event)
+            if (event.timeStamp < start || event.timeStamp >= end) continue
+            val kind = when (event.eventType) {
+                1 -> SignalKind.RESUME // MOVE_TO_FOREGROUND / ACTIVITY_RESUMED
+                2 -> SignalKind.PAUSE  // MOVE_TO_BACKGROUND / ACTIVITY_PAUSED
+                15 -> SignalKind.SCREEN_ON
+                16 -> SignalKind.SCREEN_OFF
+                17 -> SignalKind.LOCK
+                18 -> SignalKind.UNLOCK
+                26 -> SignalKind.SHUTDOWN
+                27 -> SignalKind.STARTUP
+                else -> continue
+            }
+            val app = event.packageName ?: ""
+            val instance = if (Build.VERSION.SDK_INT >= 29) "$app:${event.instanceId}" else app
+            output.add(UsageSignal(event.timeStamp, kind, app, instance))
+        }
+        // Equal-time signals retain their platform order.
+        return output.sortedBy { it.at }
+    }
+}

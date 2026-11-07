@@ -6,6 +6,8 @@ import '../core/api/api_focus_sessions.dart';
 import '../core/api/api_repositories.dart';
 import '../core/api/local_content.dart';
 import '../core/api/secure_credential_store.dart';
+import '../core/api/api_settings.dart';
+import '../core/usage/usage_capture_controller.dart';
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/auth/auth.dart';
@@ -28,6 +30,7 @@ class AppDependencies {
   AppDependencies({
     this.api,
     this.focusSessions,
+    this.usageCapture,
     required HomeRepository homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
@@ -99,6 +102,7 @@ class AppDependencies {
   late final HomeRepository homeRepository;
   final ApiClient? api;
   final ApiFocusSessions? focusSessions;
+  final UsageCaptureController? usageCapture;
   late final IntentionRepository intentionRepository;
   late final FocusRepository focusRepository;
   late final FocusPreparationRepository focusPreparationRepository;
@@ -244,6 +248,10 @@ class AppDependencies {
     return AppDependencies(
       api: api,
       focusSessions: focus,
+      usageCapture: UsageCaptureController(
+        settings: ApiSettings(api),
+        focus: focus,
+      ),
       focusPreparationRepository: ApiFocusPreparationRepository(
         api,
         local,
