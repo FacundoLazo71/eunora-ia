@@ -17,6 +17,14 @@ Una sesión pendiente aparece como tal y no se reemplaza por otra al reintentar.
 Un conflicto conserva la operación; recuperar el estado del servidor requiere
 confirmación explícita y solo descarta pendientes después de consultar dicho estado.
 
+Un inicio rechazado se reconcilia por `client_focus_id`, incluida su historia si
+ya terminó, antes de volver a enviarlo. Encontrar otra sesión activa no confirma
+esa clave. Descartar el inicio requiere un rechazo definitivo del POST, ausencia
+comprobada en el servidor y elección explícita; el descarte vuelve a consultar.
+Los errores de red, 5xx y 429 conservan el journal sin autorizar ese descarte.
+Los bloques sin descanso se reconstruyen desde pausas al completar el tiempo
+planificado y sus reanudaciones; las pausas intermedias conservan el mismo bloque.
+
 El reloj usa fases e instantes persistidos. No suma pausas/descansos ni depende de
 ticks de pantalla. Al volver después de un bloqueo o proceso cerrado se reconstruyen
 los límites de trabajo/descanso y no comienza otro bloque automáticamente.
@@ -38,8 +46,8 @@ tras respuesta del backend; su cola offline general sigue en P-16.
 
 ## Verificación
 
-Resultado local final: **304 pruebas aprobadas, una live omitida** (49 s), incluidas
-17 del protocolo y seis recorridos API de pantalla. Análisis sin incidencias;
+Resultado local final tras corregir P1/P2: **322 pruebas aprobadas, una live omitida**
+(48 s), incluidas 34 del protocolo y siete recorridos API de pantalla. Análisis sin incidencias;
 formato aprobado en 249 archivos. Las regresiones existentes de 401 y revocación
 también aprobaron.
 

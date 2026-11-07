@@ -13,6 +13,85 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets(
+    'review P1 discard requires absence, explicit confirmation and a fresh successful check',
+    (tester) async {
+      final server = FocusServer()..rejectStart = 422;
+      final h = FocusHarness(server);
+      await h.sessions.start(focusPlan());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EunoraFocusTimerPage(
+                      plan: h.sessions.plan,
+                      progress: h.sessions.progress(),
+                      sessions: h.sessions,
+                    ),
+                  ),
+                ),
+                child: const Text('Abrir foco'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Abrir foco'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Descartar inicio rechazado'), findsNothing);
+      await tester.ensureVisible(find.text('Comprobar inicio en el servidor'));
+      await tester.tap(find.text('Comprobar inicio en el servidor'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.ensureVisible(find.text('Descartar inicio rechazado'));
+      await tester.tap(find.text('Descartar inicio rechazado'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.text('Cancelar'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(h.sessions.pending, isTrue);
+      await tester.tap(find.text('Descartar inicio rechazado'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      server.offline = true;
+      await tester.tap(find.widgetWithText(FilledButton, 'Descartar inicio'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(h.sessions.pending, isTrue);
+      expect(find.byType(EunoraFocusTimerPage), findsOneWidget);
+      expect(find.text('Descartar inicio rechazado'), findsNothing);
+      server.offline = false;
+      await tester.ensureVisible(find.text('Comprobar inicio en el servidor'));
+      await tester.tap(find.text('Comprobar inicio en el servidor'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.ensureVisible(find.text('Descartar inicio rechazado'));
+      await tester.tap(find.text('Descartar inicio rechazado'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.widgetWithText(FilledButton, 'Descartar inicio'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(h.sessions.exists, isFalse);
+      expect(find.text('Abrir foco'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'remote rest without local configuration can finish or continue without a zero-duration clock',
     (tester) async {
       final server = FocusServer();

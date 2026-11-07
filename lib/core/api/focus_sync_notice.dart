@@ -42,9 +42,30 @@ class FocusSyncNotice extends StatelessWidget {
               },
               child: const Text('Reintentar sincronización'),
             ),
-          if (sessions.blocked && !sessions.busy)
+          if (!sessions.busy &&
+              (sessions.blocked ||
+                  (!sessions.startConfirmed && sessions.pending)))
             TextButton(
               onPressed: () async {
+                if (!sessions.startConfirmed) {
+                  try {
+                    await sessions.recoverServerState();
+                    if (context.mounted && sessions.startConfirmed) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'No pudimos comprobar el inicio. Conservamos la operación.',
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                  return;
+                }
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
@@ -67,6 +88,9 @@ class FocusSyncNotice extends StatelessWidget {
                 if (confirmed != true) return;
                 try {
                   await sessions.recoverServerState();
+                  if (context.mounted) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -79,7 +103,53 @@ class FocusSyncNotice extends StatelessWidget {
                   }
                 }
               },
-              child: const Text('Recuperar estado del servidor'),
+              child: Text(
+                sessions.startConfirmed
+                    ? 'Recuperar estado del servidor'
+                    : 'Comprobar inicio en el servidor',
+              ),
+            ),
+          if (sessions.canDiscardStart && !sessions.busy)
+            TextButton(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    title: const Text('¿Descartar este inicio rechazado?'),
+                    content: const Text(
+                      'Volveremos a comprobar que la sesión no existe. Solo se eliminará este inicio pendiente del dispositivo.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(c, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(c, true),
+                        child: const Text('Descartar inicio'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true) return;
+                try {
+                  await sessions.discardRejectedStart();
+                  if (context.mounted) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'No pudimos confirmar el descarte. Conservamos el inicio.',
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text('Descartar inicio rechazado'),
             ),
         ],
       ),

@@ -54,6 +54,9 @@ FocusSessionPlan focusPlan({
 class FocusServer {
   String profile = 'profile';
   int? authStatus;
+  int? rejectStart;
+  int? lookupStatus;
+  int? activeStatus;
   DateTime time = DateTime.utc(2026, 11, 7, 10);
   bool offline = false;
   String? loseResponse;
@@ -100,6 +103,7 @@ class FocusServer {
         ? <String, dynamic>{}
         : jsonDecode(request.body) as Json;
     if (path == 'focus-sessions' && request.method == 'POST') {
+      if (rejectStart != null) return response({}, rejectStart!);
       final key = body['client_focus_id'] as String;
       if (replayBodies.containsKey(key)) {
         expect(request.body, replayBodies[key]);
@@ -131,6 +135,7 @@ class FocusServer {
       return response(current, 201);
     }
     if (path == 'focus-sessions/active') {
+      if (activeStatus != null) return response({}, activeStatus!);
       return session == null || session!['outcome'] != 'active'
           ? response({}, 404)
           : response(current);
@@ -230,7 +235,13 @@ class FocusServer {
       ]);
     }
     if (path == 'focus-sessions') {
-      return response(session == null ? [] : [current]);
+      if (lookupStatus != null) return response({}, lookupStatus!);
+      final key = request.url.queryParameters['client_focus_id'];
+      return response(
+        session == null || (key != null && key != session!['client_focus_id'])
+            ? []
+            : [current],
+      );
     }
     if (path == 'agenda/day') {
       return response({'scheduled_items': [], 'unscheduled_items': []});
@@ -286,6 +297,258 @@ class FailingFocusContent extends LocalContent {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test(
+    'review P1 stable-key lookup recovers an already finished start',
+    () async {
+      final server = FocusServer()..loseResponse = 'start';
+      final h = FocusHarness(server);
+      await h.sessions.start(focusPlan());
+      server.time = server.time.add(const Duration(minutes: 2));
+      await h.api.request(
+        'PATCH',
+        'focus-sessions/$sessionId/finish',
+        body: {
+          'client_finish_id': newClientId(),
+          'outcome': 'completed',
+          'ended_at': server.time.toIso8601String(),
+        },
+      );
+      server.rejectStart = 409;
+      await h.sessions.retry();
+      await h.sessions.recoverServerState();
+      expect(h.sessions.startConfirmed, isTrue);
+      expect(h.sessions.pending, isFalse);
+      expect(h.sessions.ended, isTrue);
+      expect(h.sessions.workElapsed.inMinutes, 2);
+    },
+  );
+
+  test('review P1 matching key with different server content cannot confirm or discard the start', () async {
+    final server = FocusServer()..loseResponse = 'start';
+    final h = FocusHarness(server);
+    await h.sessions.start(focusPlan());
+    server.session!['category'] = 'work';
+    await expectLater(
+      h.sessions.recoverServerState(),
+      throwsA(isA<ApiException>()),
+    );
+    expect(h.sessions.startConfirmed, isFalse);
+    expect(h.sessions.pending, isTrue);
+    expect(h.sessions.canDiscardStart, isFalse);
+  });
+
+  test('review P1 rejected absent start requires explicit discard before another start', () async {
+    final server = FocusServer()..rejectStart = 422;
+    final h = FocusHarness(server);
+    await h.sessions.start(focusPlan());
+    final original =
+        (await h.local.read('focus', 'session'))['pending'] as List;
+    expect(h.sessions.canDiscardStart, isFalse);
+    await h.sessions.recoverServerState();
+    expect(h.sessions.startConfirmed, isFalse);
+    expect(h.sessions.pending, isTrue);
+    expect(h.sessions.canDiscardStart, isTrue);
+    await expectLater(
+      h.sessions.start(focusPlan()),
+      throwsA(isA<ApiException>()),
+    );
+    expect((await h.local.read('focus', 'session'))['pending'], original);
+    await h.sessions.discardRejectedStart();
+    expect(h.sessions.exists, isFalse);
+    expect(await h.local.read('focus', 'session'), isEmpty);
+    server.rejectStart = null;
+    await h.sessions.start(focusPlan());
+    expect(h.sessions.startConfirmed, isTrue);
+    expect(
+      server.session!['client_focus_id'],
+      isNot((original.first as Json)['body']['client_focus_id']),
+    );
+  });
+
+  for (final status in <int?>[null, 500, 503, 429]) {
+    test(
+      'review P1 lookup failure $status preserves a rejected start and revokes old discard eligibility',
+      () async {
+        final server = FocusServer()..rejectStart = 422;
+        final h = FocusHarness(server);
+        await h.sessions.start(focusPlan());
+        await h.sessions.recoverServerState();
+        expect(h.sessions.canDiscardStart, isTrue);
+        final before = (await h.local.read('focus', 'session'))['pending'];
+        server.offline = status == null;
+        server.lookupStatus = status;
+        await expectLater(
+          h.sessions.discardRejectedStart(),
+          throwsA(isA<ApiException>()),
+        );
+        expect(h.sessions.canDiscardStart, isFalse);
+        expect(h.sessions.startConfirmed, isFalse);
+        expect(h.sessions.pending, isTrue);
+        expect((await h.local.read('focus', 'session'))['pending'], before);
+        expect(server.session, isNull);
+      },
+    );
+
+    test(
+      'review P1 ambiguous POST $status cannot be discarded even after an empty successful lookup',
+      () async {
+        final server = FocusServer();
+        final h = FocusHarness(server);
+        await h.api.sessions.connect();
+        server.offline = status == null;
+        server.rejectStart = status;
+        await h.sessions.start(focusPlan());
+        server.offline = false;
+        await h.sessions.recoverServerState();
+        expect(h.sessions.canDiscardStart, isFalse);
+        expect(h.sessions.startConfirmed, isFalse);
+        await expectLater(
+          h.sessions.discardRejectedStart(),
+          throwsA(isA<ApiException>()),
+        );
+        expect(h.sessions.pending, isTrue);
+        expect(server.session, isNull);
+      },
+    );
+  }
+
+  test('review P1 definitive rejection survives restart and reconciliation failure on active lookup', () async {
+    final server = FocusServer()..rejectStart = 409;
+    final h = FocusHarness(server);
+    await h.sessions.start(focusPlan());
+    final restarted = FocusHarness(server, credentials: h.credentials);
+    await restarted.sessions.restore();
+    server.activeStatus = 500;
+    await expectLater(
+      restarted.sessions.recoverServerState(),
+      throwsA(isA<ApiException>()),
+    );
+    expect(restarted.sessions.canDiscardStart, isFalse);
+    expect(restarted.sessions.pending, isTrue);
+    server.activeStatus = null;
+    await restarted.sessions.recoverServerState();
+    expect(restarted.sessions.canDiscardStart, isTrue);
+  });
+
+  test('review P1 discard rechecks the key and recovers a start committed since the absence check', () async {
+    final server = FocusServer()..rejectStart = 422;
+    final h = FocusHarness(server);
+    await h.sessions.start(focusPlan());
+    await h.sessions.recoverServerState();
+    expect(h.sessions.canDiscardStart, isTrue);
+    final op =
+        ((await h.local.read('focus', 'session'))['pending'] as List).first
+            as Json;
+    server.rejectStart = null;
+    await h.api.request('POST', 'focus-sessions', body: op['body'] as Json);
+    await h.sessions.discardRejectedStart();
+    expect(h.sessions.startConfirmed, isTrue);
+    expect(h.sessions.exists, isTrue);
+    expect(h.sessions.pending, isFalse);
+    expect(server.events, hasLength(1));
+  });
+
+  test(
+    'review P1 another active session cannot confirm this rejected key',
+    () async {
+      final server = FocusServer()..rejectStart = 409;
+      final h = FocusHarness(server);
+      await h.sessions.start(focusPlan());
+      final op =
+          ((await h.local.read('focus', 'session'))['pending'] as List).first
+              as Json;
+      server.rejectStart = null;
+      await h.api.request(
+        'POST',
+        'focus-sessions',
+        body: {...op['body'] as Json, 'client_focus_id': newClientId()},
+      );
+      await h.sessions.recoverServerState();
+      expect(h.sessions.startConfirmed, isFalse);
+      expect(h.sessions.canDiscardStart, isTrue);
+      expect(h.sessions.pending, isTrue);
+      await h.sessions.discardRejectedStart();
+      expect(h.sessions.exists, isFalse);
+      expect(server.session!['outcome'], 'active');
+    },
+  );
+
+  test('review P2 recovers a completed paused no-rest block and can begin the next one', () async {
+    final server = FocusServer();
+    final h = FocusHarness(server);
+    await h.sessions.start(focusPlan(focus: 10, rest: 0));
+    for (var block = 0; block < 2; block++) {
+      server.time = server.time.add(const Duration(minutes: 10));
+      await h.sessions.settleDeadline();
+      if (block == 0) await h.sessions.nextBlock();
+    }
+    server.rejectEvent = 409;
+    await h.sessions.nextBlock();
+    await h.sessions.recoverServerState();
+    expect(h.sessions.phase, 'paused_work');
+    expect(h.sessions.blockElapsed.inMinutes, 10);
+    expect(h.sessions.completedBlocks, 2);
+    server.rejectEvent = null;
+    await h.sessions.nextBlock();
+    expect(h.sessions.blockElapsed, Duration.zero);
+    server.time = server.time.add(const Duration(minutes: 4));
+    expect(h.sessions.blockElapsed.inMinutes, 4);
+    final restarted = FocusHarness(server, credentials: h.credentials);
+    await restarted.sessions.restore();
+    expect(restarted.sessions.blockElapsed.inMinutes, 4);
+    expect(restarted.sessions.completedBlocks, 2);
+  });
+
+  test(
+    'review P1 recovers a committed start by stable key after a rejected retry',
+    () async {
+      final server = FocusServer()..loseResponse = 'start';
+      final h = FocusHarness(server);
+      await h.sessions.start(focusPlan());
+      server.rejectStart = 409;
+      await h.sessions.retry();
+      expect(h.sessions.blocked, isTrue);
+      await h.sessions.recoverServerState();
+      expect(h.sessions.startConfirmed, isTrue);
+      expect(h.sessions.pending, isFalse);
+      expect(server.events, hasLength(1));
+    },
+  );
+
+  test('review P2 reconstructs the third no-rest block after manual pauses and a conflict', () async {
+    final server = FocusServer();
+    final h = FocusHarness(server);
+    await h.sessions.start(focusPlan(focus: 10, rest: 0));
+    server.time = server.time.add(const Duration(minutes: 10));
+    await h.sessions.settleDeadline();
+    server.time = server.time.add(const Duration(minutes: 2));
+    await h.sessions.nextBlock();
+    server.time = server.time.add(const Duration(minutes: 2));
+    await h.sessions.event('pause');
+    server.time = server.time.add(const Duration(minutes: 3));
+    await h.sessions.event('resume');
+    server.time = server.time.add(const Duration(minutes: 8));
+    await h.sessions.settleDeadline();
+    server.time = server.time.add(const Duration(minutes: 4));
+    await h.sessions.nextBlock();
+    server.time = server.time.add(const Duration(minutes: 3));
+    server.rejectEvent = 409;
+    await h.sessions.event('pause');
+    await h.sessions.recoverServerState();
+    expect(h.sessions.workElapsed.inMinutes, 23);
+    expect(h.sessions.blockElapsed.inMinutes, 3);
+    expect(h.sessions.completedBlocks, 2);
+    expect(h.sessions.phase, 'work');
+    final eventCount = server.events.length;
+    await h.sessions.settleDeadline();
+    expect(server.events, hasLength(eventCount));
+    server.rejectEvent = null;
+    server.time = server.time.add(const Duration(minutes: 7));
+    await h.sessions.settleDeadline();
+    expect(h.sessions.completedBlocks, 3);
+    expect(h.sessions.workElapsed.inMinutes, 30);
+  });
 
   test('storage failure sends no focus operation and cannot claim a running session', () async {
     final server = FocusServer();

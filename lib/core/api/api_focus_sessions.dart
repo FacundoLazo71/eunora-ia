@@ -43,6 +43,17 @@ class ApiFocusSessions extends ChangeNotifier {
       exists && (!ended || _saved!['dismissed'] != true || pending);
   bool get timingKnown => _session?['timing_version'] == 'focus-v1';
   bool get startConfirmed => _session != null;
+  bool get canDiscardStart =>
+      !startConfirmed &&
+      pending &&
+      _saved!['start_absent'] == true &&
+      _definitiveRejection(_saved!['start_rejection_status'] as int?);
+
+  bool _definitiveRejection(int? status) =>
+      status != null &&
+      status >= 400 &&
+      status < 500 &&
+      ![401, 408, 425, 429].contains(status);
   Json? get _session => _saved?['session'] as Json?;
   String get phase {
     if (_saved == null) return 'ended';
@@ -169,7 +180,13 @@ class ApiFocusSessions extends ChangeNotifier {
     }
     _saved = saved.isEmpty ? null : saved;
     try {
-      if (pending) await _sync();
+      if (pending &&
+          !startConfirmed &&
+          _definitiveRejection(_saved!['start_rejection_status'] as int?)) {
+        await _reconcileStart();
+      } else if (pending) {
+        await _sync();
+      }
       if (pending) return;
       Json? row;
       if (_session != null) {
@@ -186,6 +203,7 @@ class ApiFocusSessions extends ChangeNotifier {
       }
       if (row != null) {
         final events = await api.list('focus-sessions/${row['id']}/events');
+        final savedPlan = _saved?['plan'] as Json?;
         await _save({
           ...?_saved,
           'session': row,
@@ -208,6 +226,8 @@ class ApiFocusSessions extends ChangeNotifier {
               ),
           'events': events,
           'pending': <Json>[],
+          if (savedPlan != null)
+            ..._confirmedBlockState(events, decodePlan(savedPlan)),
         });
       }
       error = null;
@@ -264,13 +284,34 @@ class ApiFocusSessions extends ChangeNotifier {
         final op = (_saved!['pending'] as List).first as Json;
         final kind = op['kind'];
         final id = _session?['id'];
-        final row = await api.request(
-          kind == 'finish' ? 'PATCH' : 'POST',
-          kind == 'start'
-              ? 'focus-sessions'
-              : 'focus-sessions/$id/${kind == 'finish' ? 'finish' : 'events'}',
-          body: op['body'] as Json,
-        ) as Json;
+        if (kind == 'start') {
+          await _save({
+            ..._saved!,
+            'start_rejection_status': null,
+            'start_absent': false,
+          });
+        }
+        final Json row;
+        try {
+          row = await api.request(
+            kind == 'finish' ? 'PATCH' : 'POST',
+            kind == 'start'
+                ? 'focus-sessions'
+                : 'focus-sessions/$id/${kind == 'finish' ? 'finish' : 'events'}',
+            body: op['body'] as Json,
+          ) as Json;
+        } on ApiException catch (e) {
+          if (kind == 'start') {
+            await _save({
+              ..._saved!,
+              'start_absent': false,
+              'start_rejection_status': _definitiveRejection(e.status)
+                  ? e.status
+                  : null,
+            });
+          }
+          rethrow;
+        }
         final next = <String, dynamic>{
           ..._saved!,
           'pending': [..._saved!['pending'] as List]..removeAt(0),
@@ -295,16 +336,116 @@ class ApiFocusSessions extends ChangeNotifier {
 
   Future<void> retry() => restore();
 
-  /// Fetch first; discard unconfirmed focus operations only on explicit request.
-  Future<void> recoverServerState() => _serial(() async {
-    if (!blocked || _session == null) return;
-    final row =
-        await api.request('GET', 'focus-sessions/${_session!['id']}') as Json;
-    final events = await api.list('focus-sessions/${row['id']}/events');
+  Future<void> _reconcileStart() async {
+    final op = (_saved!['pending'] as List).first as Json;
+    if (op['kind'] != 'start') return;
+    final body = op['body'] as Json;
+    final key = body['client_focus_id'] as String;
+    // Absence must be freshly confirmed; an earlier lookup is not permission
+    // to discard after a network failure or an ambiguous subsequent POST.
+    await _save({..._saved!, 'start_absent': false});
+    final matches = await api.list(
+      'focus-sessions?client_focus_id=${Uri.encodeQueryComponent(key)}',
+    );
+    Json? row;
+    if (matches.isNotEmpty) {
+      if (matches.length != 1 || matches.single['client_focus_id'] != key) {
+        throw const ApiException(
+          502,
+          'El servidor no confirmó la clave del inicio.',
+        );
+      }
+      row = matches.single;
+    } else {
+      try {
+        final active =
+            await api.request('GET', 'focus-sessions/active') as Json;
+        if (active['client_focus_id'] == key) row = active;
+      } on ApiException catch (e) {
+        if (e.status != 404) rethrow;
+      }
+    }
+    if (row != null) {
+      for (final field in [
+        'category',
+        'category_taxonomy_version',
+        'planned_duration_seconds',
+        'intention_id',
+        'goal_task_id',
+        'agenda_item_id',
+      ]) {
+        if (row[field] != body[field]) {
+          throw const ApiException(
+            409,
+            'La clave del inicio corresponde a otro contenido.',
+          );
+        }
+      }
+      final events = await api.list('focus-sessions/${row['id']}/events');
+      await _save({
+        ..._saved!,
+        'session': row,
+        'events': events,
+        'pending': [..._saved!['pending'] as List]..removeAt(0),
+        ..._confirmedBlockState(events, plan),
+        'start_rejection_status': null,
+      });
+      blocked = false;
+      error = null;
+      return;
+    }
+    final rejected = _definitiveRejection(
+      _saved!['start_rejection_status'] as int?,
+    );
+    await _save({..._saved!, 'start_absent': rejected});
+    blocked = rejected;
+    error = rejected
+        ? 'El inicio fue rechazado y no existe una sesión con su clave. Puedes descartarlo explícitamente.'
+        : 'El inicio sigue sin confirmar. Conservamos la operación para reintentar.';
+  }
+
+  Future<void> discardRejectedStart() => _serial(() async {
+    if (startConfirmed || !pending) return;
+    try {
+      await _reconcileStart();
+      if (startConfirmed) return;
+      if (!canDiscardStart) {
+        throw const ApiException(
+          409,
+          'No se confirmó un rechazo definitivo. Conservamos el inicio.',
+        );
+      }
+      await local.write('focus', 'session', {});
+      _saved = null;
+      error = null;
+      blocked = false;
+    } on ApiException catch (e) {
+      _setError(e);
+      rethrow;
+    }
+  });
+
+  Json _confirmedBlockState(List<Json> events, FocusSessionPlan configuration) {
     var work = Duration.zero;
     var baseline = Duration.zero;
+    var blocks = 0;
+    var done = false;
+    final noRest = configuration.breakMinutes == 0;
     for (var i = 0; i < events.length; i++) {
-      if (events[i]['action'] == 'end_rest') baseline = work;
+      final action = events[i]['action'];
+      if (action == 'end_rest' || (noRest && action == 'resume' && done)) {
+        baseline = work;
+        done = false;
+      }
+      if (action == 'start_rest' ||
+          (noRest &&
+              action == 'pause' &&
+              events[i]['phase_after'] == 'paused_work' &&
+              !done &&
+              work - baseline >= configuration.focusDuration)) {
+        blocks++;
+        done = true;
+      }
       if (events[i]['phase_after'] == 'work') {
         final end = i + 1 < events.length
             ? DateTime.parse(events[i + 1]['occurred_at'] as String)
@@ -313,17 +454,34 @@ class ApiFocusSessions extends ChangeNotifier {
         if (end.isAfter(start)) work += end.difference(start);
       }
     }
-    final blocks = plan.breakMinutes == 0
-        ? work.inMicroseconds ~/ plan.focusDuration.inMicroseconds
-        : events.where((e) => e['action'] == 'start_rest').length;
+    return {
+      'block_start_us': baseline.inMicroseconds,
+      'completed_blocks': blocks,
+      'block_done': done,
+    };
+  }
+
+  /// Fetch first; discard unconfirmed focus operations only on explicit request.
+  Future<void> recoverServerState() => _serial(() async {
+    if (_session == null && pending) {
+      try {
+        await _reconcileStart();
+      } on ApiException catch (e) {
+        _setError(e);
+        rethrow;
+      }
+      return;
+    }
+    if (!blocked || _session == null) return;
+    final row =
+        await api.request('GET', 'focus-sessions/${_session!['id']}') as Json;
+    final events = await api.list('focus-sessions/${row['id']}/events');
     await _save({
       ..._saved!,
       'session': row,
       'events': events,
       'pending': <Json>[],
-      'block_start_us': baseline.inMicroseconds,
-      'completed_blocks': blocks,
-      'block_done': row['phase'] == 'rest' || row['phase'] == 'paused_rest',
+      ..._confirmedBlockState(events, plan),
     });
     blocked = false;
     error = null;
