@@ -3,8 +3,8 @@ part of '../pages/agenda_page.dart';
 extension _AgendaPageSections on _EunoraAgendaPageState {
   Widget _days() {
     final today = DateUtils.dateOnly(DateTime.now());
-    final yesterday = today.subtract(const Duration(days: 1));
-    final tomorrow = today.add(const Duration(days: 1));
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
 
     return SizedBox(
       height: _narrowScreen ? 56 : 48,

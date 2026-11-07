@@ -7,7 +7,9 @@ class AgendaSessionStore extends ChangeNotifier {
     : items = seedDemo ? _initialItems() : [];
 
   Future<void> load() async {}
+  Future<void> loadDay(DateTime day) => load();
   bool get supportsLocalReplanning => true;
+  bool get usesServerData => false;
 
   static List<AgendaItem> _initialItems() {
     final today = DateUtils.dateOnly(DateTime.now());

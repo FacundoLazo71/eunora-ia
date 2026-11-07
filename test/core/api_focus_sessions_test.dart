@@ -246,9 +246,7 @@ class FocusServer {
             : [current],
       );
     }
-    if (path == 'agenda/day') {
-      return response({'scheduled_items': [], 'unscheduled_items': []});
-    }
+    if (path == 'agenda/items') return response([]);
     if (path == 'habits/daily-summary') {
       return response({'completed_habits': 0, 'total_habits': 0});
     }
