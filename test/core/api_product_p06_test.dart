@@ -229,6 +229,48 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('habit creation replay after archive is rejected instead of reporting a successful save', () async {
+    final server = ProductServer()..loseResponse = 'habits';
+    final h = ProductHarness(server);
+    await expectLater(
+      h.habits.saveHabit(habitDraft()),
+      throwsA(isA<ApiException>()),
+    );
+    final id = server.habits.keys.single;
+    await h.habits.archiveHabit(id);
+    final restarted = ProductHarness(server, credentials: h.credentials);
+    await expectLater(
+      restarted.habits.saveHabit(habitDraft()),
+      throwsA(isA<ApiException>()),
+    );
+    expect(server.habits, hasLength(1));
+    expect(server.habits[id]!['archived_at'], isNotNull);
+    expect(await restarted.habits.loadHabits(), isEmpty);
+  });
+
+  test('saving a stale goal cannot recreate an archived server task under a new UUID', () async {
+    final server = ProductServer();
+    final h = ProductHarness(server);
+    await h.goals.saveGoal(goalDraft());
+    final stale = (await h.goals.loadGoals()).single;
+    await h.api.request(
+      'DELETE',
+      'goals/${stale.id}/tasks/${stale.steps.single.id}',
+    );
+    final postsBefore = server.requests
+        .where((r) => r.method == 'POST' && r.url.path.endsWith('/tasks'))
+        .length;
+    await expectLater(h.goals.saveGoal(stale), throwsA(isA<ApiException>()));
+    expect(server.tasks, hasLength(1));
+    expect(server.tasks.values.single['archived_at'], isNotNull);
+    expect(
+      server.requests.where(
+        (r) => r.method == 'POST' && r.url.path.endsWith('/tasks'),
+      ),
+      hasLength(postsBefore),
+    );
+  });
+
   test('100 percent tasks stays active; explicit complete/reopen and private metadata survive recreation', () async {
     final server = ProductServer();
     final h = ProductHarness(server);

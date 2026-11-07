@@ -100,11 +100,14 @@ class ApiHabitRepository implements HabitRepository {
       'is_active': habit.active,
     };
     if (existing == null) body['client_habit_id'] = clientId;
-    await api.request(
+    final saved = await api.request(
       existing == null ? 'POST' : 'PATCH',
       existing == null ? 'habits' : 'habits/${existing['id']}',
       body: body,
-    );
+    ) as Json;
+    if (saved['archived_at'] != null) {
+      throw const ApiException(409, 'El hábito está archivado.');
+    }
   }
 
   @override
@@ -233,6 +236,12 @@ class ApiGoalsRepository extends GoalsRepository {
     for (var index = 0; index < goal.steps.length; index++) {
       final step = goal.steps[index];
       var previous = previousTasks.where((t) => t['id'] == step.id).firstOrNull;
+      if (previous == null && isServerId(step.id)) {
+        throw const ApiException(
+          409,
+          'Una tarea ya no está disponible. Vuelve a cargar el objetivo.',
+        );
+      }
       final stepClientId =
           previous?['client_task_id'] as String? ??
           await local.clientId('tasks', '$id.${step.id}');

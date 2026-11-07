@@ -20,6 +20,9 @@ de cumplimientos y archivo. Editar reutiliza el formulario existente y conserva
 zona, precisión de horario, realizaciones y vínculo cuando no se cambian. El vínculo
 con un objetivo no disponible se conserva hasta que la persona lo quite o sustituya.
 Archivar conserva los registros remotos; los errores permiten reintentar.
+Un replay que devuelve un hábito archivado se presenta como conflicto, sin afirmar
+que se guardó como activo. Una tarea remota que desaparece de la lista no se
+recrea como un borrador nuevo desde una edición antigua.
 
 La historia presenta las realizaciones registradas de las últimas 366 fechas,
 paginadas. El objetivo semanal usa la configuración actual y puede superarse;
@@ -29,8 +32,8 @@ los flexibles. La recuperación del foco refresca checks desde GoalTask.
 
 ## Verificación
 
-Suite local: **336 pruebas aprobadas y una live omitida** (107 s), incluidas
-seis de protocolo, siete de pantalla y una de refresco de tareas en foco.
+Suite local final: **338 pruebas aprobadas y una live omitida** (37 s), incluidas
+ocho de protocolo, siete de pantalla y una de refresco de tareas en foco.
 
 ```sh
 dart format --output=none --set-exit-if-changed lib test
