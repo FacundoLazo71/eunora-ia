@@ -141,6 +141,19 @@ class _EunoraShellState extends State<EunoraShell> {
   }
 
   Future<void> _openAgenda() async {
+    try {
+      await widget.dependencies.agendaStore.load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos cargar tu agenda. Intenta nuevamente.'),
+          ),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAgendaPage(
@@ -191,13 +204,16 @@ class _EunoraShellState extends State<EunoraShell> {
       onTabSelected: _selectTab,
     ),
     3 => EunoraProfilePage(
+      sessions: widget.dependencies.api?.sessions,
       onTabSelected: _selectTab,
       userStore: widget.dependencies.userStore,
       onOpenInterventionsHistory: _openInterventionsHistory,
     ),
     _ => EunoraHomePage(
       repository: widget.dependencies.homeRepository,
-      agendaStore: widget.dependencies.agendaStore,
+      agendaStore: widget.dependencies.api == null
+          ? widget.dependencies.agendaStore
+          : null,
       onTabSelected: _selectTab,
       onOpenFocusTimes: _openFocusTimes,
       onOpenMoodEnergy: _openMoodEnergy,

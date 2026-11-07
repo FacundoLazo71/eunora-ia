@@ -348,7 +348,7 @@ class _EunoraHomePageState extends State<EunoraHomePage>
 
       // Actualizar AgendaSessionStore.
       if (store != null && agendaItem != null) {
-        store.update(agendaItem.copyWith(completed: nextCompleted));
+        await store.update(agendaItem.copyWith(completed: nextCompleted));
       }
 
       // Recargar Inicio con los datos actualizados.

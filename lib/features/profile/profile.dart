@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_tokens.dart';
+import '../../core/api/api_client.dart';
 import '../auth/auth.dart';
 import '../../shared/widgets/eunora_bottom_nav.dart';
 
@@ -11,6 +12,7 @@ part 'data/profile_defaults.dart';
 // Páginas.
 part 'pages/profile_page.dart';
 part 'pages/account_page.dart';
+part 'pages/anonymous_session_page.dart';
 part 'pages/privacy_page.dart';
 part 'pages/data_page.dart';
 part 'pages/notifications_page.dart';

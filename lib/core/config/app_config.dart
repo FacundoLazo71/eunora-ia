@@ -1,5 +1,13 @@
 /// Configuración obtenida mediante `--dart-define`.
 abstract final class AppConfig {
+  static const privacyNoticeVersion = String.fromEnvironment(
+    'EUNORA_PRIVACY_NOTICE_VERSION',
+    defaultValue: 'privacy-v1',
+  );
+  static const timeZone = String.fromEnvironment(
+    'EUNORA_TIME_ZONE',
+    defaultValue: 'America/Santiago',
+  );
   static const dataMode = String.fromEnvironment(
     'EUNORA_DATA_MODE',
     defaultValue: 'demo',

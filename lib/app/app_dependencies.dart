@@ -1,4 +1,9 @@
 import '../core/config/app_config.dart';
+import '../core/api/api_client.dart';
+import '../core/api/api_agenda_store.dart';
+import '../core/api/api_repositories.dart';
+import '../core/api/local_content.dart';
+import '../core/api/secure_credential_store.dart';
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/auth/auth.dart';
@@ -19,6 +24,7 @@ import '../features/wellbeing/wellbeing.dart';
 /// Dependencias creadas una sola vez por ejecución.
 class AppDependencies {
   AppDependencies({
+    this.api,
     required HomeRepository homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
@@ -88,6 +94,7 @@ class AppDependencies {
   }
 
   late final HomeRepository homeRepository;
+  final ApiClient? api;
   late final IntentionRepository intentionRepository;
   late final FocusRepository focusRepository;
   late final FocusPreparationRepository focusPreparationRepository;
@@ -104,6 +111,8 @@ class AppDependencies {
 
   factory AppDependencies.forEnvironment() {
     switch (AppConfig.dataMode) {
+      case 'api':
+        return AppDependencies.forApi();
       case 'demo':
         final taskStore = InMemoryFocusTaskCompletionStore();
         final agendaStore = AgendaSessionStore();
@@ -209,5 +218,29 @@ class AppDependencies {
           'EUNORA_DATA_MODE no soportado: ${AppConfig.dataMode}',
         );
     }
+  }
+
+  factory AppDependencies.forApi({
+    ApiTransport? transport,
+    CredentialStore? credentials,
+  }) {
+    final http = transport ?? ApiTransport(baseUrl: AppConfig.apiBaseUrl);
+    final sessions = AnonymousSessions(
+      http,
+      credentials ?? SecureCredentialStore(apiBaseUrl: http.baseUrl),
+      noticeVersion: AppConfig.privacyNoticeVersion,
+    );
+    final api = ApiClient(http, sessions);
+    final local = LocalContent(api);
+    final intentions = ApiIntentionRepository(api, local);
+    return AppDependencies(
+      api: api,
+      homeRepository: ApiHomeRepository(api, local, intentions),
+      intentionRepository: intentions,
+      goalsRepository: ApiGoalsRepository(api, local),
+      habitRepository: ApiHabitRepository(api, local),
+      messagesInterventionsRepository: ApiMessagesRepository(api, local),
+      agendaStore: ApiAgendaStore(api, local),
+    );
   }
 }
