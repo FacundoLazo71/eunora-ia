@@ -12,11 +12,19 @@ class FocusSessionProgress {
 
   Duration _focusDuration = Duration.zero;
   int _completedBlocks = 0;
+  bool durationKnown = true;
   final Set<String> _completedStepIds = <String>{};
 
   Duration get focusDuration => _focusDuration;
   int get focusMinutes => _focusDuration.inMinutes;
   int get completedBlocks => _completedBlocks;
+
+  void restoreDuration(Duration duration, int blocks, {required bool known}) {
+    _focusDuration = duration;
+    _completedBlocks = blocks;
+    durationKnown = known;
+  }
+
   int get completedSteps =>
       plan.steps.where((step) => isStepCompleted(step.id)).length;
   int get totalSteps => plan.steps.length;

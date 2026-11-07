@@ -1,6 +1,8 @@
 import '../core/config/app_config.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_agenda_store.dart';
+import '../core/api/api_focus_preparation.dart';
+import '../core/api/api_focus_sessions.dart';
 import '../core/api/api_repositories.dart';
 import '../core/api/local_content.dart';
 import '../core/api/secure_credential_store.dart';
@@ -25,6 +27,7 @@ import '../features/wellbeing/wellbeing.dart';
 class AppDependencies {
   AppDependencies({
     this.api,
+    this.focusSessions,
     required HomeRepository homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
@@ -95,6 +98,7 @@ class AppDependencies {
 
   late final HomeRepository homeRepository;
   final ApiClient? api;
+  final ApiFocusSessions? focusSessions;
   late final IntentionRepository intentionRepository;
   late final FocusRepository focusRepository;
   late final FocusPreparationRepository focusPreparationRepository;
@@ -233,11 +237,27 @@ class AppDependencies {
     final api = ApiClient(http, sessions);
     final local = LocalContent(api);
     final intentions = ApiIntentionRepository(api, local);
+    final goals = ApiGoalsRepository(api, local);
+    final tasks = InMemoryFocusTaskCompletionStore();
+    final focus = ApiFocusSessions(api, local, goals, tasks);
     return AppDependencies(
       api: api,
-      homeRepository: ApiHomeRepository(api, local, intentions),
+      focusSessions: focus,
+      focusPreparationRepository: ApiFocusPreparationRepository(
+        api,
+        local,
+        goals,
+        tasks,
+      ),
+      taskCompletionStore: tasks,
+      homeRepository: ApiHomeRepository(
+        api,
+        local,
+        intentions,
+        focusSessions: focus,
+      ),
       intentionRepository: intentions,
-      goalsRepository: ApiGoalsRepository(api, local),
+      goalsRepository: goals,
       habitRepository: ApiHabitRepository(api, local),
       messagesInterventionsRepository: ApiMessagesRepository(api, local),
       agendaStore: ApiAgendaStore(api, local),

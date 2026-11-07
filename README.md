@@ -137,5 +137,6 @@ La documentación complementaria se encuentra en `docs/`:
 
 El modo API conecta sesión anónima persistente y adaptadores de intención, objetivos,
 tareas, hábitos, mensajes y agenda básica. P-02 completa recuperación, rotación y
-revocación de sesión. Foco remoto, captura de uso, analítica completa y los demás
+revocación de sesión. [P-05 conecta foco y recuperación](docs/FOCO_API_P05.md).
+Captura de uso, analítica completa y los demás
 pendientes se entregan por separado; las pruebas con mocks no certifican Android real.

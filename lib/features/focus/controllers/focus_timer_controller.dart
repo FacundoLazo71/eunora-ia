@@ -6,12 +6,16 @@ import '../domain/focus_session_plan.dart';
 
 enum LocalFocusStatus { running, paused, timeUp, finished }
 
-/// Temporizador local de demostración. No modifica PostgreSQL ni informa al backend.
+/// Local demo timer; API providers supply elapsed time and status from its journal.
 /// Stopwatch evita perder la medición del tiempo mientras el proceso está activo,
 /// incluso si el refresco visual de los segundos es demorado por el sistema.
 class FocusTimerController extends ChangeNotifier {
-  FocusTimerController(this.plan, {Duration? duration})
-    : _duration = duration ?? plan.focusDuration {
+  FocusTimerController(
+    this.plan, {
+    Duration? duration,
+    this.elapsedProvider,
+    this.statusProvider,
+  }) : _duration = duration ?? plan.focusDuration {
     if (_duration <= Duration.zero) {
       throw ArgumentError.value(
         _duration,
@@ -19,25 +23,27 @@ class FocusTimerController extends ChangeNotifier {
         'La duración debe ser positiva',
       );
     }
-    _clock.start();
+    if (elapsedProvider == null) _clock.start();
     _startTick();
   }
 
   final FocusSessionPlan plan;
+  final Duration Function()? elapsedProvider;
+  final LocalFocusStatus Function()? statusProvider;
   final Duration _duration;
   final Stopwatch _clock = Stopwatch();
   Timer? _ticker;
   Duration _accumulated = Duration.zero;
   LocalFocusStatus _status = LocalFocusStatus.running;
 
-  LocalFocusStatus get status => _status;
-  bool get running => _status == LocalFocusStatus.running;
-  bool get paused => _status == LocalFocusStatus.paused;
-  bool get timeUp => _status == LocalFocusStatus.timeUp;
-  bool get finished => _status == LocalFocusStatus.finished;
+  LocalFocusStatus get status => statusProvider?.call() ?? _status;
+  bool get running => status == LocalFocusStatus.running;
+  bool get paused => status == LocalFocusStatus.paused;
+  bool get timeUp => status == LocalFocusStatus.timeUp;
+  bool get finished => status == LocalFocusStatus.finished;
 
   Duration get elapsed {
-    final value = _accumulated + _clock.elapsed;
+    final value = elapsedProvider?.call() ?? (_accumulated + _clock.elapsed);
     return value > _duration ? _duration : value;
   }
 
@@ -61,6 +67,10 @@ class FocusTimerController extends ChangeNotifier {
   void _startTick() {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (elapsedProvider != null) {
+        notifyListeners();
+        return;
+      }
       if (remaining == Duration.zero) {
         _accumulated = _duration;
         _clock.stop();

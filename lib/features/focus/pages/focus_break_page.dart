@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/api/api_focus_sessions.dart';
+import '../../../core/api/focus_sync_notice.dart';
+
 import '../domain/focus_session_plan.dart';
 import '../domain/focus_session_progress.dart';
 import '../widgets/focus_task_list.dart';
@@ -17,16 +20,18 @@ part '../widgets/focus_break_page_widgets.dart';
 enum FocusBreakResult { nextBlock, finish }
 
 /// Figma: 02.4 · Enfoque · Descanso entre bloques (nodo 1:175, 360×800).
-/// Contador local. No comunica datos al backend ni modifica notificaciones.
+/// Reuses the local demo clock or the persisted API rest state.
 class EunoraFocusBreakPage extends StatefulWidget {
   const EunoraFocusBreakPage({
     super.key,
     required this.plan,
+    this.sessions,
     this.progress,
     this.debugBreakDuration,
   });
 
   final FocusSessionPlan plan;
+  final ApiFocusSessions? sessions;
   final FocusSessionProgress? progress;
 
   /// Permite probar el vencimiento sin esperar varios minutos; no se configura en producción.
@@ -49,6 +54,8 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
   bool _showTasks = false;
   bool _closing = false;
   bool _confirmingFinish = false;
+  bool _acting = false;
+  bool _settled = false;
 
   @override
   void initState() {
@@ -58,12 +65,23 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
     _timer = FocusTimerController(
       widget.plan,
       duration: widget.debugBreakDuration ?? widget.plan.breakDuration,
+      elapsedProvider: widget.sessions == null
+          ? null
+          : () => widget.sessions!.restElapsed,
+      statusProvider: widget.sessions == null
+          ? null
+          : () => widget.sessions!.clockStatus(rest: true),
     );
+    _timer.addListener(_onTick);
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (widget.sessions != null) {
+      if (state == AppLifecycleState.resumed) _command(widget.sessions!.retry);
+      return;
+    }
     if (state != AppLifecycleState.resumed) _timer.pause();
   }
 
@@ -76,8 +94,14 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
 
   // El descanso terminado permanece visible hasta que la persona decida.
   // Nunca comenzar otro bloque automáticamente.
-  void _resolveBreak(FocusBreakResult decision) {
+  Future<void> _resolveBreak(FocusBreakResult decision) async {
     if (_closing) return;
+    if (decision == FocusBreakResult.finish &&
+        widget.sessions != null &&
+        !await _command(widget.sessions!.finish)) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _closing = true);
     _timer.finish();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -89,18 +113,69 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
 
   void _showSummary() => _resolveBreak(FocusBreakResult.finish);
 
+  void _onTick() {
+    if (widget.sessions != null &&
+        _timer.timeUp &&
+        !_settled &&
+        !_acting &&
+        !widget.sessions!.busy) {
+      _settled = true;
+      _command(widget.sessions!.settleDeadline);
+    }
+  }
+
+  Future<bool> _command(Future<void> Function() action) async {
+    if (_acting) return false;
+    _acting = true;
+    try {
+      await action();
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos aplicar la acción. Reintenta.'),
+          ),
+        );
+      }
+      return false;
+    } finally {
+      _acting = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _pauseTimer() async {
+    if (widget.sessions != null) {
+      if (_timer.running) await _command(() => widget.sessions!.event('pause'));
+    } else {
+      _timer.pause();
+    }
+  }
+
+  Future<void> _resumeTimer() async {
+    if (widget.sessions != null) {
+      await _command(() => widget.sessions!.event('resume'));
+    } else {
+      _timer.resume();
+    }
+  }
+
   Future<void> _finishDay() async {
     if (_closing || _confirmingFinish) return;
     _confirmingFinish = true;
     final wasRunning = _timer.running;
-    _timer.pause();
+    await _pauseTimer();
+    if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('¿Terminar por hoy?'),
-        content: const Text(
-          'Finalizarás el descanso y la sesión local. '
-          'Todavía no se registra el progreso en el backend.',
+        content: Text(
+          widget.sessions != null
+              ? 'Finalizarás el descanso y guardarás la sesión.'
+              : 'Finalizarás el descanso y la sesión local. '
+                    'Todavía no se registra el progreso en el backend.',
         ),
         actions: [
           TextButton(
@@ -117,7 +192,7 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
     _confirmingFinish = false;
     if (!mounted) return;
     if (confirmed != true) {
-      if (wasRunning) _timer.resume();
+      if (wasRunning) await _resumeTimer();
       return;
     }
     _showSummary();
@@ -125,7 +200,13 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
 
   void _toggleTasks() => setState(() => _showTasks = !_showTasks);
 
-  void _toggleStep(String id) => setState(() => _progress.toggleStep(id));
+  Future<void> _toggleStep(String id) async {
+    if (widget.sessions != null) {
+      await _command(() => widget.sessions!.toggleTask(id));
+    } else {
+      setState(() => _progress.toggleStep(id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

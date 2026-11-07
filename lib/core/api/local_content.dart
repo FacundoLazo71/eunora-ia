@@ -11,8 +11,9 @@ class LocalContent {
   Future<void> _writing = Future.value();
 
   Future<String> _key() async {
-    await api.sessions.connect();
-    return 'eunora.content.${api.transport.baseUrl}.${api.sessions.profileId}';
+    final profile = await api.sessions.localProfileId();
+    if (profile == null) await api.sessions.connect();
+    return 'eunora.content.${api.transport.baseUrl}.${profile ?? api.sessions.profileId}';
   }
 
   Future<Json> read(String kind, String id) async {

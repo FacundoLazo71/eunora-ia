@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/api/api_focus_sessions.dart';
+import 'focus_timer_page.dart';
+
 import '../../../core/theme/eunora_tokens.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../../home/domain/home_dashboard.dart';
@@ -21,6 +24,7 @@ class EunoraFocusPage extends StatefulWidget {
   const EunoraFocusPage({
     super.key,
     required this.repository,
+    this.sessions,
     required this.preparationRepository,
     this.taskCompletionStore,
     required this.onTabSelected,
@@ -28,6 +32,7 @@ class EunoraFocusPage extends StatefulWidget {
   });
 
   final FocusRepository repository;
+  final ApiFocusSessions? sessions;
   final FocusPreparationRepository preparationRepository;
   final FocusTaskCompletionStore? taskCompletionStore;
   final ValueChanged<int> onTabSelected;
@@ -76,6 +81,7 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
       });
     }
     try {
+      await widget.sessions?.restore();
       final data = await widget.repository.loadOverview();
       if (!mounted || request != _requestVersion) return;
       setState(() {
@@ -182,6 +188,7 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
     final updated = await Navigator.of(context).push<AgendaActivity?>(
       MaterialPageRoute(
         builder: (_) => EunoraPrepareFocusPage(
+          sessions: widget.sessions,
           repository: widget.preparationRepository,
           taskCompletionStore: widget.taskCompletionStore,
           selectedActivity: activity,
@@ -192,7 +199,28 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
     );
     if (!mounted) return;
     if (updated != null) setState(() => _chosenActivityId = updated.id);
+    await _load();
   }
+
+  Future<void> _recover() async {
+    final sessions = widget.sessions!;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => EunoraFocusTimerPage(
+          plan: sessions.plan,
+          progress: sessions.progress(),
+          sessions: sessions,
+          onTabSelected: widget.onTabSelected,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  Widget _recoveryButton() => FilledButton(
+    onPressed: _recover,
+    child: const Text('Recuperar sesión de foco'),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +241,7 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('No pudimos cargar Enfoque.'),
+                if (widget.sessions?.recoverable == true) _recoveryButton(),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => _load(),
@@ -238,6 +267,7 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
       body: SafeArea(
         child: Column(
           children: [
+            if (widget.sessions?.recoverable == true) _recoveryButton(),
             Expanded(
               child: FocusCanvasViewport(
                 designHeight: 620,

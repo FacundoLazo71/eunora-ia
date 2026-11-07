@@ -124,7 +124,10 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
                         48,
                         Center(
                           child: Text(
-                            _timer.clockLabel,
+                            widget.sessions != null &&
+                                    !widget.sessions!.timingKnown
+                                ? '--:--'
+                                : _timer.clockLabel,
                             style: _style(32, FontWeight.w700),
                           ),
                         ),
@@ -163,6 +166,7 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
   ) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
+      if (widget.sessions != null) FocusSyncNotice(sessions: widget.sessions!),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 26),
         child: ConstrainedBox(
@@ -252,7 +256,7 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
                         ? (widget.plan.breakDuration == Duration.zero
                               ? _restartFocus
                               : null)
-                        : (running ? _timer.pause : _timer.resume),
+                        : (running ? _pauseTimer : _resumeTimer),
                     borderRadius: BorderRadius.circular(16),
                     child: Center(
                       child: Text(

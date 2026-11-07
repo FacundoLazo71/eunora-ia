@@ -11,9 +11,11 @@ class FocusPreparation {
     this.suggestionExplanation,
     this.personalMessage,
     this.preferQuietNotifications = false,
+    this.goalId,
   }) : steps = List.unmodifiable(steps);
 
   final AgendaActivity? activity;
+  final String? goalId;
   final List<FocusStep> steps;
   final int suggestedFocusMinutes;
   final int suggestedBreakMinutes;
