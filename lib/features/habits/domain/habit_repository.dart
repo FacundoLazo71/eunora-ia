@@ -9,4 +9,5 @@ abstract class HabitRepository {
   });
   Future<void> saveHabit(Habit habit);
   Future<void> setActive({required String habitId, required bool active});
+  Future<void> archiveHabit(String habitId);
 }

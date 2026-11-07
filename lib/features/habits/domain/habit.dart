@@ -14,6 +14,7 @@ class Habit {
     this.relatedGoalId,
     this.agendaLinked = false,
     this.active = true,
+    this.timeZone,
   }) : completedDates = Set.unmodifiable(completedDates),
        scheduledDays = List.unmodifiable(scheduledDays);
 
@@ -33,15 +34,19 @@ class Habit {
 
   final bool agendaLinked;
   final bool active;
+  final String? timeZone;
 
   bool isCompletedOn(DateTime date) => completedDates.contains(_day(date));
 
   int completedInWeek(DateTime reference) {
-    final start = habitDay(reference)
-        .subtract(Duration(days: reference.weekday - DateTime.monday));
-    final end = start.add(const Duration(days: 6));
+    final start = DateTime(
+      reference.year,
+      reference.month,
+      reference.day - reference.weekday + 1,
+    );
+    final end = DateTime(start.year, start.month, start.day + 7);
     return completedDates
-        .where((date) => !date.isBefore(start) && !date.isAfter(end))
+        .where((date) => !date.isBefore(start) && date.isBefore(end))
         .length;
   }
 
@@ -59,6 +64,7 @@ class Habit {
     relatedGoalId: relatedGoalId,
     agendaLinked: agendaLinked,
     active: active ?? this.active,
+    timeZone: timeZone,
   );
 
   static DateTime _day(DateTime date) =>

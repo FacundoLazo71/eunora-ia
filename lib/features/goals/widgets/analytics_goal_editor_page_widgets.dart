@@ -177,7 +177,7 @@ extension _GoalEditorPageWidgets on _EditorState {
         const SizedBox(height: 7),
       ],
       _wideButton(
-        'Agregar tarea o hábito',
+        'Agregar tarea',
         key: const ValueKey('goal_add_step'),
         onTap: _addStep,
         bg: const Color(0xFFF0FBF8),
@@ -211,6 +211,16 @@ extension _GoalEditorPageWidgets on _EditorState {
         border: const Color(0xFFF1B7D8),
       ),
       const SizedBox(height: 18),
+      SwitchListTile(
+        key: const ValueKey('goal_completed'),
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Objetivo completado'),
+        subtitle: const Text(
+          'Actívalo cuando decidas finalizar este objetivo.',
+        ),
+        value: _completed,
+        onChanged: _busy ? null : _setCompleted,
+      ),
       FilledButton(
         key: const ValueKey('goal_save'),
         onPressed: _busy ? null : _save,
@@ -232,7 +242,7 @@ extension _GoalEditorPageWidgets on _EditorState {
           key: const ValueKey('goal_delete'),
           onPressed: _busy ? null : _delete,
           child: const Text(
-            'Eliminar objetivo',
+            'Archivar objetivo',
             style: TextStyle(color: Color(0xFFB6538F)),
           ),
         ),

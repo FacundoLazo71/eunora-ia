@@ -220,6 +220,9 @@ class FocusServer {
         'goal_task_id': taskId,
       });
     }
+    if (path == 'goals/$goalId') {
+      return response({'id': goalId, 'client_goal_id': 'goal-client'});
+    }
     if (path == 'goals') {
       return response([
         {'id': goalId, 'client_goal_id': 'goal-client'},
@@ -297,6 +300,22 @@ class FailingFocusContent extends LocalContent {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test(
+    'P-06 focus recovery refreshes tasks completed from another screen',
+    () async {
+      final server = FocusServer();
+      final h = FocusHarness(server);
+      await h.sessions.start(focusPlan(withTask: true));
+      server.taskCompleted = true;
+      final restarted = FocusHarness(server, credentials: h.credentials);
+      await restarted.sessions.restore();
+      expect(restarted.sessions.progress().isStepCompleted(taskId), isTrue);
+      await restarted.sessions.toggleTask(taskId);
+      expect(server.taskCompleted, isFalse);
+      expect(restarted.sessions.phase, 'work');
+    },
+  );
 
   test(
     'review P1 stable-key lookup recovers an already finished start',

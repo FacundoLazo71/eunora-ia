@@ -49,8 +49,15 @@ void main() {
         progress.toggleStep(step.id);
       }
       final updated = (await goals.loadGoal('demo-proyecto'))!;
-      expect(updated.isCompleted, isTrue);
+      expect(updated.isCompleted, isFalse);
       expect(updated.completedSteps, 4);
+      expect(
+        (await home.loadToday()).activities
+            .firstWhere((a) => a.id == 'demo-proyecto')
+            .completed,
+        isFalse,
+      );
+      await goals.setGoalCompleted('demo-proyecto', true);
       expect(
         (await home.loadToday()).activities
             .firstWhere((a) => a.id == 'demo-proyecto')

@@ -29,6 +29,7 @@ class EunoraGoal {
     required this.steps,
     this.deadline,
     this.supportMessage,
+    this.completed = false,
   });
   final String id;
   final String title;
@@ -37,12 +38,12 @@ class EunoraGoal {
   final List<GoalStep> steps;
   final DateTime? deadline;
   final String? supportMessage;
+  final bool completed;
   int get completedSteps => steps.where((step) => step.completed).length;
   int get totalSteps => steps.length;
   double get completion => totalSteps == 0 ? 0 : completedSteps / totalSteps;
   bool get isContinuous => duration == GoalDuration.continuous;
-  bool get isCompleted =>
-      !isContinuous && totalSteps > 0 && completedSteps == totalSteps;
+  bool get isCompleted => completed;
   EunoraGoal copyWith({
     String? title,
     GoalCategory? category,
@@ -50,6 +51,7 @@ class EunoraGoal {
     List<GoalStep>? steps,
     DateTime? deadline,
     String? supportMessage,
+    bool? completed,
   }) => EunoraGoal(
     id: id,
     title: title ?? this.title,
@@ -58,6 +60,7 @@ class EunoraGoal {
     steps: steps ?? this.steps,
     deadline: deadline ?? this.deadline,
     supportMessage: supportMessage ?? this.supportMessage,
+    completed: completed ?? this.completed,
   );
 }
 
@@ -68,4 +71,9 @@ abstract class GoalsRepository extends ChangeNotifier {
   Future<void> saveGoal(EunoraGoal goal);
   Future<void> deleteGoal(String id);
   Future<void> setTaskCompleted(String goalId, String stepId, bool completed);
+  Future<void> setGoalCompleted(String goalId, bool completed) async {
+    final goal = await loadGoal(goalId);
+    if (goal == null) throw StateError('Objetivo no disponible');
+    await saveGoal(goal.copyWith(completed: completed));
+  }
 }

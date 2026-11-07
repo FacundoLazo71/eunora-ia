@@ -53,7 +53,7 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
   );
 
   Widget _weeklyCard() {
-    final planned = _todayHabits;
+    final planned = [..._todayHabits, ..._flexibleHabits];
     final total = planned.length;
     final done = planned.where((habit) => habit.isCompletedOn(_today)).length;
     final fraction = total == 0 ? 0.0 : done / total;
@@ -152,9 +152,7 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
   Widget _habitCard(Habit habit) {
     final completed = habit.isCompletedOn(_today);
     final tone = _tone(habit.category);
-    final progress = habit
-        .completedInWeek(_today)
-        .clamp(0, habit.targetPerWeek);
+    final progress = habit.completedInWeek(_today);
     final schedule = switch (habit.frequency) {
       HabitFrequency.daily =>
         habit.scheduledTime == null
@@ -261,7 +259,7 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
     borderRadius: BorderRadius.circular(16),
     child: InkWell(
       key: ValueKey('habit_toggle_${habit.id}'),
-      onTap: () => _toggle(habit),
+      onTap: _updating.contains(habit.id) ? null : () => _toggle(habit),
       borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
@@ -286,6 +284,28 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
       ),
     ),
   );
+
+  Widget _habitMenu(Habit habit, {VoidCallback? beforeAction}) =>
+      PopupMenuButton<String>(
+        key: ValueKey('habit_menu_${habit.id}'),
+        tooltip: 'Opciones del hábito',
+        onSelected: (action) {
+          beforeAction?.call();
+          switch (action) {
+            case 'edit':
+              _editHabit(habit);
+            case 'history':
+              _history(habit);
+            case 'archive':
+              _archiveHabit(habit);
+          }
+        },
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'edit', child: Text('Editar hábito')),
+          PopupMenuItem(value: 'history', child: Text('Ver cumplimientos')),
+          PopupMenuItem(value: 'archive', child: Text('Archivar hábito')),
+        ],
+      );
 
   Widget _addButton() => SizedBox(
     height: 48,
@@ -432,6 +452,10 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                 for (final habit in _habits)
                   ListTile(
                     key: ValueKey('habit_all_${habit.id}'),
+                    leading: _habitMenu(
+                      habit,
+                      beforeAction: () => Navigator.pop(sheetContext),
+                    ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                     title: Text(
                       habit.title,

@@ -15,10 +15,12 @@ class EunoraAgregarHabitoPage extends StatefulWidget {
     required this.habitRepository,
     required this.onTabSelected,
     this.goalsRepository,
+    this.habit,
   });
 
   final HabitRepository habitRepository;
   final GoalsRepository? goalsRepository;
+  final Habit? habit;
   final ValueChanged<int> onTabSelected;
 
   @override
@@ -51,6 +53,7 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
   String? _relatedGoalId;
   String _category = 'Bienestar';
   bool _loadingGoals = false;
+  bool _goalsFailed = false;
 
   bool _active = true;
   bool _withSchedule = false;
@@ -61,6 +64,26 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
   @override
   void initState() {
     super.initState();
+    final habit = widget.habit;
+    if (habit != null) {
+      _titleController.text = habit.title;
+      _frequency = habit.frequency;
+      _days
+        ..clear()
+        ..addAll(habit.scheduledDays);
+      _targetPerWeek = habit.targetPerWeek.clamp(1, 7);
+      _relatedGoalId = habit.relatedGoalId;
+      _category = habit.category;
+      _active = habit.active;
+      final parts = habit.scheduledTime?.split(':');
+      if (parts != null && parts.length >= 2) {
+        _scheduledTime = TimeOfDay(
+          hour: int.parse(parts[0]),
+          minute: int.parse(parts[1]),
+        );
+        _withSchedule = true;
+      }
+    }
     _loadGoals();
   }
 
@@ -75,7 +98,10 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
     final repository = widget.goalsRepository;
     if (repository == null) return;
 
-    setState(() => _loadingGoals = true);
+    setState(() {
+      _loadingGoals = true;
+      _goalsFailed = false;
+    });
     try {
       final goals = await repository.loadGoals();
       if (!mounted) return;
@@ -85,7 +111,10 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _loadingGoals = false);
+      setState(() {
+        _loadingGoals = false;
+        _goalsFailed = true;
+      });
     }
   }
 
@@ -151,22 +180,21 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
 
     try {
       final habit = Habit(
-        id: _draftId,
+        id: widget.habit?.id ?? _draftId,
         title: _titleController.text.trim(),
         category: _category,
         frequency: _frequency,
         targetPerWeek: _target,
-        completedDates: const <DateTime>{},
+        completedDates: widget.habit?.completedDates ?? const <DateTime>{},
+        timeZone: widget.habit?.timeZone,
         scheduledDays: _frequency == HabitFrequency.specificDays
             ? (_days.toList()..sort())
             : const <int>[],
-        scheduledTime: _withSchedule && _scheduledTime != null
-            ? _timeLabel(_scheduledTime!)
-            : null,
+        scheduledTime: _savedTime(),
         relatedGoalId: _relatedGoalId,
         // Ambas opciones de Figma pertenecen a la agenda:
         // "Sin horario" queda como pendiente y "Elegir horario" lleva una hora.
-        agendaLinked: true,
+        agendaLinked: widget.habit?.agendaLinked ?? true,
         active: _active,
       );
 
@@ -180,6 +208,15 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
         _error = 'No pudimos guardar el hábito. Inténtalo nuevamente.';
       });
     }
+  }
+
+  String? _savedTime() {
+    if (!_withSchedule || _scheduledTime == null) return null;
+    final chosen = _timeLabel(_scheduledTime!);
+    final original = widget.habit?.scheduledTime;
+    return original == chosen || original?.startsWith('$chosen:') == true
+        ? original
+        : chosen;
   }
 
   @override

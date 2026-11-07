@@ -12,6 +12,7 @@ class SharedGoalsRepository extends GoalsRepository {
   }
   final FocusTaskCompletionStore taskCompletionStore;
   final Map<String, EunoraGoal> _goals = {};
+  final Set<String> _archived = {};
 
   void _seed() {
     _goals.addAll({
@@ -70,16 +71,18 @@ class SharedGoalsRepository extends GoalsRepository {
 
   @override
   Future<List<EunoraGoal>> loadGoals() async => [
-    for (final goal in _goals.values) _state(goal),
+    for (final goal in _goals.values)
+      if (!_archived.contains(goal.id)) _state(goal),
   ];
   @override
   Future<EunoraGoal?> loadGoal(String id) async {
     final goal = _goals[id];
-    return goal == null ? null : _state(goal);
+    return goal == null || _archived.contains(id) ? null : _state(goal);
   }
 
   @override
   Future<void> saveGoal(EunoraGoal goal) async {
+    if (_archived.contains(goal.id)) throw StateError('Objetivo archivado');
     if (goal.title.trim().isEmpty) throw ArgumentError('Objetivo sin título');
     final uniqueIds = goal.steps.map((step) => step.id).toSet();
     if (uniqueIds.length != goal.steps.length) {
@@ -107,7 +110,9 @@ class SharedGoalsRepository extends GoalsRepository {
     bool completed,
   ) async {
     final goal = _goals[goalId];
-    if (goal == null || !goal.steps.any((step) => step.id == stepId)) {
+    if (goal == null ||
+        _archived.contains(goalId) ||
+        !goal.steps.any((step) => step.id == stepId)) {
       throw StateError('No existe esa tarea en el objetivo');
     }
     taskCompletionStore.setCompleted(goalId, stepId, completed);
@@ -116,11 +121,8 @@ class SharedGoalsRepository extends GoalsRepository {
 
   @override
   Future<void> deleteGoal(String id) async {
-    final removed = _goals.remove(id);
-    if (removed == null) return;
-    for (final step in removed.steps) {
-      taskCompletionStore.setCompleted(id, step.id, false);
-    }
+    if (!_goals.containsKey(id)) return;
+    _archived.add(id);
     notifyListeners();
   }
 }

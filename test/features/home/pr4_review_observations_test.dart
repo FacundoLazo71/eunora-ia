@@ -180,7 +180,14 @@ void main() {
       final home = DemoHomeRepository(date: friday, habitRepository: habits);
       var view = await home.loadToday();
       expect(view.activities.any((a) => a.id == 'habit:flex'), isTrue);
-      expect(view.metrics.totalHabits, isNull); // No cuenta como horario fijo.
+      expect(
+        view.metrics.totalHabits,
+        1,
+      ); // El resumen incluye flexibles; no les asigna horario.
+      expect(
+        view.activities.firstWhere((a) => a.id == 'habit:flex').hasFixedTime,
+        isFalse,
+      );
 
       await habits.setCompleted(
         habitId: 'flex',

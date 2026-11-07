@@ -23,13 +23,21 @@ class ApiHabitRepository implements HabitRepository {
   @override
   Future<List<Habit>> loadHabits() async {
     final result = <Habit>[];
+    final today = DateTime.now();
+    final from = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).subtract(const Duration(days: 365));
     for (final row in await api.list('habits')) {
       final id = row['id'] as String;
       final label = await local.read(
         'habits',
         row['client_habit_id'] as String,
       );
-      final history = await api.list('habits/$id/completions');
+      final history = await api.list(
+        'habits/$id/completions?from=${localDate(from)}&to=${localDate(today)}',
+      );
       result.add(
         Habit(
           id: id,
@@ -38,9 +46,12 @@ class ApiHabitRepository implements HabitRepository {
           frequency: _frequencies.entries
               .firstWhere((e) => e.value == row['frequency_type'])
               .key,
-          targetPerWeek: row['times_per_week'] as int? ?? 7,
+          targetPerWeek: row['frequency_type'] == 'specific_days'
+              ? (row['days_of_week'] as List).length
+              : row['times_per_week'] as int? ?? 7,
           scheduledDays: (row['days_of_week'] as List? ?? []).cast<int>(),
           scheduledTime: row['scheduled_time'] as String?,
+          timeZone: row['time_zone'] as String?,
           relatedGoalId: row['goal_id'] as String?,
           active: row['is_active'] as bool,
           agendaLinked: label['agenda_linked'] as bool? ?? false,
@@ -55,12 +66,18 @@ class ApiHabitRepository implements HabitRepository {
 
   @override
   Future<void> saveHabit(Habit habit) async {
-    final existing = isServerId(habit.id)
+    var existing = isServerId(habit.id)
         ? await api.request('GET', 'habits/${habit.id}') as Json
         : null;
     final clientId =
         existing?['client_habit_id'] as String? ??
         await local.clientId('habits', habit.id);
+    existing ??= (await api.list('habits'))
+        .where((h) => h['client_habit_id'] == clientId)
+        .firstOrNull;
+    if (existing?['archived_at'] != null) {
+      throw const ApiException(409, 'El hábito está archivado.');
+    }
     await local.write('habits', clientId, {
       'title': habit.title,
       'category': habit.category,
@@ -78,15 +95,24 @@ class ApiHabitRepository implements HabitRepository {
           ? habit.targetPerWeek
           : null,
       'scheduled_time': habit.scheduledTime,
-      'time_zone': AppConfig.timeZone,
+      'time_zone':
+          habit.timeZone ?? existing?['time_zone'] ?? AppConfig.timeZone,
       'is_active': habit.active,
     };
     if (existing == null) body['client_habit_id'] = clientId;
-    await api.request(
+    final saved = await api.request(
       existing == null ? 'POST' : 'PATCH',
-      existing == null ? 'habits' : 'habits/${habit.id}',
+      existing == null ? 'habits' : 'habits/${existing['id']}',
       body: body,
-    );
+    ) as Json;
+    if (saved['archived_at'] != null) {
+      throw const ApiException(409, 'El hábito está archivado.');
+    }
+  }
+
+  @override
+  Future<void> archiveHabit(String habitId) async {
+    await api.request('DELETE', 'habits/$habitId');
   }
 
   @override
@@ -159,6 +185,7 @@ class ApiGoalsRepository extends GoalsRepository {
       steps: steps,
       deadline: DateTime.tryParse(label['deadline'] as String? ?? ''),
       supportMessage: label['support_message'] as String?,
+      completed: row['completed_at'] != null,
     );
   }
 
@@ -169,7 +196,9 @@ class ApiGoalsRepository extends GoalsRepository {
   @override
   Future<EunoraGoal?> loadGoal(String id) async {
     try {
-      return await _goal(await api.request('GET', 'goals/$id') as Json);
+      final row = await api.request('GET', 'goals/$id') as Json;
+      if (row['archived_at'] != null) return null;
+      return await _goal(row);
     } on ApiException catch (e) {
       if (e.status == 404) return null;
       rethrow;
@@ -198,17 +227,27 @@ class ApiGoalsRepository extends GoalsRepository {
           'goals',
           body: {'client_goal_id': clientId, 'label_kind': 'custom_local'},
         ) as Json;
+    if (row['archived_at'] != null) {
+      throw const ApiException(409, 'El objetivo está archivado.');
+    }
     final id = row['id'] as String;
     final previousTasks = await api.list('goals/$id/tasks');
     final retainedIds = <String>{};
     for (var index = 0; index < goal.steps.length; index++) {
       final step = goal.steps[index];
-      final previous = previousTasks
-          .where((t) => t['id'] == step.id)
-          .firstOrNull;
+      var previous = previousTasks.where((t) => t['id'] == step.id).firstOrNull;
+      if (previous == null && isServerId(step.id)) {
+        throw const ApiException(
+          409,
+          'Una tarea ya no está disponible. Vuelve a cargar el objetivo.',
+        );
+      }
       final stepClientId =
           previous?['client_task_id'] as String? ??
           await local.clientId('tasks', '$id.${step.id}');
+      previous ??= previousTasks
+          .where((t) => t['client_task_id'] == stepClientId)
+          .firstOrNull;
       await local.write('tasks', stepClientId, {'title': step.title});
       final task =
           previous ??
@@ -222,17 +261,41 @@ class ApiGoalsRepository extends GoalsRepository {
             },
           ) as Json;
       retainedIds.add(task['id'] as String);
-      await api.request(
-        'PATCH',
-        'goals/$id/tasks/${task['id']}',
-        body: {'is_completed': step.completed, 'position': index},
-      );
+      final patch = <String, dynamic>{
+        if ((task['completed_at'] != null) != step.completed)
+          'is_completed': step.completed,
+        if (task['position'] != index) 'position': index,
+      };
+      if (patch.isNotEmpty) {
+        await api.request(
+          'PATCH',
+          'goals/$id/tasks/${task['id']}',
+          body: patch,
+        );
+      }
     }
     for (final task in previousTasks) {
       if (!retainedIds.contains(task['id'])) {
         await api.request('DELETE', 'goals/$id/tasks/${task['id']}');
       }
     }
+    if ((row['completed_at'] != null) != goal.completed) {
+      await api.request(
+        'PATCH',
+        'goals/$id',
+        body: {'is_completed': goal.completed},
+      );
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setGoalCompleted(String goalId, bool completed) async {
+    await api.request(
+      'PATCH',
+      'goals/$goalId',
+      body: {'is_completed': completed},
+    );
     notifyListeners();
   }
 

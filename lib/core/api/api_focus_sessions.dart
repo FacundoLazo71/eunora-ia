@@ -229,6 +229,7 @@ class ApiFocusSessions extends ChangeNotifier {
           if (savedPlan != null)
             ..._confirmedBlockState(events, decodePlan(savedPlan)),
         });
+        await _refreshTaskState();
       }
       error = null;
       blocked = false;
@@ -238,6 +239,31 @@ class ApiFocusSessions extends ChangeNotifier {
     }
     if (!blocked && exists && !ended) await _settleDeadline();
   }, restoring: true);
+
+  Future<void> _refreshTaskState() async {
+    final goalId = plan.preparation.goalId;
+    if (goalId == null) return;
+    final goal = await goals.loadGoal(goalId);
+    if (goal == null) return;
+    final completed = goal.steps
+        .where((s) => s.completed)
+        .map((s) => s.id)
+        .toSet();
+    await _save({
+      ..._saved!,
+      'completed_steps': [
+        for (final step in plan.steps)
+          if (completed.contains(step.id)) step.id,
+      ],
+    });
+    for (final step in plan.steps) {
+      tasks.setCompleted(
+        plan.activityId ?? '',
+        step.id,
+        completed.contains(step.id),
+      );
+    }
+  }
 
   Future<void> start(FocusSessionPlan value) => _serial(() async {
     if (blocked || recoverable || pending) {
