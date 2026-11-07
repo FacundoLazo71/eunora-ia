@@ -185,6 +185,7 @@ class _EunoraShellState extends State<EunoraShell> {
   @override
   Widget build(BuildContext context) => switch (_selectedIndex) {
     1 => EunoraFocusPage(
+      sessions: widget.dependencies.focusSessions,
       repository: widget.dependencies.focusRepository,
       preparationRepository: widget.dependencies.focusPreparationRepository,
       taskCompletionStore: widget.dependencies.taskCompletionStore,

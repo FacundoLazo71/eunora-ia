@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/api/api_focus_sessions.dart';
+
 import '../../home/domain/home_dashboard.dart';
 import '../domain/focus_preparation.dart';
 import '../domain/focus_preparation_repository.dart';
@@ -16,11 +18,12 @@ part '../widgets/prepare_focus_page_widgets.dart';
 
 /// Figma 02.2 · Preparar sesión (nodo 1:222; lienzo de 360 x 800).
 /// Los textos personales/tareas no se definen aquí, sino en el repositorio.
-/// Abre un temporizador LOCAL en 02.3; no crea sesiones en el backend.
+/// Uses the API focus protocol when supplied; demo keeps its local timer.
 class EunoraPrepareFocusPage extends StatefulWidget {
   const EunoraPrepareFocusPage({
     super.key,
     required this.repository,
+    this.sessions,
     required this.selectedActivity,
     required this.eligibleActivities,
     this.taskCompletionStore,
@@ -28,6 +31,7 @@ class EunoraPrepareFocusPage extends StatefulWidget {
   });
 
   final FocusPreparationRepository repository;
+  final ApiFocusSessions? sessions;
   final AgendaActivity? selectedActivity;
   final List<AgendaActivity> eligibleActivities;
   final FocusTaskCompletionStore? taskCompletionStore;
@@ -49,6 +53,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   FocusPreparation? _data;
   AgendaActivity? _activity;
   bool _loading = true;
+  bool _starting = false;
   bool _error = false;
   bool _preferQuiet = false;
   int _focusMinutes = 30;
@@ -108,7 +113,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
 
   Future<void> _startFocus() async {
     final preparation = _data;
-    if (preparation == null || _loading || _error) return;
+    if (preparation == null || _loading || _error || _starting) return;
     final plan = FocusSessionPlan(
       preparation: preparation,
       focusMinutes: _focusMinutes,
@@ -116,14 +121,31 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
       quietNotificationsRequested: _preferQuiet,
       message: _message,
     );
+    setState(() => _starting = true);
+    try {
+      if (widget.sessions != null && !widget.sessions!.recoverable) {
+        await widget.sessions!.start(plan);
+      }
+      if (!mounted) return;
+    } catch (_) {
+      if (mounted) {
+        setState(() => _starting = false);
+        _notice('No pudimos guardar el inicio. Reintenta.');
+      }
+      return;
+    }
+    final actualPlan = widget.sessions?.plan ?? plan;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => EunoraFocusTimerPage(
-          plan: plan,
-          progress: FocusSessionProgress(
-            plan,
-            taskCompletionStore: widget.taskCompletionStore,
-          ),
+          plan: actualPlan,
+          sessions: widget.sessions,
+          progress:
+              widget.sessions?.progress() ??
+              FocusSessionProgress(
+                plan,
+                taskCompletionStore: widget.taskCompletionStore,
+              ),
           onTabSelected: widget.onTabSelected,
           onPreparationRefresh: () {
             if (mounted) setState(() {});
@@ -133,7 +155,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
     );
     // Re-read the shared task store when Android Back returns to 02.2.
     if (!mounted) return;
-    setState(() {});
+    setState(() => _starting = false);
   }
 
   void _notice(String message) {

@@ -7,6 +7,7 @@ import '../../features/home/domain/home_repository.dart';
 import '../../features/intentions/domain/intention_repository.dart';
 import '../config/app_config.dart';
 import 'api_client.dart';
+import 'api_focus_sessions.dart';
 import 'local_content.dart';
 
 class ApiHabitRepository implements HabitRepository {
@@ -332,10 +333,16 @@ class ApiIntentionRepository implements IntentionRepository {
 }
 
 class ApiHomeRepository implements HomeRepository {
-  ApiHomeRepository(this.api, this.local, this.intentions);
+  ApiHomeRepository(
+    this.api,
+    this.local,
+    this.intentions, {
+    this.focusSessions,
+  });
   final ApiClient api;
   final LocalContent local;
   final ApiIntentionRepository intentions;
+  final ApiFocusSessions? focusSessions;
   @override
   Future<HomeDashboard> loadToday() async {
     final now = DateTime.now();
@@ -363,18 +370,39 @@ class ApiHomeRepository implements HomeRepository {
               ? DateTime(now.year, now.month, now.day, 23, 59)
               : DateTime.parse('${value['scheduled_date']}T$time'),
           title: text['title'] as String? ?? 'Actividad sin texto local',
-          category: AgendaCategory.other,
+          category: switch (text['kind']) {
+            'study' => AgendaCategory.study,
+            'wellbeing' => AgendaCategory.wellbeing,
+            'personal' => AgendaCategory.personal,
+            _ => AgendaCategory.other,
+          },
           completed: value['completed_at'] != null,
           hasFixedTime: time != null,
         ),
       );
     }
     final selection = await intentions.loadSelection();
+    Duration? focusDuration;
+    if (focusSessions != null) {
+      await focusSessions!.restore();
+      if (!focusSessions!.pending && focusSessions!.error == null) {
+        final sessions = await api.list('focus-sessions');
+        if (sessions.every((s) => s['effective_duration_seconds'] is int)) {
+          focusDuration = Duration(
+            seconds: sessions.fold<int>(
+              0,
+              (sum, s) => sum + (s['effective_duration_seconds'] as int),
+            ),
+          );
+        }
+      }
+    }
     return HomeDashboard(
       date: now,
       activities: activities,
       currentIntention: selection?.toActiveIntention(),
       metrics: HomeMetrics(
+        focusDuration: focusDuration,
         completedHabits: habits['completed_habits'] as int,
         totalHabits: habits['total_habits'] as int,
       ),

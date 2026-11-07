@@ -43,7 +43,7 @@ class _EunoraAppState extends State<EunoraApp> {
   @override
   void initState() {
     super.initState();
-    _restoration = dependencies.api?.sessions.restore();
+    _restoration = dependencies.api == null ? null : _restoreSession();
     dependencies.api?.sessions.addListener(_sessionChanged);
   }
 
@@ -57,13 +57,36 @@ class _EunoraAppState extends State<EunoraApp> {
     if (!mounted) return;
     setState(() {
       _sessionRevision++;
-      _restoration = dependencies.api!.sessions.restore();
+      _restoration = _restoreSession();
     });
   }
 
   void _retry() => setState(() {
-    _restoration = dependencies.api!.sessions.restore();
+    _restoration = _restoreSession();
   });
+
+  Future<bool> _restoreSession() {
+    final result = _restoreWithLocalFocus();
+    // Notifications may precede the FutureBuilder frame; its error still propagates.
+    result.ignore();
+    return result;
+  }
+
+  Future<bool> _restoreWithLocalFocus() async {
+    try {
+      return await dependencies.api!.sessions.restore();
+    } on ApiException catch (e) {
+      // A saved focus may be used locally while the network is unavailable.
+      // Authentication failures still use the existing recovery screen.
+      if (e is! SessionRecoveryException &&
+          (e.status == null || e.status! >= 500 || e.status == 429) &&
+          dependencies.focusSessions != null) {
+        await dependencies.focusSessions!.restore();
+        if (dependencies.focusSessions!.recoverable) return true;
+      }
+      rethrow;
+    }
+  }
 
   Future<void> _startNew(BuildContext context) async {
     final confirmed = await showDialog<bool>(

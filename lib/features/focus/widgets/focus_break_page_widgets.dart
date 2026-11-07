@@ -171,6 +171,7 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
   ) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
+      if (widget.sessions != null) FocusSyncNotice(sessions: widget.sessions!),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 26),
         child: ConstrainedBox(
@@ -286,7 +287,7 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
                     key: const ValueKey('break_pause_toggle'),
                     onTap: status == LocalFocusStatus.timeUp
                         ? _nextBlock
-                        : (running ? _timer.pause : _timer.resume),
+                        : (running ? _pauseTimer : _resumeTimer),
                     borderRadius: BorderRadius.circular(16),
                     child: Center(
                       child: Text(

@@ -24,6 +24,15 @@ class AnonymousSessions extends ChangeNotifier {
   String? get profileId => _profileId;
   bool get canStartNew => _unavailable;
 
+  /// Local partition only; this does not authenticate or authorize HTTP requests.
+  Future<String?> localProfileId() async {
+    final saved = await _read();
+    if (saved?['revoked'] == true || saved?['revocation_pending'] == true) {
+      throw const SessionRecoveryException('La sesión está cerrada.');
+    }
+    return saved?['profile_id'] as String?;
+  }
+
   Future<T> _serial<T>(Future<T> Function() operation) {
     final result = _tail.then((_) => operation());
     _tail = result.then<void>(

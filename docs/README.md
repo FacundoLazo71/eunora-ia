@@ -6,6 +6,7 @@ Esta carpeta centraliza cambios, decisiones, navegación y pendientes de la apli
 - **ARQUITECTURA.md**: dependencias, modelos, repositorios y estructura general.
 - **NAVEGACION.md**: mapa de destinos, controles y recorridos entre pantallas.
 - **PENDIENTES.md**: decisiones de integración y funcionalidades faltantes.
+- [Foco API y recuperación P-05](FOCO_API_P05.md).
 
 **Fuente visual:** archivo Figma Eunora (cuenta institucional), páginas `01 · Design System` y `02 · App Screens`.
 La incorporación de nuevas pantallas no debe duplicar imágenes compartidas, datos demo en widgets ni lógica de autorización del backend.

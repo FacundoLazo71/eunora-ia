@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/api/api_focus_sessions.dart';
+import '../../../core/api/focus_sync_notice.dart';
+
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/focus_session_progress.dart';
 import '../widgets/focus_canvas_viewport.dart';
@@ -8,18 +11,18 @@ import '../widgets/focus_canvas_viewport.dart';
 part '../widgets/focus_result_page_widgets.dart';
 
 /// Figma 02.5 · Enfoque · Resultado (nodo 1:125, 360 × 800).
-/// Resumen local del ciclo de Enfoque. Las tareas asociadas a una actividad
-/// se comparten entre sesiones mientras la app siga en ejecución.
-/// No hay persistencia de sesiones ni tareas en FastAPI/PostgreSQL.
+/// Shows local demo progress or the persisted API result and synchronization state.
 class EunoraFocusResultPage extends StatefulWidget {
   const EunoraFocusResultPage({
     super.key,
     required this.progress,
+    this.sessions,
     required this.onContinue,
     this.onTabSelected,
   });
 
   final FocusSessionProgress progress;
+  final ApiFocusSessions? sessions;
 
   /// Callback con el contexto ACTIVO de Resultado (no el del timer reemplazado).
   final ValueChanged<BuildContext> onContinue;
@@ -38,8 +41,32 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
   static const _assets = 'assets/images/enfoque/';
   bool _leaving = false;
 
-  void _selectTab(int tab) {
+  @override
+  void initState() {
+    super.initState();
+    widget.sessions?.addListener(_refresh);
+  }
+
+  void _refresh() {
+    final sessions = widget.sessions!;
+    widget.progress.restoreDuration(
+      sessions.workElapsed,
+      sessions.completedBlocks,
+      known: sessions.timingKnown,
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    widget.sessions?.removeListener(_refresh);
+    super.dispose();
+  }
+
+  Future<void> _selectTab(int tab) async {
     if (_leaving) return;
+    if (!await _dismiss()) return;
+    if (!mounted) return;
     // PopScope must rebuild with canPop=true BEFORE popUntil, otherwise
     // Navigator repeatedly tries to pop a route that vetoes the pop.
     setState(() => _leaving = true);
@@ -51,10 +78,44 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
     });
   }
 
-  void _toggleStep(String id) => setState(() => widget.progress.toggleStep(id));
+  Future<void> _toggleStep(String id) async {
+    if (widget.sessions == null) {
+      setState(() => widget.progress.toggleStep(id));
+      return;
+    }
+    try {
+      await widget.sessions!.toggleTask(id);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos guardar la tarea. Reintenta.'),
+          ),
+        );
+      }
+    }
+  }
 
-  void _continue() {
+  Future<bool> _dismiss() async {
+    try {
+      await widget.sessions?.dismiss();
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos guardar el cierre en este dispositivo.'),
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  Future<void> _continue() async {
     if (_leaving) return;
+    if (!await _dismiss()) return;
+    if (!mounted) return;
     // Habilitar la salida antes de volver a Preparar enfoque. PopScope debe
     // reconstruirse antes de que Navigator ejecute el pop.
     setState(() => _leaving = true);
@@ -74,6 +135,8 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
       body: SafeArea(
         child: Column(
           children: [
+            if (widget.sessions != null)
+              FocusSyncNotice(sessions: widget.sessions!),
             Expanded(
               child: FocusCanvasViewport(designHeight: 744, child: _canvas()),
             ),

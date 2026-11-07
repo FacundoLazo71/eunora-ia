@@ -112,7 +112,7 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           ),
         ),
         _text(
-          '${result.focusMinutes}',
+          result.durationKnown ? '${result.focusMinutes}' : '—',
           258,
           103,
           32,
