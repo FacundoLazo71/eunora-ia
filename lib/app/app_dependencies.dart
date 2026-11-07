@@ -240,6 +240,7 @@ class AppDependencies {
     final goals = ApiGoalsRepository(api, local);
     final tasks = InMemoryFocusTaskCompletionStore();
     final focus = ApiFocusSessions(api, local, goals, tasks);
+    final habits = ApiHabitRepository(api, local);
     return AppDependencies(
       api: api,
       focusSessions: focus,
@@ -258,9 +259,9 @@ class AppDependencies {
       ),
       intentionRepository: intentions,
       goalsRepository: goals,
-      habitRepository: ApiHabitRepository(api, local),
+      habitRepository: habits,
       messagesInterventionsRepository: ApiMessagesRepository(api, local),
-      agendaStore: ApiAgendaStore(api, local),
+      agendaStore: ApiAgendaStore(api, local, goals: goals, habits: habits),
     );
   }
 }

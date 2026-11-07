@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/api/api_client.dart';
+
 import '../../../core/theme/eunora_tokens.dart';
 import '../../goals/domain/goals_data.dart';
 import '../domain/agenda_item.dart';
@@ -16,12 +18,16 @@ class EunoraAgendaEditorPage extends StatefulWidget {
     this.unexpected = false,
     this.goalsRepository,
     this.selectedDate,
+    this.serverPlanning = false,
+    this.onSave,
   });
 
   final AgendaItem? initial;
   final bool unexpected;
   final GoalsRepository? goalsRepository;
   final DateTime? selectedDate;
+  final bool serverPlanning;
+  final Future<void> Function(AgendaItem)? onSave;
 
   @override
   State<EunoraAgendaEditorPage> createState() => _EunoraAgendaEditorPageState();
@@ -33,6 +39,9 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
   TimeOfDay? _time;
   int _duration = 30;
   String? _goalId;
+  String? _taskId;
+  bool _saving = false;
+  final _draftId = 'agenda-${DateTime.now().microsecondsSinceEpoch}';
   List<EunoraGoal> _goals = const [];
 
   @override
@@ -47,6 +56,7 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
     _time = widget.initial?.time;
     _duration = widget.initial?.durationMinutes ?? 30;
     _goalId = widget.initial?.goalId;
+    _taskId = widget.initial?.taskId;
     widget.goalsRepository?.addListener(_loadGoals);
     _loadGoals();
   }
@@ -77,7 +87,9 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
       setState(() {
         _goals = goals;
         // Un objetivo eliminado ya no debe mantenerse vinculado.
-        if (_goalId != null && !goals.any((goal) => goal.id == _goalId)) {
+        if (!widget.serverPlanning &&
+            _goalId != null &&
+            !goals.any((goal) => goal.id == _goalId)) {
           _goalId = null;
         }
       });
@@ -193,7 +205,10 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
       ),
     );
     if (!mounted || selected == null) return;
-    setState(() => _goalId = selected == '__none__' ? null : selected);
+    setState(() {
+      _goalId = selected == '__none__' ? null : selected;
+      _taskId = null;
+    });
   }
 
   Future<void> _chooseTime() async {
@@ -207,7 +222,8 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
     if (result != null && mounted) setState(() => _time = result);
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     final title = _title.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -215,33 +231,77 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
       );
       return;
     }
-    Navigator.pop(
-      context,
-      AgendaItem(
-        id:
-            widget.initial?.id ??
-            DateTime.now().microsecondsSinceEpoch.toString(),
-        title: title,
-        subtitle: widget.unexpected ? 'Personal' : '$_duration min',
-        kind: _kind,
-        time: _time,
-        completed: widget.initial?.completed ?? false,
-        durationMinutes: _duration,
-        goalId: _goalId,
-        scheduledDate:
-            widget.initial?.scheduledDate ??
-            widget.selectedDate ??
-            DateUtils.dateOnly(DateTime.now()),
-      ),
+    if (widget.serverPlanning &&
+        widget.initial == null &&
+        _goalId != null &&
+        _taskId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selecciona una tarea del objetivo para planificarla.'),
+        ),
+      );
+      return;
+    }
+    final item = AgendaItem(
+      id: widget.initial?.id ?? _draftId,
+      title: title,
+      subtitle: widget.unexpected ? 'Personal' : '$_duration min',
+      kind: _kind,
+      time: _time,
+      completed: widget.initial?.completed ?? false,
+      durationMinutes: _duration,
+      goalId: _goalId,
+      source: _taskId == null
+          ? AgendaSource.activity
+          : widget.initial?.source ?? AgendaSource.goalTask,
+      taskId: _taskId,
+      timeZone: widget.initial?.timeZone,
+      startTimeValue: widget.initial?.startTimeValue,
+      endTimeValue: widget.initial?.endTimeValue,
+      scheduledDate:
+          widget.initial?.scheduledDate ??
+          widget.selectedDate ??
+          DateUtils.dateOnly(DateTime.now()),
     );
+    setState(() => _saving = true);
+    try {
+      await widget.onSave?.call(item);
+      if (mounted) Navigator.pop(context, item);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is ApiException && error.status == 422
+                  ? 'Revisa el horario: debe terminar el mismo día y evitar horas ambiguas o inexistentes por cambio de hora.'
+                  : '$error',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   void _selectKind(AgendaActivityKind kind) => setState(() => _kind = kind);
+
+  void _selectTask(String? id) => setState(() {
+    _taskId = id;
+    _title.text = _goals
+        .where((goal) => goal.id == _goalId)
+        .expand((goal) => goal.steps)
+        .firstWhere((step) => step.id == id)
+        .title;
+  });
 
   void _clearTime() => setState(() => _time = null);
 
   void _selectDuration(int value) => setState(() => _duration = value);
 
   @override
-  Widget build(BuildContext context) => _buildEditorPage(context);
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_saving,
+    child: AbsorbPointer(absorbing: _saving, child: _buildEditorPage(context)),
+  );
 }

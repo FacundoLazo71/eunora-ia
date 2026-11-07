@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/api/api_agenda_store.dart';
+import '../../habits/pages/agregar_habito_page.dart';
+
 import '../../../core/theme/eunora_tokens.dart';
 import '../../goals/domain/goals_data.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
@@ -8,6 +11,7 @@ import 'agenda_edit_page.dart';
 import '../data/agenda_session_store.dart';
 import '../domain/agenda_item.dart';
 import 'agenda_replan_page.dart';
+import 'agenda_server_replan_page.dart';
 import '../widgets/agenda_shared_widgets.dart';
 
 part '../widgets/agenda_page_sections.dart';
@@ -49,6 +53,9 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
   late final List<AgendaItem> _items;
   late final AgendaSessionStore _store;
   late DateTime _selectedDate;
+  bool _loading = false;
+  bool _busy = false;
+  bool _loadError = false;
 
   @override
   void initState() {
@@ -57,12 +64,40 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
     _store = widget.store ?? AgendaSessionStore();
     _items = _store.items;
     _selectedDate = DateUtils.dateOnly(DateTime.now());
+    _store.addListener(_storeChanged);
+    if (_store.usesServerData) _loadDay();
+  }
+
+  void _storeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _store.removeListener(_storeChanged);
+    super.dispose();
+  }
+
+  Future<void> _loadDay() async {
+    final day = _selectedDate;
+    setState(() {
+      _loading = true;
+      _loadError = false;
+    });
+    try {
+      await _store.loadDay(day);
+    } catch (_) {
+      if (mounted && day == _selectedDate) setState(() => _loadError = true);
+    } finally {
+      if (mounted && day == _selectedDate) setState(() => _loading = false);
+    }
   }
 
   void _selectDate(DateTime date) {
     setState(() {
       _selectedDate = DateUtils.dateOnly(date);
     });
+    if (_store.usesServerData) _loadDay();
   }
 
   Future<void> _chooseDate() async {
@@ -160,6 +195,18 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
   }
 
   Future<void> _add({bool unexpected = false}) async {
+    if (_busy || _loading || _loadError) return;
+    if (unexpected && _store is ApiAgendaStore) {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              EunoraAgendaServerReplanPage(store: _store, day: _selectedDate),
+        ),
+      );
+      if (mounted) await _loadDay();
+      return;
+    }
     final item = await Navigator.push<AgendaItem>(
       context,
       MaterialPageRoute(
@@ -167,10 +214,13 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
           unexpected: unexpected,
           goalsRepository: widget.goalsRepository,
           selectedDate: _selectedDate,
+          serverPlanning: _store.usesServerData,
+          onSave: _store.usesServerData ? _store.add : null,
         ),
       ),
     );
     if (!mounted || item == null) return;
+    if (_store.usesServerData) return;
     if (unexpected && _store.supportsLocalReplanning) {
       final replanned = await Navigator.push<AgendaItem>(
         context,
@@ -186,27 +236,62 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
   }
 
   Future<void> _edit(AgendaItem item) async {
+    if (_busy || _loading) return;
+    if (_store is ApiAgendaStore && item.habitId != null) {
+      final remote = _store;
+      await _mutate(() async {
+        final habit = (await remote.habits.loadHabits())
+            .where((h) => h.id == item.habitId)
+            .firstOrNull;
+        if (habit == null || !mounted) return;
+        await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => EunoraAgregarHabitoPage(
+              habitRepository: remote.habits,
+              goalsRepository: widget.goalsRepository,
+              habit: habit,
+              onTabSelected: (_) {},
+            ),
+          ),
+        );
+        await remote.load();
+      });
+      return;
+    }
     final result = await Navigator.push<Object>(
       context,
       MaterialPageRoute(
-        builder: (_) => EunoraAgendaEditPage(
-          initial: item,
-          goalsRepository: widget.goalsRepository,
-        ),
+        builder: (_) => _store.usesServerData
+            ? EunoraAgendaEditorPage(
+                initial: item,
+                goalsRepository: widget.goalsRepository,
+                serverPlanning: true,
+                onSave: _store.update,
+              )
+            : EunoraAgendaEditPage(
+                initial: item,
+                goalsRepository: widget.goalsRepository,
+              ),
       ),
     );
     if (!mounted || result == null) return;
     if (result == 'delete') {
       await _mutate(() => _store.remove(item.id));
     } else if (result is AgendaItem) {
+      if (_store.usesServerData) return;
       await _mutate(() => _store.update(result));
     }
   }
 
-  Future<void> _toggle(AgendaItem item) =>
-      _mutate(() => _store.toggleCompleted(item.id));
+  Future<void> _toggle(AgendaItem item) async {
+    if (_loading || _loadError) return;
+    await _mutate(() => _store.toggleCompleted(item.id));
+  }
 
   Future<void> _mutate(Future<void> Function() operation) async {
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
       await operation();
       if (mounted) setState(() {});
@@ -220,6 +305,8 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
           ),
         );
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -252,6 +339,13 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
                 ),
               ),
             ),
+            if (_loading || _busy) const LinearProgressIndicator(),
+            if (_loadError)
+              TextButton.icon(
+                onPressed: _loadDay,
+                icon: const Icon(Icons.refresh),
+                label: const Text('No pudimos cargar este día. Reintentar'),
+              ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {

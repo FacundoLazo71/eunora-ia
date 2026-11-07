@@ -114,8 +114,10 @@ void main() {
       await messages.setMessageActive(messageId: message.id, active: false);
       expect((await messages.loadMessages()).single.active, isFalse);
 
-      final agenda = ApiAgendaStore(api, local);
-      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      final agenda = ApiAgendaStore(api, local, goals: goals, habits: habits);
+      final now = DateTime.now();
+      final tomorrow = DateTime(now.year, now.month, now.day + 1);
+      await agenda.loadDay(tomorrow);
       await agenda.add(
         AgendaItem(
           id: 'local-test-agenda',
@@ -127,33 +129,73 @@ void main() {
           durationMinutes: 30,
         ),
       );
-      expect(agenda.items.single.title, 'Actividad privada');
-      final id = agenda.items.single.id;
+      final activity = agenda.items.singleWhere(
+        (item) => item.source == AgendaSource.activity,
+      );
+      expect(activity.title, 'Actividad privada');
+      final id = activity.id;
       expect(isServerId(id), isTrue);
-      final preview = await api.request(
-        'POST',
-        'agenda/replanning/preview',
-        body: {
-          'date': localDate(tomorrow),
-          'time_zone': 'America/Santiago',
-          'movable_item_ids': [id],
-          'window_start': '10:00:00',
-          'window_end': '12:00:00',
-        },
-      ) as Json;
+      final preview = await agenda.preview({
+        'date': localDate(tomorrow),
+        'time_zone': 'America/Santiago',
+        'movable_item_ids': [id],
+        'window_start': '10:00:00',
+        'window_end': '12:00:00',
+      });
       expect(preview['status'], 'ready');
       final proposal = (preview['proposals'] as List).first as Json;
-      await api.request(
-        'POST',
-        'agenda/replanning/apply',
-        body: {'client_application_id': newClientId(), 'proposal': proposal},
-      );
+      await agenda.applyProposal(proposal);
       await agenda.load();
-      expect(agenda.items.single.time!.hour, greaterThanOrEqualTo(10));
+      expect(
+        agenda.items.singleWhere((item) => item.id == id).time!.hour,
+        greaterThanOrEqualTo(10),
+      );
       await agenda.toggleCompleted(id);
-      expect(agenda.items.single.completed, isTrue);
+      expect(
+        agenda.items.singleWhere((item) => item.id == id).completed,
+        isTrue,
+      );
       await agenda.remove(id);
-      expect(agenda.items, isEmpty);
+      expect(
+        agenda.items.where((item) => item.source == AgendaSource.activity),
+        isEmpty,
+      );
+      await goals.setTaskCompleted(goal.id, goal.steps.single.id, false);
+      await agenda.loadDay(tomorrow);
+      final task = agenda.items.singleWhere(
+        (item) => item.source == AgendaSource.unplannedTask,
+      );
+      await agenda.update(
+        task.copyWith(
+          time: const TimeOfDay(hour: 13, minute: 0),
+          durationMinutes: 30,
+        ),
+      );
+      final taskPlanning = agenda.items.singleWhere(
+        (item) => item.source == AgendaSource.goalTask,
+      );
+      final rawPlanning =
+          await api.request('GET', 'agenda/items/${taskPlanning.id}') as Json;
+      expect(rawPlanning['goal_task_id'], goal.steps.single.id);
+      await agenda.toggleCompleted(taskPlanning.id);
+      expect((await goals.loadGoal(goal.id))!.steps.single.completed, isTrue);
+      expect((await goals.loadGoal(goal.id))!.isCompleted, isFalse);
+      await agenda.toggleCompleted(taskPlanning.id);
+      await agenda.remove(taskPlanning.id);
+      expect(
+        agenda.items.any(
+          (item) =>
+              item.source == AgendaSource.unplannedTask &&
+              item.taskId == goal.steps.single.id,
+        ),
+        isTrue,
+      );
+      await agenda.loadDay(now);
+      final habitProjection = agenda.items.singleWhere(
+        (item) => item.habitId == habit.id,
+      );
+      await agenda.toggleCompleted(habitProjection.id);
+      expect((await habits.loadHabits()).single.isCompletedOn(now), isTrue);
 
       final restored = AnonymousSessions(transport, credentials);
       await restored.connect();

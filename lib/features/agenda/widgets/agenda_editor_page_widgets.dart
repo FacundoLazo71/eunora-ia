@@ -40,6 +40,7 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                           TextField(
                             key: const ValueKey('agenda_activity_title'),
                             controller: _title,
+                            readOnly: widget.serverPlanning && _taskId != null,
                             decoration: InputDecoration(
                               hintText: 'Leer un libro',
                               suffixIcon: const Icon(Icons.edit_outlined),
@@ -64,36 +65,39 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                             ),
                           ),
                           const SizedBox(height: 26),
-                          const _Label('¿Qué tipo de actividad es?'),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              for (final kind in AgendaActivityKind.values) ...[
-                                if (kind != AgendaActivityKind.values.first)
-                                  const SizedBox(width: 8),
-                                Expanded(
-                                  child: AgendaChoiceChip(
-                                    key: ValueKey('agenda_kind_${kind.name}'),
-                                    label: const [
-                                      'Bienestar',
-                                      'Estudio',
-                                      'Personal',
-                                      'Trabajo',
-                                    ][kind.index],
-                                    selected: _kind == kind,
-                                    selectedColor: const [
-                                      EunoraTokens.purple100,
-                                      EunoraTokens.blue100,
-                                      EunoraTokens.pink100,
-                                      EunoraTokens.teal100,
-                                    ][kind.index],
-                                    alwaysColored: true,
-                                    onTap: () => _selectKind(kind),
+                          if (!widget.serverPlanning || _taskId == null) ...[
+                            const _Label('¿Qué tipo de actividad es?'),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                for (final kind
+                                    in AgendaActivityKind.values) ...[
+                                  if (kind != AgendaActivityKind.values.first)
+                                    const SizedBox(width: 8),
+                                  Expanded(
+                                    child: AgendaChoiceChip(
+                                      key: ValueKey('agenda_kind_${kind.name}'),
+                                      label: const [
+                                        'Bienestar',
+                                        'Estudio',
+                                        'Personal',
+                                        'Trabajo',
+                                      ][kind.index],
+                                      selected: _kind == kind,
+                                      selectedColor: const [
+                                        EunoraTokens.purple100,
+                                        EunoraTokens.blue100,
+                                        EunoraTokens.pink100,
+                                        EunoraTokens.teal100,
+                                      ][kind.index],
+                                      alwaysColored: true,
+                                      onTap: () => _selectKind(kind),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
-                          ),
+                            ),
+                          ],
                           const SizedBox(height: 25),
                           const _Label('¿Cuándo quieres hacerlo?'),
                           const SizedBox(height: 9),
@@ -150,7 +154,11 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                             borderRadius: BorderRadius.circular(14),
                             child: InkWell(
                               key: const ValueKey('agenda_select_goal'),
-                              onTap: _chooseGoal,
+                              onTap:
+                                  widget.serverPlanning &&
+                                      widget.initial != null
+                                  ? null
+                                  : _chooseGoal,
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
                                 height: 54,
@@ -192,6 +200,46 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                               ),
                             ),
                           ),
+                          if (widget.serverPlanning &&
+                              _goalId != null &&
+                              (widget.initial == null || _taskId != null)) ...[
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              key: ValueKey('agenda_task_$_goalId'),
+                              initialValue: _taskId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Tarea del objetivo',
+                              ),
+                              items: [
+                                if (_taskId != null &&
+                                    !selectedGoal
+                                        .expand((goal) => goal.steps)
+                                        .any((step) => step.id == _taskId))
+                                  DropdownMenuItem(
+                                    value: _taskId,
+                                    child: Text(
+                                      widget.initial?.title ??
+                                          'Tarea no disponible',
+                                    ),
+                                  ),
+                                for (final step in selectedGoal.expand(
+                                  (goal) => goal.steps,
+                                ))
+                                  if (!step.completed || step.id == _taskId)
+                                    DropdownMenuItem(
+                                      value: step.id,
+                                      child: Text(
+                                        step.title,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                              ],
+                              onChanged: widget.initial != null
+                                  ? null
+                                  : _selectTask,
+                            ),
+                          ],
                           if (widget.unexpected) ...[
                             const SizedBox(height: 22),
                             Container(
@@ -239,7 +287,9 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         AgendaPrimaryButton(
-                          label: widget.unexpected
+                          label: _saving
+                              ? 'Guardando…'
+                              : widget.unexpected
                               ? 'Reorganizar mi día'
                               : editing
                               ? 'Guardar cambios'
@@ -256,7 +306,9 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                             ),
                             child: const Text('Cancelar'),
                           ),
-                        ] else ...[
+                        ] else if (!widget.serverPlanning ||
+                            widget.initial?.source !=
+                                AgendaSource.unplannedTask) ...[
                           const SizedBox(height: 6),
                           TextButton.icon(
                             onPressed: () => Navigator.pop(context, 'delete'),

@@ -409,21 +409,18 @@ class ApiHomeRepository implements HomeRepository {
   @override
   Future<HomeDashboard> loadToday() async {
     final now = DateTime.now();
-    final day =
-        await api.request('GET', 'agenda/day?date=${localDate(now)}') as Json;
+    final dayItems = await api.list('agenda/items?date=${localDate(now)}');
     final habits = await api.request(
       'GET',
       'habits/daily-summary?date=${localDate(now)}',
     ) as Json;
     final activities = <AgendaActivity>[];
-    for (final row in [
-      ...day['scheduled_items'] as List,
-      ...day['unscheduled_items'] as List,
-    ]) {
-      final value = row as Json;
+    for (final value in dayItems) {
+      final task = value['task'] as Json?;
       final text = await local.read(
-        'agenda',
-        value['client_agenda_item_id'] as String,
+        task == null ? 'agenda' : 'tasks',
+        (task == null ? value['client_agenda_item_id'] : task['client_task_id'])
+            as String,
       );
       final time = value['start_time'] as String?;
       activities.add(
@@ -432,14 +429,20 @@ class ApiHomeRepository implements HomeRepository {
           startsAt: time == null
               ? DateTime(now.year, now.month, now.day, 23, 59)
               : DateTime.parse('${value['scheduled_date']}T$time'),
-          title: text['title'] as String? ?? 'Actividad sin texto local',
+          title:
+              text['title'] as String? ??
+              (task == null
+                  ? 'Actividad sin texto local'
+                  : 'Tarea sin texto local'),
           category: switch (text['kind']) {
             'study' => AgendaCategory.study,
             'wellbeing' => AgendaCategory.wellbeing,
             'personal' => AgendaCategory.personal,
             _ => AgendaCategory.other,
           },
-          completed: value['completed_at'] != null,
+          completed:
+              (task == null ? value['completed_at'] : task['completed_at']) !=
+              null,
           hasFixedTime: time != null,
         ),
       );

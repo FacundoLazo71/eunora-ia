@@ -142,7 +142,9 @@ class _EunoraShellState extends State<EunoraShell> {
 
   Future<void> _openAgenda() async {
     try {
-      await widget.dependencies.agendaStore.load();
+      if (!widget.dependencies.agendaStore.usesServerData) {
+        await widget.dependencies.agendaStore.load();
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
