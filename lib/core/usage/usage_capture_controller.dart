@@ -62,6 +62,9 @@ class UsageCaptureController extends ChangeNotifier {
   void _focusChanged() {
     if (focus.busy) {
       _revision++;
+      if (!focus.suspendsUsageCapture && focus.usageCaptureWorkEnd != null) {
+        return;
+      }
       snapshot = {...snapshot, 'running': false, 'state': 'checking'};
       notifyListeners();
       platform.stop(now()).catchError((Object _) {});
