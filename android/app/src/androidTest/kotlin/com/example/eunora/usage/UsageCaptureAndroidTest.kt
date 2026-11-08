@@ -83,6 +83,17 @@ class UsageCaptureAndroidTest {
 
     @Test fun actualAppTransitionsProduceLocalCategoryDurations() {
         allow()
+        val reader = AndroidUsageReader(context)
+        // UserManager can be unlocked before UsageStats has consumed boot events.
+        // Require observable SDK data before measuring a controlled visit.
+        val readyBy = SystemClock.elapsedRealtime() + 30_000
+        var ready = false
+        do {
+            val now = System.currentTimeMillis()
+            ready = reader.read(now - 60_000, now)?.isNotEmpty() == true
+            if (!ready) SystemClock.sleep(300)
+        } while (!ready && SystemClock.elapsedRealtime() < readyBy)
+        assertTrue("Android usage stream was not ready after granting access", ready)
         val start = System.currentTimeMillis()
         // Exercise the reader independently of Flutter engine startup. Dwell on
         // both sides of the measured visit instead of clipping a resume at the
@@ -101,7 +112,7 @@ class UsageCaptureAndroidTest {
         var exited: UsageSignal? = null
         val timeout = SystemClock.elapsedRealtime() + 15_000
         do {
-            events = AndroidUsageReader(context).read(start, end)
+            events = reader.read(start, end)
             val resume = events?.firstOrNull { it.kind == SignalKind.RESUME && it.app == "com.android.settings" }
             entered = resume
             exited = events?.firstOrNull { resume != null && it.kind == SignalKind.PAUSE && it.app == resume.app && it.at > resume.at }
