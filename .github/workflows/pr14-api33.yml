@@ -1,0 +1,52 @@
+name: PR 14 API 33 diagnosis
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr14-api33-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  reader:
+    if: github.event.pull_request.number == 14
+    name: API 33 real UsageEvents reader only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '13622450917'
+          run-id: 42491813769
+          github-token: ${{ github.token }}
+          path: apks
+          merge-multiple: true
+      - name: Prepare emulator host
+        run: |
+          sudo rm -rf -- "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 2048M
+          disable-animations: true
+          script: bash .github/scripts/pr14-api33.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr14-api33-exact-window
+          path: build/pr14-api33/
+          retention-days: 7
