@@ -135,6 +135,14 @@ class UsageAggregation(
         idle = 0
         excluded = 0
     }
+
+    fun advanceUnobserved(end: Long) {
+        active.clear()
+        interactive = null
+        locked = false
+        lastForeground = null
+        advance(end)
+    }
 }
 
 fun clockDiscontinuous(wallDelta: Long, elapsedDelta: Long): Boolean =

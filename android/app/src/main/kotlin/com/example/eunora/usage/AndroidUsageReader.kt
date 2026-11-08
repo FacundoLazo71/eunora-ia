@@ -8,7 +8,10 @@ import android.os.Build
 import android.os.Process
 import android.os.UserManager
 
-class AndroidUsageReader(private val context: Context) {
+class AndroidUsageReader(
+    private val context: Context,
+    private val observe: ((Long, Int, String) -> Unit)? = null,
+) {
     fun access(): String {
         if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return "locked"
         val operations = context.getSystemService(AppOpsManager::class.java) ?: return "unavailable"
@@ -32,6 +35,8 @@ class AndroidUsageReader(private val context: Context) {
         while (events.hasNextEvent()) {
             if (++count > 50_000) return null
             events.getNextEvent(event)
+            // Optional in-process test observation; production has no observer or raw logging.
+            observe?.invoke(event.timeStamp, event.eventType, event.packageName.orEmpty())
             if (event.timeStamp < start || event.timeStamp >= end) continue
             val kind = when (event.eventType) {
                 1 -> SignalKind.RESUME // MOVE_TO_FOREGROUND / ACTIVITY_RESUMED

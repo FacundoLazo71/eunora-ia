@@ -32,7 +32,7 @@ class UsageCaptureService : Service() {
     private val poll = object : Runnable {
         override fun run() {
             try { runtime.collect() } catch (_: Exception) { runCatching { runtime.stop("unavailable", System.currentTimeMillis()) } }
-            if (runtime.serviceRunning) runtime.worker.postDelayed(this, 15_000L)
+            if (runtime.serviceRunning) runtime.worker.postDelayed(this, USAGE_POLL_MS)
         }
     }
 
@@ -73,7 +73,7 @@ class UsageCaptureService : Service() {
         token = intent?.getLongExtra("generation", -1) ?: -1
         runtime.serviceStarted(token)
         runtime.worker.removeCallbacks(poll)
-        runtime.worker.postDelayed(poll, 15_000L)
+        runtime.worker.postDelayed(poll, USAGE_POLL_MS)
         return START_NOT_STICKY
     }
 

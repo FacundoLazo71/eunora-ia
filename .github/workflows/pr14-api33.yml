@@ -16,7 +16,7 @@ jobs:
     if: github.event.pull_request.number == 14
     name: API 33 real UsageEvents reader only
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
       actions: read
@@ -29,6 +29,26 @@ jobs:
           github-token: ${{ github.token }}
           path: apks
           merge-multiple: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+      - name: Resolve existing packages (no Dart compilation)
+        run: |
+          flutter pub get
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$ANDROID_HOME" > android/local.properties
+      - name: Build Android and instrumentation only; reuse compiled Flutter payload
+        working-directory: android
+        run: |
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest -x :app:compileFlutterBuildDebug -I ../.github/scripts/reuse-flutter.gradle | tee ../native-build.log
+      - name: Verify immutable Flutter assets
+        run: python3 .github/scripts/check-flutter-payload.py apks/app-debug.apk build/app/outputs/apk/debug/app-debug.apk
       - name: Prepare emulator host
         run: |
           sudo rm -rf -- "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake"
@@ -49,4 +69,12 @@ jobs:
         with:
           name: pr14-api33-exact-window
           path: build/pr14-api33/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr14-api33-native-build
+          path: |
+            native-build.log
+            build/app/test-results/testDebugUnitTest/
           retention-days: 7

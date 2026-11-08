@@ -2,8 +2,11 @@ package com.example.eunora.usage
 
 import android.content.Context
 import android.content.Intent
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
+import android.app.AppOpsManager
+import android.os.Process
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
@@ -82,60 +85,135 @@ class UsageCaptureAndroidTest {
     }
 
     @Test fun actualAppTransitionsProduceLocalCategoryDurations() {
-        allow()
-        val reader = AndroidUsageReader(context)
-        // UserManager can be unlocked before UsageStats has consumed boot events.
-        // Require observable SDK data before measuring a controlled visit.
-        val readyBy = SystemClock.elapsedRealtime() + 30_000
-        var ready = false
-        do {
-            val now = System.currentTimeMillis()
-            ready = reader.read(now - 600_000, now)?.isNotEmpty() == true
-            if (!ready) SystemClock.sleep(300)
-        } while (!ready && SystemClock.elapsedRealtime() < readyBy)
-        assertTrue("Android usage stream was not ready after granting access", ready)
-        val start = System.currentTimeMillis()
-        // Exercise the reader independently of Flutter engine startup. Dwell on
-        // both sides of the measured visit instead of clipping a resume at the
-        // wall-clock boundary while Android converts its event timestamps.
-        val home = "am start -W -a android.intent.action.MAIN -c android.intent.category.HOME"
-        shell(home)
-        SystemClock.sleep(2_000)
-        val started = shell("am start -W -a ${Settings.ACTION_SETTINGS}")
-        assertFalse("Settings could not start", started.contains("Error:"))
-        SystemClock.sleep(2_000)
-        shell(home)
-        SystemClock.sleep(2_000)
-        val end = System.currentTimeMillis()
-        var events: List<UsageSignal>? = null
-        var entered: UsageSignal? = null
-        var exited: UsageSignal? = null
-        val timeout = SystemClock.elapsedRealtime() + 15_000
-        do {
-            events = reader.read(start, end)
-            val resume = events?.firstOrNull { it.kind == SignalKind.RESUME && it.app == "com.android.settings" }
-            entered = resume
-            exited = events?.firstOrNull { resume != null && it.kind == SignalKind.PAUSE && it.app == resume.app && it.at > resume.at }
-            if (exited != null) break
-            SystemClock.sleep(300)
-        } while (SystemClock.elapsedRealtime() < timeout)
-        if (entered == null || exited == null) {
-            // Only test failures expose SDK counts/times, never real package data.
-            val raw = context.getSystemService(UsageStatsManager::class.java).queryEvents(start - 60_000, end + 60_000)
-            val sample = UsageEvents.Event()
-            val times = mutableListOf<String>()
-            while (raw.hasNextEvent() && times.size < 30) {
-                raw.getNextEvent(sample)
-                times.add("${sample.eventType}@${sample.timeStamp - start}")
-            }
-            fail("Settings visit missing: API ${Build.VERSION.SDK_INT}, permission ${AndroidUsageReader(context).access()}, range $start..$end, signals ${events?.size}, SDK types/offsets $times")
+        val run = (InstrumentationRegistry.getArguments().getString("diagnostic_run", "full") ?: "full")
+            .filter { it.isLetterOrDigit() }
+        val output = File(context.cacheDir, "usage-$run.jsonl")
+        output.writeText("")
+        fun role(app: String) = when (app) {
+            "com.android.settings" -> "SETTINGS"
+            context.packageName -> "OWN"
+            else -> "OTHER"
         }
-        val windows = mutableListOf<UsageWindow>()
-        val accumulator = UsageAggregation(start, context.packageName, Build.VERSION.SDK_INT >= 29, "focus", windows::add)
-        events!!.forEach(accumulator::accept)
-        accumulator.advance(end); accumulator.flush()
-        assertTrue(windows.sumOf { it.categories["unknown"]?.milliseconds ?: 0 } >= exited!!.at - entered!!.at)
-        assertEquals(end - start, windows.sumOf { it.unobserved + it.idle + it.excluded + it.categories.values.sumOf { category -> category.milliseconds } })
+        fun signalsJson(signals: Collection<UsageSignal>) = JSONArray().also { array ->
+            signals.forEach { array.put(JSONObject().put("at", it.at).put("kind", it.kind.name).put("role", role(it.app))) }
+        }
+        fun record(value: JSONObject) { output.appendText(value.toString() + "\n") }
+        assertEquals(context.applicationInfo.uid, Process.myUid())
+        allow()
+        val start = System.currentTimeMillis()
+        val rows = mutableListOf<UsageWindow>()
+        val aggregation = UsageAggregation(start, context.packageName, Build.VERSION.SDK_INT >= 29, "focus", rows::add)
+        var raw = JSONArray()
+        val reader = AndroidUsageReader(context) { at, type, app ->
+            raw.put(JSONObject().put("at", at).put("type", type).put("role", role(app)))
+        }
+        val productionSeen = linkedSetOf<UsageSignal>()
+        val referenceSeen = linkedSetOf<UsageSignal>()
+        val committed = linkedSetOf<UsageSignal>()
+        var productionBatch = emptyList<UsageSignal>()
+        fun query(phase: String, from: Long, to: Long): List<UsageSignal>? {
+            assertTrue("No query may incorporate history before this test", from >= start)
+            raw = JSONArray()
+            val access = reader.access()
+            val operations = requireNotNull(context.getSystemService(AppOpsManager::class.java))
+            val mode = if (Build.VERSION.SDK_INT >= 29) {
+                operations.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+            } else {
+                @Suppress("DEPRECATION")
+                operations.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+            }
+            val signals = reader.read(from, to)
+            record(JSONObject().put("phase", phase).put("uid", Process.myUid())
+                .put("query_start", from).put("query_end", to).put("queried_at", System.currentTimeMillis())
+                .put("elapsed_ms", SystemClock.elapsedRealtime()).put("permission", access).put("appops", mode)
+                .put("raw", raw).put("signals", if (signals == null) JSONObject.NULL else signalsJson(signals)))
+            assertEquals("granted", access)
+            return signals
+        }
+        val cursor = UsageCaptureCursor(aggregation) { from, to ->
+            query("production", from, to).also { productionBatch = it.orEmpty() }
+        }
+        val workEnd = start + 4 * WINDOW_MS
+        fun poll() {
+            val now = System.currentTimeMillis()
+            val before = aggregation.cursor
+            val observed = cursor.observedThrough
+            assertTrue("Unavailable SDK query is not zero use", cursor.collect(now, workEnd))
+            val newlyPublishedBehindQuery = productionBatch.filter { it !in productionSeen && it.at < observed }
+            productionSeen.addAll(productionBatch)
+            committed.addAll(productionBatch.filter { it.at >= before && it.at < aggregation.cursor })
+            val referenceEnd = minOf(System.currentTimeMillis() - USAGE_QUERY_MARGIN_MS, workEnd)
+            if (referenceEnd > start) {
+                val reference = query("test_reference", start, referenceEnd)
+                assertNotNull(reference)
+                referenceSeen.addAll(reference!!)
+            }
+            record(JSONObject().put("phase", "cursor").put("observed_before", observed)
+                .put("observed_through", cursor.observedThrough).put("settled_before", before)
+                .put("settled_through", aggregation.cursor).put("late_to_observed", signalsJson(newlyPublishedBehindQuery)))
+        }
+        fun settingsVisit(signals: Collection<UsageSignal>): Pair<UsageSignal, UsageSignal>? {
+            val entered = signals.filter { it.kind == SignalKind.RESUME && it.app == "com.android.settings" }.minByOrNull { it.at } ?: return null
+            val exited = signals.filter { it.kind == SignalKind.PAUSE && it.app == entered.app && it.at > entered.at }.minByOrNull { it.at } ?: return null
+            return entered to exited
+        }
+        var recordedFinal = false
+        fun finishAndRecord(finishAt: Long) {
+            if (recordedFinal) return
+            cursor.finish(finishAt)
+            val aggregate = JSONArray()
+            rows.forEach { row ->
+                val categories = JSONArray()
+                row.categories.forEach { (category, usage) -> categories.put(JSONObject().put("category", category)
+                    .put("duration_ms", usage.milliseconds).put("openings", usage.openings)) }
+                aggregate.put(JSONObject().put("start", row.start).put("end", row.end).put("categories", categories)
+                    .put("unobserved", row.unobserved).put("idle", row.idle).put("excluded", row.excluded))
+            }
+            record(JSONObject().put("phase", "aggregate").put("capture_start", start).put("capture_end", finishAt)
+                .put("rows", aggregate).put("committed", signalsJson(committed)))
+            recordedFinal = true
+        }
+        var passed = false
+        try {
+            // Complete real foreground transitions, entirely after the capture start.
+            // No boot-history readiness query and no synthetic events.
+            val home = "am start -W -a android.intent.action.MAIN -c android.intent.category.HOME"
+            shell(home)
+            SystemClock.sleep(2_000)
+            val launched = shell("am start -W -a ${Settings.ACTION_SETTINGS}")
+            assertFalse("Settings could not start", launched.contains("Error:"))
+            SystemClock.sleep(2_000)
+            poll()
+            shell(home)
+            SystemClock.sleep(2_000)
+            val visitEnd = System.currentTimeMillis()
+            val deadline = visitEnd + USAGE_REPLAY_MS + USAGE_QUERY_MARGIN_MS + 2 * USAGE_POLL_MS
+            do {
+                poll()
+                val visit = settingsVisit(referenceSeen)
+                if (visit != null && aggregation.cursor > maxOf(visitEnd, visit.second.at)) break
+                assertTrue("Live Settings visit did not settle within the production replay bound; see usage-$run.jsonl",
+                    System.currentTimeMillis() < deadline)
+                SystemClock.sleep(USAGE_POLL_MS)
+            } while (true)
+            val finishAt = System.currentTimeMillis()
+            finishAndRecord(finishAt)
+            val visit = settingsVisit(referenceSeen)!!
+            assertTrue("Production cursor lost a real Settings resume", visit.first in committed)
+            assertTrue("Production cursor lost a real Settings pause", visit.second in committed)
+            assertTrue(rows.sumOf { it.categories["unknown"]?.milliseconds ?: 0 } >= visit.second.at - visit.first.at)
+            assertTrue(rows.sumOf { it.categories["unknown"]?.openings ?: 0 } > 0)
+            rows.forEach { assertEquals(it.end - it.start, it.unobserved + it.idle + it.excluded + it.categories.values.sumOf { c -> c.milliseconds }) }
+            rows.zipWithNext().forEach { (a, b) -> assertEquals(a.end, b.start) }
+            assertEquals(finishAt - start, rows.sumOf { it.end - it.start })
+            record(JSONObject().put("phase", "result").put("passed", true))
+            passed = true
+        } finally {
+            if (!passed) {
+                finishAndRecord(System.currentTimeMillis())
+                record(JSONObject().put("phase", "result").put("passed", false))
+            }
+        }
     }
 
     @Test fun foregroundCaptureHonorsPauseAndRevokedPermission() {

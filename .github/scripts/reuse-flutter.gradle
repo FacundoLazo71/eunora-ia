@@ -1,0 +1,50 @@
+// Selective Android build only. Reuse the immutable Dart/native payload of CI #142.
+import java.util.zip.ZipFile
+
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.findProject(':app')
+    def sourceApk = new File(app.rootProject.projectDir.parentFile, 'apks/app-debug.apk')
+    def stage = app.tasks.register('reuseExistingFlutterPayload') {
+        inputs.file(sourceApk)
+        inputs.files(app.configurations.getByName('debugRuntimeClasspath'))
+        outputs.dir(app.layout.buildDirectory.dir('intermediates/flutter/debug'))
+        doLast {
+            def runtimeJni = new HashSet<String>()
+            app.configurations.getByName('debugRuntimeClasspath').files.each { file ->
+                if (file.name.endsWith('.aar') || file.name.endsWith('.jar')) {
+                    new ZipFile(file).withCloseable { aar ->
+                        aar.entries().each { entry ->
+                            if ((entry.name.startsWith('jni/') || entry.name.startsWith('lib/')) && entry.name.endsWith('.so')) {
+                                runtimeJni.add(entry.name.substring(4))
+                            }
+                        }
+                    }
+                }
+            }
+            def output = app.layout.buildDirectory.dir('intermediates/flutter/debug').get().asFile
+            new ZipFile(sourceApk).withCloseable { apk ->
+                apk.entries().each { entry ->
+                    if (entry.directory) return
+                    File target = null
+                    if (entry.name.startsWith('assets/flutter_assets/')) {
+                        target = new File(output, entry.name.substring('assets/'.length()))
+                    } else if (entry.name.startsWith('lib/') && entry.name.endsWith('.so')) {
+                        def name = entry.name.substring(4)
+                        // AGP may strip the dependency; compare packaged bytes after assembly.
+                        if (runtimeJni.contains(name)) return
+                        def parts = name.split('/')
+                        target = parts[1] == 'libapp.so'
+                            ? new File(output, "${parts[0]}/app.so")
+                            : new File(output, "native_assets/jniLibs/lib/$name")
+                    }
+                    if (target != null) {
+                        target.parentFile.mkdirs()
+                        apk.getInputStream(entry).withCloseable { input -> target.withOutputStream { input.transferTo(it) } }
+                    }
+                }
+            }
+        }
+    }
+    app.tasks.matching { it.name == 'copyFlutterAssetsDebug' || it.name == 'copyJniLibsFlutterBuildDebug' }
+        .configureEach { dependsOn(stage) }
+}

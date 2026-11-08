@@ -26,6 +26,7 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
     private val store = UsageWindowStore(context)
     private var policy: CapturePolicy? = null
     private var aggregation: UsageAggregation? = null
+    private var captureCursor: UsageCaptureCursor? = null
     private var leaseEnd = 0L
     private var wall = System.currentTimeMillis()
     private var elapsed = SystemClock.elapsedRealtime()
@@ -83,6 +84,7 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
                 it.seedOwnActivity(context.getSystemService(PowerManager::class.java).isInteractive,
                     context.getSystemService(KeyguardManager::class.java).isKeyguardLocked, foreground)
             }
+            captureCursor = UsageCaptureCursor(aggregation!!, reader::read)
             wall = now
             elapsed = SystemClock.elapsedRealtime()
         } else { policy = next }
@@ -113,7 +115,10 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
 
     fun stop(state: String, at: Long): Map<String, Any?> {
         val current = aggregation
+        val currentCursor = captureCursor
+        val cutoff = minOf(at, policy?.workEnd ?: at)
         aggregation = null
+        captureCursor = null
         policy = null
         synthetic.clear()
         generation++
@@ -122,7 +127,7 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
         reason = state
         try {
             if (current != null) {
-                current.flush()
+                currentCursor?.finish(cutoff) ?: current.flush()
                 if (current.cursor > at) store.invalidateContextAfter(at)
             }
         } finally { main.post { context.stopService(Intent(context, UsageCaptureService::class.java)) } }
@@ -132,11 +137,13 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
     /** Keep the user-started focus service, but query no usage until a fresh grant. */
     fun waitForConsent(): Map<String, Any?> {
         val current = aggregation
+        val currentCursor = captureCursor
         aggregation = null
+        captureCursor = null
         synthetic.clear()
         leaseEnd = 0
         reason = "confirmation_required"
-        current?.flush()
+        if (current != null) currentCursor?.finish(minOf(System.currentTimeMillis(), policy?.workEnd ?: Long.MAX_VALUE)) ?: current.flush()
         return mapOf("state" to reason, "running" to false)
     }
 
@@ -168,15 +175,10 @@ class UsageCaptureRuntime private constructor(private val context: Context) {
         wall = now
         elapsed = tick
         if (tick >= leaseEnd) { waitForConsent(); return }
-        if (reader.access() != "granted") { stop(reader.access(), accumulator.cursor); return }
-        val end = minOf(now - 2_000L, active.workEnd)
-        if (end <= accumulator.cursor) return
-        val signals = reader.read(accumulator.cursor, end)
-        if (signals == null) { stop("unavailable", accumulator.cursor); return }
-        val combined = (signals + synthetic.filter { it.at >= accumulator.cursor && it.at < end }).sortedBy { it.at }
-        synthetic.removeAll { it.at < end }
-        for (event in combined) accumulator.accept(event)
-        accumulator.advance(end)
+        if (reader.access() != "granted") { stop(reader.access(), now); return }
+        val cursor = captureCursor ?: return
+        if (!cursor.collect(now, active.workEnd, synthetic)) { stop("unavailable", now); return }
+        synthetic.removeAll { it.at < accumulator.cursor }
         if (now >= active.workEnd) stop("no_active_focus", active.workEnd)
     }
 }
