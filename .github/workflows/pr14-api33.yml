@@ -61,6 +61,7 @@ jobs:
           profile: pixel_2
           ram-size: 2048M
           disk-size: 2G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -partition-size 2048
           disable-animations: true
           script: bash .github/scripts/pr14-api33.sh
       - uses: actions/upload-artifact@v4
