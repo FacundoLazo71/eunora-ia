@@ -294,7 +294,7 @@ class _EunoraAppState extends State<EunoraApp> {
                       const ListTile(
                         title: Text('Notificaciones'),
                         subtitle: Text(
-                          'Permiso y avisos locales pendientes de integración.',
+                          'Los recordatorios estarán disponibles más adelante. La captura de uso muestra su propio aviso de servicio en Android.',
                         ),
                       ),
                       const ListTile(

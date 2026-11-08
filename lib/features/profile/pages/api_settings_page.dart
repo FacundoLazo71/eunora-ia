@@ -430,11 +430,11 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
                   widget.section == ApiSettingsSection.notifications) ...[
                 _switch(
                   'notifications_enabled',
-                  'Quiero recibir avisos locales',
-                  'Guarda tu preferencia. La entrega de avisos y el permiso Android estarán disponibles más adelante.',
+                  'Quiero recibir recordatorios',
+                  'Guarda tu preferencia. La entrega de recordatorios y su permiso Android estarán disponibles más adelante.',
                 ),
                 const Text(
-                  'Esta elección no concede un permiso Android ni activa avisos en esta entrega.',
+                  'Esta elección no activa recordatorios todavía. El aviso de servicio que acompaña la captura de uso es independiente.',
                 ),
               ],
               if (widget.onOpenHistory != null)

@@ -45,6 +45,7 @@ class UsageCaptureAndroidTest {
     }
 
     private fun allow() {
+        shell("input keyevent KEYCODE_WAKEUP")
         shell("input keyevent 82")
         shell("appops set ${context.packageName} GET_USAGE_STATS allow")
         assertEquals("granted", AndroidUsageReader(context).access())
@@ -81,18 +82,23 @@ class UsageCaptureAndroidTest {
     @Test fun actualAppTransitionsProduceLocalCategoryDurations() {
         allow(); launch()
         val start = System.currentTimeMillis()
-        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        SystemClock.sleep(2_000)
-        launch()
-        val end = System.currentTimeMillis()
+        // Wait for the other activity to resume before querying its usage. Older
+        // Android versions may deliver the event after startActivity returns.
+        val started = shell("am start -W -a ${Settings.ACTION_SETTINGS}")
+        assertFalse("Settings could not start", started.contains("Error:"))
         var events: List<UsageSignal>? = null
         val timeout = SystemClock.elapsedRealtime() + 15_000
         do {
-            events = AndroidUsageReader(context).read(start, end)
+            events = AndroidUsageReader(context).read(start, System.currentTimeMillis())
             if (events?.any { it.kind == SignalKind.RESUME && it.app != context.packageName } == true) break
             SystemClock.sleep(300)
         } while (SystemClock.elapsedRealtime() < timeout)
-        assertTrue("No real foreground transition was observed", events?.any { it.kind == SignalKind.RESUME && it.app != context.packageName } == true)
+        assertTrue("No real foreground transition was observed (API ${Build.VERSION.SDK_INT}, permission ${AndroidUsageReader(context).access()}, signals ${events?.size})", events?.any { it.kind == SignalKind.RESUME && it.app != context.packageName } == true)
+        SystemClock.sleep(2_000)
+        launch()
+        val end = System.currentTimeMillis()
+        events = AndroidUsageReader(context).read(start, end)
+        assertNotNull(events)
         val windows = mutableListOf<UsageWindow>()
         val accumulator = UsageAggregation(start, context.packageName, Build.VERSION.SDK_INT >= 29, "focus", windows::add)
         events!!.forEach(accumulator::accept)
