@@ -46,9 +46,14 @@ jobs:
       - name: Build Android and instrumentation only; reuse compiled Flutter payload
         working-directory: android
         run: |
+          set -euo pipefail
           ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest -x :app:compileFlutterBuildDebug -I ../.github/scripts/reuse-flutter.gradle | tee ../native-build.log
       - name: Verify immutable Flutter assets
-        run: python3 .github/scripts/check-flutter-payload.py apks/app-debug.apk build/app/outputs/apk/debug/app-debug.apk
+        run: |
+          set -euo pipefail
+          test -s build/app/outputs/apk/debug/app-debug.apk
+          test -s build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          python3 .github/scripts/check-flutter-payload.py apks/app-debug.apk build/app/outputs/apk/debug/app-debug.apk
       - name: Prepare emulator host
         run: |
           sudo rm -rf -- "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake"

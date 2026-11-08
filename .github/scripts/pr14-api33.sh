@@ -14,6 +14,7 @@ for attempt in 1 2 3; do
   status=${PIPESTATUS[0]}
   set -e
   adb exec-out run-as com.example.eunora cat "cache/usage-$attempt.jsonl" > "$out/usage-$attempt.jsonl" || failed=1
+  test -s "$out/usage-$attempt.jsonl" || failed=1
   adb logcat -d -s TestRunner UsageStatsService AppOps ActivityTaskManager > "$out/logcat-$attempt.txt"
   if [[ "$status" -ne 0 ]] || ! grep -Eq 'OK \(1 test\)' "$out/instrumentation-$attempt.log" \
     || grep -Eq 'FAILURES|INSTRUMENTATION_FAILED|Process crashed|shortMsg=' "$out/instrumentation-$attempt.log"; then
