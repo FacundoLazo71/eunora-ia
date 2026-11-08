@@ -17,18 +17,8 @@ jobs:
     name: API 33 real UsageEvents reader only
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: '13622450917'
-          run-id: 42491813769
-          github-token: ${{ github.token }}
-          path: apks
-          merge-multiple: true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,21 +29,24 @@ jobs:
           flutter-version: '3.47.8'
           channel: stable
           cache: true
-      - name: Resolve existing packages (no Dart compilation)
+      - name: Resolve packages
         run: |
-          flutter pub get
-          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$ANDROID_HOME" > android/local.properties
-      - name: Build Android and instrumentation only; reuse compiled Flutter payload
+          set -euo pipefail
+          flutter pub get | tee pub-get.log
+      - name: Build Android debug APK from current commit
+        run: |
+          set -euo pipefail
+          flutter build apk --debug | tee flutter-build.log
+      - name: Build instrumentation and run native unit tests
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest -x :app:compileFlutterBuildDebug -I ../.github/scripts/reuse-flutter.gradle | tee ../native-build.log
-      - name: Verify immutable Flutter assets
+          ./gradlew :app:assembleDebugAndroidTest :app:testDebugUnitTest | tee ../native-build.log
+      - name: Verify built APKs exist
         run: |
           set -euo pipefail
           test -s build/app/outputs/apk/debug/app-debug.apk
           test -s build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-          python3 .github/scripts/check-flutter-payload.py apks/app-debug.apk build/app/outputs/apk/debug/app-debug.apk
       - name: Prepare emulator host
         run: |
           sudo rm -rf -- "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake"
@@ -72,6 +65,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: pr14-api33-apks
+          path: |
+            build/app/outputs/apk/debug/app-debug.apk
+            build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
           name: pr14-api33-exact-window
           path: build/pr14-api33/
           retention-days: 7
@@ -80,6 +81,8 @@ jobs:
         with:
           name: pr14-api33-native-build
           path: |
+            pub-get.log
+            flutter-build.log
             native-build.log
             build/app/test-results/testDebugUnitTest/
           retention-days: 7
