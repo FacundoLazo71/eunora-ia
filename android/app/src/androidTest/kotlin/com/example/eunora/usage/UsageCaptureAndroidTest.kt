@@ -40,7 +40,7 @@ class UsageCaptureAndroidTest {
     }
 
     private fun launch() {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        val intent = Intent(context, UsageCaptureTestActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         instrumentation.startActivitySync(intent)
         instrumentation.waitForIdleSync()
