@@ -19,6 +19,9 @@ concurrency:
 jobs:
   usage-diagnostic:
     name: Temporary usage reader diagnostic API ${{ matrix.api }}
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
