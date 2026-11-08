@@ -2,6 +2,8 @@ package com.example.eunora.usage
 
 import android.content.Context
 import android.content.Intent
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
@@ -80,30 +82,48 @@ class UsageCaptureAndroidTest {
     }
 
     @Test fun actualAppTransitionsProduceLocalCategoryDurations() {
-        allow(); launch()
+        allow()
         val start = System.currentTimeMillis()
-        // Wait for the other activity to resume before querying its usage. Older
-        // Android versions may deliver the event after startActivity returns.
+        // Exercise the reader independently of Flutter engine startup. Dwell on
+        // both sides of the measured visit instead of clipping a resume at the
+        // wall-clock boundary while Android converts its event timestamps.
+        val home = "am start -W -a android.intent.action.MAIN -c android.intent.category.HOME"
+        shell(home)
+        SystemClock.sleep(2_000)
         val started = shell("am start -W -a ${Settings.ACTION_SETTINGS}")
         assertFalse("Settings could not start", started.contains("Error:"))
+        SystemClock.sleep(2_000)
+        shell(home)
+        SystemClock.sleep(2_000)
+        val end = System.currentTimeMillis()
         var events: List<UsageSignal>? = null
+        var entered: UsageSignal? = null
+        var exited: UsageSignal? = null
         val timeout = SystemClock.elapsedRealtime() + 15_000
         do {
-            events = AndroidUsageReader(context).read(start, System.currentTimeMillis())
-            if (events?.any { it.kind == SignalKind.RESUME && it.app != context.packageName } == true) break
+            events = AndroidUsageReader(context).read(start, end)
+            val resume = events?.firstOrNull { it.kind == SignalKind.RESUME && it.app == "com.android.settings" }
+            entered = resume
+            exited = events?.firstOrNull { resume != null && it.kind == SignalKind.PAUSE && it.app == resume.app && it.at > resume.at }
+            if (exited != null) break
             SystemClock.sleep(300)
         } while (SystemClock.elapsedRealtime() < timeout)
-        assertTrue("No real foreground transition was observed (API ${Build.VERSION.SDK_INT}, permission ${AndroidUsageReader(context).access()}, signals ${events?.size})", events?.any { it.kind == SignalKind.RESUME && it.app != context.packageName } == true)
-        SystemClock.sleep(2_000)
-        launch()
-        val end = System.currentTimeMillis()
-        events = AndroidUsageReader(context).read(start, end)
-        assertNotNull(events)
+        if (entered == null || exited == null) {
+            // Only test failures expose SDK counts/times, never real package data.
+            val raw = context.getSystemService(UsageStatsManager::class.java).queryEvents(start - 60_000, end + 60_000)
+            val sample = UsageEvents.Event()
+            val times = mutableListOf<String>()
+            while (raw.hasNextEvent() && times.size < 30) {
+                raw.getNextEvent(sample)
+                times.add("${sample.eventType}@${sample.timeStamp - start}")
+            }
+            fail("Settings visit missing: API ${Build.VERSION.SDK_INT}, permission ${AndroidUsageReader(context).access()}, range $start..$end, signals ${events?.size}, SDK types/offsets $times")
+        }
         val windows = mutableListOf<UsageWindow>()
         val accumulator = UsageAggregation(start, context.packageName, Build.VERSION.SDK_INT >= 29, "focus", windows::add)
         events!!.forEach(accumulator::accept)
         accumulator.advance(end); accumulator.flush()
-        assertTrue(windows.sumOf { it.categories.values.sumOf { category -> category.milliseconds } } > 0)
+        assertTrue(windows.sumOf { it.categories["unknown"]?.milliseconds ?: 0 } >= exited!!.at - entered!!.at)
         assertEquals(end - start, windows.sumOf { it.unobserved + it.idle + it.excluded + it.categories.values.sumOf { category -> category.milliseconds } })
     }
 
