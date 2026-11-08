@@ -60,6 +60,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           ram-size: 2048M
+          disk-size: 2G
           disable-animations: true
           script: bash .github/scripts/pr14-api33.sh
       - uses: actions/upload-artifact@v4
