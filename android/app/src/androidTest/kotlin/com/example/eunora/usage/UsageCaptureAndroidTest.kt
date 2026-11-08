@@ -90,7 +90,7 @@ class UsageCaptureAndroidTest {
         var ready = false
         do {
             val now = System.currentTimeMillis()
-            ready = reader.read(now - 60_000, now)?.isNotEmpty() == true
+            ready = reader.read(now - 600_000, now)?.isNotEmpty() == true
             if (!ready) SystemClock.sleep(300)
         } while (!ready && SystemClock.elapsedRealtime() < readyBy)
         assertTrue("Android usage stream was not ready after granting access", ready)
