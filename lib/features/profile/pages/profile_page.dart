@@ -8,6 +8,7 @@ class EunoraProfilePage extends StatefulWidget {
     this.onOpenInterventionsHistory,
     this.sessions,
     this.api,
+    this.usageCapture,
   });
 
   final ValueChanged<int> onTabSelected;
@@ -15,6 +16,7 @@ class EunoraProfilePage extends StatefulWidget {
   final Future<void> Function()? onOpenInterventionsHistory;
   final AnonymousSessions? sessions;
   final ApiClient? api;
+  final UsageCaptureController? usageCapture;
 
   @override
   State<EunoraProfilePage> createState() => _EunoraProfilePageState();
@@ -141,6 +143,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
                 ? EunoraApiSettingsPage(
                     settings: ApiSettings(widget.api!),
                     section: ApiSettingsSection.privacy,
+                    usageCapture: widget.usageCapture,
                   )
                 : EunoraPrivacyPage(
                     usagePermission: true,

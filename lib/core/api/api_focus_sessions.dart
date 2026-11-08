@@ -43,6 +43,21 @@ class ApiFocusSessions extends ChangeNotifier {
       exists && (!ended || _saved!['dismissed'] != true || pending);
   bool get timingKnown => _session?['timing_version'] == 'focus-v1';
   bool get startConfirmed => _session != null;
+  String? get usageCaptureSessionId => _session?['id'] as String?;
+  String? get usageCaptureOwner => _owner;
+  DateTime? get usageCaptureWorkEnd {
+    if (busy ||
+        pending ||
+        blocked ||
+        !startConfirmed ||
+        !timingKnown ||
+        phase != 'work') {
+      return null;
+    }
+    final remaining = plan.focusDuration - blockElapsed;
+    return remaining > Duration.zero ? now().toUtc().add(remaining) : null;
+  }
+
   bool get canDiscardStart =>
       !startConfirmed &&
       pending &&

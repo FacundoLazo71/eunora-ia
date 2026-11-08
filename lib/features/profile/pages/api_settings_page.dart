@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_settings.dart';
+import '../../../core/usage/usage_capture_controller.dart';
+import '../../../core/usage/usage_capture_widgets.dart';
 
 enum ApiSettingsSection { privacy, preferences, notifications }
 
@@ -13,12 +15,14 @@ class EunoraApiSettingsPage extends StatefulWidget {
     this.onboarding,
     this.onCompleted,
     this.onOpenHistory,
+    this.usageCapture,
   });
   final ApiSettings settings;
   final ApiSettingsSection section;
   final Json? onboarding;
   final VoidCallback? onCompleted;
   final Future<void> Function()? onOpenHistory;
+  final UsageCaptureController? usageCapture;
 
   @override
   State<EunoraApiSettingsPage> createState() => _EunoraApiSettingsPageState();
@@ -91,6 +95,14 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
         await widget.settings.prepareOnboarding(_onboarding);
       }
       for (final entry in _consentChanges.entries) {
+        Object? captureFailure;
+        if (entry.key == 'usage_metrics_processing' && !entry.value) {
+          try {
+            await widget.usageCapture?.pause();
+          } catch (error) {
+            captureFailure = error;
+          }
+        }
         final state = _consents.singleWhere(
           (s) => s['consent_type'] == entry.key,
         );
@@ -99,6 +111,16 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
           entry.value,
           noticeVersion: state['required_notice_version'] as String,
         );
+        if (captureFailure != null) {
+          await widget.usageCapture?.refresh();
+          throw const ApiException(
+            null,
+            'El consentimiento se revocó en el servidor, pero no pudimos confirmar la captura local. Vuelve a comprobarla.',
+          );
+        }
+        if (entry.key == 'usage_metrics_processing' && entry.value) {
+          await widget.usageCapture?.resume();
+        }
       }
       if (_changes.isNotEmpty) {
         await widget.settings.updatePreferences(_changes);
@@ -118,6 +140,8 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
         setState(
           () => _error = error is ApiException ? error.message : 'No pudimos guardar todos los cambios. Reintenta para confirmar el estado.',
         );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_error!)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -263,10 +287,13 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
                                     v ?? false,
                           ),
                   ),
+                UsageAccessTile(onChanged: widget.usageCapture?.refresh),
+                if (widget.usageCapture != null)
+                  UsageCapturePanel(controller: widget.usageCapture!),
                 const ListTile(
-                  title: Text('Permisos del dispositivo'),
+                  title: Text('Otros permisos'),
                   subtitle: Text(
-                    'Uso de apps y notificaciones requieren permisos Android independientes. Su integración estará disponible en una entrega posterior. El calendario externo queda fuera de esta versión.',
+                    'Los avisos locales se integrarán más adelante. El calendario externo queda fuera de esta versión.',
                   ),
                 ),
               ],
@@ -403,11 +430,11 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
                   widget.section == ApiSettingsSection.notifications) ...[
                 _switch(
                   'notifications_enabled',
-                  'Quiero recibir avisos locales',
-                  'Guarda tu preferencia. La entrega de avisos y el permiso Android estarán disponibles más adelante.',
+                  'Quiero recibir recordatorios',
+                  'Guarda tu preferencia. La entrega de recordatorios y su permiso Android estarán disponibles más adelante.',
                 ),
                 const Text(
-                  'Esta elección no concede un permiso Android ni activa avisos en esta entrega.',
+                  'Esta elección no activa recordatorios todavía. El aviso de servicio que acompaña la captura de uso es independiente.',
                 ),
               ],
               if (widget.onOpenHistory != null)

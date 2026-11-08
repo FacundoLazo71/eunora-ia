@@ -207,6 +207,7 @@ class _EunoraShellState extends State<EunoraShell> {
       onTabSelected: _selectTab,
     ),
     3 => EunoraProfilePage(
+      usageCapture: widget.dependencies.usageCapture,
       api: widget.dependencies.api,
       sessions: widget.dependencies.api?.sessions,
       onTabSelected: _selectTab,

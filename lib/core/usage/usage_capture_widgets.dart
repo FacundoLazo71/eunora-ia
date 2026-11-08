@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+
+import 'android_usage_capture.dart';
+import 'usage_capture_controller.dart';
+
+class UsageCaptureGate extends StatefulWidget {
+  const UsageCaptureGate({
+    super.key,
+    required this.controller,
+    required this.child,
+  });
+  final UsageCaptureController controller;
+  final Widget child;
+  @override
+  State<UsageCaptureGate> createState() => _UsageCaptureGateState();
+}
+
+class _UsageCaptureGateState extends State<UsageCaptureGate>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.controller.foreground =
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    widget.controller.attach();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      widget.controller.lifecycle(state == AppLifecycleState.resumed);
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.controller.detach();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Permission state comes from AppOps, including after returning from Settings.
+class UsageAccessTile extends StatefulWidget {
+  const UsageAccessTile({
+    super.key,
+    this.platform = const AndroidUsageCapture(),
+    this.onChanged,
+  });
+  final AndroidUsageCapture platform;
+  final Future<void> Function()? onChanged;
+  @override
+  State<UsageAccessTile> createState() => _UsageAccessTileState();
+}
+
+class _UsageAccessTileState extends State<UsageAccessTile>
+    with WidgetsBindingObserver {
+  String _permission = 'checking';
+  bool _busy = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _read();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _read();
+  }
+
+  Future<void> _read() async {
+    try {
+      final value = await widget.platform.status();
+      if (!mounted) return;
+      setState(
+        () => _permission = value['permission'] as String? ?? 'unavailable',
+      );
+      await widget.onChanged?.call();
+    } catch (_) {
+      if (mounted) setState(() => _permission = 'unavailable');
+    }
+  }
+
+  Future<void> _settings() async {
+    setState(() => _busy = true);
+    try {
+      await widget.platform.openSettings();
+      await _read();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos abrir los ajustes de uso de Android.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    key: const Key('usage-access'),
+    title: const Text('Acceso al uso de apps'),
+    subtitle: Text(switch (_permission) {
+      'granted' =>
+        'Concedido por Android. El consentimiento se elige por separado.',
+      'denied' => 'No concedido. Puedes habilitarlo en los ajustes de Android.',
+      'locked' => 'Desbloquea el dispositivo después del reinicio.',
+      'unsupported' => 'Esta captura requiere Android.',
+      'checking' => 'Comprobando el permiso real…',
+      _ => 'No pudimos comprobar el acceso. No se informa uso cero.',
+    }),
+    trailing: TextButton(
+      onPressed: _busy || _permission == 'unsupported' ? null : _settings,
+      child: const Text('Ajustes'),
+    ),
+  );
+}
+
+class UsageCapturePanel extends StatelessWidget {
+  const UsageCapturePanel({super.key, required this.controller});
+  final UsageCaptureController controller;
+  Future<void> _act(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos actualizar la captura. Reintenta.'),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (context, _) {
+      final state = controller.snapshot;
+      final windows = (state['windows'] as List? ?? []).cast<Map>();
+      var observed = 0;
+      var missing = 0;
+      for (final window in windows) {
+        missing += window['unobserved_ms'] as int? ?? 0;
+        for (final category in window['categories'] as List) {
+          observed += (category as Map)['duration_ms'] as int;
+        }
+      }
+      final last = state['last_capture_ms'] as int?;
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(switch (state['state']) {
+                'capturing' => 'Captura activa durante el foco',
+                'starting' => 'Iniciando captura…',
+                'paused' => 'Captura pausada en este dispositivo',
+                'consent_required' => 'Falta consentimiento de procesamiento',
+                'session_required' =>
+                  'Conecta tu sesión para habilitar la captura',
+                'no_active_focus' =>
+                  'Captura disponible durante un foco confirmado',
+                'unsupported' => 'La captura requiere Android',
+                'denied' => 'Falta acceso de uso de Android',
+                'locked' => 'Desbloquea el dispositivo después del reinicio',
+                'waiting_foreground' => 'Abre Eunora para iniciar la captura',
+                'clock_changed' =>
+                  'Cambió el reloj. Corrígelo y vuelve a comprobar la captura',
+                'background_unavailable' =>
+                  'Android no permitió iniciar la captura en segundo plano',
+                'confirmation_required' =>
+                  'Captura detenida hasta confirmar el consentimiento',
+                'unavailable' ||
+                'storage_or_platform_error' ||
+                'service_stopped' =>
+                  'Cobertura interrumpida; no se interpreta como uso cero',
+                _ => 'Comprobando la captura…',
+              }, key: const Key('usage-capture-state')),
+              const SizedBox(height: 8),
+              const Text(
+                'Durante un foco activo se guardan categorías, tiempos y aperturas en este dispositivo. La captura en segundo plano usa un aviso de Android. Fuera del foco no se monitoriza.',
+              ),
+              if (windows.isEmpty)
+                const Text('Aún no hay ventanas observadas.')
+              else ...[
+                Text(
+                  'Uso observado en otras apps, últimas 24 h: ${observed ~/ 1000} s.',
+                ),
+                Text(
+                  'Sin cobertura dentro de las ventanas: ${missing ~/ 1000} s. Son datos parciales, no el total de uso del teléfono.',
+                ),
+              ],
+              if (last != null)
+                Text(
+                  'Última ventana: ${DateTime.fromMillisecondsSinceEpoch(last).toLocal()}',
+                ),
+              if ((state['dropped_windows'] as int? ?? 0) > 0)
+                const Text(
+                  'Se alcanzó el límite local y hay ventanas descartadas.',
+                ),
+              if (controller.error != null) Text(controller.error!),
+              const Text(
+                'Estas ventanas permanecen en el dispositivo; todavía no se envían al servidor. El permiso Android no autoriza entrenamiento.',
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton(
+                    key: const Key('usage-capture-refresh'),
+                    onPressed: () => _act(context, controller.refresh),
+                    child: const Text('Comprobar captura'),
+                  ),
+                  TextButton(
+                    key: const Key('usage-capture-pause'),
+                    onPressed: () => _act(
+                      context,
+                      state['paused'] == true
+                          ? controller.resume
+                          : controller.pause,
+                    ),
+                    child: Text(
+                      state['paused'] == true
+                          ? 'Reanudar captura'
+                          : 'Pausar captura',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
