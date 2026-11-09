@@ -49,6 +49,11 @@ class ApiFocusSessions extends ChangeNotifier {
   bool get startConfirmed => _session != null;
   String? get usageCaptureSessionId => _session?['id'] as String?;
   String? get usageCaptureOwner => _owner;
+  // Confirmed transitions prevent upload groups from joining consecutive blocks.
+  Set<int> get usageWorkBoundaries => {
+    for (final event in (_saved?['events'] as List? ?? []).cast<Json>())
+      DateTime.parse(event['occurred_at'] as String).millisecondsSinceEpoch,
+  };
   DateTime? get usageCaptureWorkEnd {
     if (suspendsUsageCapture ||
         pending ||

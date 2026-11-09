@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show parseHttpDate;
 
 part 'anonymous_sessions.dart';
 
@@ -25,9 +26,10 @@ String newSessionToken() {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.status, this.message);
+  const ApiException(this.status, this.message, {this.retryAfter});
   final int? status;
   final String message;
+  final Duration? retryAfter;
   @override
   String toString() => message;
 }
@@ -84,6 +86,7 @@ class ApiTransport {
       throw ApiException(
         response.statusCode,
         'El servidor devolvió una respuesta no válida.',
+        retryAfter: _retryAfter(response.headers['retry-after']),
       );
     }
     if (response.statusCode >= 400) {
@@ -96,9 +99,22 @@ class ApiTransport {
       throw ApiException(
         response.statusCode,
         'No pudimos completar la operación (${response.statusCode}).',
+        retryAfter: _retryAfter(response.headers['retry-after']),
       );
     }
     return data;
+  }
+
+  Duration? _retryAfter(String? value) {
+    if (value == null) return null;
+    final seconds = int.tryParse(value.trim());
+    if (seconds != null) return Duration(seconds: seconds < 0 ? 0 : seconds);
+    try {
+      final wait = parseHttpDate(value).difference(DateTime.now().toUtc());
+      return wait.isNegative ? Duration.zero : wait;
+    } on FormatException {
+      return null;
+    }
   }
 }
 
@@ -107,14 +123,21 @@ class ApiClient {
   final ApiTransport transport;
   final AnonymousSessions sessions;
 
-  Future<dynamic> request(String method, String path, {Json? body}) async {
+  Future<dynamic> request(
+    String method,
+    String path, {
+    Json? body,
+    String? expectedProfileId,
+  }) async {
     try {
-      return await transport.send(
-        method,
-        path,
-        body: body,
-        token: await sessions.connect(),
-      );
+      final token = await sessions.connect();
+      if (expectedProfileId != null &&
+          sessions.profileId != expectedProfileId) {
+        throw const SessionRecoveryException(
+          'El perfil cambió; conservamos el envío en su sesión original.',
+        );
+      }
+      return await transport.send(method, path, body: body, token: token);
     } on ApiException catch (error) {
       if (error.status == 401) sessions.invalidate();
       rethrow;

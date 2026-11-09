@@ -16,6 +16,54 @@ class MemoryCredentials implements CredentialStore {
 }
 
 void main() {
+  test('profile-scoped writes verify authenticated owner before transport sends a body', () async {
+    final transport = ApiTransport(
+      baseUrl: 'http://api/api/v1',
+      client: MockClient((request) async {
+        expect(request.url.path, endsWith('/sessions/anonymous'));
+        return http.Response('{"profile_id":"new-owner"}', 201);
+      }),
+    );
+    final api = ApiClient(
+      transport,
+      AnonymousSessions(transport, MemoryCredentials()),
+    );
+    await expectLater(
+      api.request(
+        'POST',
+        'usage-metrics',
+        expectedProfileId: 'original-owner',
+        body: {'private': 'aggregate'},
+      ),
+      throwsA(isA<SessionRecoveryException>()),
+    );
+    expect(api.sessions.profileId, 'new-owner');
+    expect(api.sessions.canStartNew, isFalse);
+  });
+  for (final value in ['120', 'Sun, 08 Nov 2099 12:00:00 GMT', 'invalid']) {
+    test('Retry-After supports seconds and HTTP dates: $value', () async {
+      final transport = ApiTransport(
+        baseUrl: 'http://api/api/v1',
+        client: MockClient(
+          (_) async =>
+              http.Response('{}', 429, headers: {'retry-after': value}),
+        ),
+      );
+      try {
+        await transport.send('POST', 'usage-metrics');
+        fail('Expected rate limit');
+      } on ApiException catch (failure) {
+        expect(failure.status, 429);
+        if (value == '120') {
+          expect(failure.retryAfter, const Duration(seconds: 120));
+        } else if (value == 'invalid') {
+          expect(failure.retryAfter, isNull);
+        } else {
+          expect(failure.retryAfter!.inDays, greaterThan(365));
+        }
+      }
+    });
+  }
   test('fresh installation does not create a profile before acknowledging the notice', () async {
     final store = MemoryCredentials();
     final sessions = AnonymousSessions(
