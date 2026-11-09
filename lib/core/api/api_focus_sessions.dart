@@ -34,6 +34,10 @@ class ApiFocusSessions extends ChangeNotifier {
   String? error;
   bool blocked = false;
   bool busy = false;
+  bool _restoring = false;
+
+  // Reading server state keeps confirmed work valid; writes suspend immediately.
+  bool get suspendsUsageCapture => busy && !_restoring;
 
   bool get exists => _saved != null;
   bool get pending => _saved != null && (_saved!['pending'] as List).isNotEmpty;
@@ -46,7 +50,7 @@ class ApiFocusSessions extends ChangeNotifier {
   String? get usageCaptureSessionId => _session?['id'] as String?;
   String? get usageCaptureOwner => _owner;
   DateTime? get usageCaptureWorkEnd {
-    if (busy ||
+    if (suspendsUsageCapture ||
         pending ||
         blocked ||
         !startConfirmed ||
@@ -146,6 +150,7 @@ class ApiFocusSessions extends ChangeNotifier {
     bool restoring = false,
   }) {
     final result = _tail.then((_) async {
+      _restoring = restoring;
       busy = true;
       notifyListeners();
       try {
@@ -166,6 +171,7 @@ class ApiFocusSessions extends ChangeNotifier {
         await operation();
       } finally {
         busy = false;
+        _restoring = false;
         notifyListeners();
       }
     });
