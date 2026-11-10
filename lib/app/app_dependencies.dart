@@ -8,6 +8,7 @@ import '../core/api/local_content.dart';
 import '../core/api/secure_credential_store.dart';
 import '../core/api/api_settings.dart';
 import '../core/usage/usage_capture_controller.dart';
+import '../core/usage/usage_metric_uploader.dart';
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/auth/auth.dart';
@@ -245,12 +246,14 @@ class AppDependencies {
     final tasks = InMemoryFocusTaskCompletionStore();
     final focus = ApiFocusSessions(api, local, goals, tasks);
     final habits = ApiHabitRepository(api, local);
+    final settings = ApiSettings(api);
     return AppDependencies(
       api: api,
       focusSessions: focus,
       usageCapture: UsageCaptureController(
-        settings: ApiSettings(api),
+        settings: settings,
         focus: focus,
+        uploader: UsageMetricUploader(settings: settings, focus: focus),
       ),
       focusPreparationRepository: ApiFocusPreparationRepository(
         api,

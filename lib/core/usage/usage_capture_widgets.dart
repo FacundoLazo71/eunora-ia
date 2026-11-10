@@ -217,8 +217,38 @@ class UsageCapturePanel extends StatelessWidget {
                 ),
               if (controller.error != null) Text(controller.error!),
               const Text(
-                'Estas ventanas permanecen en el dispositivo; todavía no se envían al servidor. El permiso Android no autoriza entrenamiento.',
+                'Con tu consentimiento de procesamiento se envían categorías, tiempos y aperturas. No se envían nombres de apps ni eventos individuales. El permiso Android no autoriza entrenamiento.',
               ),
+              if (controller.uploader case final upload?) ...[
+                Text(
+                  'Envíos confirmados: ${upload.snapshot['confirmed']}. Pendientes: ${upload.snapshot['pending']}. Vencidos sin confirmar: ${upload.snapshot['expired']}.',
+                  key: const Key('usage-upload-counts'),
+                ),
+                Text(switch (upload.snapshot['state']) {
+                  'idle' => 'Envío al día. Las ventanas recientes se agrupan antes de enviarse.',
+                  'sending' => 'Enviando agregados…',
+                  'waiting' => 'Envío pendiente; se reintentará respetando el límite del servidor.',
+                  'consent_required' =>
+                    'Se requiere consentimiento vigente para enviar.',
+                  'permission_required' =>
+                    'El envío espera el permiso de uso de Android.',
+                  'paused' => 'Envío pausado con la captura.',
+                  'focus_pending' =>
+                    'Sincroniza la sesión de foco antes de enviar.',
+                  'session_required' =>
+                    'Recupera tu sesión para continuar el envío.',
+                  'conflict' => 'El servidor rechazó una métrica. Conservamos el pendiente para revisar y reintentar.',
+                  'invalid_data' || 'storage_error' => 'Envío detenido; no pudimos validar o guardar los pendientes.',
+                  'unsupported' => 'El envío de captura requiere Android.',
+                  _ => 'Comprobando los envíos…',
+                }),
+                if (upload.error != null) Text(upload.error!),
+                TextButton(
+                  key: const Key('usage-upload-retry'),
+                  onPressed: () => _act(context, upload.retry),
+                  child: const Text('Reintentar envío'),
+                ),
+              ],
               Wrap(
                 spacing: 8,
                 children: [
