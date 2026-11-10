@@ -67,18 +67,14 @@ class _EunoraAnalyticsInterventionsPageState
   List<EunoraIntervention> get visible {
     if (filter == 0) return items;
     final status = switch (filter) {
-      1 => EunoraInterventionStatus.completed,
+      1 => EunoraInterventionStatus.accepted,
       2 => EunoraInterventionStatus.postponed,
-      _ => EunoraInterventionStatus.rejected,
+      3 => EunoraInterventionStatus.rejected,
+      4 => EunoraInterventionStatus.dismissed,
+      5 => EunoraInterventionStatus.intentionalUse,
+      _ => EunoraInterventionStatus.pending,
     };
-    return items
-        .where(
-          (i) => filter == 1
-              ? (i.status == EunoraInterventionStatus.completed ||
-                    i.status == EunoraInterventionStatus.accepted)
-              : i.status == status,
-        )
-        .toList();
+    return items.where((i) => i.status == status).toList();
   }
 
   Future<void> _detail(EunoraIntervention item) async {
@@ -249,6 +245,9 @@ class _EunoraAnalyticsInterventionsPageState
             .where((i) => i.status == EunoraInterventionStatus.rejected)
             .length,
         help = weekItems.where((i) => i.helped).length;
+    final accepted = weekItems
+        .where((i) => i.status == EunoraInterventionStatus.accepted)
+        .length;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -274,37 +273,54 @@ class _EunoraAnalyticsInterventionsPageState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '$done realizadas · $post pospuestas · $rej descartadas',
+                  widget.repository.usesServerInterventions
+                      ? '$accepted aceptadas · $post pospuestas · $rej rechazadas'
+                      : '$accepted aceptadas · $done realizadas · $post pospuestas · $rej rechazadas',
                   style: TextStyle(fontSize: 10, color: muted),
                 ),
               ],
             ),
           ),
-          Column(
-            children: [
-              Text(
-                '$help',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: purple,
+          if (!widget.repository.usesServerInterventions)
+            Column(
+              children: [
+                Text(
+                  '$help',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: purple,
+                  ),
                 ),
-              ),
-              Text('te ayudaron', style: TextStyle(fontSize: 9, color: muted)),
-            ],
-          ),
+                Text(
+                  'te ayudaron',
+                  style: TextStyle(fontSize: 9, color: muted),
+                ),
+              ],
+            ),
         ],
       ),
     );
   }
 
   Widget _filters() {
-    const labels = ['Todas', 'Aceptadas', 'Pospuestas', 'Rechazadas'];
-    return Row(
+    const labels = [
+      'Todas',
+      'Aceptadas',
+      'Pospuestas',
+      'Rechazadas',
+      'Descartadas',
+      'Uso intencional',
+      'Pendientes',
+    ];
+    return Wrap(
+      spacing: 5,
+      runSpacing: 5,
       children: [
         for (var i = 0; i < labels.length; i++) ...[
           if (i > 0) const SizedBox(width: 5),
-          Expanded(
+          SizedBox(
+            width: 96,
             child: InkWell(
               key: ValueKey('interventions_filter_$i'),
               onTap: () => setState(() => filter = i),
@@ -470,9 +486,19 @@ class _EunoraAnalyticsInterventionsPageState
       const Color(0xFFA8792F),
     ),
     EunoraInterventionStatus.rejected => (
-      'Descartada',
+      'Rechazada',
       const Color(0xFFFCEAF0),
       const Color(0xFF8F4655),
+    ),
+    EunoraInterventionStatus.dismissed => (
+      'Descartada',
+      const Color(0xFFF0F3F5),
+      const Color(0xFF5F708F),
+    ),
+    EunoraInterventionStatus.intentionalUse => (
+      'Uso intencional',
+      const Color(0xFFE7F0FC),
+      const Color(0xFF426B9A),
     ),
   };
 

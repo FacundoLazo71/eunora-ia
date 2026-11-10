@@ -7,6 +7,7 @@ import '../../features/home/domain/home_repository.dart';
 import '../../features/intentions/domain/intention_repository.dart';
 import '../config/app_config.dart';
 import 'api_client.dart';
+import 'api_interventions.dart';
 import 'api_focus_sessions.dart';
 import 'local_content.dart';
 
@@ -489,9 +490,13 @@ class ApiHomeRepository implements HomeRepository {
 }
 
 class ApiMessagesRepository extends MessagesInterventionsRepository {
-  ApiMessagesRepository(this.api, this.local);
+  ApiMessagesRepository(this.api, this.local)
+    : interventions = ApiInterventions(api);
   final ApiClient api;
   final LocalContent local;
+  final ApiInterventions interventions;
+  @override
+  bool get usesServerInterventions => true;
   static const triggers = {
     EunoraMessageTrigger.home: 'start',
     EunoraMessageTrigger.intentionDrift: 'intention_deviation',
@@ -550,42 +555,61 @@ class ApiMessagesRepository extends MessagesInterventionsRepository {
   }
 
   @override
-  Future<List<EunoraIntervention>> loadInterventions() async => [
-    for (final row in await api.list('interventions'))
-      EunoraIntervention(
-        id: row['id'] as String,
-        title: row['message'] as String,
-        status: switch (row['status']) {
-          'accepted' => EunoraInterventionStatus.accepted,
-          'postponed' => EunoraInterventionStatus.postponed,
-          'rejected' || 'dismissed' => EunoraInterventionStatus.rejected,
-          _ => EunoraInterventionStatus.pending,
-        },
-        occurredAt: DateTime.parse(row['generated_at'] as String).toLocal(),
-        durationMinutes: 0,
-        reason: row['explanation'] as String,
-        response: row['status'] as String,
-        result: 'Sin resultado de actividad registrado',
-        usedInformation: const ['Categorías y duraciones agregadas de uso'],
-      ),
-  ];
+  Future<List<EunoraIntervention>> loadInterventions() => interventions.list();
+
+  @override
+  Future<List<EunoraIntervention>> loadDeliverableInterventions() =>
+      interventions.list(deliverable: true);
+
+  @override
+  Future<EunoraIntervention> loadIntervention(String id) =>
+      interventions.detail(id);
+
+  @override
+  Future<bool> hasPendingInterventionAction(String id) =>
+      interventions.pending(id);
+
+  @override
+  Future<bool> canDiscardRejectedResponse(String id) =>
+      interventions.canDiscardRejected(id);
+
+  @override
+  Future<void> discardRejectedResponse(String id) async {
+    try {
+      await interventions.discardRejected(id);
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<void> retryInterventionAction(String id) async {
+    try {
+      await interventions.retry(id);
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<void> saveInterventionFeedback(
+    String id,
+    String rating,
+    bool falsePositive,
+  ) async {
+    try {
+      await interventions.feedback(id, rating, falsePositive);
+    } finally {
+      notifyListeners();
+    }
+  }
 
   @override
   Future<void> updateIntervention(EunoraIntervention intervention) async {
-    if (intervention.status != EunoraInterventionStatus.accepted) {
-      throw const ApiException(null, 'Esta acción todavía no está disponible.');
+    try {
+      await interventions.respond(intervention);
+    } finally {
+      notifyListeners();
     }
-    await api.request(
-      'POST',
-      'interventions/${intervention.id}/responses',
-      body: {
-        'client_response_id': await local.clientId(
-          'responses',
-          '${intervention.id}.accepted',
-        ),
-        'action': 'accepted',
-      },
-    );
-    notifyListeners();
   }
 }

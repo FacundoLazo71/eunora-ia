@@ -163,3 +163,14 @@ al reabrir se recuperan los pendientes, sin prometer trabajo de red con la app
 cerrada. Se requiere el backend con migración `20261108_0017`. La prueba física de
 captura de P-08 no sustituye la aceptación del envío P-09 en el teléfono, ni una
 medición de batería ni la certificación del 90 %.
+
+P-10 conecta las cinco respuestas de intervención, el historial y el feedback con
+sus estados reales. Una acción se guarda por servidor/perfil antes de enviarse;
+los reintentos conservan UUID y contenido, respetan `Retry-After` y verifican el
+evento confirmado. Solo un rechazo definitivo confirmado permite descartar
+explícitamente una respuesta sin aplicar. La explicación y versión de estrategia
+proceden del servidor. Aceptar no registra una pausa realizada. El aviso dentro
+de la app consulta las candidatas permitidas por el backend al volver, recibir
+métricas o actualizarse en primer plano; no añade notificaciones de Android.
+Requiere el backend P-10 (detalle, lectura de feedback y UUID en el historial).
+La prueba física del ciclo intervención → respuesta queda pendiente.

@@ -8,6 +8,7 @@ import '../features/habits/habits.dart';
 import '../features/home/home.dart';
 import '../features/intentions/intentions.dart';
 import '../features/messages_interventions/messages_interventions.dart';
+import '../features/messages_interventions/widgets/intervention_inbox.dart';
 import '../features/pause/pause.dart';
 import '../features/profile/profile.dart';
 import '../features/wellbeing/wellbeing.dart';
@@ -185,7 +186,27 @@ class _EunoraShellState extends State<EunoraShell> {
   }
 
   @override
-  Widget build(BuildContext context) => switch (_selectedIndex) {
+  Widget build(BuildContext context) => Stack(
+    children: [
+      _page(),
+      if (widget
+          .dependencies
+          .messagesInterventionsRepository
+          .usesServerInterventions)
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 76,
+          child: InterventionInbox(
+            repository: widget.dependencies.messagesInterventionsRepository,
+            uploader: widget.dependencies.usageCapture?.uploader,
+            onTabSelected: _selectTab,
+          ),
+        ),
+    ],
+  );
+
+  Widget _page() => switch (_selectedIndex) {
     1 => EunoraFocusPage(
       sessions: widget.dependencies.focusSessions,
       repository: widget.dependencies.focusRepository,
