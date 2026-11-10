@@ -32,6 +32,7 @@ class SettingsServer {
     'model_training': false,
   };
   final actions = <String, String>{};
+  final stale = <String>{};
   final writes = <Json>[];
   List<String> areas = [];
   String version = 'consent-v1';
@@ -64,7 +65,7 @@ class SettingsServer {
             {
               'consent_type': entry.key,
               'is_active': entry.value,
-              'is_current': true,
+              'is_current': !stale.contains(entry.key),
               'last_action': actions[entry.key],
               'required_notice_version': version,
             },
@@ -76,6 +77,7 @@ class SettingsServer {
         final type = body['consent_type'] as String;
         actions[type] = body['action'] as String;
         consent[type] = body['action'] == 'granted';
+        stale.remove(type);
         if (loseConsentResponse) {
           loseConsentResponse = false;
           throw http.ClientException('response lost');
@@ -198,6 +200,41 @@ void main() {
       )['is_active'],
       isTrue,
     );
+  });
+
+  test(
+    'active consent with an outdated notice is renewed by explicit acceptance',
+    () async {
+      final server = SettingsServer()..version = 'consent-v2';
+      server.consent['model_training'] = true;
+      server.actions['model_training'] = 'granted';
+      server.stale.add('model_training');
+      await server.settings.setConsent(
+        'model_training',
+        true,
+        noticeVersion: 'consent-v2',
+      );
+      expect(server.writes, [
+        {
+          'consent_type': 'model_training',
+          'action': 'granted',
+          'notice_version': 'consent-v2',
+        },
+      ]);
+      expect(server.stale, isEmpty);
+    },
+  );
+
+  test('active current consent does not create another grant', () async {
+    final server = SettingsServer();
+    server.consent['model_training'] = true;
+    server.actions['model_training'] = 'granted';
+    await server.settings.setConsent(
+      'model_training',
+      true,
+      noticeVersion: 'consent-v1',
+    );
+    expect(server.writes, isEmpty);
   });
 
   test('intention activation preserves the current chosen frequency', () async {

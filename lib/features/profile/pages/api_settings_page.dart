@@ -266,12 +266,16 @@ class _EunoraApiSettingsPageState extends State<EunoraApiSettingsPage> {
                   CheckboxListTile(
                     key: Key('consent-${state['consent_type']}'),
                     title: Text(
-                      state['consent_type'] == 'model_training'
+                      state['consent_type'] == 'wellbeing_history'
+                          ? 'Permitir historial numérico de bienestar'
+                          : state['consent_type'] == 'model_training'
                           ? 'Permitir entrenamiento de modelos'
                           : 'Permitir procesamiento de estadísticas de uso',
                     ),
                     subtitle: Text(
-                      state['consent_type'] == 'model_training'
+                      state['consent_type'] == 'wellbeing_history'
+                          ? 'Opcional: Ánimo y energía 1–5, fecha y zona. Solo se envían los registros elegidos. Sin notas ni entrenamiento. Retención remota de 90 días; revocar detiene nuevos envíos y conserva la historia hasta borrado o vencimiento. Aviso ${state['required_notice_version']}.'
+                          : state['consent_type'] == 'model_training'
                           ? 'Opcional y separado del procesamiento. Autoriza el uso de registros agregados consentidos para entrenamiento futuro. No activa un modelo. Aviso ${state['required_notice_version']}.'
                           : 'Autoriza procesar categorías, tiempos y aperturas agregados para detectar diferencias con tu actividad declarada. No incluye contenido de apps. Aviso ${state['required_notice_version']}.',
                     ),

@@ -128,7 +128,9 @@ class AppDependencies {
       case 'demo':
         final taskStore = InMemoryFocusTaskCompletionStore();
         final agendaStore = AgendaSessionStore();
-        final moodEnergyStore = MoodEnergyStore.shared;
+        final moodEnergyStore = MoodEnergyStore(
+          persistenceKey: 'eunora.wellbeing.${AppConfig.dataMode}',
+        );
 
         final goals = SharedGoalsRepository(
           taskCompletionStore: taskStore,
@@ -182,7 +184,9 @@ class AppDependencies {
       case 'empty':
         final taskStore = InMemoryFocusTaskCompletionStore();
         final agendaStore = AgendaSessionStore();
-        final moodEnergyStore = MoodEnergyStore.shared;
+        final moodEnergyStore = MoodEnergyStore(
+          persistenceKey: 'eunora.wellbeing.${AppConfig.dataMode}',
+        );
 
         final goals = SharedGoalsRepository(taskCompletionStore: taskStore);
 
@@ -252,6 +256,7 @@ class AppDependencies {
     final settings = ApiSettings(api);
     return AppDependencies(
       api: api,
+      moodEnergyStore: MoodEnergyStore(api: api),
       focusSessions: focus,
       usageCapture: UsageCaptureController(
         settings: settings,

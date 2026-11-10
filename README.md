@@ -186,3 +186,7 @@ abandonar con duración desconocida (`null`). El borrador de descarga mental que
 en el dispositivo y separado por servidor/perfil; el resultado enviado no lleva texto.
 No se solicita una nueva prueba física hasta la ronda concentrada acordada al
 aproximarse al 80 % funcional; esta entrega no certifica el 90 %.
+
+P-12 añade persistencia local de ánimo/energía y envío numérico optativo con
+consentimiento propio. Bienestar → Gestionar registros permite consulta paginada,
+exportación con notas optativas y borrado recuperable. [Contrato móvil y límites](docs/p12-wellbeing.md).

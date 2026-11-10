@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'wellbeing_history_page.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';

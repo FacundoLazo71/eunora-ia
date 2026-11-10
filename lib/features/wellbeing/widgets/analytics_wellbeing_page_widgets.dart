@@ -15,6 +15,24 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.moodEnergyStore != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const ValueKey('wellbeing_manage'),
+              icon: const Icon(Icons.history),
+              label: const Text('Gestionar registros'),
+              onPressed: () async {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        WellbeingHistoryPage(store: widget.moodEnergyStore!),
+                  ),
+                );
+                if (mounted) _load();
+              },
+            ),
+          ),
         _periodTabs(),
         const SizedBox(height: 14),
         if (_loading)
