@@ -303,6 +303,99 @@ void main() {
   });
 
   testWidgets(
+    'preparation resumes through the serialized API selector with one new reservation',
+    (tester) async {
+      final h = SupportHarness();
+      await h.api.sessions.connect();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EunoraPrepareFocusPage(
+            repository: h.preparation(),
+            selectedActivity: null,
+            eligibleActivities: const [],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Mi mensaje ${messageIds.first}'), findsOneWidget);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      expect(find.text('Mi mensaje ${messageIds.first}'), findsNothing);
+      h.evidence = true;
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Mi mensaje ${messageIds.last}'), findsOneWidget);
+      expect(
+        find.text('25 min de enfoque + 5 min de descanso'),
+        findsOneWidget,
+      );
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      h.enabled = false;
+      h.evidence = false;
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Tu mensaje personal'), findsNothing);
+      expect(find.text('25 min de enfoque + 5 min de descanso'), findsNothing);
+      expect(
+        find.text('Sin sugerencia de duración basada en historial'),
+        findsOneWidget,
+      );
+      final storage = await SharedPreferences.getInstance();
+      final key = storage.getKeys().singleWhere(
+        (k) => k.endsWith('support.deliveries'),
+      );
+      final reservations = jsonDecode(storage.getString(key)!) as List;
+      expect(reservations.map((r) => r['id']).toList(), messageIds);
+      expect(
+        h.requests.where((r) => r.url.path.endsWith('/support/context')),
+        hasLength(3),
+      );
+      expect(
+        h.requests.any((r) => r.url.path.contains('focus-sessions')),
+        false,
+      );
+      final observer = tester.state(
+        find.byType(EunoraPrepareFocusPage),
+      ) as WidgetsBindingObserver;
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.binding.removeObserver(observer), false);
+      h.support.refresh();
+      await tester.pumpAndSettle();
+      expect(
+        h.requests.where((r) => r.url.path.endsWith('/support/context')),
+        hasLength(3),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'preparation without evidence keeps presets and local text at 320px',
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
