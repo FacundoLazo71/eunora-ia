@@ -196,13 +196,17 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Eunora te sugiere:',
+                        data.suggestionSource == 'rules'
+                            ? 'Sugerencia por reglas:'
+                            : 'Eunora te sugiere:',
                         style: _style(12, FontWeight.w600),
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        '${data.suggestedFocusMinutes} min de enfoque + '
-                        '${data.suggestedBreakMinutes} min de descanso',
+                        data.suggestedFocusMinutes == null
+                            ? 'Sin sugerencia de duración basada en historial'
+                            : '${data.suggestedFocusMinutes} min de enfoque + '
+                                  '${data.suggestedBreakMinutes} min de descanso',
                         style: _style(13, FontWeight.w600),
                         softWrap: true,
                       ),
@@ -234,6 +238,17 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
           ),
         ),
         const SizedBox(height: 10),
+        if (data.contextMessage != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Tu mensaje personal', style: _style(12, FontWeight.w600)),
+                Text(data.contextMessage!, style: _style(12, FontWeight.w400)),
+              ],
+            ),
+          ),
         // No hay divisores de ancho completo flotando sobre los módulos.
         // La tarjeta es una pieza autónoma y su altura se adapta al texto.
         Padding(

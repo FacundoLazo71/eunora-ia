@@ -3,15 +3,23 @@ import '../../features/focus/domain/focus_preparation_repository.dart';
 import '../../features/focus/domain/focus_task_completion_store.dart';
 import '../../features/goals/domain/goals_data.dart';
 import '../../features/home/domain/home_dashboard.dart';
+import '../../features/messages_interventions/domain/context_support.dart';
 import 'api_client.dart';
 import 'local_content.dart';
 
 class ApiFocusPreparationRepository implements FocusPreparationRepository {
-  ApiFocusPreparationRepository(this.api, this.local, this.goals, this.tasks);
+  ApiFocusPreparationRepository(
+    this.api,
+    this.local,
+    this.goals,
+    this.tasks, {
+    this.support,
+  });
   final ApiClient api;
   final LocalContent local;
   final GoalsRepository goals;
   final FocusTaskCompletionStore tasks;
+  final ContextSupportRepository? support;
 
   @override
   Future<FocusPreparation> load({AgendaActivity? activity}) async {
@@ -42,12 +50,23 @@ class ApiFocusPreparationRepository implements FocusPreparationRepository {
       steps.add(FocusStep(id: step.id, title: step.title));
     }
     final message = await local.read('focus_messages', activity?.id ?? 'free');
+    ContextSupportData? context;
+    try {
+      context = await support?.load(trigger: 'start', goalId: goal?.id);
+    } catch (_) {
+      // Optional support must not replace the user's preset or block preparation.
+    }
     return FocusPreparation(
       activity: activity,
       goalId: goal?.id,
       steps: steps,
-      suggestedFocusMinutes: 30,
-      suggestedBreakMinutes: 10,
+      suggestedFocusMinutes: context?.focusMinutes,
+      suggestedBreakMinutes: context?.breakMinutes,
+      suggestionExplanation:
+          context?.reason ??
+          'No pudimos consultar el historial. Elige la duración de tu sesión.',
+      suggestionSource: 'rules',
+      contextMessage: context?.message,
       personalMessage: message['text'] as String? ?? goal?.supportMessage,
     );
   }

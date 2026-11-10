@@ -1,5 +1,6 @@
 import '../../features/goals/domain/goals_data.dart';
 import '../../features/messages_interventions/domain/messages_interventions.dart';
+import '../../features/messages_interventions/domain/context_support.dart';
 import '../../features/habits/domain/habit.dart';
 import '../../features/habits/domain/habit_repository.dart';
 import '../../features/home/domain/home_dashboard.dart';
@@ -490,11 +491,13 @@ class ApiHomeRepository implements HomeRepository {
 }
 
 class ApiMessagesRepository extends MessagesInterventionsRepository {
-  ApiMessagesRepository(this.api, this.local)
+  ApiMessagesRepository(this.api, this.local, {this.contextSupport})
     : interventions = ApiInterventions(api);
   final ApiClient api;
   final LocalContent local;
   final ApiInterventions interventions;
+  @override
+  final ContextSupportRepository? contextSupport;
   @override
   bool get usesServerInterventions => true;
   static const triggers = {
@@ -538,6 +541,7 @@ class ApiMessagesRepository extends MessagesInterventionsRepository {
         'goal_id': message.goalId,
       },
     );
+    contextSupport?.refresh();
     notifyListeners();
   }
 
@@ -551,6 +555,7 @@ class ApiMessagesRepository extends MessagesInterventionsRepository {
       'personal-messages/$messageId',
       body: {'active': active},
     );
+    contextSupport?.refresh();
     notifyListeners();
   }
 

@@ -272,6 +272,7 @@ class _EunoraShellState extends State<EunoraShell> {
       onOpenInterventionsHistory: _openInterventionsHistory,
     ),
     _ => EunoraHomePage(
+      contextSupport: widget.dependencies.contextSupport,
       repository: widget.dependencies.homeRepository,
       agendaStore: widget.dependencies.api == null
           ? widget.dependencies.agendaStore

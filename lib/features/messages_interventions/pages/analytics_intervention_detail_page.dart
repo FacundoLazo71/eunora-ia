@@ -7,6 +7,7 @@ import '../../../core/api/api_client.dart' show ApiException;
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/messages_interventions.dart';
+import '../widgets/context_support_card.dart';
 
 /// Figma 03.15 · Estadísticas · Detalle de intervención.
 class EunoraAnalyticsInterventionDetailPage extends StatefulWidget {
@@ -345,6 +346,16 @@ class _EunoraAnalyticsInterventionDetailPageState
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   _summary(),
+                                  if (!loading &&
+                                      !failed &&
+                                      item.canRespondAt(DateTime.now()) &&
+                                      widget.repository.contextSupport != null)
+                                    ContextSupportCard(
+                                      repository:
+                                          widget.repository.contextSupport!,
+                                      trigger: 'intervention',
+                                      interventionId: item.id,
+                                    ),
                                   const SizedBox(height: 10),
                                   _section(
                                     '¿Por qué apareció?',

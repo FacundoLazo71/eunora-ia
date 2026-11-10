@@ -9,6 +9,8 @@ import '../core/api/api_repositories.dart';
 import '../core/api/local_content.dart';
 import '../core/api/secure_credential_store.dart';
 import '../core/api/api_settings.dart';
+import '../core/api/api_context_support.dart';
+import '../features/messages_interventions/domain/context_support.dart';
 import '../core/usage/usage_capture_controller.dart';
 import '../core/usage/usage_metric_uploader.dart';
 import '../features/agenda/agenda.dart';
@@ -34,6 +36,7 @@ class AppDependencies {
     this.api,
     this.focusSessions,
     this.usageCapture,
+    this.contextSupport,
     required HomeRepository homeRepository,
     FocusRepository? focusRepository,
     FocusPreparationRepository? focusPreparationRepository,
@@ -108,6 +111,7 @@ class AppDependencies {
   final ApiPauseExecutions? pauseExecutions;
   final ApiFocusSessions? focusSessions;
   final UsageCaptureController? usageCapture;
+  final ContextSupportRepository? contextSupport;
   late final IntentionRepository intentionRepository;
   late final FocusRepository focusRepository;
   late final FocusPreparationRepository focusPreparationRepository;
@@ -257,6 +261,8 @@ class AppDependencies {
     final settings = ApiSettings(api);
     final mood = MoodEnergyStore(api: api);
     final analytics = ApiAnalyticsRepository(api, mood);
+    final support = ApiContextSupport(api);
+    final messages = ApiMessagesRepository(api, local, contextSupport: support);
     final home = ApiHomeRepository(
       api,
       local,
@@ -265,6 +271,7 @@ class AppDependencies {
     );
     return AppDependencies(
       api: api,
+      contextSupport: support,
       moodEnergyStore: mood,
       analyticsRepository: analytics,
       wellbeingRepository: MoodEnergyWellbeingRepository(
@@ -276,7 +283,7 @@ class AppDependencies {
         homeRepository: home,
         periodCountersFromBase: true,
         baseRepository: ApiProgressRepository(analytics),
-        messagesRepository: ApiMessagesRepository(api, local),
+        messagesRepository: messages,
       ),
       focusSessions: focus,
       usageCapture: UsageCaptureController(
@@ -289,13 +296,14 @@ class AppDependencies {
         local,
         goals,
         tasks,
+        support: support,
       ),
       taskCompletionStore: tasks,
       homeRepository: home,
       intentionRepository: intentions,
       goalsRepository: goals,
       habitRepository: habits,
-      messagesInterventionsRepository: ApiMessagesRepository(api, local),
+      messagesInterventionsRepository: messages,
       agendaStore: ApiAgendaStore(api, local, goals: goals, habits: habits),
     );
   }
