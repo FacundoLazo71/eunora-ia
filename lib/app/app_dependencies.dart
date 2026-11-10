@@ -1,4 +1,5 @@
 import '../core/api/api_pause_executions.dart';
+import '../core/api/api_analytics.dart';
 import '../core/config/app_config.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_agenda_store.dart';
@@ -254,9 +255,29 @@ class AppDependencies {
     final focus = ApiFocusSessions(api, local, goals, tasks);
     final habits = ApiHabitRepository(api, local);
     final settings = ApiSettings(api);
+    final mood = MoodEnergyStore(api: api);
+    final analytics = ApiAnalyticsRepository(api, mood);
+    final home = ApiHomeRepository(
+      api,
+      local,
+      intentions,
+      focusSessions: focus,
+    );
     return AppDependencies(
       api: api,
-      moodEnergyStore: MoodEnergyStore(api: api),
+      moodEnergyStore: mood,
+      analyticsRepository: analytics,
+      wellbeingRepository: MoodEnergyWellbeingRepository(
+        base: ApiWellbeingRepository(analytics, mood),
+        store: mood,
+      ),
+      progressRepository: GoalsBackedProgressRepository(
+        goalsRepository: goals,
+        homeRepository: home,
+        periodCountersFromBase: true,
+        baseRepository: ApiProgressRepository(analytics),
+        messagesRepository: ApiMessagesRepository(api, local),
+      ),
       focusSessions: focus,
       usageCapture: UsageCaptureController(
         settings: settings,
@@ -270,12 +291,7 @@ class AppDependencies {
         tasks,
       ),
       taskCompletionStore: tasks,
-      homeRepository: ApiHomeRepository(
-        api,
-        local,
-        intentions,
-        focusSessions: focus,
-      ),
+      homeRepository: home,
       intentionRepository: intentions,
       goalsRepository: goals,
       habitRepository: habits,

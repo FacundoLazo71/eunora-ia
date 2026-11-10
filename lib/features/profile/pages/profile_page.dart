@@ -9,6 +9,7 @@ class EunoraProfilePage extends StatefulWidget {
     this.sessions,
     this.api,
     this.usageCapture,
+    this.historyRepository,
   });
 
   final ValueChanged<int> onTabSelected;
@@ -17,12 +18,30 @@ class EunoraProfilePage extends StatefulWidget {
   final AnonymousSessions? sessions;
   final ApiClient? api;
   final UsageCaptureController? usageCapture;
+  final AnalyticsHistoryRepository? historyRepository;
 
   @override
   State<EunoraProfilePage> createState() => _EunoraProfilePageState();
 }
 
 class _EunoraProfilePageState extends State<EunoraProfilePage> {
+  AnalyticsReportData? _report;
+  bool _statsFailed = false;
+  Future<void> _loadStats() async {
+    if (widget.historyRepository == null) return;
+    try {
+      final report = await widget.historyRepository!.loadReport();
+      if (mounted) {
+        setState(() {
+          _report = report;
+          _statsFailed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _statsFailed = true);
+    }
+  }
+
   // Estado y datos derivados.
   late final EunoraUserStore _userStore;
 
@@ -34,6 +53,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
     super.initState();
     _userStore = widget.userStore ?? EunoraUserStore.shared;
     _userStore.addListener(_handleUserChanged);
+    _loadStats();
   }
 
   @override
@@ -125,7 +145,12 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
         const SizedBox(height: 9),
         const _SectionTitle('Tu recorrido'),
         const SizedBox(height: 11),
-        const _JourneyStats(),
+        _JourneyStats(report: _report, apiMode: widget.api != null),
+        if (_statsFailed)
+          TextButton(
+            onPressed: _loadStats,
+            child: const Text('No pudimos cargar las estadísticas. Reintentar'),
+          ),
         const SizedBox(height: 17),
         const _SectionTitle('Privacidad y control'),
         const SizedBox(height: 9),

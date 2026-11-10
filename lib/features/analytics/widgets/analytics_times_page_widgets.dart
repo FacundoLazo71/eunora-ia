@@ -1,31 +1,33 @@
 part of '../pages/analytics_times_page.dart';
 
 extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
-  Widget _content() => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _periods(),
-      const SizedBox(height: 14),
-      _filter(),
-      const SizedBox(height: 11),
-      if (_showWeeklyDemo) ...[
-        _chartCard(),
-        const SizedBox(height: 12),
-        _banner(),
-        const SizedBox(height: 10),
-        _insights(),
-        const SizedBox(height: 10),
-        Text(
-          'Tiempo por categoría',
-          style: _style(11, weight: FontWeight.w600),
-        ),
-        const SizedBox(height: 6),
-        _categories(),
-      ] else
-        _emptyPeriod(),
-    ],
-  );
+  Widget _content() => widget.historyRepository != null
+      ? RealAnalyticsPanel(repository: widget.historyRepository!)
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _periods(),
+            const SizedBox(height: 14),
+            _filter(),
+            const SizedBox(height: 11),
+            if (_showWeeklyDemo) ...[
+              _chartCard(),
+              const SizedBox(height: 12),
+              _banner(),
+              const SizedBox(height: 10),
+              _insights(),
+              const SizedBox(height: 10),
+              Text(
+                'Tiempo por categoría',
+                style: _style(11, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              _categories(),
+            ] else
+              _emptyPeriod(),
+          ],
+        );
 
   Widget _periods() => ClipRRect(
     borderRadius: BorderRadius.circular(16),

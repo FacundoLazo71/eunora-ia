@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/analytics_repository.dart';
+import '../domain/analytics_report.dart';
 import '../domain/analytics_summary.dart';
 import 'analytics_times_page.dart';
 import '../../goals/pages/analytics_progress_page.dart';
@@ -99,6 +100,9 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsTimesPage(
+          historyRepository: widget.repository is AnalyticsHistoryRepository
+              ? widget.repository as AnalyticsHistoryRepository
+              : null,
           isDemo: _summary?.isDemo ?? false,
           onTabSelected: (index) {
             Navigator.of(context).popUntil((route) => route.isFirst);

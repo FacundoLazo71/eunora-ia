@@ -43,7 +43,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
                   SizedBox(height: compact ? 8 : 10),
               ],
             ],
-            if (summary.recreationalChange != null ||
+            if (summary.usageChange != null ||
                 summary.focusChange != null ||
                 summary.bestDay != null) ...[
               SizedBox(height: compact ? 14 : 24),
@@ -131,7 +131,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             icon: 'loto.png',
             tone: const Color(0xFFEEE8FF),
             value: data.wellbeingStatus ?? '—',
-            label: 'Bienestar general',
+            label: data.isDemo ? 'Bienestar general' : 'Último registro',
             detail: data.wellbeingDetail ?? '—',
             valueFontSize: 15,
           ),
@@ -310,7 +310,9 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Comparado con la semana anterior',
+          data.comparisonKind == AnalyticsComparisonKind.previousWeek
+              ? 'Comparado con la semana anterior'
+              : 'Comparado con el periodo anterior de igual duración',
           style: _style(
             9,
             FontWeight.w500,
@@ -323,8 +325,10 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
           children: [
             Expanded(
               child: _comparisonValue(
-                data.recreationalChange ?? '—',
-                'Tiempo recreativo',
+                data.usageChange ?? '—',
+                data.usageKind == AnalyticsUsageKind.observed
+                    ? 'Uso observado'
+                    : 'Tiempo recreativo',
               ),
             ),
             const SizedBox(width: 5),
@@ -338,34 +342,36 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             Expanded(child: _comparisonValue(data.bestDay ?? '—', 'Mejor día')),
           ],
         ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SvgPicture.asset(
-              '${_EunoraAnalyticsPageState._assets}check.svg',
-              width: 10,
-              height: 10,
-              placeholderBuilder: (_) => const Icon(
-                Icons.check_circle,
-                color: _EunoraAnalyticsPageState._teal,
-                size: 10,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                'Apps productivas no cuentan como tiempo recreativo.',
-                style: _style(
-                  8,
-                  FontWeight.w400,
-                  color: _EunoraAnalyticsPageState._muted,
+        if (data.usageKind == AnalyticsUsageKind.recreational) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                '${_EunoraAnalyticsPageState._assets}check.svg',
+                width: 10,
+                height: 10,
+                placeholderBuilder: (_) => const Icon(
+                  Icons.check_circle,
+                  color: _EunoraAnalyticsPageState._teal,
+                  size: 10,
                 ),
-                textAlign: TextAlign.center,
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  'Apps productivas no cuentan como tiempo recreativo.',
+                  style: _style(
+                    8,
+                    FontWeight.w400,
+                    color: _EunoraAnalyticsPageState._muted,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     ),
   );
