@@ -29,6 +29,22 @@ class EunoraShell extends StatefulWidget {
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadWellbeing();
+  }
+
+  Future<void> _loadWellbeing() async {
+    if (!widget.dependencies.moodEnergyStore.persistent) return;
+    try {
+      await widget.dependencies.moodEnergyStore.load();
+    } catch (_) {
+      return;
+    }
+    if (mounted) setState(() {});
+  }
+
   void _selectTab(int index) {
     if (index == 0 || index == 1 || index == 2 || index == 3) {
       Navigator.of(context).popUntil((route) => route.isFirst);
