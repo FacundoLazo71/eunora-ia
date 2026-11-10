@@ -1,3 +1,4 @@
+import '../core/api/api_pause_executions.dart';
 import '../core/config/app_config.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_agenda_store.dart';
@@ -46,7 +47,8 @@ class AppDependencies {
     AgendaSessionStore? agendaStore,
     MoodEnergyStore? moodEnergyStore,
     WellbeingRepository? wellbeingRepository,
-  }) : userStore = userStore ?? EunoraUserStore.shared,
+  }) : pauseExecutions = api == null ? null : ApiPauseExecutions(api),
+       userStore = userStore ?? EunoraUserStore.shared,
        agendaStore = agendaStore ?? AgendaSessionStore(),
        moodEnergyStore = moodEnergyStore ?? MoodEnergyStore.shared,
        taskCompletionStore =
@@ -102,6 +104,7 @@ class AppDependencies {
 
   late final HomeRepository homeRepository;
   final ApiClient? api;
+  final ApiPauseExecutions? pauseExecutions;
   final ApiFocusSessions? focusSessions;
   final UsageCaptureController? usageCapture;
   late final IntentionRepository intentionRepository;

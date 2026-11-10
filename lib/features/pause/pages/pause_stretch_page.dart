@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseStretchPage extends StatefulWidget {
   const EunoraPauseStretchPage({super.key});
@@ -33,7 +34,7 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
       'Estira la espalda con calma y vuelve lentamente al centro.',
     ),
   ];
-  static const _stepSeconds = 45;
+  static const _stepSeconds = 60;
 
   // Estado y temporizador.
   Timer? _timer;
@@ -43,7 +44,8 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
   bool _paused = false;
 
   // Datos derivados del estado.
-  String get _timeText => '00:${_remaining.toString().padLeft(2, '0')}';
+  String get _timeText =>
+      '${(_remaining ~/ 60).toString().padLeft(2, '0')}:${(_remaining % 60).toString().padLeft(2, '0')}';
 
   // Ciclo de vida.
   @override
@@ -53,7 +55,8 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
   }
 
   // Acciones del usuario.
-  void _start() {
+  Future<void> _start() async {
+    if (!await PauseRecording.start(context) || !mounted) return;
     setState(() {
       _started = true;
       _paused = false;
@@ -68,6 +71,7 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
       if (_remaining <= 1) {
         _timer?.cancel();
         setState(() => _remaining = 0);
+        PauseRecording.playing(context, false);
         return;
       }
       setState(() => _remaining--);
@@ -77,13 +81,14 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
   void _togglePause() {
     if (!_started || _remaining == 0) return;
     setState(() => _paused = !_paused);
+    PauseRecording.playing(context, !_paused);
     if (!_paused) _runTimer();
   }
 
   void _continueStep() {
     if (!_started || _remaining > 0) return;
     if (_step == _steps.length - 1) {
-      Navigator.of(context).pop();
+      PauseRecording.finish(context);
       return;
     }
     setState(() {
@@ -91,6 +96,7 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
       _remaining = _stepSeconds;
       _paused = false;
     });
+    PauseRecording.playing(context, true);
     _runTimer();
   }
 
@@ -150,7 +156,7 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: _started
-                        ? () => Navigator.of(context).pop()
+                        ? () => PauseRecording.finish(context, completed: false)
                         : null,
                     child: const Text('Terminar antes'),
                   ),

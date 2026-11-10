@@ -79,6 +79,8 @@ class ApiFocusSessions extends ChangeNotifier {
       status < 500 &&
       ![401, 408, 425, 429].contains(status);
   Json? get _session => _saved?['session'] as Json?;
+  String? get activeServerId =>
+      phase == 'ended' ? null : _session?['id'] as String?;
   String get phase {
     if (_saved == null) return 'ended';
     final events = _timeline;

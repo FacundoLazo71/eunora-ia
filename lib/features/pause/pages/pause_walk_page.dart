@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseWalkPage extends StatefulWidget {
   const EunoraPauseWalkPage({super.key});
@@ -37,7 +38,8 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
   }
 
   // Acciones y temporizador.
-  void _start() {
+  Future<void> _start() async {
+    if (!await PauseRecording.start(context) || !mounted) return;
     setState(() {
       _started = true;
       _paused = false;
@@ -52,6 +54,7 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
       if (_remaining <= 1) {
         _timer?.cancel();
         setState(() => _remaining = 0);
+        PauseRecording.playing(context, false);
         return;
       }
       setState(() => _remaining--);
@@ -61,6 +64,7 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
   void _togglePause() {
     if (!_started || _remaining == 0) return;
     setState(() => _paused = !_paused);
+    PauseRecording.playing(context, !_paused);
     if (!_paused) _runTimer();
   }
 
@@ -123,7 +127,10 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: _started
-                        ? () => Navigator.of(context).pop()
+                        ? () => PauseRecording.finish(
+                            context,
+                            completed: _remaining == 0,
+                          )
                         : null,
                     child: const Text('Terminar antes'),
                   ),

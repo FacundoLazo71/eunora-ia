@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseMeditationPage extends StatefulWidget {
   const EunoraPauseMeditationPage({super.key});
@@ -78,7 +79,8 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
   }
 
   // Acciones y temporizador.
-  void _start() {
+  Future<void> _start() async {
+    if (!await PauseRecording.start(context) || !mounted) return;
     setState(() {
       _started = true;
       _playing = true;
@@ -93,6 +95,7 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
     }
 
     setState(() => _playing = !_playing);
+    PauseRecording.playing(context, _playing);
     if (_playing) {
       _startTimer();
     } else {
@@ -134,12 +137,7 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
   void _finish() {
     _timer?.cancel();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Meditación registrada. Gracias por este momento.'),
-      ),
-    );
-    Navigator.pop(context);
+    PauseRecording.finish(context);
   }
 
   // Composición visual principal.

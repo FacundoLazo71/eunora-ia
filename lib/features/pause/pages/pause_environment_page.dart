@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseEnvironmentPage extends StatefulWidget {
   const EunoraPauseEnvironmentPage({super.key});
@@ -45,14 +46,15 @@ class _EunoraPauseEnvironmentPageState
   }
 
   // Acciones del usuario.
-  void _startOrPause() {
+  Future<void> _startOrPause() async {
     if (_finished) {
-      Navigator.of(context).pop();
+      PauseRecording.finish(context);
       return;
     }
 
     if (_started) {
       _timer?.cancel();
+      PauseRecording.playing(context, false);
 
       setState(() {
         _started = false;
@@ -61,6 +63,8 @@ class _EunoraPauseEnvironmentPageState
       return;
     }
 
+    if (!await PauseRecording.start(context) || !mounted) return;
+    PauseRecording.playing(context, true);
     setState(() {
       _started = true;
     });
@@ -75,6 +79,7 @@ class _EunoraPauseEnvironmentPageState
           _finished = true;
         });
 
+        PauseRecording.playing(context, false);
         return;
       }
 

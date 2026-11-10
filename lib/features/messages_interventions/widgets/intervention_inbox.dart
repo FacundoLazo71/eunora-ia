@@ -1,3 +1,5 @@
+import '../../../core/api/api_pause_executions.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,11 +12,13 @@ import '../pages/analytics_intervention_detail_page.dart';
 class InterventionInbox extends StatefulWidget {
   const InterventionInbox({
     super.key,
+    this.pauseExecutions,
     required this.repository,
     this.uploader,
     required this.onTabSelected,
   });
   final MessagesInterventionsRepository repository;
+  final ApiPauseExecutions? pauseExecutions;
   final UsageMetricUploader? uploader;
   final ValueChanged<int> onTabSelected;
   @override
@@ -98,6 +102,7 @@ class _InterventionInboxState extends State<InterventionInbox>
           builder: (_) => EunoraAnalyticsInterventionDetailPage(
             intervention: selected,
             repository: widget.repository,
+            pauseExecutions: widget.pauseExecutions,
             onTabSelected: widget.onTabSelected,
           ),
         ),
