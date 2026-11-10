@@ -33,6 +33,10 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
               },
             ),
           ),
+        if (widget.moodEnergyStore?.analyticsMessage != null)
+          Text(widget.moodEnergyStore!.analyticsMessage!),
+        if (widget.moodEnergyStore?.api != null)
+          Text('Zona: ${widget.moodEnergyStore!.calendarTimeZone}'),
         _periodTabs(),
         const SizedBox(height: 14),
         if (_loading)
@@ -99,25 +103,25 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
   }
 
   Widget _todayEntries() {
-    final now = DateTime.now();
+    final now = _calendarNow;
     final store = widget.moodEnergyStore;
     final entries = store == null
         ? _all
               .where(
                 (r) =>
                     r.recordedAt != null &&
-                    _sameDay(r.recordedAt!.toLocal(), now),
+                    _sameDay(_localTime(r.recordedAt!), now),
               )
               .map(
                 (r) => MoodEnergyEntry(
-                  recordedAt: r.recordedAt!.toLocal(),
+                  recordedAt: _localTime(r.recordedAt!),
                   mood: r.mood ?? 0,
                   energy: r.energy ?? 0,
                 ),
               )
               .toList()
         : store.entries
-              .where((e) => _sameDay(e.recordedAt.toLocal(), now))
+              .where((e) => _sameDay(_localTime(e.recordedAt), now))
               .toList();
     entries.sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
 
@@ -159,7 +163,7 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
   }
 
   Widget _todayEntry(MoodEnergyEntry entry, int index) {
-    final at = entry.recordedAt.toLocal();
+    final at = _localTime(entry.recordedAt);
     final time =
         '${at.hour.toString().padLeft(2, '0')}:'
         '${at.minute.toString().padLeft(2, '0')}';
@@ -391,7 +395,7 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
   }
 
   List<_WellbeingChartBucket> _chartBuckets(List<WellbeingRecord> records) {
-    final now = DateTime.now();
+    final now = _calendarNow;
     final today = DateTime(now.year, now.month, now.day);
 
     switch (_period) {
@@ -399,7 +403,9 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         return List.generate(24, (hour) {
           final values = records
               .where((record) {
-                final timestamp = record.recordedAt?.toLocal();
+                final timestamp = record.recordedAt == null
+                    ? null
+                    : _localTime(record.recordedAt!);
                 return timestamp != null &&
                     _sameDay(timestamp, today) &&
                     timestamp.hour == hour;
@@ -416,13 +422,15 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         });
 
       case WellbeingPeriod.week:
-        final monday = today.subtract(
-          Duration(days: today.weekday - DateTime.monday),
+        final monday = DateTime(
+          today.year,
+          today.month,
+          today.day - today.weekday + 1,
         );
         const labels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
         return List.generate(7, (index) {
-          final date = monday.add(Duration(days: index));
+          final date = DateTime(monday.year, monday.month, monday.day + index);
           return _WellbeingChartBucket(
             label: labels[index],
             value: _dailyValue(date, records),
@@ -470,11 +478,15 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
           _custom!.end.month,
           _custom!.end.day,
         );
-        final totalDays = end.difference(start).inDays + 1;
+        final totalDays =
+            DateTime.utc(end.year, end.month, end.day)
+                .difference(DateTime.utc(start.year, start.month, start.day))
+                .inDays +
+            1;
 
         if (totalDays <= 7) {
           return List.generate(totalDays, (index) {
-            final date = start.add(Duration(days: index));
+            final date = DateTime(start.year, start.month, start.day + index);
             return _WellbeingChartBucket(
               label: date.day.toString(),
               value: _dailyValue(date, records),
@@ -485,12 +497,16 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         final weekCount = (totalDays + 6) ~/ 7;
         return List.generate(weekCount, (weekIndex) {
           final values = <double>[];
-          final first = start.add(Duration(days: weekIndex * 7));
+          final first = DateTime(
+            start.year,
+            start.month,
+            start.day + weekIndex * 7,
+          );
           final last = math.min(6, totalDays - weekIndex * 7 - 1).toInt();
 
           for (var offset = 0; offset <= last; offset++) {
             final value = _dailyValue(
-              first.add(Duration(days: offset)),
+              DateTime(first.year, first.month, first.day + offset),
               records,
             );
             if (value != null) values.add(value);
@@ -516,7 +532,7 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
   double? _dailyValue(DateTime date, List<WellbeingRecord> records) {
     final personal =
         widget.moodEnergyStore?.entries
-            .where((e) => _sameDay(e.recordedAt.toLocal(), date))
+            .where((e) => _sameDay(_localTime(e.recordedAt), date))
             .map((e) => _metric == WellbeingMetric.mood ? e.mood : e.energy)
             .toList() ??
         const <int>[];

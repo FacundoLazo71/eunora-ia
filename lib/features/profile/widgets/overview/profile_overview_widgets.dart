@@ -80,7 +80,9 @@ class _ProfileHero extends StatelessWidget {
 }
 
 class _JourneyStats extends StatelessWidget {
-  const _JourneyStats();
+  const _JourneyStats({this.report, this.apiMode = false});
+  final AnalyticsReportData? report;
+  final bool apiMode;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -94,15 +96,12 @@ class _JourneyStats extends StatelessWidget {
     child: IntrinsicHeight(
       child: Row(
         children: [
-          _Stat(value: _ProfileDefaults.journeyDays, label: 'días con Eunora'),
-          const VerticalDivider(
-            width: 22,
-            thickness: 1,
-            indent: 2,
-            endIndent: 2,
-            color: EunoraTokens.teal300,
+          _Stat(
+            value: apiMode
+                ? report?.data['days_since_profile_creation']?.toString() ?? '—'
+                : _ProfileDefaults.journeyDays,
+            label: apiMode ? 'días desde el inicio' : 'días con Eunora',
           ),
-          _Stat(value: _ProfileDefaults.focusTotal, label: 'de foco total'),
           const VerticalDivider(
             width: 22,
             thickness: 1,
@@ -111,8 +110,25 @@ class _JourneyStats extends StatelessWidget {
             color: EunoraTokens.teal300,
           ),
           _Stat(
-            value: _ProfileDefaults.reconnectionMoments,
-            label: 'momentos de reconexión',
+            value: apiMode
+                ? report?.period['focus_effective_seconds'] == null
+                      ? '—'
+                      : '${(report!.period['focus_effective_seconds'] as int) ~/ 60} min'
+                : _ProfileDefaults.focusTotal,
+            label: apiMode ? 'foco esta semana' : 'de foco total',
+          ),
+          const VerticalDivider(
+            width: 22,
+            thickness: 1,
+            indent: 2,
+            endIndent: 2,
+            color: EunoraTokens.teal300,
+          ),
+          _Stat(
+            value: apiMode
+                ? report?.period['pauses_completed']?.toString() ?? '—'
+                : _ProfileDefaults.reconnectionMoments,
+            label: apiMode ? 'pausas esta semana' : 'momentos de reconexión',
           ),
         ],
       ),

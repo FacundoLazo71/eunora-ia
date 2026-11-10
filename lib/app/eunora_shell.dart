@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../features/analytics/domain/analytics_report.dart';
+
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/focus/focus.dart';
@@ -113,6 +115,12 @@ class _EunoraShellState extends State<EunoraShell> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsTimesPage(
+          historyRepository:
+              widget.dependencies.analyticsRepository
+                  is AnalyticsHistoryRepository
+              ? widget.dependencies.analyticsRepository
+                    as AnalyticsHistoryRepository
+              : null,
           isDemo: demo,
           onTabSelected: _selectTab,
           onSelectSection: _openAnalyticsSection,
@@ -251,6 +259,11 @@ class _EunoraShellState extends State<EunoraShell> {
       onTabSelected: _selectTab,
     ),
     3 => EunoraProfilePage(
+      historyRepository:
+          widget.dependencies.analyticsRepository is AnalyticsHistoryRepository
+          ? widget.dependencies.analyticsRepository
+                as AnalyticsHistoryRepository
+          : null,
       usageCapture: widget.dependencies.usageCapture,
       api: widget.dependencies.api,
       sessions: widget.dependencies.api?.sessions,

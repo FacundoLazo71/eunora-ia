@@ -131,7 +131,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             icon: 'loto.png',
             tone: const Color(0xFFEEE8FF),
             value: data.wellbeingStatus ?? '—',
-            label: 'Bienestar general',
+            label: data.isDemo ? 'Bienestar general' : 'Último registro',
             detail: data.wellbeingDetail ?? '—',
             valueFontSize: 15,
           ),

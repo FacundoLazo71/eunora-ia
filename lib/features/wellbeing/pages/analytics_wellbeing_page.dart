@@ -38,6 +38,10 @@ class EunoraAnalyticsWellbeingPage extends StatefulWidget {
 }
 
 class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
+  DateTime get _calendarNow =>
+      widget.moodEnergyStore?.calendarNow ?? DateTime.now();
+  DateTime _localTime(DateTime instant) =>
+      widget.moodEnergyStore?.localTime(instant) ?? instant.toLocal();
   static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF102A31);
   static const _muted = Color(0xFF667980);
@@ -105,7 +109,7 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   }
 
   List<WellbeingRecord> get _records {
-    final now = DateTime.now();
+    final now = _calendarNow;
     final today = DateTime(now.year, now.month, now.day);
     DateTime from;
     DateTime to = today;
@@ -114,7 +118,7 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
       case WellbeingPeriod.today:
         from = today;
       case WellbeingPeriod.week:
-        from = today.subtract(Duration(days: today.weekday - 1));
+        from = DateTime(today.year, today.month, today.day - today.weekday + 1);
       case WellbeingPeriod.month:
         from = DateTime(today.year, today.month, 1);
       case WellbeingPeriod.custom:
@@ -178,7 +182,7 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
       return;
     }
 
-    final now = DateTime.now();
+    final now = _calendarNow;
     final selected = await showDateRangePicker(
       context: context,
       firstDate: DateTime(now.year - 5),

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_settings.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/calendar_zone.dart';
 
 import '../domain/wellbeing_data.dart';
 
@@ -102,6 +103,12 @@ class MoodEnergyStore extends ChangeNotifier {
   Future<void> _tail = Future.value();
   final Set<String> _deleting = {};
   String? syncMessage;
+  String? analyticsMessage;
+  String calendarTimeZone = AppConfig.timeZone;
+  DateTime localTime(DateTime instant) => persistent
+      ? CalendarZone.at(instant, calendarTimeZone)
+      : instant.toLocal();
+  DateTime get calendarNow => localTime(DateTime.now());
   bool get persistent => api != null || persistenceKey != null;
 
   Future<T> _serial<T>(Future<T> Function() action) {
@@ -130,6 +137,7 @@ class MoodEnergyStore extends ChangeNotifier {
       _entries.clear();
       _deleting.clear();
       _scope = key;
+      calendarTimeZone = AppConfig.timeZone;
     }
     if (key == null) return;
     final prefs = await SharedPreferences.getInstance();
@@ -137,6 +145,8 @@ class MoodEnergyStore extends ChangeNotifier {
     final raw = prefs.getString(key);
     if (raw == null) return;
     final value = jsonDecode(raw) as Json;
+    calendarTimeZone =
+        value['calendar_time_zone'] as String? ?? AppConfig.timeZone;
     _entries
       ..clear()
       ..addAll(
@@ -160,6 +170,7 @@ class MoodEnergyStore extends ChangeNotifier {
       _scope!,
       jsonEncode({
         'version': 1,
+        'calendar_time_zone': calendarTimeZone,
         'entries': _entries.map((e) => e.toJson()).toList(),
         'deleting': _deleting.toList(),
       }),
@@ -170,6 +181,13 @@ class MoodEnergyStore extends ChangeNotifier {
 
   Future<void> load() => _serial(() async {
     await _load();
+  });
+
+  Future<void> useCalendarZone(String zone) => _serial(() async {
+    await _load();
+    CalendarZone.at(DateTime.now(), zone);
+    calendarTimeZone = zone;
+    await _persist();
   });
 
   Future<Json?> sharingNotice() async {
@@ -401,16 +419,24 @@ class MoodEnergyStore extends ChangeNotifier {
   /// minutos de foco ni otras métricas. Conserva los datos base por separado.
   Future<List<WellbeingRecord>> mergedWith(WellbeingRepository base) async {
     if (persistent) await load();
-    final current = await base.loadRecords();
+    List<WellbeingRecord> current;
+    try {
+      current = await base.loadRecords();
+      analyticsMessage = null;
+    } catch (_) {
+      if (_entries.isEmpty) rethrow;
+      current = const [];
+      analyticsMessage = 'No pudimos cargar la analítica remota. Se muestran tus registros locales.';
+    }
     final timestamps = _entries.map((entry) => entry.recordedAt).toSet();
     return [
       ...current.where((record) => !timestamps.contains(record.recordedAt)),
       ..._entries.map(
         (entry) => WellbeingRecord(
           day: DateTime(
-            entry.recordedAt.year,
-            entry.recordedAt.month,
-            entry.recordedAt.day,
+            localTime(entry.recordedAt).year,
+            localTime(entry.recordedAt).month,
+            localTime(entry.recordedAt).day,
           ),
           recordedAt: entry.recordedAt,
           mood: entry.mood,

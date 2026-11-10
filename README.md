@@ -190,3 +190,7 @@ aproximarse al 80 % funcional; esta entrega no certifica el 90 %.
 P-12 añade persistencia local de ánimo/energía y envío numérico optativo con
 consentimiento propio. Bienestar → Gestionar registros permite consulta paginada,
 exportación con notas optativas y borrado recuperable. [Contrato móvil y límites](docs/p12-wellbeing.md).
+
+P-13 conecta Resumen, Tiempos, Progreso y Perfil a fuentes reales, con rangos y zona
+IANA, cobertura y ausencia de dato explícitas. El bienestar privado se combina
+localmente sin enviar notas. [Contrato móvil y límites](docs/p13-analytics.md).

@@ -44,7 +44,11 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                   progress.goalsCompletedThisWeek,
                   progress.goalsPlannedThisWeek,
                 ),
-                detail: widget.goalsRepository == null
+                detail:
+                    widget.goalsRepository == null ||
+                        (widget.repository is GoalsBackedProgressRepository &&
+                            (widget.repository as GoalsBackedProgressRepository)
+                                .periodCountersFromBase)
                     ? 'esta semana'
                     : 'objetivos actuales',
                 background: const Color(0xFFFFF9F0),
@@ -60,7 +64,7 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 key: const ValueKey('progress_breaks_kpi'),
                 title: 'Vuelta a ti mismo',
                 value: progress.breaksAndInterventions?.toString() ?? '—',
-                detail: 'intervenciones o pausas tomadas',
+                detail: 'aceptaciones y pausas completadas; acciones distintas',
                 background: const Color(0xFFF7F5FF),
                 border: const Color(0xFFC8BFFF),
                 foreground: const Color(0xFF574B96),
@@ -153,9 +157,10 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     );
   }
 
-  String _fraction(int? numerator, int? denominator) =>
-      numerator == null || denominator == null
+  String _fraction(int? numerator, int? denominator) => numerator == null
       ? '—'
+      : denominator == null
+      ? '$numerator'
       : '$numerator/$denominator';
 
   Widget _kpi({

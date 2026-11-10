@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/eunora_tokens.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_settings.dart';
+import '../analytics/domain/analytics_report.dart';
 import '../../core/usage/usage_capture_controller.dart';
 import 'pages/api_settings_page.dart';
 import '../auth/auth.dart';
