@@ -82,6 +82,13 @@ void main() {
       await tester.ensureVisible(comparison);
       await tester.pump();
       expect(comparison, findsOneWidget);
+      expect(find.text('Tiempo recreativo'), findsOneWidget);
+      expect(find.text('Comparado con la semana anterior'), findsOneWidget);
+      expect(
+        find.text('Apps productivas no cuentan como tiempo recreativo.'),
+        findsOneWidget,
+      );
+      expect(find.text('Uso observado'), findsNothing);
       expect(find.byKey(const ValueKey('nav_tab_2')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

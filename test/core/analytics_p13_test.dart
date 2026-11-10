@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:eunora/core/api/api_analytics.dart';
 import 'package:eunora/core/api/api_client.dart';
 import 'package:eunora/core/calendar_zone.dart';
+import 'package:eunora/features/analytics/analytics.dart';
 import 'package:eunora/features/analytics/domain/analytics_report.dart';
 import 'package:eunora/features/analytics/widgets/real_analytics_panel.dart';
 import 'package:eunora/features/wellbeing/data/mood_energy_store.dart';
@@ -168,7 +169,12 @@ void main() {
     expect(summary.goalsCompleted, 4);
     expect(summary.goalsThisWeek, 1);
     expect(summary.wellbeingStatus, 'Ánimo 4/5');
-    expect(summary.recreationalChange, isNull);
+    expect(summary.usageChange, isNull);
+    expect(summary.usageKind, AnalyticsUsageKind.observed);
+    expect(
+      summary.comparisonKind,
+      AnalyticsComparisonKind.precedingEqualElapsedTime,
+    );
     final progress = await ApiProgressRepository(h.analytics).loadOverview();
     expect(progress.goalsCompletedThisWeek, 1);
     expect(progress.pausesTaken, 1);
@@ -176,6 +182,94 @@ void main() {
     expect(progress.goalsPlannedThisWeek, isNull);
     expect(h.requests.any((r) => r.body.contains('NOTA PRIVADA')), false);
   });
+
+  for (final changes in [
+    (usage: 25, focus: -50),
+    (usage: 0, focus: 0),
+    (usage: null, focus: 10),
+    (usage: 10, focus: null),
+    (usage: null, focus: null),
+  ]) {
+    testWidgets(
+      'API comparison labels and nullable percentages at 320px: $changes',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final h = AnalyticsHarness();
+        await h.api.sessions.connect();
+        h.fixture['usage_change_percent'] = changes.usage;
+        h.fixture['focus_change_percent'] = changes.focus;
+        final summary = await h.analytics.loadSummary();
+        expect(
+          summary.usageChange,
+          changes.usage == null ? null : '${changes.usage}%',
+        );
+        expect(
+          summary.focusChange,
+          changes.focus == null ? null : '${changes.focus}%',
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: EunoraAnalyticsPage(
+              repository: h.analytics,
+              onTabSelected: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final comparison = find.byKey(const ValueKey('analytics_comparison'));
+        if (changes.usage == null && changes.focus == null) {
+          expect(comparison, findsNothing);
+          expect(find.textContaining('Comparado con'), findsNothing);
+          expect(find.text('0%'), findsNothing);
+        } else {
+          await tester.ensureVisible(comparison);
+          await tester.pump();
+          expect(find.text('Uso observado'), findsOneWidget);
+          expect(
+            find.text('Comparado con el periodo anterior de igual duración'),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: comparison, matching: find.text('—')),
+            findsNWidgets(
+              1 +
+                  (changes.usage == null ? 1 : 0) +
+                  (changes.focus == null ? 1 : 0),
+            ),
+          );
+        }
+        expect(find.text('Tiempo recreativo'), findsNothing);
+        expect(find.text('Comparado con la semana anterior'), findsNothing);
+        expect(
+          find.text('Apps productivas no cuentan como tiempo recreativo.'),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  test(
+    'missing usage, observed zero and incomplete coverage remain distinct',
+    () async {
+      final h = AnalyticsHarness();
+      await h.api.sessions.connect();
+      for (final missing in [true, false]) {
+        h.fixture = reportFixture(missing: missing);
+        h.fixture['period']['usage_seconds'] = missing ? null : 0;
+        h.fixture['period']['usage_by_category'] = <String, dynamic>{};
+        h.fixture['period']['usage_partial_windows'] = missing ? 0 : 1;
+        final report = await h.analytics.loadReport();
+        expect(report.period['usage_seconds'], missing ? isNull : 0);
+        expect(report.period['usage_partial_windows'], missing ? 0 : 1);
+        final summary = await h.analytics.loadSummary();
+        expect(summary.usageChange, isNull);
+      }
+    },
+  );
 
   test(
     'explicit ranges preserve calendar dates and the selected IANA zone',

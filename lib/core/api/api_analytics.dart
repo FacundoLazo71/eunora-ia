@@ -67,12 +67,14 @@ class ApiAnalyticsRepository
           ? null
           : 'Último registro · energía ${last.energy}/5',
       patterns: const [],
-      recreationalChange: report.data['usage_change_percent'] == null
+      usageKind: AnalyticsUsageKind.observed,
+      comparisonKind: AnalyticsComparisonKind.precedingEqualElapsedTime,
+      usageChange: report.data['usage_change_percent'] == null
           ? null
-          : '${report.data['usage_change_percent']}% de uso observado',
+          : '${report.data['usage_change_percent']}%',
       focusChange: report.data['focus_change_percent'] == null
           ? null
-          : '${report.data['focus_change_percent']}% frente al periodo anterior de igual duración',
+          : '${report.data['focus_change_percent']}%',
       bestDay: null,
     );
   }
