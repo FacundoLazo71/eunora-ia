@@ -41,7 +41,7 @@ class ApiSettings {
   Future<List<Json>> consents() async =>
       (await api.request('GET', 'privacy/consents') as List).cast<Json>();
 
-  Future<void> setConsent(
+  Future<Json> setConsent(
     String type,
     bool granted, {
     required String noticeVersion,
@@ -57,10 +57,14 @@ class ApiSettings {
       );
     }
     if (state['is_active'] == granted &&
-        (granted || state['last_action'] == 'revoked')) {
-      return;
+        (granted
+            ? state['is_current'] == true
+            : state['last_action'] == 'revoked')) {
+      return state;
     }
-    await api.request(
+    // Return the confirmed event itself. Callers can persist its identity before
+    // another network request, including a failed refresh of current consents.
+    return await api.request(
       'POST',
       'privacy/consent-events',
       body: {
@@ -68,7 +72,7 @@ class ApiSettings {
         'action': granted ? 'granted' : 'revoked',
         'notice_version': noticeVersion,
       },
-    );
+    ) as Json;
   }
 
   Future<void> saveOnboarding(Json draft) async {

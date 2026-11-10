@@ -13,6 +13,14 @@ no pierde los registros ni los envíos/borrados pendientes. Reintentar no conced
 consentimientos; una concesión posterior no revive la cola de otra concesión.
 Se conserva la posibilidad de borrar un registro cuya respuesta de creación se perdió.
 
+La autorización confirmada por `setConsent()` devuelve el evento nuevo o el estado
+activo y vigente existente. El registro pendiente guarda su instante de concesión
+y versión de aviso antes de consultar otra vez el servidor. Si esa consulta falla,
+el reinicio conserva la autorización y el reintento comprueba su vigencia sin crear
+otro evento. Un aviso activo pero obsoleto exige nueva aceptación y concesión; uno
+activo y vigente no se duplica. Las colas anteriores sin vínculo de versión quedan
+locales, sin autorizarse retroactivamente; sus notas, exportación y borrado se conservan.
+
 Bienestar → Gestionar registros permite consultar historia remota paginada, conservar
 las notas al combinar por UUID, borrar cualquier fecha y copiar JSON. La exportación
 del dispositivo no necesita red. La combinada consulta primero el servidor y muestra

@@ -23,6 +23,7 @@ class MoodEnergyEntry {
     this.synced = false,
     this.remotePossible = false,
     this.consentEventAt,
+    this.consentNoticeVersion,
   });
 
   final DateTime recordedAt;
@@ -35,6 +36,7 @@ class MoodEnergyEntry {
   final bool synced;
   final bool remotePossible;
   final String? consentEventAt;
+  final String? consentNoticeVersion;
 
   Json toJson() => {
     'id': id,
@@ -47,6 +49,7 @@ class MoodEnergyEntry {
     'synced': synced,
     'remote_possible': remotePossible,
     'consent_event_at': consentEventAt,
+    'consent_notice_version': consentNoticeVersion,
   };
 
   Json get wire => {
@@ -67,12 +70,14 @@ class MoodEnergyEntry {
     synced: row['synced'] == true,
     remotePossible: row['remote_possible'] == true,
     consentEventAt: row['consent_event_at'] as String?,
+    consentNoticeVersion: row['consent_notice_version'] as String?,
   );
 
   MoodEnergyEntry withStatus({
     required bool pending,
     required bool synced,
     String? consentEventAt,
+    String? consentNoticeVersion,
   }) => MoodEnergyEntry(
     id: id,
     recordedAt: recordedAt,
@@ -84,6 +89,7 @@ class MoodEnergyEntry {
     synced: synced,
     remotePossible: remotePossible,
     consentEventAt: consentEventAt ?? this.consentEventAt,
+    consentNoticeVersion: consentNoticeVersion ?? this.consentNoticeVersion,
   );
 }
 
@@ -179,7 +185,7 @@ class MoodEnergyStore extends ChangeNotifier {
     notifyListeners();
   });
 
-  Future<void> _sync({String? authorizeId}) async {
+  Future<void> _sync() async {
     if (api == null) return;
     final profile = await api!.sessions.localProfileId();
     try {
@@ -207,23 +213,18 @@ class MoodEnergyStore extends ChangeNotifier {
         return;
       }
       for (var i = 0; i < _entries.length; i++) {
-        var entry = _entries[i];
+        final entry = _entries[i];
         if (!entry.pending) continue;
         final grant = consent?['occurred_at'] as String?;
         if (grant == null ||
-            (entry.consentEventAt == null && entry.id != authorizeId) ||
-            (entry.consentEventAt != null && entry.consentEventAt != grant)) {
+            entry.consentEventAt != grant ||
+            entry.consentNoticeVersion == null ||
+            entry.consentNoticeVersion != consent?['notice_version'] ||
+            entry.consentNoticeVersion != consent?['required_notice_version']) {
           _entries[i] = entry.withStatus(pending: false, synced: false);
           await _persist();
           continue;
         }
-        entry = entry.withStatus(
-          pending: true,
-          synced: false,
-          consentEventAt: grant,
-        );
-        _entries[i] = entry;
-        await _persist();
         final row = await api!.request(
           'PUT',
           'wellbeing-check-ins/${entry.id}',
@@ -365,10 +366,30 @@ class MoodEnergyStore extends ChangeNotifier {
     syncMessage = 'Guardado solo en este dispositivo.';
     if (share) {
       try {
-        await ApiSettings(
+        final confirmation = await ApiSettings(
           api!,
         ).setConsent('wellbeing_history', true, noticeVersion: noticeVersion!);
-        await _sync(authorizeId: entry.id);
+        final grant = confirmation['occurred_at'];
+        if (confirmation['consent_type'] != 'wellbeing_history' ||
+            (confirmation['action'] ?? confirmation['last_action']) !=
+                'granted' ||
+            confirmation['notice_version'] != noticeVersion ||
+            grant is! String ||
+            DateTime.tryParse(grant) == null) {
+          throw const FormatException(
+            'El servidor no confirmó la autorización del registro.',
+          );
+        }
+        _entries[_entries.indexOf(entry)] = entry.withStatus(
+          pending: true,
+          synced: false,
+          consentEventAt: grant,
+          consentNoticeVersion: noticeVersion,
+        );
+        // Durable authorization precedes _sync's current-consent refresh. Retry
+        // only checks this binding; it never creates or substitutes a grant.
+        await _persist();
+        await _sync();
       } catch (_) {
         syncMessage = 'Guardado localmente. No pudimos confirmar el consentimiento; revisa el aviso antes de reintentar.';
       }

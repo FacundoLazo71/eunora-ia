@@ -11,12 +11,20 @@ import 'api_client_test.dart' show MemoryCredentials;
 
 class WellbeingServer {
   final requests = <http.Request>[];
+  final allRequests = <http.Request>[];
   final rows = <String, Json>{};
   bool active = false, losePut = false, offline = false, loseDelete = false;
   bool badAck = false;
   int? failure;
   String profile = 'profile-a';
   String grant = '2026-11-10T12:00:00Z';
+  bool current = true;
+  String noticeVersion = 'wellbeing-v1';
+  int noticeReads = 0;
+  int? failNoticeAtRead;
+  Iterable<http.Request> get consentWrites => allRequests.where(
+    (r) => r.method == 'POST' && r.url.path.endsWith('/privacy/consent-events'),
+  );
   http.Response json(Object? data, [int status = 200]) => http.Response(
     jsonEncode(data),
     status,
@@ -25,25 +33,33 @@ class WellbeingServer {
 
   Future<http.Response> send(http.Request request) async {
     requests.add(request);
+    allRequests.add(request);
     if (offline) throw http.ClientException('offline');
     final path = request.url.path.replaceFirst('/api/v1/', '');
     if (path == 'sessions/anonymous') return json({'profile_id': profile}, 201);
     if (path == 'sessions/me') return json({'id': profile});
     if (path == 'privacy/consents') {
+      noticeReads++;
+      if (noticeReads == failNoticeAtRead) {
+        throw http.ClientException('notice response lost');
+      }
       return json([
         {
           'consent_type': 'wellbeing_history',
           'is_active': active,
-          'is_current': true,
+          'is_current': current,
           'last_action': active ? 'granted' : null,
-          'required_notice_version': 'wellbeing-v1',
+          'required_notice_version': noticeVersion,
+          'notice_version': active ? noticeVersion : null,
           'occurred_at': active ? grant : null,
         },
       ]);
     }
     if (path == 'privacy/consent-events') {
-      active = (jsonDecode(request.body) as Json)['action'] == 'granted';
-      return json({}, 201);
+      final body = jsonDecode(request.body) as Json;
+      active = body['action'] == 'granted';
+      current = true;
+      return json({...body, 'occurred_at': grant}, 201);
     }
     if (path == 'wellbeing-check-ins') {
       final offset = int.parse(request.url.queryParameters['offset'] ?? '0');
@@ -73,9 +89,13 @@ class Harness {
   final server = WellbeingServer();
   late final ApiClient api;
   late MoodEnergyStore store;
-  Harness() {
+  Harness({
+    String baseUrl = 'http://localhost/api/v1',
+    String profile = 'profile-a',
+  }) {
+    server.profile = profile;
     final transport = ApiTransport(
-      baseUrl: 'http://localhost/api/v1',
+      baseUrl: baseUrl,
       client: MockClient(server.send),
     );
     api = ApiClient(
@@ -100,8 +120,158 @@ void main() {
   Future<Harness> setup() async {
     final h = Harness();
     await h.api.sessions.connect();
+    addTearDown(
+      () => expect(
+        h.server.allRequests.any(
+          (r) =>
+              r.body.contains('NOTA PRIVADA') ||
+              r.url.toString().contains('NOTA PRIVADA'),
+        ),
+        false,
+      ),
+    );
     return h;
   }
+
+  for (final alreadyGranted in [false, true]) {
+    test(
+      'confirmed consent survives notice failure and restart (existing=$alreadyGranted)',
+      () async {
+        final h = await setup();
+        h.server.active = alreadyGranted;
+        h.server.failNoticeAtRead = 2;
+        await h.share();
+        expect(h.server.requests.where((r) => r.method == 'PUT'), isEmpty);
+        h.restart();
+        await h.store.load();
+        final pending = h.store.latest!;
+        expect(pending.pending, true);
+        expect(pending.consentEventAt, h.server.grant);
+        expect(pending.consentNoticeVersion, 'wellbeing-v1');
+        await h.store.retrySync();
+        expect(h.store.latest!.synced, true);
+        expect(h.store.latest!.id, pending.id);
+        expect(h.store.latest!.note, 'NOTA PRIVADA');
+        expect(h.server.consentWrites.length, alreadyGranted ? 0 : 1);
+        expect(h.server.rows.length, 1);
+      },
+    );
+  }
+
+  test(
+    'revocation after a notice failure cancels the durable authorization',
+    () async {
+      final h = await setup();
+      h.server.failNoticeAtRead = 2;
+      await h.share();
+      h.server.active = false;
+      h.restart();
+      await h.store.retrySync();
+      expect(h.store.latest!.pending, false);
+      h.server.active = true;
+      h.server.grant = '2026-11-10T13:00:00Z';
+      await h.store.retrySync();
+      expect(h.server.consentWrites.length, 1);
+      expect(h.server.requests.where((r) => r.method == 'PUT'), isEmpty);
+    },
+  );
+
+  test('an updated notice never reauthorizes an older queued record', () async {
+    final h = await setup();
+    h.server.losePut = true;
+    await h.share();
+    h.server.noticeVersion = 'wellbeing-v2';
+    // Even an unchanged timestamp cannot bind a queued v1 record to v2.
+    h.restart();
+    await h.store.retrySync();
+    expect(h.store.latest!.pending, false);
+    expect(h.server.requests.where((r) => r.method == 'PUT').length, 1);
+    expect(h.server.consentWrites.length, 1);
+  });
+
+  test('explicit renewal authorizes only the newly selected record', () async {
+    final h = await setup();
+    h.server.losePut = true;
+    await h.share();
+    h.server.current = false;
+    h.server.noticeVersion = 'wellbeing-v2';
+    h.server.grant = '2026-11-10T13:00:00Z';
+    await h.store.save(
+      mood: 5,
+      energy: 5,
+      note: 'NOTA PRIVADA',
+      share: true,
+      noticeVersion: 'wellbeing-v2',
+    );
+    expect(h.store.entries.first.pending, false);
+    expect(h.store.entries.first.synced, false);
+    expect(h.store.latest!.synced, true);
+    expect(h.server.requests.where((r) => r.method == 'PUT').length, 2);
+    expect(
+      h.server.consentWrites.map(
+        (r) => (jsonDecode(r.body) as Json)['notice_version'],
+      ),
+      ['wellbeing-v1', 'wellbeing-v2'],
+    );
+  });
+
+  test(
+    'a legacy queue without a notice binding cannot acquire one on retry',
+    () async {
+      final h = await setup();
+      h.server.losePut = true;
+      await h.share();
+      final prefs = await SharedPreferences.getInstance();
+      const key = 'eunora.wellbeing.http://localhost/api/v1.profile-a';
+      final saved = jsonDecode(prefs.getString(key)!) as Json;
+      (saved['entries'] as List).cast<Json>().single.remove(
+        'consent_notice_version',
+      );
+      await prefs.setString(key, jsonEncode(saved));
+      h.restart();
+      await h.store.retrySync();
+      expect(h.store.latest!.pending, false);
+      expect(h.store.latest!.note, 'NOTA PRIVADA');
+      expect(h.server.requests.where((r) => r.method == 'PUT').length, 1);
+      expect(h.server.consentWrites.length, 1);
+    },
+  );
+
+  test(
+    'a stale notice blocks retries without granting automatically',
+    () async {
+      final h = await setup();
+      h.server.losePut = true;
+      await h.share();
+      h.server.current = false;
+      h.restart();
+      await h.store.retrySync();
+      expect(h.store.latest!.pending, false);
+      expect(h.server.requests.where((r) => r.method == 'PUT').length, 1);
+      expect(h.server.consentWrites.length, 1);
+    },
+  );
+
+  test(
+    'records and authorizations remain partitioned by server and profile',
+    () async {
+      final h = await setup();
+      h.server.failNoticeAtRead = 2;
+      await h.share();
+      for (final other in [
+        Harness(profile: 'profile-b'),
+        Harness(baseUrl: 'http://other/api/v1'),
+      ]) {
+        await other.api.sessions.connect();
+        await other.store.retrySync();
+        expect(other.store.entries, isEmpty);
+        expect(other.server.requests.any((r) => r.method == 'PUT'), false);
+      }
+      h.restart();
+      await h.store.retrySync();
+      expect(h.store.latest!.synced, true);
+    },
+  );
 
   test(
     'local refusal survives restart and sends no wellbeing requests',
