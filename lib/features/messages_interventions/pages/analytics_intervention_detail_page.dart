@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/api/api_client.dart' show ApiException;
+
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/messages_interventions.dart';
 
@@ -26,14 +28,189 @@ class _EunoraAnalyticsInterventionDetailPageState
       purple = Color(0xFF8A78C7),
       teal = Color(0xFF176B66);
   bool busy = false;
-  EunoraIntervention get item => widget.intervention;
-  String get status => switch (item.status) {
-    EunoraInterventionStatus.pending => 'Pendiente',
-    EunoraInterventionStatus.completed => 'Realizada',
-    EunoraInterventionStatus.accepted => 'Aceptada',
-    EunoraInterventionStatus.postponed => 'Pospuesta',
-    EunoraInterventionStatus.rejected => 'Descartada',
-  };
+  bool loading = false, pending = false, failed = false;
+  bool canDiscard = false;
+  String? error;
+  EunoraIntervention? _current;
+  EunoraIntervention get item => _current ?? widget.intervention;
+  String get status => item.status.label;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.repository.usesServerInterventions) {
+      loading = true;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      final waiting = await widget.repository.hasPendingInterventionAction(
+        item.id,
+      );
+      if (!mounted) return;
+      setState(() => pending = waiting);
+      final discardable = await widget.repository.canDiscardRejectedResponse(
+        item.id,
+      );
+      if (!mounted) return;
+      setState(() => canDiscard = discardable);
+      final fresh = await widget.repository.loadIntervention(item.id);
+      if (mounted) {
+        setState(() {
+          _current = fresh;
+          failed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          failed = true;
+          error ??= 'No pudimos actualizar la sugerencia. Reintenta.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _act(Future<void> Function() action) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await action();
+    } catch (failure) {
+      if (mounted) {
+        setState(
+          () => error = failure is ApiException ? failure.message : 'No pudimos confirmar la operación. Conservamos cualquier pendiente para reintentar.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        await _load();
+        if (mounted) setState(() => busy = false);
+      }
+    }
+  }
+
+  Widget _serverActions() {
+    final enabled =
+        !busy &&
+        !loading &&
+        !failed &&
+        !pending &&
+        item.canRespondAt(DateTime.now());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (loading || busy) const LinearProgressIndicator(),
+        if (error != null) Text(error!, key: const Key('intervention-error')),
+        TextButton(
+          onPressed: busy ? null : () => _act(() async {}),
+          child: const Text('Actualizar estado'),
+        ),
+        if (pending) ...[
+          const Text(
+            'Hay una operación pendiente de confirmación. Reintentar conserva la misma respuesta.',
+          ),
+          FilledButton(
+            key: const Key('intervention-retry'),
+            onPressed: busy
+                ? null
+                : () => _act(
+                    () => widget.repository.retryInterventionAction(item.id),
+                  ),
+            child: const Text('Reintentar sincronización'),
+          ),
+          if (canDiscard)
+            TextButton(
+              key: const Key('intervention-discard-rejected'),
+              onPressed: busy || loading
+                  ? null
+                  : () => _act(
+                      () => widget.repository.discardRejectedResponse(item.id),
+                    ),
+              child: const Text('Descartar respuesta rechazada sin aplicar'),
+            ),
+        ],
+        if (item.status == EunoraInterventionStatus.postponed &&
+            item.postponedUntil != null)
+          Text(
+            'Pospuesta hasta ${item.postponedUntil!.toLocal()}. Después podrás responder.',
+          ),
+        for (final action in [
+          EunoraInterventionStatus.accepted,
+          EunoraInterventionStatus.postponed,
+          EunoraInterventionStatus.dismissed,
+          EunoraInterventionStatus.rejected,
+          EunoraInterventionStatus.intentionalUse,
+        ])
+          OutlinedButton(
+            key: Key('intervention-action-${action.name}'),
+            onPressed: !enabled
+                ? null
+                : () => _act(
+                    () => widget.repository.updateIntervention(
+                      item.copyWith(
+                        status: action,
+                        postponedUntil:
+                            action == EunoraInterventionStatus.postponed
+                            ? DateTime.now().add(const Duration(minutes: 10))
+                            : null,
+                      ),
+                    ),
+                  ),
+            child: Text(switch (action) {
+              EunoraInterventionStatus.accepted => 'Aceptar sugerencia',
+              EunoraInterventionStatus.postponed => 'Posponer 10 minutos',
+              EunoraInterventionStatus.dismissed => 'Descartar',
+              EunoraInterventionStatus.rejected => 'Rechazar sugerencia',
+              _ => 'Continuar con uso intencional',
+            }),
+          ),
+        const SizedBox(height: 12),
+        const Text('Tu valoración'),
+        Text(switch (item.feedbackRating) {
+          'useful' => 'Guardada: fue útil',
+          'not_useful' => 'Guardada: no fue útil',
+          'incorrect' => 'Guardada: no correspondía',
+          _ => 'Sin valoración guardada',
+        }, key: const Key('intervention-feedback-state')),
+        if (item.falsePositive)
+          const Text('Marcada como detección incorrecta.'),
+        for (final rating in ['useful', 'not_useful', 'incorrect'])
+          TextButton(
+            key: Key('intervention-feedback-$rating'),
+            onPressed: busy || loading || pending || failed
+                ? null
+                : () => _act(
+                    () => widget.repository.saveInterventionFeedback(
+                      item.id,
+                      rating,
+                      rating == 'incorrect',
+                    ),
+                  ),
+            child: Text(switch (rating) {
+              'useful' => 'Me ayudó',
+              'not_useful' => 'No me ayudó',
+              _ => 'Esta detección no correspondía',
+            }),
+          ),
+        if (item.history.isNotEmpty) ...[
+          const Text('Historial de respuestas'),
+          for (final event in item.history)
+            Text(
+              '${event.action.label} · ${event.at.toLocal()}${event.postponedUntil == null ? '' : ' · hasta ${event.postponedUntil!.toLocal()}'}',
+            ),
+        ],
+      ],
+    );
+  }
+
   Future<void> _repeat() async {
     if (busy) return;
     setState(() => busy = true);
@@ -78,6 +255,12 @@ class _EunoraAnalyticsInterventionDetailPageState
                 style: TextStyle(fontSize: 11, color: muted),
               ),
               const SizedBox(height: 10),
+              if (widget.repository.usesServerInterventions) ...[
+                Text(item.reason),
+                Text(
+                  'Estrategia: ${item.strategyName} · versión ${item.strategyVersion}',
+                ),
+              ],
               for (final value in item.usedInformation)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -260,24 +443,27 @@ class _EunoraAnalyticsInterventionDetailPageState
                                     ),
                                   ),
                                   const SizedBox(height: 18),
-                                  SizedBox(
-                                    height: 48,
-                                    child: FilledButton(
-                                      key: const ValueKey(
-                                        'intervention_repeat',
+                                  if (widget.repository.usesServerInterventions)
+                                    _serverActions()
+                                  else
+                                    SizedBox(
+                                      height: 48,
+                                      child: FilledButton(
+                                        key: const ValueKey(
+                                          'intervention_repeat',
+                                        ),
+                                        onPressed: busy ? null : _repeat,
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: purple,
+                                          shape: const StadiumBorder(),
+                                        ),
+                                        child: busy
+                                            ? const CircularProgressIndicator(
+                                                color: Colors.white,
+                                              )
+                                            : const Text('Repetir actividad'),
                                       ),
-                                      onPressed: busy ? null : _repeat,
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: purple,
-                                        shape: const StadiumBorder(),
-                                      ),
-                                      child: busy
-                                          ? const CircularProgressIndicator(
-                                              color: Colors.white,
-                                            )
-                                          : const Text('Repetir actividad'),
                                     ),
-                                  ),
                                   const SizedBox(height: 8),
                                   SizedBox(
                                     height: 48,
@@ -295,13 +481,18 @@ class _EunoraAnalyticsInterventionDetailPageState
                                         ),
                                         shape: const StadiumBorder(),
                                       ),
-                                      child: const Text('Ver otra pausa'),
+                                      child: Text(
+                                        widget
+                                                .repository
+                                                .usesServerInterventions
+                                            ? 'Volver al historial'
+                                            : 'Ver otra pausa',
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Tus respuestas ayudan a personalizar '
-                                    'futuras sugerencias.',
+                                    'Tu valoración se guarda. El detector no cambia automáticamente por una respuesta.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 10,
