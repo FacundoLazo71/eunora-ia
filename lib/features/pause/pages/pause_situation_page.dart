@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseSituationPage extends StatefulWidget {
   const EunoraPauseSituationPage({super.key});
@@ -43,11 +44,7 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
       return;
     }
 
-    Navigator.of(context).pop({
-      'quePaso': _whatHappenedController.text,
-      'queSenti': _whatFeltController.text,
-      'quePuedoHacer': _whatCanDoController.text,
-    });
+    PauseRecording.finish(context);
   }
 
   // Composición visual principal.

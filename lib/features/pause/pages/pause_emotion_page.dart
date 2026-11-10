@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseEmotionPage extends StatefulWidget {
   const EunoraPauseEmotionPage({super.key});
@@ -69,10 +70,7 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
       return;
     }
 
-    Navigator.of(context).pop({
-      'zonas': _selectedZones.toList(),
-      'sensaciones': _selectedSensations.toList(),
-    });
+    PauseRecording.finish(context);
   }
 
   // Composición visual principal.

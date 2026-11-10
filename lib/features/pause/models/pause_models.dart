@@ -26,6 +26,15 @@ class PauseSpec {
     required this.backgroundAsset,
   });
 
+  int get durationSeconds => switch (kind) {
+    PauseKind.breathing => 120,
+    PauseKind.meditation ||
+    PauseKind.screenBreak ||
+    PauseKind.environment => 300,
+    PauseKind.walk => 600,
+    PauseKind.emotion => 60,
+    _ => 180,
+  };
   final PauseKind kind;
   final String title;
   final String duration;

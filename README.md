@@ -174,3 +174,15 @@ de la app consulta las candidatas permitidas por el backend al volver, recibir
 métricas o actualizarse en primer plano; no añade notificaciones de Android.
 Requiere el backend P-10 (detalle, lectura de feedback y UUID en el historial).
 La prueba física del ciclo intervención → respuesta queda pendiente.
+
+P-11 conecta las diez pausas con `/exercises` y `/exercise-executions` (backend
+con migración `20261110_0018`). Inicio, finalización y abandono se guardan por
+perfil con UUID estables; una respuesta perdida conserva el mismo cierre para
+reintentar. El catálogo permite recuperar pendientes y consultar historia paginada.
+Aceptar una intervención sigue siendo distinto de completar una pausa; desde una
+intervención aceptada se puede iniciar una ejecución vinculada. La duración efectiva
+excluye las pausas del temporizador. Tras reiniciar, un inicio sin cierre se puede
+abandonar con duración desconocida (`null`). El borrador de descarga mental queda únicamente
+en el dispositivo y separado por servidor/perfil; el resultado enviado no lleva texto.
+No se solicita una nueva prueba física hasta la ronda concentrada acordada al
+aproximarse al 80 % funcional; esta entrega no certifica el 90 %.

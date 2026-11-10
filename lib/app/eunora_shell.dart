@@ -170,7 +170,12 @@ class _EunoraShellState extends State<EunoraShell> {
 
   Future<void> _openPause() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const EunoraPauseCatalogPage()),
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraPauseCatalogPage(
+          api: widget.dependencies.pauseExecutions,
+          focusSessionId: widget.dependencies.focusSessions?.activeServerId,
+        ),
+      ),
     );
   }
 
@@ -178,6 +183,7 @@ class _EunoraShellState extends State<EunoraShell> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsInterventionsPage(
+          pauseExecutions: widget.dependencies.pauseExecutions,
           repository: widget.dependencies.messagesInterventionsRepository,
           onTabSelected: _selectTab,
         ),
@@ -198,6 +204,7 @@ class _EunoraShellState extends State<EunoraShell> {
           right: 16,
           bottom: 76,
           child: InterventionInbox(
+            pauseExecutions: widget.dependencies.pauseExecutions,
             repository: widget.dependencies.messagesInterventionsRepository,
             uploader: widget.dependencies.usageCapture?.uploader,
             onTabSelected: _selectTab,

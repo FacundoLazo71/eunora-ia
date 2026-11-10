@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../widgets/pause_recording.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Pantalla independiente para la pausa "Descarga mental".
 ///
@@ -20,8 +23,24 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
 
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
+  late final Future<String> _draftKey;
 
   // Ciclo de vida.
+  @override
+  void initState() {
+    super.initState();
+    _draftKey = PauseRecording.privateDraftKey(context);
+    _restoreDraft();
+  }
+
+  Future<void> _restoreDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = await _draftKey;
+    if (mounted && _controller.text.isEmpty) {
+      _controller.text = prefs.getString(key) ?? '';
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -30,17 +49,23 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
   }
 
   // Acciones del usuario.
-  void _finishAndDelete() {
+  Future<void> _finishAndDelete() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.remove(await _draftKey) || !mounted) {
+      return;
+    }
     _controller.clear();
     FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.of(context).pop();
+    PauseRecording.finish(context);
   }
 
-  void _saveForLater() {
-    FocusManager.instance.primaryFocus?.unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tu descarga mental quedó guardada.')),
-    );
+  Future<void> _saveForLater() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(await _draftKey, _controller.text)) {
+      return;
+    }
+    if (!mounted) return;
+    await PauseRecording.finish(context);
   }
 
   // Composición visual principal.

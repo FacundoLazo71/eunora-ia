@@ -1,3 +1,5 @@
+import '../../../core/api/api_pause_executions.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';
@@ -8,10 +10,12 @@ import '../domain/messages_interventions.dart';
 class EunoraAnalyticsInterventionsPage extends StatefulWidget {
   const EunoraAnalyticsInterventionsPage({
     super.key,
+    this.pauseExecutions,
     required this.repository,
     required this.onTabSelected,
   });
   final MessagesInterventionsRepository repository;
+  final ApiPauseExecutions? pauseExecutions;
   final ValueChanged<int> onTabSelected;
   @override
   State<EunoraAnalyticsInterventionsPage> createState() =>
@@ -84,6 +88,7 @@ class _EunoraAnalyticsInterventionsPageState
         builder: (_) => EunoraAnalyticsInterventionDetailPage(
           intervention: item,
           repository: widget.repository,
+          pauseExecutions: widget.pauseExecutions,
           onTabSelected: widget.onTabSelected,
         ),
       ),

@@ -1,3 +1,6 @@
+import '../../pause/pages/pause_catalog_page.dart';
+import '../../../core/api/api_pause_executions.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/api/api_client.dart' show ApiException;
@@ -9,12 +12,14 @@ import '../domain/messages_interventions.dart';
 class EunoraAnalyticsInterventionDetailPage extends StatefulWidget {
   const EunoraAnalyticsInterventionDetailPage({
     super.key,
+    this.pauseExecutions,
     required this.intervention,
     required this.repository,
     required this.onTabSelected,
   });
   final EunoraIntervention intervention;
   final MessagesInterventionsRepository repository;
+  final ApiPauseExecutions? pauseExecutions;
   final ValueChanged<int> onTabSelected;
   @override
   State<EunoraAnalyticsInterventionDetailPage> createState() =>
@@ -107,6 +112,21 @@ class _EunoraAnalyticsInterventionDetailPageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (item.status == EunoraInterventionStatus.accepted &&
+            widget.pauseExecutions != null)
+          FilledButton(
+            onPressed: busy || loading || pending
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => EunoraPauseCatalogPage(
+                        api: widget.pauseExecutions,
+                        interventionId: item.id,
+                      ),
+                    ),
+                  ),
+            child: const Text('Realizar una pausa'),
+          ),
         if (loading || busy) const LinearProgressIndicator(),
         if (error != null) Text(error!, key: const Key('intervention-error')),
         TextButton(
