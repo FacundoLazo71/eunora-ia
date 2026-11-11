@@ -210,8 +210,14 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
     );
   }
 
+  
   Widget _periodTabs() {
-    const labels = ['Hoy', 'Esta semana', 'Este mes', 'Personalizar'];
+    const labels = [
+      'Hoy',
+      'Esta\nsemana',
+      'Este\nmes',
+      'Personalizar',
+    ];
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -227,18 +233,23 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                   key: ValueKey('wellbeing_period_$index'),
                   onTap: () => _choosePeriod(index),
                   child: SizedBox(
-                    height: 32,
+                    height: 46,
                     child: Center(
-                      child: Text(
-                        labels[index],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _style(
-                          9.4,
-                          weight: FontWeight.w500,
-                          color: _period.index == index
-                              ? Colors.white
-                              : _WellbeingState._teal,
+                      child: Padding(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 3),
+                        child: Text(
+                          labels[index],
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
+                          style: _style(
+                            9.4,
+                            weight: FontWeight.w500,
+                            color: _period.index == index
+                                ? Colors.white
+                                : _WellbeingState._teal,
+                          ),
                         ),
                       ),
                     ),
@@ -294,17 +305,17 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                 height: 112,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
+                  children: [                  
                     _face(
-                      Icons.sentiment_very_satisfied_outlined,
+                      'assets/icons/emotions/happy.png',
                       const Color(0xFFEEB7D5),
                     ),
                     _face(
-                      Icons.sentiment_neutral_outlined,
+                      'assets/icons/emotions/neutral.png',
                       const Color(0xFFF5D4E9),
                     ),
                     _face(
-                      Icons.sentiment_dissatisfied_outlined,
+                      'assets/icons/emotions/bad.png',
                       const Color(0xFFE8A3CD),
                     ),
                   ],
@@ -341,20 +352,23 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 4),          
                     SizedBox(
-                      height: 12,
+                      height: 24,
                       child: Row(
                         children: [
-                          for (final label in labels)
+                          for (var i = 0; i < labels.length; i++)
                             Expanded(
                               child: Text(
-                                label,
+                                _period == WellbeingPeriod.today &&
+                                        i % 4 != 0
+                                    ? ''
+                                    : labels[i],
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 overflow: TextOverflow.clip,
                                 style: _style(
-                                  _period == WellbeingPeriod.today ? 6.2 : 8,
+                                  9,
                                   color: _WellbeingState._muted,
                                 ),
                               ),
@@ -536,14 +550,25 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  Widget _face(IconData symbol, Color color) {
+  
+  Widget _face(String iconAsset, Color color) {
     return Container(
-      width: 27,
-      height: 27,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Icon(symbol, size: 19, color: const Color(0xFF8B4268)),
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+      ),
+      padding: const EdgeInsets.all(5),
+      child: Image.asset(
+        iconAsset,
+        fit: BoxFit.contain,
+        color: const Color(0xFF8B4268),
+        colorBlendMode: BlendMode.srcIn,
+      ),
     );
   }
+
 
   Widget _metricSwitch() {
     return Align(
@@ -600,13 +625,18 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         onTap: pattern.id == 'best-focus-hours'
             ? () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => EunoraAnalyticsFocusPatternPage(
-                    records: patternRecords,
-                    onTabSelected: (index) {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                      widget.onTabSelected(index);
-                    },
-                  ),
+                  
+                builder: (_) => EunoraAnalyticsFocusPatternPage(
+                  records: patternRecords,
+                  pattern: pattern,
+                  onTabSelected: (index) {
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
+                    widget.onTabSelected(index);
+                  },
+                ),
+
                 ),
               )
             : null,
@@ -634,9 +664,11 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                   child: Image.asset(
                     pattern.iconAsset,
                     fit: BoxFit.contain,
+                    color: Color(pattern.iconColorValue),
+                    colorBlendMode: BlendMode.srcIn,
                     errorBuilder: (_, _, _) => Icon(
                       _patternFallback(pattern.id),
-                      color: _WellbeingState._ink,
+                      color: Color(pattern.iconColorValue),
                       size: 22,
                     ),
                   ),

@@ -51,7 +51,7 @@ java -version
 
 En Android Studio: **Help → About** para ver la versión real; **Tools → SDK Manager → SDK Tools / SDK Platforms** para SDK y NDK; **Device Manager** para imagen del AVD.
 
-También puede ejecutarse `tools/registrar_entorno.ps1`; genera `docs/ENTORNO_LOCAL_GENERADO.txt` con resultados de la máquina actual. Revisar el archivo antes de compartirlo: puede contener rutas locales y nombres de dispositivo. No registra credenciales ni secretos.
+Para verificar el entorno de desarrollo, se pueden ejecutar los comandos `flutter doctor -v`, `flutter --version` y `dart --version`. Estos permiten consultar las herramientas instaladas y comprobar su configuración sin utilizar scripts adicionales.
 
 ## Reglas de actualización
 

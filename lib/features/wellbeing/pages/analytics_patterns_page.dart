@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/wellbeing_data.dart';
 import 'analytics_focus_pattern_page.dart';
@@ -24,7 +25,6 @@ class EunoraAnalyticsPatternsPage extends StatefulWidget {
 
 class _EunoraAnalyticsPatternsPageState
     extends State<EunoraAnalyticsPatternsPage> {
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF102A31);
   static const _muted = Color(0xFF667980);
   static const _teal = Color(0xFF176B66);
@@ -78,37 +78,70 @@ class _EunoraAnalyticsPatternsPageState
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
   }) {
-    return TextStyle(
-      fontFamily: 'Inter',
-      fontSize: size,
+    final fontSize = switch (size) {
+      >= 20 => size,
+      >= 16 => 20.0,
+      >= 14 => 16.0,
+      >= 11 => 14.0,
+      >= 10 => 13.0,
+      _ => 12.0,
+    };
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
       fontWeight: weight,
       color: color,
+      height: 1.3,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF9),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  IgnorePointer(
-                    child: Opacity(
-                      opacity: .20,
-                      child: Image.asset(
-                        '${_assets}resumen_fondo.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
-                  Column(
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
                     children: [
                       _header(),
                       Expanded(
@@ -133,18 +166,18 @@ class _EunoraAnalyticsPatternsPageState
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: widget.onTabSelected,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -160,13 +193,20 @@ class _EunoraAnalyticsPatternsPageState
             onPressed: () => Navigator.of(context).maybePop(),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-            icon: SvgPicture.asset(
-              '${_assets}volver.svg',
-              width: 22,
-              height: 22,
-              placeholderBuilder: (_) =>
-                  const Icon(Icons.arrow_back, size: 22, color: _ink),
-            ),
+
+            icon: 
+            
+              Image.asset(
+                'assets/icons/actions/back.png',
+                width: 22,
+                height: 22,
+                fit: BoxFit.contain,
+                color: _ink,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.arrow_back, size: 22, color: _ink),
+              ),
+
           ),
           const SizedBox(width: 17),
           Expanded(
@@ -296,7 +336,7 @@ class _EunoraAnalyticsPatternsPageState
         borderRadius: BorderRadius.circular(18),
         onTap: () => setState(() => _selectedCategory = category),
         child: Container(
-          height: 32,
+          height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
@@ -331,6 +371,7 @@ class _EunoraAnalyticsPatternsPageState
               MaterialPageRoute<void>(
                 builder: (_) => EunoraAnalyticsFocusPatternPage(
                   records: _records,
+                  pattern: pattern,
                   onTabSelected: (index) {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                     widget.onTabSelected(index);
@@ -343,7 +384,7 @@ class _EunoraAnalyticsPatternsPageState
           }
         },
         child: Container(
-          constraints: const BoxConstraints(minHeight: 68),
+          constraints: const BoxConstraints(minHeight: 88),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -363,8 +404,13 @@ class _EunoraAnalyticsPatternsPageState
                 child: Image.asset(
                   pattern.iconAsset,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) =>
-                      Icon(_patternFallback(pattern.id), size: 22, color: _ink),
+                  color: Color(pattern.iconColorValue),
+                  colorBlendMode: BlendMode.srcIn,
+                  errorBuilder: (_, _, _) => Icon(
+                    _patternFallback(pattern.id),
+                    color: Color(pattern.iconColorValue),
+                    size: 22,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),

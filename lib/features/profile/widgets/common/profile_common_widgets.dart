@@ -42,10 +42,10 @@ class _InfoCard extends StatelessWidget {
               if (title != null)
                 Text(
                   title!,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.bodyStyle.copyWith(
+                    
                     color: EunoraTokens.ink,
-                    fontSize: 14,
+                    
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -53,11 +53,11 @@ class _InfoCard extends StatelessWidget {
               Text(
                 text,
                 textAlign: textAlign,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.captionStyle.copyWith(
+                  
                   color: EunoraTokens.textSecondary,
-                  fontSize: 12,
-                  height: 1.25,
+                  
+                  
                 ),
               ),
             ],
@@ -102,11 +102,11 @@ class _CardText extends StatelessWidget {
         title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontFamily: 'Inter',
+        style: EunoraTypography.bodyStyle.copyWith(
+          
           color: EunoraTokens.ink,
-          fontSize: 14,
-          height: 1.2,
+          
+          
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -115,11 +115,11 @@ class _CardText extends StatelessWidget {
         subtitle,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontFamily: 'Inter',
+        style: EunoraTypography.captionStyle.copyWith(
+          
           color: EunoraTokens.muted,
-          fontSize: 12,
-          height: 1.2,
+          
+          
         ),
       ),
     ],
@@ -159,11 +159,11 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
-      fontFamily: 'Inter',
+    style: EunoraTypography.sectionTitleStyle.copyWith(
+      
       color: EunoraTokens.ink,
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
+      
+      
     ),
   );
 }
@@ -210,27 +210,34 @@ Future<bool> _requestSimulatedPermission(
                   color: EunoraTokens.purple50,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.shield_outlined,
-                  color: EunoraTokens.purple600,
-                  size: 30,
+
+                child: Image.asset(
+                  _securityIcon,
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.shield_outlined,
+                    color: EunoraTokens.purple600,
+                    size: 30,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: EunoraTypography.pageTitleStyle.copyWith(
                   color: EunoraTokens.blue700,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+                  
+                  
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: EunoraTokens.muted, fontSize: 12),
+                style: EunoraTypography.bodyStyle.copyWith(color: EunoraTokens.muted, ),
               ),
               const SizedBox(height: 20),
               FilledButton(

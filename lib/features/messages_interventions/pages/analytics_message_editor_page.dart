@@ -31,6 +31,21 @@ class _EunoraAnalyticsMessageEditorPageState
       muted = Color(0xFF5F708F),
       teal = Color(0xFF176B66),
       purple = Color(0xFF8A78C7);
+
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = ink,
+  }) {
+    return TextStyle(
+      fontFamily: 'Inter',
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: 1.3,
+    );
+  }
+
   late final TextEditingController controller;
   final Set<EunoraMessageTrigger> triggers = {};
   List<EunoraGoal> goals = [];
@@ -160,29 +175,50 @@ class _EunoraAnalyticsMessageEditorPageState
 
   @override
   Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFCFA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFFFBFCFA)),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: .2,
-                        child: Image.asset(
-                          'assets/images/analitica/resumen_fondo.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
-                  Column(
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
                     children: [
                       _header(),
                       Expanded(
@@ -196,6 +232,7 @@ class _EunoraAnalyticsMessageEditorPageState
                                 children: [
                                   _messageField(),
                                   const SizedBox(height: 16),
+
                                   _label('Intención relacionada'),
                                   const SizedBox(height: 8),
                                   _selection(
@@ -203,10 +240,11 @@ class _EunoraAnalyticsMessageEditorPageState
                                         (loading
                                             ? 'Cargando intención…'
                                             : 'Sin intención activa'),
-                                    Icons.explore_outlined,
+                                    'assets/icons/features/compass.png',
                                     teal,
                                     null,
                                   ),
+
                                   const SizedBox(height: 16),
                                   _label(
                                     'Objetivo relacionado',
@@ -218,31 +256,34 @@ class _EunoraAnalyticsMessageEditorPageState
                                         (loading
                                             ? 'Cargando objetivos…'
                                             : 'Seleccionar objetivo'),
-                                    Icons.track_changes_outlined,
+                                    'assets/icons/features/goal.png',
                                     const Color(0xFF9B8548),
                                     _selectGoal,
                                     amber: true,
                                   ),
+
                                   const SizedBox(height: 18),
                                   _label('¿Cuándo puede aparecer?'),
                                   const SizedBox(height: 8),
+
                                   _triggerRow(
                                     EunoraMessageTrigger.home,
                                     'En el inicio',
-                                    Icons.home_outlined,
+                                    'assets/icons/navigation/home.png',
                                   ),
                                   const SizedBox(height: 8),
                                   _triggerRow(
                                     EunoraMessageTrigger.intentionDrift,
                                     'Al desviarme de mi intención',
-                                    Icons.explore_outlined,
+                                    'assets/icons/features/compass.png',
                                   ),
                                   const SizedBox(height: 8),
                                   _triggerRow(
                                     EunoraMessageTrigger.intervention,
                                     'Durante una intervención',
-                                    Icons.chat_bubble_outline,
+                                    'assets/icons/features/intervention.png',
                                   ),
+
                                   const SizedBox(height: 12),
                                   Container(
                                     padding: const EdgeInsets.all(11),
@@ -254,22 +295,19 @@ class _EunoraAnalyticsMessageEditorPageState
                                       'Puedes activar más de un momento. '
                                       'El mensaje solo aparecerá cuando '
                                       'corresponda.',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: muted,
-                                      ),
+                                      style: _text(13, color: muted),
                                     ),
                                   ),
+
                                   if (error != null)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 10),
                                       child: Text(
                                         error!,
-                                        style: const TextStyle(
-                                          color: Colors.red,
-                                        ),
+                                        style: _text(13, color: Colors.red),
                                       ),
                                     ),
+
                                   const SizedBox(height: 18),
                                   SizedBox(
                                     height: 48,
@@ -288,6 +326,11 @@ class _EunoraAnalyticsMessageEditorPageState
                                               widget.message == null
                                                   ? 'Guardar mensaje'
                                                   : 'Guardar cambios',
+                                              style: _text(
+                                                14,
+                                                weight: FontWeight.w600,
+                                                color: Colors.white,
+                                              ),
                                             ),
                                     ),
                                   ),
@@ -299,21 +342,21 @@ class _EunoraAnalyticsMessageEditorPageState
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: (index) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      widget.onTabSelected(index);
+                    },
+                  ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: (index) {
-                  Navigator.of(context).popUntil((route) => route.isFirst);
-                  widget.onTabSelected(index);
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -321,14 +364,30 @@ class _EunoraAnalyticsMessageEditorPageState
   Widget _header() => Padding(
     padding: const EdgeInsets.fromLTRB(18, 22, 18, 14),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
           key: const ValueKey('message_editor_back'),
           onTap: () => Navigator.maybePop(context),
-          child: const SizedBox(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
             width: 28,
             height: 28,
-            child: Icon(Icons.arrow_back, color: ink),
+            child: Center(
+              child: 
+              
+              Image.asset(
+                'assets/icons/actions/back.png',
+                width: 22,
+                height: 22,
+                fit: BoxFit.contain,
+                color: ink,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.arrow_back, size: 22, color: ink),
+              ),
+
+            ),
           ),
         ),
         const SizedBox(width: 17),
@@ -338,16 +397,12 @@ class _EunoraAnalyticsMessageEditorPageState
             children: [
               Text(
                 widget.message == null ? 'Crear mensaje' : 'Editar mensaje',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
+                style: _text(20, weight: FontWeight.w600),
               ),
               const SizedBox(height: 3),
               Text(
                 'Una frase que quieras recordar',
-                style: TextStyle(fontSize: 11, color: muted),
+                style: _text(13, color: muted),
               ),
             ],
           ),
@@ -355,6 +410,7 @@ class _EunoraAnalyticsMessageEditorPageState
       ],
     ),
   );
+
   Widget _messageField() => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
@@ -362,44 +418,64 @@ class _EunoraAnalyticsMessageEditorPageState
       border: Border.all(color: const Color(0xFFF8D5EA)),
       borderRadius: BorderRadius.circular(16),
     ),
-    child: TextField(
-      key: const ValueKey('message_text'),
-      controller: controller,
-      minLines: 2,
-      maxLines: 3,
-      maxLength: 120,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: const InputDecoration(
-        hintText: 'Escribe una frase que quieras recordar…',
-        border: InputBorder.none,
-        counterText: '',
-      ),
-      style: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: ink,
-      ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Color(0xFFF8E4F0),
+            shape: BoxShape.circle,
+          ),
+          child: Image.asset(
+            'assets/icons/decorative/heart.png',
+            width: 22,
+            height: 22,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Icon(
+              Icons.favorite_border,
+              size: 22,
+              color: Color(0xFFB6538F),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextField(
+            key: const ValueKey('message_text'),
+            controller: controller,
+            minLines: 2,
+            maxLines: 3,
+            maxLength: 120,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              hintText: 'Escribe una frase que quieras recordar…',
+              hintStyle: _text(14, color: muted),
+              border: InputBorder.none,
+              counterText: '',
+              isDense: true,
+            ),
+            style: _text(14, weight: FontWeight.w600),
+          ),
+        ),
+      ],
     ),
   );
+
   Widget _label(String t, {bool optional = false}) => Row(
     children: [
       Expanded(
-        child: Text(
-          t,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: ink,
-          ),
-        ),
+        child: Text(t, style: _text(16, weight: FontWeight.w600)),
       ),
-      if (optional)
-        Text('Opcional', style: TextStyle(fontSize: 10, color: muted)),
+      if (optional) Text('Opcional', style: _text(12, color: muted)),
     ],
   );
+
   Widget _selection(
     String title,
-    IconData icon,
+    String iconAsset,
     Color tone,
     VoidCallback? tap, {
     bool amber = false,
@@ -418,18 +494,21 @@ class _EunoraAnalyticsMessageEditorPageState
         padding: const EdgeInsets.all(11),
         child: Row(
           children: [
-            Icon(icon, size: 28, color: tone),
+            Image.asset(
+              iconAsset,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) =>
+                  Icon(Icons.circle_outlined, size: 26, color: tone),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: tone,
-                ),
+                style: _text(14, weight: FontWeight.w600, color: tone),
               ),
             ),
             if (tap != null) const Icon(Icons.keyboard_arrow_down),
@@ -438,11 +517,13 @@ class _EunoraAnalyticsMessageEditorPageState
       ),
     ),
   );
-  Widget _triggerRow(EunoraMessageTrigger t, String label, IconData icon) {
+
+  Widget _triggerRow(EunoraMessageTrigger t, String label, String iconAsset) {
     final on = triggers.contains(t);
+
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(
@@ -452,14 +533,16 @@ class _EunoraAnalyticsMessageEditorPageState
       ),
       child: Row(
         children: [
-          Icon(icon, size: 25, color: teal),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 12, color: ink),
-            ),
+          Image.asset(
+            iconAsset,
+            width: 25,
+            height: 25,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) =>
+                const Icon(Icons.circle_outlined, color: teal, size: 25),
           ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: _text(14))),
           Switch(
             key: ValueKey('message_trigger_${t.name}'),
             value: on,

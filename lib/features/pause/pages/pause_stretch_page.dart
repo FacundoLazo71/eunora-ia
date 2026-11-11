@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseStretchPage extends StatefulWidget {
   const EunoraPauseStretchPage({super.key});
@@ -13,9 +14,9 @@ class EunoraPauseStretchPage extends StatefulWidget {
 
 class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
   // Contenido fijo de la actividad.
-  static const _backgroundAsset = 'assets/images/pause/pause_blue.png';
+  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_move.png';
   static const _stretchImages = [
-    'assets/images/pause/stretch/shoulders.png',
+    'assets/images/ilustration/relax.png',
     'assets/images/pause/stretch/neck.png',
     'assets/images/pause/stretch/back.png',
   ];
@@ -120,24 +121,20 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
                   const SizedBox(height: 18),
                   _imagePlaceholder(_stretchImages[_step]),
                   const SizedBox(height: 18),
-                  Text(
+                 Text(
                     current.$1,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: EunoraTokens.ink,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraTokens.ink,
+),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                 Text(
                     current.$2,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: EunoraTokens.textSecondary,
-                      fontSize: 12,
-                      height: 1.25,
-                    ),
+                    style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.textSecondary,
+),
                   ),
                   const SizedBox(height: 20),
                   _timerChip(),
@@ -172,12 +169,11 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
         color: EunoraTokens.ink,
       ),
       const SizedBox(width: 4),
-      const Text(
+      Text(
         'Estiramiento suave',
-        style: TextStyle(
+        style: EunoraTypography.sectionTitleStyle.copyWith(
           color: EunoraTokens.ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     ],
@@ -191,11 +187,10 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
     ),
     child: Text(
       text,
-      style: const TextStyle(
-        color: EunoraTokens.blue700,
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-      ),
+      style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.blue700,
+fontWeight: FontWeight.w700,
+),
     ),
   );
 
@@ -227,18 +222,23 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.access_time, color: EunoraTokens.ink, size: 24),
-        const SizedBox(width: 8),
-        Text(
-          _timeText,
-          style: const TextStyle(
-            color: EunoraTokens.ink,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
+      
+    children: [
+      Image.asset(
+        'assets/icons/features/clock.png',
+        width: 24,
+        height: 24,
+        fit: BoxFit.contain,
+      ),
+      const SizedBox(width: 8),
+     Text(
+        _timeText,
+        style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraTokens.ink,
+),
+      ),
+    ],
+
     ),
   );
 

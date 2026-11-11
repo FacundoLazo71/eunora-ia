@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../../goals/domain/goals_data.dart';
 import '../domain/habit.dart';
@@ -219,91 +221,128 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
         : chosen;
   }
 
+  
   @override
   Widget build(BuildContext context) {
-    final horizontal = MediaQuery.sizeOf(context).width < 360 ? 14.0 : 18.0;
+    const bg = Color(0xFFF7FAF9);
+
+    final horizontal =
+        MediaQuery.sizeOf(context).width < 360 ? 14.0 : 18.0;
 
     return Scaffold(
-      backgroundColor: _background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) => Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const ColoredBox(color: _background),
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: Opacity(
-                          opacity: .20,
-                          child: Image.asset(
-                            'assets/images/analitica/hojas.png',
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topRight,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: EdgeInsets.fromLTRB(
-                        horizontal,
-                        12,
-                        horizontal,
-                        18 + MediaQuery.viewInsetsOf(context).bottom,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _header(),
-                              const SizedBox(height: 24),
-                              _fieldLabel('¿Qué quieres hacer?'),
-                              const SizedBox(height: 8),
-                              _activityField(),
-                              const SizedBox(height: 15),
-                              _relatedGoal(),
-                              const SizedBox(height: 15),
-                              _frequencySection(),
-                              const SizedBox(height: 18),
-                              _agendaSection(),
-                              const SizedBox(height: 15),
-                              _information(),
-                              const SizedBox(height: 11),
-                              _activeSwitch(),
-                              if (_error != null) ...[
-                                const SizedBox(height: 10),
-                                Text(
-                                  _error!,
-                                  style: _text(11, color: Colors.red.shade700),
-                                ),
-                              ],
-                              const SizedBox(height: 26),
-                              _saveButton(),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Fondo compartido de Analítica.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
                 ),
               ),
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: widget.onTabSelected,
+          ),
+
+          // Degradado compartido de Analítica.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(
+                      horizontal,
+                      12,
+                      horizontal,
+                      18 + MediaQuery.viewInsetsOf(context).bottom,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints:
+                            const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.stretch,
+                          children: [
+                            _header(),
+                            const SizedBox(height: 24),
+
+                            _fieldLabel('¿Qué quieres hacer?'),
+                            const SizedBox(height: 8),
+                            _activityField(),
+                            const SizedBox(height: 15),
+
+                            _relatedGoal(),
+                            const SizedBox(height: 15),
+
+                            _frequencySection(),
+                            const SizedBox(height: 18),
+
+                            _agendaSection(),
+                            const SizedBox(height: 15),
+
+                            _information(),
+                            const SizedBox(height: 11),
+
+                            _activeSwitch(),
+
+                            if (_error != null) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                _error!,
+                                style: _text(
+                                  11,
+                                  color: Colors.red.shade700,
+                                ),
+                              ),
+                            ],
+
+                            const SizedBox(height: 26),
+                            _saveButton(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -372,10 +411,19 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
     _scheduledTime = null;
   });
 
+  
   Future<void> _selectWithSchedule() async {
-    setState(() => _withSchedule = true);
     await _chooseTime();
+
+    if (!mounted) return;
+
+    if (_scheduledTime != null) {
+      setState(() {
+        _withSchedule = true;
+      });
+    }
   }
+
 
   void _setActive(bool value) => setState(() => _active = value);
 }

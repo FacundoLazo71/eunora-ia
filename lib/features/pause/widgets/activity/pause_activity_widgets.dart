@@ -32,7 +32,7 @@ class _HeroVisual extends StatelessWidget {
         child: Center(
           child: breathing
               ? Image.asset(
-                  'assets/images/pause/icons/lungs.png',
+                  'assets/images/ilustration/breathe.png',
                   width: 260,
                   height: 260,
                   fit: BoxFit.contain,
@@ -44,7 +44,23 @@ class _HeroVisual extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: Colors.white,
                   ),
-                  child: Icon(spec.icon, size: 58, color: spec.color),
+                  
+                  child: Center(
+                    child: Image.asset(
+                      spec.iconAsset,
+                      width: 58,
+                      height: 58,
+                      fit: BoxFit.contain,
+                      color: spec.color,
+                      colorBlendMode: BlendMode.srcIn,
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.spa_outlined,
+                        size: 58,
+                        color: spec.color,
+                      ),
+                    ),
+                  ),
+
                 ),
         ),
       ),

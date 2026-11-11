@@ -27,11 +27,11 @@ class _ProfileHero extends StatelessWidget {
               backgroundColor: EunoraTokens.purple500,
               child: Text(
                 name.isEmpty ? 'A' : name[0].toUpperCase(),
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.sectionTitleStyle.copyWith(
+                  
                   color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  
+                  
                 ),
               ),
             ),
@@ -41,11 +41,11 @@ class _ProfileHero extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.sectionTitleStyle.copyWith(
+                  
                   color: EunoraTokens.ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+                  
+                  
                 ),
               ),
             ),
@@ -59,14 +59,14 @@ class _ProfileHero extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
+                child: Text(
                   'Modo sin cuenta',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.captionStyle.copyWith(
+                    
                     color: EunoraTokens.purple700,
-                    fontSize: 11,
+                    
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -134,11 +134,11 @@ class _Stat extends StatelessWidget {
         Text(
           value,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.sectionTitleStyle.copyWith(
+            
             color: EunoraTokens.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+            
+            
           ),
         ),
         const SizedBox(height: 3),
@@ -147,11 +147,11 @@ class _Stat extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.bodyStyle.copyWith(
+            
             color: EunoraTokens.muted,
-            fontSize: 14,
-            height: 1,
+            
+            
           ),
         ),
       ],
@@ -206,12 +206,12 @@ class _SummaryRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.left,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.sectionTitleStyle.copyWith(
+                        
                         color: EunoraTokens.ink,
-                        fontSize: 15,
-                        height: 1.15,
-                        fontWeight: FontWeight.w600,
+                        
+                        
+                        
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -220,11 +220,11 @@ class _SummaryRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.left,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.captionStyle.copyWith(
+                        
                         color: EunoraTokens.muted,
-                        fontSize: 12,
-                        height: 1.2,
+                        
+                        
                       ),
                     ),
                   ],
@@ -238,10 +238,10 @@ class _SummaryRow extends StatelessWidget {
                 value,
                 maxLines: 1,
                 textAlign: TextAlign.right,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.captionStyle.copyWith(
+                  
                   color: EunoraTokens.muted,
-                  fontSize: 12,
+                  
                   fontWeight: FontWeight.w600,
                 ),
               ),

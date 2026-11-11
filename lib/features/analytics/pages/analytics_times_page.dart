@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../widgets/analytics_section_header.dart';
 import '../../wellbeing/pages/analytics_wellbeing_page.dart';
@@ -8,6 +10,7 @@ import '../../goals/data/demo_progress_repository.dart';
 import '../../goals/domain/progress_data.dart';
 import '../../wellbeing/data/demo_wellbeing_repository.dart';
 import '../../wellbeing/domain/wellbeing_data.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 part '../widgets/analytics_times_page_widgets.dart';
 
@@ -42,16 +45,35 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
   int _period = 1; // Figma comienza en «Esta semana».
   bool _excludeProductive = true;
 
+  
   TextStyle _style(
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-  );
+  }) {
+    final double fontSize;
+
+    if (size >= 20) {
+      fontSize = size;
+    } else if (size >= 13) {
+      fontSize = EunoraTokens.fontSection;
+    } else if (size >= 11) {
+      fontSize = EunoraTokens.fontBody;
+    } else if (size >= 10) {
+      fontSize = EunoraTokens.fontSecondary;
+    } else {
+      fontSize = EunoraTokens.fontCaption;
+    }
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      height: 1.30,
+    );
+  }
+
 
   void _notice(String message) {
     ScaffoldMessenger.of(context)
@@ -91,30 +113,54 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
 
   bool get _showWeeklyDemo => widget.isDemo && _period == 1;
 
+  
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7FAF9),
-    body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // El fondo está ligado a la ventana, no al alto de la lista.
-                IgnorePointer(
-                  child: Opacity(
-                    opacity: .20,
-                    child: Image.asset(
-                      '${_asset}resumen_fondo.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Fondo extendido a toda la pantalla.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.20,
+              child: Image.asset(
+                'assets/images/backgrounds/02_botanical_background_analytic.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
+            ),
+          ),
+        ),
+
+        // Degradado suave hacia el fondo claro.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.10),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.0),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.85),
+                    const Color(0xFFF7FAF9),
+                  ],
                 ),
-                // Misma cabecera compartida que Resumen; no se desplaza.
-                Column(
+              ),
+            ),
+          ),
+        ),
+
+        // Contenido de Tiempos.
+        SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Column(
                   children: [
                     EunoraAnalyticsSectionHeader(
                       title: 'Tiempo y enfoque',
@@ -122,8 +168,9 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                       selectedTab: 'Tiempos',
                       keyPrefix: 'times_tab',
                       backKey: const ValueKey('times_back'),
-                      backIconAsset: '${_asset}volver.svg',
-                      onBack: () => Navigator.of(context).maybePop(),
+                      backIconAsset: 'assets/icons/actions/back.png',
+                      onBack: () =>
+                          Navigator.of(context).maybePop(),
                       onSelectTab: (tab) {
                         if (tab == 'Resumen') {
                           if (widget.onSelectSection != null) {
@@ -137,22 +184,27 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                           } else {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => EunoraAnalyticsWellbeingPage(
+                                builder: (_) =>
+                                    EunoraAnalyticsWellbeingPage(
                                   repository: widget.isDemo
                                       ? DemoWellbeingRepository()
                                       : EmptyWellbeingRepository(),
-                                  onTabSelected: widget.onTabSelected,
+                                  onTabSelected:
+                                      widget.onTabSelected,
                                   onSelectSection: (nextTab) {
                                     if (nextTab == 'Tiempos') {
                                       Navigator.of(context).pop();
                                     } else if (nextTab == 'Resumen') {
-                                      Navigator.of(context)
-                                          .popUntil((route) => route.isFirst);
+                                      Navigator.of(context).popUntil(
+                                        (route) => route.isFirst,
+                                      );
                                     } else if (nextTab == 'Progreso') {
                                       Navigator.of(context).pop();
                                       _openProgress();
                                     } else {
-                                      _notice('$nextTab: pantalla pendiente.');
+                                      _notice(
+                                        '$nextTab: pantalla pendiente.',
+                                      );
                                     }
                                   },
                                 ),
@@ -166,6 +218,7 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                         }
                       },
                     ),
+
                     Expanded(
                       child: SingleChildScrollView(
                         key: const ValueKey('times_scroll'),
@@ -173,9 +226,13 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                         child: Align(
                           alignment: Alignment.topCenter,
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
+                            constraints: const BoxConstraints(
+                              maxWidth: 440,
+                            ),
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                              padding: const EdgeInsets.fromLTRB(
+                                16, 0, 16, 10,
+                              ),
                               child: _content(),
                             ),
                           ),
@@ -184,18 +241,20 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+
+              SizedBox(
+                height: 56,
+                child: EunoraBottomNav(
+                  selectedIndex: 2,
+                  onDestinationSelected: widget.onTabSelected,
+                ),
+              ),
+            ],
           ),
-          SizedBox(
-            height: 56,
-            child: EunoraBottomNav(
-              selectedIndex: 2,
-              onDestinationSelected: widget.onTabSelected,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
+
 }

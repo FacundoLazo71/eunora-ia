@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/eunora_typography.dart';
+import '../../../core/theme/eunora_tokens.dart';
+
 import '../widgets/onboarding_progress.dart';
 
 enum EunoraPermissionType { appUsage, notifications, calendar }
@@ -34,7 +37,7 @@ class EunoraOnboardingPermissionsPage extends StatefulWidget {
   static const title = Color(0xFF26385A);
   static const secondary = Color(0xFF7C879A);
   static const cardSecondary = Color(0xFF5F708F);
-  static const permissionsPath = 'assets/images/onboarding/permissions';
+  static const permissionsPath = 'assets/icons';
 
   @override
   State<EunoraOnboardingPermissionsPage> createState() =>
@@ -150,34 +153,26 @@ class _EunoraOnboardingPermissionsPageState
             Text(
               details.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                color: title,
-                fontSize: 20,
+              style: EunoraTypography.pageTitleStyle.copyWith(
+color: title,
                 fontWeight: FontWeight.w700,
-              ),
+                ),
             ),
             const SizedBox(height: 8),
             Text(
               details.prompt,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                color: secondary,
-                fontSize: 14,
-                height: 1.35,
-              ),
+              style: EunoraTypography.bodyStyle.copyWith(
+color: secondary,
+                ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Por ahora esta elección es simulada y puedes cambiarla cuando quieras.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                color: Color(0xFF9AA4B5),
-                fontSize: 12,
-                height: 1.3,
-              ),
+              style: EunoraTypography.captionStyle.copyWith(
+color: Color(0xFF9AA4B5),
+                ),
             ),
             const SizedBox(height: 22),
             SizedBox(
@@ -198,11 +193,7 @@ class _EunoraOnboardingPermissionsPageState
                 ),
                 child: const Text(
                   'Permitir',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: EunoraTypography.cardTitleStyle,
                 ),
               ),
             ),
@@ -218,11 +209,7 @@ class _EunoraOnboardingPermissionsPageState
                 style: TextButton.styleFrom(foregroundColor: secondary),
                 child: const Text(
                   'No permitir',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: EunoraTypography.cardTitleStyle,
                 ),
               ),
             ),
@@ -240,7 +227,7 @@ class _EunoraOnboardingPermissionsPageState
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background.png',
+            'assets/images/backgrounds/06_botanical_background_onboarding.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.high,
@@ -274,29 +261,24 @@ class _EunoraOnboardingPermissionsPageState
                           SizedBox(height: compact ? 10 : 16),
                           const EunoraOnboardingProgress(currentStep: 3),
                           SizedBox(height: compact ? 20 : 30),
-                          const Text(
+                          Text(
                             'Tú tienes el control',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: title,
-                              fontSize: 26,
+                            style: EunoraTypography.pageTitleStyle.copyWith(
+color: title,
                               fontWeight: FontWeight.w700,
-                            ),
+                              ),
                           ),
                           SizedBox(height: compact ? 8 : 10),
-                          const SizedBox(
+                          SizedBox(
                             width: 312,
                             child: Text(
                               'Eunora puede pedir algunos permisos para acompañarte mejor.\n'
                               'Puedes cambiarlos después.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: secondary,
-                                fontSize: 15,
-                                height: 1.1,
-                              ),
+                              style: EunoraTypography.bodyStyle.copyWith(
+color: secondary,
+                                ),
                             ),
                           ),
                           SizedBox(height: compact ? 12 : 18),
@@ -309,7 +291,8 @@ class _EunoraOnboardingPermissionsPageState
                             description: 'Compara tu tiempo en pantalla y tus momentos de foco.',
                             status: _statuses[EunoraPermissionType.appUsage]!,
                             iconBackground: const Color(0xFFE7F0FC),
-                            iconPath: '$permissionsPath/permissions_chart.png',
+                            iconColor: EunoraTokens.blue600,
+                            iconPath: '$permissionsPath/navigation/graph.png',
                             isBusy:
                                 _requestingPermission ==
                                 EunoraPermissionType.appUsage,
@@ -329,7 +312,8 @@ class _EunoraOnboardingPermissionsPageState
                             status:
                                 _statuses[EunoraPermissionType.notifications]!,
                             iconBackground: const Color(0xFFFFF0D4),
-                            iconPath: '$permissionsPath/permissions_bell.png',
+                            iconColor: EunoraTokens.amber600,
+                            iconPath: '$permissionsPath/features/notification.png',
                             isBusy:
                                 _requestingPermission ==
                                 EunoraPermissionType.notifications,
@@ -347,9 +331,9 @@ class _EunoraOnboardingPermissionsPageState
                             description: 'Ayuda a considerar tus actividades y adaptar tus sugerencias.',
                             status: _statuses[EunoraPermissionType.calendar]!,
                             iconBackground: const Color(0xFFEEE9FF),
-                            iconColor: purple,
+                            iconColor: EunoraTokens.purple600,
                             iconPath:
-                                '$permissionsPath/permissions_calendar.png',
+                                '$permissionsPath/navigation/calendar.png',
                             isBusy:
                                 _requestingPermission ==
                                 EunoraPermissionType.calendar,
@@ -366,14 +350,12 @@ class _EunoraOnboardingPermissionsPageState
                       left: horizontalPadding,
                       right: horizontalPadding,
                       bottom: privacyBottom,
-                      child: const Text(
+                      child: Text(
                         'Tus datos y permisos están bajo tu control.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: secondary,
-                          fontSize: 12,
-                        ),
+                        style: EunoraTypography.captionStyle.copyWith(
+                        color: secondary,
+                          ),
                       ),
                     ),
                     Positioned(
@@ -392,11 +374,7 @@ class _EunoraOnboardingPermissionsPageState
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
-                            textStyle: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            textStyle: EunoraTypography.cardTitleStyle,
                           ),
                           child: const Text('Continuar'),
                         ),
@@ -435,20 +413,22 @@ _PermissionDetails _permissionDetails(EunoraPermissionType permission) {
       title: 'Uso de apps',
       prompt: '¿Quieres permitir que Eunora compare tu tiempo en pantalla con tus momentos de foco?',
       iconBackground: Color(0xFFE7F0FC),
-      iconPath: 'assets/images/onboarding/permissions/permissions_chart.png',
+      iconPath: 'assets/icons/navigation/graph.png',
+      iconColor: EunoraTokens.blue600,
     ),
     EunoraPermissionType.notifications => const _PermissionDetails(
       title: 'Notificaciones',
       prompt: '¿Quieres recibir recordatorios y sugerencias suaves de Eunora?',
       iconBackground: Color(0xFFFFF0D4),
-      iconPath: 'assets/images/onboarding/permissions/permissions_bell.png',
+      iconPath: 'assets/icons/features/notification.png',
+      iconColor: EunoraTokens.amber600,
     ),
     EunoraPermissionType.calendar => const _PermissionDetails(
       title: 'Calendario',
       prompt: '¿Quieres permitir que Eunora considere tus actividades para adaptar sus sugerencias?',
       iconBackground: Color(0xFFEEE9FF),
-      iconPath: 'assets/images/onboarding/permissions/permissions_calendar.png',
-      iconColor: EunoraOnboardingPermissionsPage.purple,
+      iconPath: 'assets/icons/navigation/calendar.png',
+      iconColor: EunoraTokens.purple600,
     ),
   };
 }
@@ -473,19 +453,19 @@ _PermissionStatusStyle _permissionStatusStyle(EunoraPermissionStatus status) {
       label: 'Concedido',
       background: Color(0xFFBFEDDD),
       color: Color(0xFF146A5C),
-      iconPath: 'assets/images/onboarding/permissions/status_granted.png',
+      iconPath: 'assets/icons/status/connected.png',
     ),
     EunoraPermissionStatus.pending => const _PermissionStatusStyle(
       label: 'Pendiente',
       background: Color(0xFFFFF4D8),
       color: Color(0xFFA8792F),
-      iconPath: 'assets/images/onboarding/permissions/status_pending.png',
+      iconPath: 'assets/icons/status/pending.png',
     ),
     EunoraPermissionStatus.notConnected => const _PermissionStatusStyle(
       label: 'No conectado',
       background: Color(0xFFFFD6DE),
       color: Color(0xFFB45F71),
-      iconPath: 'assets/images/onboarding/permissions/status_not_connected.png',
+      iconPath: 'assets/icons/status/issue.png',
     ),
   };
 }
@@ -511,7 +491,7 @@ class _Header extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                 icon: Image.asset(
-                  '${EunoraOnboardingPermissionsPage.permissionsPath}/permissions_back.png',
+                  'assets/icons/actions/back.png',
                   width: 22,
                   height: 22,
                   fit: BoxFit.contain,
@@ -519,14 +499,12 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const Text(
+          Text(
             'Eunora',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: EunoraOnboardingPermissionsPage.purple,
-              fontSize: 15,
+            style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraOnboardingPermissionsPage.purple,
               fontWeight: FontWeight.w700,
-            ),
+              ),
           ),
         ],
       ),
@@ -623,24 +601,21 @@ class _PermissionCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
+                          style: EunoraTypography.bodyStyle.copyWith(
+fontSize: compact ? EunoraTypography.body : EunoraTypography.body,
                             color: EunoraOnboardingPermissionsPage.title,
-                            fontSize: compact ? 14 : 15,
                             fontWeight: FontWeight.w700,
-                          ),
+                            ),
                         ),
                         Text(
                           description,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
+                          style: EunoraTypography.secondaryStyle.copyWith(
+fontSize: compact ? EunoraTypography.caption : EunoraTypography.secondary,
                             color:
                                 EunoraOnboardingPermissionsPage.cardSecondary,
-                            fontSize: compact ? 12 : 13,
-                            height: 1.08,
-                          ),
+                            ),
                         ),
                         Row(
                           children: [
@@ -669,12 +644,10 @@ class _PermissionCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.right,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color: EunoraOnboardingPermissionsPage.title,
-                                  fontSize: 12,
+                                style: EunoraTypography.captionStyle.copyWith(
+color: EunoraOnboardingPermissionsPage.title,
                                   fontWeight: FontWeight.w600,
-                                ),
+                                  ),
                               ),
                             ),
                           ],
@@ -734,13 +707,11 @@ class _StatusPill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                color: color,
-                fontSize: 12,
+              style: EunoraTypography.captionStyle.copyWith(
+color: color,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.1,
-              ),
+                ),
             ),
           ),
         ],
@@ -772,13 +743,13 @@ class _PermissionNote extends StatelessWidget {
             width: 36,
             height: 36,
             child: Image.asset(
-              '${EunoraOnboardingPermissionsPage.permissionsPath}/permissions_note.png',
+              '${EunoraOnboardingPermissionsPage.permissionsPath}/features/info.png',
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
             ),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,25 +758,18 @@ class _PermissionNote extends StatelessWidget {
                   'Algunas funciones dependen de estos permisos',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: EunoraOnboardingPermissionsPage.title,
-                    fontSize: 14,
-                    height: 1.05,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraOnboardingPermissionsPage.title,
+                    ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   'La analítica automática y personalización serán limitadas si no hay permisos.',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: EunoraOnboardingPermissionsPage.secondary,
-                    fontSize: 12,
-                    height: 1.05,
-                  ),
+                  style: EunoraTypography.captionStyle.copyWith(
+color: EunoraOnboardingPermissionsPage.secondary,
+                    ),
                 ),
               ],
             ),

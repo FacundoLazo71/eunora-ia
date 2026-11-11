@@ -15,10 +15,10 @@ class _StatusChip extends StatelessWidget {
     ),
     child: Text(
       label ?? (active ? 'Concedido' : 'No conectado'),
-      style: TextStyle(
-        fontFamily: 'Inter',
+      style: EunoraTypography.captionStyle.copyWith(
+        
         color: active ? EunoraTokens.teal700 : EunoraTokens.coral700,
-        fontSize: 11,
+        
         fontWeight: FontWeight.w600,
       ),
     ),
@@ -40,25 +40,25 @@ class _DataSummaryCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'Información que puedes registrar',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.sectionTitleStyle.copyWith(
+            
             color: EunoraTokens.blue700,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+            
+            
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Solo se consideran los datos que decides entregar.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.captionStyle.copyWith(
+            
             color: EunoraTokens.muted,
-            fontSize: 12,
-            height: 1.3,
+            
+            
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -94,10 +94,10 @@ class _Tag extends StatelessWidget {
     ),
     child: Text(
       label,
-      style: const TextStyle(
-        fontFamily: 'Inter',
+      style: EunoraTypography.captionStyle.copyWith(
+        
         color: EunoraTokens.blue700,
-        fontSize: 11,
+        
       ),
     ),
   );
@@ -157,18 +157,31 @@ class _ManageDataCard extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
+                alignment: Alignment.center,
                 decoration: const BoxDecoration(
                   color: EunoraTokens.coral100,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: EunoraTokens.coral700,
-                  size: 20,
+
+                child: Image.asset(
+                  _trashIcon,
+                  width: 22,
+                  height: 22,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    debugPrint('ERROR CARGANDO TRASH: $error');
+
+                    return const Icon(
+                      Icons.delete_outline_rounded,
+                      color: EunoraTokens.coral700,
+                      size: 22,
+                    );
+                  },
                 ),
               ),
+
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,32 +190,32 @@ class _ManageDataCard extends StatelessWidget {
                       'Revisar o eliminar datos',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.bodyStyle.copyWith(
+                        
                         color: EunoraTokens.ink,
-                        fontSize: 14,
+                        
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 4),
                     Text(
                       'Tú mantienes el control',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.captionStyle.copyWith(
+                        
                         color: EunoraTokens.muted,
-                        fontSize: 12,
+                        
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Abrir',
-                style: TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.captionStyle.copyWith(
+                  
                   color: EunoraTokens.muted,
-                  fontSize: 12,
+                  
                   fontWeight: FontWeight.w500,
                 ),
               ),

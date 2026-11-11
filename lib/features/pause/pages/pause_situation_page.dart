@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseSituationPage extends StatefulWidget {
   const EunoraPauseSituationPage({super.key});
@@ -12,10 +13,10 @@ class EunoraPauseSituationPage extends StatefulWidget {
 
 class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
   // Configuración fija y estado.
-  static const String _backgroundAsset = 'assets/images/pause/pause_pink.png';
+  static const String _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_feel.png';
 
   static const String _situationIcon =
-      'assets/images/pause/icons/situation.png';
+      'assets/images/ilustration/situation.png';
 
   int _step = 0;
 
@@ -87,12 +88,10 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
                     onPressed: () {
                       Navigator.of(context).maybePop();
                     },
-                    child: const Text(
+                    child:  Text(
                       'Terminar antes',
-                      style: TextStyle(
+                      style: EunoraTypography.captionStyle.copyWith(
                         color: EunoraTokens.teal700,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -129,26 +128,22 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
 
         const SizedBox(height: 14),
 
-        const Text(
+        Text(
           '¿Qué ocurrió?',
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: EunoraTypography.pageTitleStyle.copyWith(
             color: EunoraTokens.pink700,
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
           ),
         ),
 
         const SizedBox(height: 6),
 
-        const Text(
+        Text(
           'Cuéntalo como si lo hubieras visto una cámara:\n'
           'solo lo que pasó, sin explicar por qué.',
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: EunoraTypography.captionStyle.copyWith(
             color: EunoraTokens.textSecondary,
-            fontSize: 11,
-            height: 1.35,
           ),
         ),
 
@@ -162,11 +157,13 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
 
         const SizedBox(height: 6),
 
-        const Align(
+         Align(
           alignment: Alignment.centerLeft,
           child: Text(
             'No necesitas escribir todos los detalles.',
-            style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 11),
+            style: EunoraTypography.captionStyle.copyWith(
+              color: EunoraTokens.textSecondary,
+            ),
           ),
         ),
 
@@ -193,25 +190,21 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
 
           const SizedBox(height: 14),
 
-          const Text(
+          Text(
             '¿Qué sentiste?',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.pageTitleStyle.copyWith(
               color: EunoraTokens.pink700,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
             ),
           ),
 
           const SizedBox(height: 6),
 
-          const Text(
+          Text(
             'Describe brevemente qué sentiste después de la situación.',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.captionStyle.copyWith(
               color: EunoraTokens.textSecondary,
-              fontSize: 11,
-              height: 1.35,
             ),
           ),
 
@@ -240,26 +233,22 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
 
           const SizedBox(height: 14),
 
-          const Text(
+          Text(
             '¿Qué puedes hacer tú?',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.pageTitleStyle.copyWith(
               color: EunoraTokens.pink700,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
             ),
           ),
 
           const SizedBox(height: 6),
 
-          const Text(
+          Text(
             'Piensa en una acción pequeña y posible para abordar '
             'la situación.',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.captionStyle.copyWith(
               color: EunoraTokens.textSecondary,
-              fontSize: 11,
-              height: 1.35,
             ),
           ),
 
@@ -292,12 +281,11 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
 
         const SizedBox(width: 4),
 
-        const Text(
+        Text(
           'Entender la situación',
-          style: TextStyle(
+          style: EunoraTypography.sectionTitleStyle.copyWith(
             color: EunoraTokens.ink,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -314,11 +302,10 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: EunoraTokens.pink700,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-        ),
+        style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.pink700,
+fontWeight: FontWeight.w700,
+),
       ),
     );
   }
@@ -364,14 +351,14 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
         maxLines: null,
         expands: true,
         textAlignVertical: TextAlignVertical.top,
-        style: const TextStyle(
-          color: EunoraTokens.ink,
-          fontSize: 12,
-          height: 1.3,
-        ),
+        style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.ink,
+),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: EunoraTokens.muted, fontSize: 10),
+          hintStyle: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.muted,
+),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.86),
           contentPadding: const EdgeInsets.all(13),
@@ -407,23 +394,23 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.visibility_outlined,
-            color: EunoraTokens.pink600,
-            size: 26,
+          
+          Image.asset(
+            'assets/icons/features/eye.png',
+            width: 26,
+            height: 26,
+            fit: BoxFit.contain,
           ),
+
 
           const SizedBox(width: 10),
 
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: EunoraTokens.pink700,
-                fontSize: 11,
-                height: 1.3,
-                fontWeight: FontWeight.w600,
-              ),
+              style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.pink700,
+),
             ),
           ),
         ],
@@ -444,9 +431,11 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
             borderRadius: BorderRadius.circular(26),
           ),
         ),
-        child: const Text(
+        child:  Text(
           'Continuar',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          style: EunoraTypography.secondaryStyle.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

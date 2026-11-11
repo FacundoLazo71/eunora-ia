@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 abstract final class EunoraAccountColors {
   static const purple = Color(0xFF8A78C7);
   static const purpleBorder = Color(0xFFC8BFFF);
@@ -14,10 +16,10 @@ abstract final class EunoraAccountColors {
 }
 
 abstract final class EunoraAccountAssets {
-  static const background = 'assets/images/onboarding/background.png';
+  static const background = 'assets/images/backgrounds/06_botanical_background_onboarding.png';
   static const back =
-      'assets/images/onboarding/permissions/permissions_back.png';
-  static const root = 'assets/images/onboarding/account';
+      'assets/icons/actions/back.png';
+  static const root = 'assets/';
 }
 
 class EunoraAccountBackdrop extends StatelessWidget {
@@ -100,11 +102,7 @@ class EunoraAccountPrimaryButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: EunoraTypography.sectionTitleStyle,
         ),
         child: Text(label),
       ),
@@ -147,17 +145,17 @@ class EunoraAccountField extends StatelessWidget {
         textInputAction: textInputAction,
         obscureText: obscureText,
         onSubmitted: onSubmitted,
-        style: const TextStyle(
-          fontFamily: 'Inter',
+        style: EunoraTypography.bodyStyle.copyWith(
+          
           color: EunoraAccountColors.title,
-          fontSize: 14,
+          
         ),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
-            fontFamily: 'Inter',
+          hintStyle: EunoraTypography.bodyStyle.copyWith(
+            
             color: EunoraAccountColors.secondary,
-            fontSize: 14,
+            
           ),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.92),
@@ -206,7 +204,7 @@ class EunoraPasswordEye extends StatelessWidget {
       onPressed: onPressed,
       padding: const EdgeInsets.all(12),
       icon: Image.asset(
-        '${EunoraAccountAssets.root}/eye.png',
+        'assets/icons/features/eye.png',
         width: 23,
         height: 16,
         color: EunoraAccountColors.secondary,
@@ -226,13 +224,13 @@ Future<bool> showEunoraGoogleSessionDialog(
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text(
+      title: Text(
         'Sesión iniciada',
         textAlign: TextAlign.center,
-        style: TextStyle(
-          fontFamily: 'Inter',
+        style: EunoraTypography.pageTitleStyle.copyWith(
+          
           color: EunoraAccountColors.title,
-          fontSize: 20,
+          
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -248,7 +246,7 @@ Future<bool> showEunoraGoogleSessionDialog(
               shape: BoxShape.circle,
             ),
             child: Image.asset(
-              '${EunoraAccountAssets.root}/google.png',
+              'assets/icons/external/google.png',
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
             ),
@@ -260,11 +258,11 @@ Future<bool> showEunoraGoogleSessionDialog(
                       'Este mismo botón quedará conectado al backend más adelante.'
                 : 'Tu cuenta de Google se vinculó correctamente con Eunora.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: EunoraTypography.secondaryStyle.copyWith(
+              
               color: EunoraAccountColors.secondary,
-              fontSize: 13,
-              height: 1.4,
+              
+              
             ),
           ),
         ],

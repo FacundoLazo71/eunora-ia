@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class AgendaBackground extends StatelessWidget {
   const AgendaBackground({
@@ -12,26 +13,68 @@ class AgendaBackground extends StatelessWidget {
   final Widget child;
   final bool flipHorizontally;
 
+  static const _background =
+      'assets/images/backgrounds/04_botanical_background_schedule.png';
+
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      const ColoredBox(color: Color(0xFFFBFCFA)),
-      Opacity(
-        opacity: .20,
-        child: Transform.flip(
-          flipX: flipHorizontally,
-          child: Image.asset(
-            'assets/images/onboarding/profile_background.png',
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
+  Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: bg),
+
+        
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.20,
+              child: Image.asset(
+                _background,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (context, error, stackTrace) {
+                  debugPrint(
+                    'ERROR CARGANDO FONDO AGENDA: $error',
+                  );
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
           ),
         ),
-      ),
-      child,
-    ],
-  );
+
+
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    bg.withValues(alpha: 0.10),
+                    bg.withValues(alpha: 0.0),
+                    bg.withValues(alpha: 0.85),
+                    bg,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        DefaultTextStyle.merge(
+          style: const TextStyle(fontFamily: 'Inter'),
+          child: child,
+        ),
+      ],
+    );
+  }
 }
+
 
 class AgendaHeader extends StatelessWidget {
   const AgendaHeader({
@@ -65,18 +108,15 @@ class AgendaHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Color(0xFF102A31),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                  style: EunoraTypography.pageTitleStyle.copyWith(
+                    color: const Color(0xFF102A31),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: EunoraTypography.bodyStyle.copyWith(
                     color: EunoraTokens.muted,
-                    fontSize: 12,
                   ),
                 ),
               ],

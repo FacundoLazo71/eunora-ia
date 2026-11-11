@@ -106,7 +106,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
       children: [
         Expanded(
           child: _metricCard(
-            icon: 'objetivos.png',
+            icon: 'assets/icons/features/goal.png',
             tone: const Color(0xFFFFF0D4),
             value: '${data.goalsCompleted ?? '—'}',
             label: 'Objetivos cumplidos',
@@ -117,7 +117,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         const SizedBox(width: 8),
         Expanded(
           child: _metricCard(
-            icon: 'tiempo.png',
+            icon: 'assets/icons/features/clock.png',
             tone: const Color(0xFFE7F0FC),
             value: data.focusTotal ?? '—',
             label: 'Tiempo de enfoque',
@@ -128,7 +128,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         const SizedBox(width: 8),
         Expanded(
           child: _metricCard(
-            icon: 'loto.png',
+            icon: 'assets/icons/decorative/lotus.png',
             tone: const Color(0xFFEEE8FF),
             value: data.wellbeingStatus ?? '—',
             label: 'Bienestar general',
@@ -163,11 +163,25 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
           height: 41,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+          
           child: Image.asset(
-            '${_EunoraAnalyticsPageState._assets}$icon',
+            icon,
             width: 29,
             height: 29,
             fit: BoxFit.contain,
+            color: switch (icon) {
+              'assets/icons/features/goal.png' =>
+                const Color(0xFF7E581F),
+
+              'assets/icons/features/clock.png' =>
+                const Color(0xFF456EAB),
+
+              'assets/icons/decorative/lotus.png' =>
+                const Color(0xFF574B96),
+
+              _ => _EunoraAnalyticsPageState._teal,
+            },
+            colorBlendMode: BlendMode.srcIn,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
         ),
@@ -342,15 +356,13 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              '${_EunoraAnalyticsPageState._assets}check.svg',
-              width: 10,
-              height: 10,
-              placeholderBuilder: (_) => const Icon(
-                Icons.check_circle,
-                color: _EunoraAnalyticsPageState._teal,
-                size: 10,
-              ),
+            Image.asset(
+              'assets/icons/actions/check.png',
+              width: 14,
+              height: 14,
+              fit: BoxFit.contain,
+              color: _EunoraAnalyticsPageState._teal,
+              colorBlendMode: BlendMode.srcIn,
             ),
             const SizedBox(width: 4),
             Flexible(
@@ -421,15 +433,32 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         ),
       );
 
+  
   TextStyle _style(
     double size,
     FontWeight weight, {
     Color color = _EunoraAnalyticsPageState._ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    height: 1.16,
-    color: color,
-  );
+  }) {
+    double fontSize;
+
+    if (size >= 24) {
+      fontSize = size;
+    } else if (size >= 18) {
+      fontSize = EunoraTokens.fontTitle;
+    } else if (size >= 14) {
+      fontSize = EunoraTokens.fontSection;
+    } else if (size >= 11) {
+      fontSize = EunoraTokens.fontBody;
+    } else {
+      fontSize = EunoraTokens.fontCaption;
+    }
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      fontWeight: weight,
+      height: 1.35,
+      color: color,
+    );
+  }
 }

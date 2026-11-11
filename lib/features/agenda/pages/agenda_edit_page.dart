@@ -4,6 +4,7 @@ import '../../../core/theme/eunora_tokens.dart';
 import '../../goals/domain/goals_data.dart';
 import '../domain/agenda_item.dart';
 import '../widgets/agenda_shared_widgets.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/agenda_edit_page_widgets.dart';
 
@@ -78,10 +79,14 @@ class _EunoraAgendaEditPageState extends State<EunoraAgendaEditPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              
+              Text(
                 'Vincular a un objetivo',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                style: EunoraTypography.pageTitleStyle.copyWith(
+                  color: EunoraTokens.ink,
+                ),
               ),
+
               const SizedBox(height: 12),
               ConstrainedBox(
                 constraints: BoxConstraints(
@@ -97,12 +102,23 @@ class _EunoraAgendaEditPageState extends State<EunoraAgendaEditPage> {
                     ),
                     for (final goal in _goals)
                       ListTile(
-                        key: ValueKey('agenda_edit_goal_${goal.id}'),
-                        leading: const Icon(
-                          Icons.track_changes_outlined,
-                          color: EunoraTokens.amber600,
+                        key: ValueKey('agenda_edit_goal_${goal.id}'),               
+                        leading: Image.asset(
+                          'assets/icons/features/goal.png',
+                          width: 28,
+                          height: 28,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.flag_outlined,
+                            color: EunoraTokens.amber600,
+                          ),
                         ),
-                        title: Text(goal.title),
+                        title: Text(
+                          goal.title,
+                          style: EunoraTypography.bodyStyle.copyWith(
+                            color: EunoraTokens.ink,
+                          ),
+                        ),
                         trailing: _goalId == goal.id
                             ? const Icon(
                                 Icons.check,

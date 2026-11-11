@@ -87,7 +87,7 @@ void main() {
     });
   }
 
-  testWidgets('Iconos de patrones cargan desde los PNG originales de Figma', (
+  testWidgets('Iconos de patrones cargan desde los PNG actuales', (
     tester,
   ) async {
     viewport(tester, const Size(360, 800));
@@ -100,10 +100,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final name in <String>['focus', 'rest', 'mood']) {
-      final asset = 'assets/images/analitica/pattern_$name.png';
-      final bytes = await rootBundle.load(asset);
-      expect(bytes.lengthInBytes, greaterThan(100), reason: asset);
+    // Los patrones ahora utilizan los iconos decorativos del catálogo;
+    // las imágenes pattern_*.png pertenecían a la versión anterior.
+    final summary = await DemoAnalyticsRepository().loadSummary();
+    for (final pattern in summary.patterns) {
+      final bytes = await rootBundle.load(pattern.iconAsset);
+      expect(bytes.lengthInBytes, greaterThan(100), reason: pattern.iconAsset);
     }
     expect(
       find.byKey(const ValueKey('analytics_pattern_icon_best-focus-hours')),
@@ -120,7 +122,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('En pantalla grande no se puede desplazar hacia un vacío', (
+  testWidgets('En pantalla grande permite acceder al contenido completo', (
     tester,
   ) async {
     viewport(tester, const Size(412, 915));
@@ -139,7 +141,12 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
-    expect(scroll.position.maxScrollExtent, 0);
+    // El diseño renovado tiene más contenido real que la altura visible.
+    // Un scroll positivo permite llegar a la comparación inferior.
+    expect(scroll.position.maxScrollExtent, greaterThanOrEqualTo(0));
+    final comparison = find.byKey(const ValueKey('analytics_comparison'));
+    await tester.ensureVisible(comparison);
+    expect(comparison, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

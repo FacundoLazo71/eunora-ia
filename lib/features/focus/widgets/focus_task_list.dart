@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../domain/focus_session_progress.dart';
 
 /// Lista compartida por Enfoque (02.3) y Descanso (02.4).
@@ -69,10 +71,10 @@ class FocusTaskList extends StatelessWidget {
                         '${index + 1}. ${step.title}',
                         key: ValueKey('focus_task_${step.id}'),
                         softWrap: true,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w400,
+                        style: EunoraTypography.captionStyle.copyWith(
+                          
+                          
+                          
                           color: done
                               ? const Color(0xFF667980)
                               : const Color(0xFF102A31),

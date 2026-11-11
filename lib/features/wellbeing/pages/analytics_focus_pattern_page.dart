@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/wellbeing_data.dart';
 
@@ -16,12 +17,13 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
     super.key,
     required this.records,
     required this.onTabSelected,
+    required this.pattern,
   });
 
   final List<WellbeingRecord> records;
   final ValueChanged<int> onTabSelected;
+  final WellbeingPattern pattern;
 
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF26385A);
   static const _muted = Color(0xFF667980);
   static const _border = Color(0xFFD7E4E0);
@@ -31,8 +33,8 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
   }) {
-    return TextStyle(
-      fontFamily: 'Inter',
+    return EunoraTypography.bodyStyle.copyWith(
+      
       fontSize: size,
       color: color,
       fontWeight: weight,
@@ -52,17 +54,40 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  IgnorePointer(
-                    child: Opacity(
-                      opacity: .20,
-                      child: Image.asset(
-                        '${_assets}resumen_fondo.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: 0.20,
+                        child: Image.asset(
+                          'assets/images/backgrounds/02_botanical_background_analytic.png',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   ),
+
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.55, 0.85, 1.0],
+                            colors: [
+                              const Color(0xFFF7FAF9).withValues(alpha: 0.10),
+                              const Color(0xFFF7FAF9).withValues(alpha: 0.0),
+                              const Color(0xFFF7FAF9).withValues(alpha: 0.85),
+                              const Color(0xFFF7FAF9),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
                   Column(
                     children: [
                       _header(context),
@@ -90,29 +115,40 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
                                           const SizedBox(height: 12),
                                           _chartCard(insight),
                                           const SizedBox(height: 19),
+
                                           _explanationCard(
                                             key: const ValueKey(
                                               'focus_pattern_observation',
                                             ),
                                             title: 'Lo que observamos',
-                                            description: 'Alrededor de esa hora acumulaste más minutos de enfoque en tus registros.',
-                                            image: 'focus_detail_eye.png',
-                                            imageWidth: 32,
-                                            imageHeight: 22,
+                                            description:
+                                                'Alrededor de esa hora acumulaste más minutos '
+                                                'de enfoque en tus registros.',
+                                            image:
+                                                'assets/icons/features/eye.png',
+                                            imageWidth: 26,
+                                            imageHeight: 26,
+                                            iconColor: const Color(0xFF456EAB),
                                             background: const Color(0xFFE7F0FC),
                                           ),
+
                                           const SizedBox(height: 12),
+
                                           _explanationCard(
                                             key: const ValueKey(
                                               'focus_pattern_advice',
                                             ),
                                             title: 'Qué puede ayudarte',
-                                            description: 'Reserva ahí las tareas que necesitan más concentración.',
-                                            image: 'focus_detail_sprout.png',
-                                            imageWidth: 28,
-                                            imageHeight: 22,
+                                            description:
+                                                'Reserva ahí las tareas que necesitan '
+                                                'más concentración.',
+                                            image: 'assets/icons/decorative/leaves.png',
+                                            imageWidth: 26,
+                                            imageHeight: 26,
+                                            iconColor: const Color(0xFF176B66),
                                             background: const Color(0xFFD8F3EA),
                                           ),
+
                                           const SizedBox(height: 16),
                                           _note(),
                                         ],
@@ -157,13 +193,17 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
                   width: 28,
                   height: 28,
                 ),
-                icon: SvgPicture.asset(
-                  '${_assets}volver.svg',
+                
+                icon: Image.asset(
+                  'assets/icons/actions/back.png',
                   width: 22,
                   height: 22,
-                  placeholderBuilder: (_) =>
+                  fit: BoxFit.contain,
+                  colorBlendMode: BlendMode.srcIn,
+                  errorBuilder: (_, _, _) =>
                       const Icon(Icons.arrow_back, size: 22, color: _ink),
                 ),
+
               ),
               const SizedBox(width: 17),
               Expanded(
@@ -210,10 +250,15 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
             ),
             child: Center(
               child: Image.asset(
-                '${_assets}focus_detail_star.png',
-                width: 32,
-                height: 32,
+                pattern.iconAsset,
+                width: 30,
+                height: 30,
                 fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.access_time_outlined,
+                  size: 30,
+                  color: Color(0xFF9B8548),
+                ),
               ),
             ),
           ),
@@ -408,6 +453,7 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
     required double imageWidth,
     required double imageHeight,
     required Color background,
+    required Color iconColor,
   }) {
     return Container(
       key: key,
@@ -429,10 +475,14 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
             ),
             child: Center(
               child: Image.asset(
-                '$_assets$image',
+                image,
                 width: imageWidth,
                 height: imageHeight,
                 fit: BoxFit.contain,
+                color: iconColor,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) =>
+                    Icon(Icons.spa_outlined, size: 24, color: iconColor),
               ),
             ),
           ),
@@ -473,7 +523,7 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
             ),
             child: Center(
               child: Image.asset(
-                '${_assets}focus_detail_info.png',
+                'assets/icons/features/info.png',
                 width: 20,
                 height: 19,
                 fit: BoxFit.contain,

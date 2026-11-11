@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseSensoryPage extends StatefulWidget {
   const EunoraPauseSensoryPage({super.key});
@@ -87,7 +88,7 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/pause/pause_teal.png',
+              'assets/images/backgrounds/05_botanical_background_clear.png',
               fit: BoxFit.cover,
             ),
           ),
@@ -102,20 +103,17 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
                       children: [
                         _badge(),
                         const SizedBox(height: 14),
-                        const Text(
+                        Text(
                           'Vuelve al presente',
-                          style: TextStyle(
+                          style: EunoraTypography.pageTitleStyle.copyWith(
                             color: EunoraTokens.teal700,
-                            fontSize: 23,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Observa tu entorno sin apurarte.',
-                          style: TextStyle(
+                          style: EunoraTypography.captionStyle.copyWith(
                             color: EunoraTokens.textSecondary,
-                            fontSize: 12,
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -123,12 +121,10 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
                         const SizedBox(height: 12),
                         _squareBanner(current),
                         const SizedBox(height: 12),
-                        Text(
+                       Text(
                           'Toca uno por cada cosa que encuentres',
-                          style: TextStyle(
+                          style: EunoraTypography.captionStyle.copyWith(
                             color: EunoraTokens.teal700,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -163,13 +159,11 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
           onPressed: () => Navigator.maybePop(context),
           icon: const Icon(Icons.arrow_back),
         ),
-        const Expanded(
+         Expanded(
           child: Text(
             'Pausa sensorial',
-            style: TextStyle(
+            style: EunoraTypography.sectionTitleStyle.copyWith(
               color: Color(0xFF102A31),
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -183,18 +177,22 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
       color: EunoraTokens.teal100,
       borderRadius: BorderRadius.circular(14),
     ),
-    child: const Text(
+    child:  Text(
       'Pausa 5-4-3-2-1',
-      style: TextStyle(color: EunoraTokens.teal700, fontSize: 10),
+      style: EunoraTypography.captionStyle.copyWith(
+        color: EunoraTokens.teal700,
+      ),
     ),
   );
 
   Widget _progress() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+     Text(
         'Paso ${_step + 1} de 5',
-        style: const TextStyle(color: EunoraTokens.muted, fontSize: 10),
+        style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.muted,
+),
       ),
       const SizedBox(height: 7),
       Row(
@@ -237,23 +235,20 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
             child: Icon(current.icon, size: 42, color: EunoraTokens.teal700),
           ),
           const SizedBox(height: 5),
-          Text(
+         Text(
             current.number,
-            style: const TextStyle(
-              color: EunoraTokens.teal700,
-              fontSize: 38,
-              fontWeight: FontWeight.w700,
-            ),
+            style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraTokens.teal700,
+fontSize: 38,
+fontWeight: FontWeight.w700,
+),
           ),
-          Text(
+         Text(
             current.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: EunoraTokens.teal700,
-              fontSize: 18,
-              height: 1.12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: EunoraTypography.sectionTitleStyle.copyWith(
+color: EunoraTokens.teal700,
+),
           ),
         ],
       ),
@@ -314,7 +309,7 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
       ),
       child: Text(
         !_started ? 'Iniciar' : 'Continuar',
-        style: const TextStyle(fontWeight: FontWeight.w600),
+        style: EunoraTypography.bodyStyle,
       ),
     ),
   );

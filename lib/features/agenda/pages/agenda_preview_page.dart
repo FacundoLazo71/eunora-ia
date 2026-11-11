@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/eunora_tokens.dart';
 import '../domain/agenda_item.dart';
 import '../widgets/agenda_shared_widgets.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/agenda_preview_page_widgets.dart';
 
@@ -54,8 +55,10 @@ class EunoraAgendaPreviewPage extends StatelessWidget {
         });
 
     return Scaffold(
-      body: SafeArea(
-        child: AgendaBackground(
+      backgroundColor: const Color(0xFFF7FAF9),
+      body: AgendaBackground(
+        flipHorizontally: false,
+        child: SafeArea(
           child: Column(
             children: [
               const AgendaHeader(
@@ -76,18 +79,26 @@ class EunoraAgendaPreviewPage extends StatelessWidget {
                           color: EunoraTokens.purple100,
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        child: const Row(
+
+                        child: Row(
                           children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: EunoraTokens.purple700,
+                            Image.asset(
+                              'assets/icons/features/info.png',
+                              width: 26,
+                              height: 26,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.info_outline,
+                                color: EunoraTokens.purple700,
+                              ),
                             ),
-                            SizedBox(width: 12),
-                            Text(
-                              '1 actividad nueva · 1 actividad reorganizada',
-                              style: TextStyle(
-                                color: EunoraTokens.ink,
-                                fontSize: 11,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                '1 actividad nueva · 1 actividad reorganizada',
+                                style: EunoraTypography.secondaryStyle.copyWith(
+                                  color: EunoraTokens.ink,
+                                ),
                               ),
                             ),
                           ],
@@ -110,9 +121,16 @@ class EunoraAgendaPreviewPage extends StatelessWidget {
                           Navigator.pop(context, newItem);
                         },
                       ),
+
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Editar propuesta'),
+                        child: Text(
+                          'Editar propuesta',
+                          style: EunoraTypography.bodyStyle.copyWith(
+                            color: EunoraTokens.purple600,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ],
                   ),

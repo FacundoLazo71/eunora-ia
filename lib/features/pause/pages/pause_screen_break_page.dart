@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseScreenBreakPage extends StatefulWidget {
   const EunoraPauseScreenBreakPage({super.key});
@@ -15,8 +16,8 @@ class EunoraPauseScreenBreakPage extends StatefulWidget {
 class _EunoraPauseScreenBreakPageState
     extends State<EunoraPauseScreenBreakPage> {
   // Configuración fija y estado.
-  static const _backgroundAsset = 'assets/images/pause/pause_coral.png';
-  static const _iconAsset = 'assets/images/pause/icons/screen.png';
+  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_desconnect.png';
+  static const _iconAsset = 'assets/images/ilustration/no_screen.png';
   static const _totalSeconds = 120;
   static const _items = [
     'Deja el teléfono boca abajo',
@@ -90,23 +91,20 @@ class _EunoraPauseScreenBreakPageState
                   const SizedBox(height: 14),
                   _iconPlaceholder(),
                   const SizedBox(height: 22),
-                  Text(
+                 Text(
                     _timeText,
-                    style: const TextStyle(
-                      color: EunoraTokens.coral700,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraTokens.coral700,
+fontSize: 30,
+fontWeight: FontWeight.w800,
+),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Aleja la mirada de la\npantalla',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: EunoraTypography.pageTitleStyle.copyWith(
                       color: EunoraTokens.coral700,
-                      fontSize: 21,
-                      height: 1.08,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -118,9 +116,11 @@ class _EunoraPauseScreenBreakPageState
                     onPressed: _started
                         ? () => Navigator.of(context).pop()
                         : null,
-                    child: const Text(
+                    child:  Text(
                       'Terminar antes',
-                      style: TextStyle(color: EunoraTokens.teal700),
+                      style: EunoraTypography.bodyStyle.copyWith(
+                        color: EunoraTokens.teal700,
+                      ),
                     ),
                   ),
                 ],
@@ -141,12 +141,11 @@ class _EunoraPauseScreenBreakPageState
         color: EunoraTokens.ink,
       ),
       const SizedBox(width: 2),
-      const Text(
+      Text(
         'Pausa sin pantalla',
-        style: TextStyle(
+        style: EunoraTypography.sectionTitleStyle.copyWith(
           color: EunoraTokens.ink,
-          fontSize: 15,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     ],
@@ -160,11 +159,10 @@ class _EunoraPauseScreenBreakPageState
     ),
     child: Text(
       text,
-      style: const TextStyle(
-        color: EunoraTokens.coral700,
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-      ),
+      style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.coral700,
+fontWeight: FontWeight.w700,
+),
     ),
   );
 
@@ -235,22 +233,19 @@ class _EunoraPauseScreenBreakPageState
             ),
             child: Text(
               '$number',
-              style: const TextStyle(
-                color: EunoraTokens.coral700,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
+              style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraTokens.coral700,
+fontWeight: FontWeight.w700,
+),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: EunoraTokens.coral700,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraTokens.coral700,
+),
             ),
           ),
         ],

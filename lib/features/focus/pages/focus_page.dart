@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_focus_sessions.dart';
 import 'focus_timer_page.dart';
 
@@ -47,7 +48,6 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
   static const _secondary = Color(0xFF667980);
   static const _green = Color(0xFF176B66);
   static const _border = Color(0xFFE4E9F0);
-  static const _assets = 'assets/images/enfoque/';
 
   FocusOverview? _overview;
   String? _chosenActivityId;
@@ -132,14 +132,14 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
                 child: Text(
                   'Elegir actividad de mi agenda',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                  style: EunoraTypography.sectionTitleStyle.copyWith(
+                    
+                    
+                    
                     color: _ink,
                   ),
                 ),
@@ -264,25 +264,46 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF9),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (widget.sessions?.recoverable == true) _recoveryButton(),
-            Expanded(
-              child: FocusCanvasViewport(
-                designHeight: 620,
-                child: _focusCanvas(overview, suggested),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Fondo oficial de Enfoque.
+          // Se extiende detrás de la barra de estado.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/01_botanical_background_focus.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
               ),
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 1,
-                onDestinationSelected: widget.onTabSelected,
-              ),
+          ),
+
+          // Contenido protegido por SafeArea.
+          SafeArea(
+            child: Column(
+              children: [
+                if (widget.sessions?.recoverable == true) _recoveryButton(),
+                Expanded(
+                  child: FocusCanvasViewport(
+                    designHeight: 620,
+                    child: _focusCanvas(overview, suggested),
+                  ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 1,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

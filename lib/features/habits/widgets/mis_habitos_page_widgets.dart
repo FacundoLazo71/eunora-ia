@@ -1,8 +1,8 @@
 part of '../pages/mis_habitos_page.dart';
 
 extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
-  Widget _header() => SizedBox(
-    height: 88,
+  Widget _header() => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 88),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 8),
       child: Row(
@@ -12,19 +12,28 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
             key: const ValueKey('habits_back'),
             onTap: widget.onBack ?? () => Navigator.of(context).maybePop(),
             borderRadius: BorderRadius.circular(20),
-            child: const SizedBox(
+            child: SizedBox(
               width: 28,
               height: 28,
-              child: Icon(
-                Icons.arrow_back,
-                size: 22,
-                color: _EunoraMisHabitosPageState._ink,
+              child: Center(
+                child: 
+                
+                Image.asset(
+                  'assets/icons/actions/back.png',
+                  width: 24,
+                  height: 24,
+                  fit: BoxFit.contain,
+                  color: const Color(0xFF19796F),
+                  colorBlendMode: BlendMode.srcIn,
+                ),
+
               ),
             ),
           ),
           const SizedBox(width: 17),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -61,7 +70,11 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
       constraints: const BoxConstraints(minHeight: 121),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFDDF8EF).withValues(alpha: .92),
+        color: const Color(0xFFDDF8EF),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/banners/habits_progress_banner.png'),
+          fit: BoxFit.cover,
+        ),
         border: Border.all(color: const Color(0xFF9ADAC8)),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -120,7 +133,6 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               ],
             ),
           ),
-          const Icon(Icons.spa_outlined, size: 48, color: Color(0xFF75BDB0)),
         ],
       ),
     );
@@ -182,7 +194,18 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               color: tone.withValues(alpha: .14),
               shape: BoxShape.circle,
             ),
-            child: Icon(_iconFor(habit.category), color: tone, size: 25),
+            child: Center(
+              child: Image.asset(
+                _habitIconAsset(habit),
+                width: 25,
+                height: 25,
+                fit: BoxFit.contain,
+                color: tone,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) =>
+                    Icon(_iconFor(habit.category), color: tone, size: 25),
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -270,7 +293,7 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               const Icon(Icons.check, size: 15, color: Color(0xFF1F806E)),
             if (completed) const SizedBox(width: 3),
             Text(
-              completed ? 'Completado' : 'Marcar realizado',
+              completed ? 'Completado' : 'Marcar',
               style: _text(
                 8,
                 FontWeight.w600,
@@ -331,42 +354,38 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
   );
 
   Widget _encouragement() => Container(
-    height: 91,
-    padding: const EdgeInsets.symmetric(horizontal: 14),
+    constraints: const BoxConstraints(minHeight: 91),
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
     decoration: BoxDecoration(
       color: const Color(0xFFE6F4FC),
+      image: const DecorationImage(
+        image: AssetImage(
+          'assets/images/banners/habits_encouragement_banner.png',
+        ),
+        fit: BoxFit.cover,
+      ),
       border: Border.all(color: const Color(0xFFC7E0F2)),
       borderRadius: BorderRadius.circular(18),
     ),
-    child: Row(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.spa_outlined, size: 45, color: Color(0xFF75B5C6)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Avanza a tu propio ritmo',
-                style: _text(13, FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'La constancia también cuenta.',
-                style: _text(
-                  11,
-                  FontWeight.w400,
-                  color: _EunoraMisHabitosPageState._muted,
-                ),
-              ),
-            ],
-          ),
+        Text(
+          'Avanza a tu propio ritmo',
+          textAlign: TextAlign.center,
+          style: _text(13, FontWeight.w600, color: const Color(0xFF26385A)),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'La constancia también cuenta.',
+          textAlign: TextAlign.center,
+          style: _text(11, FontWeight.w400, color: const Color(0xFF5F708F)),
         ),
       ],
     ),
   );
-
   Widget _emptyState() => Center(
     child: Padding(
       padding: const EdgeInsets.all(28),
@@ -521,6 +540,53 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
     'Personal' => _EunoraMisHabitosPageState._purple,
     _ => const Color(0xFF3B9B8F),
   };
+
+  String _habitIconAsset(Habit habit) {
+    final title = habit.title.trim().toLowerCase();
+
+    // Actividad de caminar.
+    if (habit.id == 'demo-habit-walk' ||
+        title == 'caminar y despejarme' ||
+        title == 'caminar y despejarse') {
+      return 'assets/icons/wellbeing/walk.png';
+    }
+
+    // Hábito independiente.
+    final goalId = habit.relatedGoalId;
+
+    if (goalId == null || goalId.isEmpty) {
+      return 'assets/icons/features/diary.png';
+    }
+
+    // Buscar el objetivo real.
+    EunoraGoal? relatedGoal;
+
+    for (final goal in _linkedGoals) {
+      if (goal.id == goalId) {
+        relatedGoal = goal;
+        break;
+      }
+    }
+
+    // Si el objetivo ya no existe o no pudo cargarse.
+    if (relatedGoal == null) {
+      return 'assets/icons/features/diary.png';
+    }
+
+    // Icono según la categoría real del objetivo.
+    return switch (relatedGoal.category) {
+      GoalCategory.wellbeing => 'assets/icons/decorative/leaves.png',
+
+      GoalCategory.study => 'assets/icons/features/task.png',
+
+      GoalCategory.personal => 'assets/icons/decorative/heart.png',
+
+      GoalCategory.work => 'assets/icons/features/task.png',
+
+      GoalCategory.other => 'assets/icons/features/goal.png',
+    };
+  }
+
   IconData _iconFor(String category) => switch (category) {
     'Estudio' => Icons.menu_book_outlined,
     'Bienestar' => Icons.favorite_border,
@@ -536,13 +602,31 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
     double size,
     FontWeight weight, {
     Color color = _EunoraMisHabitosPageState._ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: 1.2,
-  );
+  }) {
+    final double fontSize;
+
+    if (size >= 21) {
+      fontSize = size;
+    } else if (size >= 18) {
+      fontSize = 20;
+    } else if (size >= 14) {
+      fontSize = 16;
+    } else if (size >= 11) {
+      fontSize = 14;
+    } else if (size >= 10) {
+      fontSize = 13;
+    } else {
+      fontSize = 12;
+    }
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      height: 1.30,
+    );
+  }
 }
 
 class _NewHabitData {
@@ -705,8 +789,8 @@ class _CreateHabitSheetState extends State<_CreateHabitSheet> {
       ),
     ),
   );
-  static TextStyle _style(double size, FontWeight weight) => TextStyle(
-    fontFamily: 'Inter',
+  static TextStyle _style(double size, FontWeight weight) => EunoraTypography.bodyStyle.copyWith(
+    
     fontSize: size,
     fontWeight: weight,
     color: const Color(0xFF26385A),

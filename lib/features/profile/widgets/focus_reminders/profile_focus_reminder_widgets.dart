@@ -2,7 +2,7 @@ part of '../../profile.dart';
 
 class _FocusReminderRow extends StatelessWidget {
   const _FocusReminderRow({
-    required this.icon,
+    this.iconPath,
     required this.iconBackground,
     required this.iconColor,
     required this.title,
@@ -10,9 +10,10 @@ class _FocusReminderRow extends StatelessWidget {
     this.onTap,
     this.switchValue,
     this.onSwitchChanged,
-  });
+  }) : icon = null;
 
-  final IconData icon;
+  final IconData? icon;
+  final String? iconPath;
   final Color iconBackground;
   final Color iconColor;
   final String title;
@@ -31,7 +32,7 @@ class _FocusReminderRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: Ink(
           width: double.infinity,
-          height: 72,
+          height: 88,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -42,6 +43,7 @@ class _FocusReminderRow extends StatelessWidget {
             children: [
               _FocusIconCircle(
                 icon: icon,
+                iconPath: iconPath,
                 backgroundColor: iconBackground,
                 iconColor: iconColor,
               ),
@@ -55,11 +57,11 @@ class _FocusReminderRow extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.bodyStyle.copyWith(
+                        
                         color: EunoraTokens.blue700,
-                        fontSize: 14,
-                        height: 1.15,
+                        
+                        
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -68,11 +70,11 @@ class _FocusReminderRow extends StatelessWidget {
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.secondaryStyle.copyWith(
+                        
                         color: EunoraTokens.muted,
-                        fontSize: 11,
-                        height: 1.2,
+                        
+                        
                       ),
                     ),
                   ],
@@ -104,12 +106,14 @@ class _FocusReminderRow extends StatelessWidget {
 
 class _FocusIconCircle extends StatelessWidget {
   const _FocusIconCircle({
-    required this.icon,
+    this.iconPath,
+    this.icon,
     required this.backgroundColor,
     required this.iconColor,
   });
 
-  final IconData icon;
+  final String? iconPath;
+  final IconData? icon;
   final Color backgroundColor;
   final Color iconColor;
 
@@ -117,8 +121,21 @@ class _FocusIconCircle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 42,
     height: 42,
+    alignment: Alignment.center,
     decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
-    child: Icon(icon, color: iconColor, size: 26),
+    child: iconPath != null
+        ? Image.asset(
+            iconPath!,
+            width: 26,
+            height: 26,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => Icon(
+              icon ?? Icons.access_time_outlined,
+              color: iconColor,
+              size: 26,
+            ),
+          )
+        : Icon(icon ?? Icons.access_time_outlined, color: iconColor, size: 26),
   );
 }
 
@@ -135,7 +152,7 @@ class _FrequencyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 36,
+    height: 40,
     child: OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
@@ -149,9 +166,9 @@ class _FrequencyButton extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 11,
+        style: EunoraTypography.captionStyle.copyWith(
+          
+          
           fontWeight: FontWeight.w600,
         ),
       ),

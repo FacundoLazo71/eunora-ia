@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/eunora_typography.dart';
+
 import '../widgets/onboarding_progress.dart';
 
 /// Frame 00.1 de Figma: bienvenida del onboarding.
@@ -29,7 +31,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
         children: [
           // Es el IMAGE fill del frame 00.1 de Figma: ocupa toda la pantalla.
           Image.asset(
-            'assets/images/onboarding/background.png',
+            'assets/images/backgrounds/06_botanical_background_onboarding_welcome.png',
             fit: BoxFit.fill,
           ),
           SafeArea(
@@ -47,16 +49,14 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       SizedBox(height: compact ? 18 : 42),
                       const EunoraOnboardingProgress(currentStep: 1),
                       SizedBox(height: compact ? 12 : 20),
-                      const Text(
+                      Text(
                         'PRIMERA VEZ EN EUNORA',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: _purple,
-                          fontSize: 12,
+                        style: EunoraTypography.captionStyle.copyWith(
+color: _purple,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.1,
-                        ),
+                          ),
                       ),
                       SizedBox(height: compact ? 16 : 20),
                       Expanded(
@@ -76,15 +76,13 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                       SizedBox(height: compact ? 4 : 6),
                       SizedBox(
                         width: 306,
-                        child: const Text(
+                        child: Text(
                           'Vuelve a lo que importa para ti.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: _titleColor,
-                            fontSize: 28,
+                          style: EunoraTypography.pageTitleStyle.copyWith(
+color: _titleColor,
                             fontWeight: FontWeight.w700,
-                          ),
+                            ),
                         ),
                       ),
                       SizedBox(height: compact ? 10 : 16),
@@ -93,13 +91,10 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                         child: Text(
                           'Eunora te ayuda a observar tu día, entender lo que necesitas y elegir con más intención',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: _secondaryColor,
-                            fontSize: 16,
+                          style: EunoraTypography.sectionTitleStyle.copyWith(
+color: _secondaryColor,
                             fontWeight: FontWeight.w400,
-                            height: 1.35,
-                          ),
+                            ),
                         ),
                       ),
                       SizedBox(height: compact ? 10 : 16),
@@ -112,16 +107,13 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: compact ? 10 : 14),
-                      const Text(
+                      Text(
                         'Sin juicios. A tu ritmo.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: _secondaryColor,
-                          fontSize: 16,
+                        style: EunoraTypography.sectionTitleStyle.copyWith(
+color: _secondaryColor,
                           fontWeight: FontWeight.w400,
-                          height: 1.3,
-                        ),
+                          ),
                       ),
                       SizedBox(height: compact ? 80 : 108),
                       SizedBox(
@@ -136,11 +128,7 @@ class EunoraOnboardingWelcomePage extends StatelessWidget {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
-                            textStyle: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            textStyle: EunoraTypography.cardTitleStyle,
                           ),
                           child: const Text('Comenzar'),
                         ),
@@ -179,7 +167,7 @@ class _OnboardingArtwork extends StatelessWidget {
         ),
         Positioned.fill(
           child: Image.asset(
-            'assets/images/onboarding/botanical.png',
+            'assets/images/ilustration/frame_mint.png',
             fit: BoxFit.contain,
           ),
         ),
@@ -187,7 +175,7 @@ class _OnboardingArtwork extends StatelessWidget {
           widthFactor: 0.64,
           heightFactor: 0.64,
           child: Image.asset(
-            'assets/images/onboarding/emblem.png',
+            'assets/images/ilustration/eunora.png',
             fit: BoxFit.contain,
           ),
         ),

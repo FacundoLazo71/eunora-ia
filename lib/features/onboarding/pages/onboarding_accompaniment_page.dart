@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/eunora_typography.dart';
+import '../../../core/theme/eunora_tokens.dart';
+
 import '../widgets/onboarding_progress.dart';
 
 enum EunoraSuggestionFrequency { frequent, balanced, calm }
@@ -44,7 +47,7 @@ class EunoraOnboardingAccompanimentPage extends StatefulWidget {
   static const purple = Color(0xFF8A78C7);
   static const title = Color(0xFF26385A);
   static const secondary = Color(0xFF7C879A);
-  static const assetPath = 'assets/images/onboarding/accompaniment';
+  static const assetPath = 'assets/';
 
   @override
   State<EunoraOnboardingAccompanimentPage> createState() =>
@@ -89,7 +92,7 @@ class _EunoraOnboardingAccompanimentPageState
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background.png',
+            'assets/images/backgrounds/06_botanical_background_onboarding.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.high,
@@ -123,34 +126,28 @@ class _EunoraOnboardingAccompanimentPageState
                             child: EunoraOnboardingProgress(currentStep: 4),
                           ),
                           SizedBox(height: compact ? 24 : 36),
-                          const SizedBox(
+                          SizedBox(
                             width: double.infinity,
                             child: Text(
                               '¿Cómo quieres que te\nacompañe?',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: EunoraOnboardingAccompanimentPage.title,
-                                fontSize: 26,
-                                height: 1.08,
+                              style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.title,
                                 fontWeight: FontWeight.w700,
-                              ),
+                                ),
                             ),
                           ),
                           SizedBox(height: compact ? 8 : 12),
-                          const SizedBox(
+                          SizedBox(
                             width: double.infinity,
                             child: Text(
                               'Elige la frecuencia y una intención: la dirección '
                               'que quieres cuidar. Podrás cambiarla más adelante.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color:
+                              style: EunoraTypography.bodyStyle.copyWith(
+color:
                                     EunoraOnboardingAccompanimentPage.secondary,
-                                fontSize: 15,
-                                height: 1.25,
-                              ),
+                                ),
                             ),
                           ),
                           SizedBox(height: compact ? 14 : 28),
@@ -165,8 +162,8 @@ class _EunoraOnboardingAccompanimentPageState
                             title: 'Más frecuente',
                             subtitle: 'Varias veces al día',
                             iconPath:
-                                '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_frequent.png',
-                            iconColor: const Color(0xFF8A78C7),
+                                'assets/icons/decorative/sparkles.png',
+                            iconColor: EunoraTokens.purple600,
                             iconBackground: const Color(0xFFEEE9FF),
                             onPressed: _selectFrequency,
                             compact: compact,
@@ -181,8 +178,8 @@ class _EunoraOnboardingAccompanimentPageState
                             title: 'Equilibrada',
                             subtitle: 'Unas pocas veces al día',
                             iconPath:
-                                '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_balanced.png',
-                            iconColor: const Color(0xFF8A78C7),
+                                'assets/icons/decorative/heart.png',
+                            iconColor: EunoraTokens.purple600,
                             iconBackground: const Color(0xFFEEE9FF),
                             onPressed: _selectFrequency,
                             compact: compact,
@@ -196,8 +193,8 @@ class _EunoraOnboardingAccompanimentPageState
                             title: 'Más tranquila',
                             subtitle: 'Solo cuando sea importante',
                             iconPath:
-                                '${EunoraOnboardingAccompanimentPage.assetPath}/frequency_calm.png',
-                            iconColor: const Color(0xFF8A78C7),
+                                'assets/icons/decorative/leaf.png',
+                            iconColor: EunoraTokens.purple600,
                             iconBackground: const Color(0xFFEEE9FF),
                             onPressed: _selectFrequency,
                             compact: compact,
@@ -244,11 +241,7 @@ class _EunoraOnboardingAccompanimentPageState
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
-                            textStyle: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            textStyle: EunoraTypography.cardTitleStyle,
                           ),
                           child: const Text('Continuar'),
                         ),
@@ -287,7 +280,7 @@ class _Header extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                 icon: Image.asset(
-                  'assets/images/onboarding/permissions/permissions_back.png',
+                  'assets/icons/actions/back.png',
                   width: 22,
                   height: 22,
                   fit: BoxFit.contain,
@@ -295,14 +288,12 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const Text(
+          Text(
             'Eunora',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: EunoraOnboardingAccompanimentPage.purple,
-              fontSize: 15,
+            style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.purple,
               fontWeight: FontWeight.w700,
-            ),
+              ),
           ),
         ],
       ),
@@ -319,12 +310,9 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        fontFamily: 'Inter',
-        color: EunoraOnboardingAccompanimentPage.title,
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-      ),
+      style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.title,
+        ),
     );
   }
 }
@@ -408,24 +396,18 @@ class _FrequencyCard extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            color: EunoraOnboardingAccompanimentPage.title,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.title,
+                            ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            color: EunoraOnboardingAccompanimentPage.secondary,
-                            fontSize: 12,
-                            height: 1.2,
-                          ),
+                          style: EunoraTypography.captionStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.secondary,
+                            ),
                         ),
                       ],
                     ),
@@ -595,12 +577,10 @@ class _IntentionChip extends StatelessWidget {
               child: Text(
                 label,
                 maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: foreground,
-                  fontSize: 12,
+                style: EunoraTypography.captionStyle.copyWith(
+color: foreground,
                   fontWeight: FontWeight.w500,
-                ),
+                  ),
               ),
             ),
           ),
@@ -643,7 +623,7 @@ class _EmotionLoggingCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -651,23 +631,17 @@ class _EmotionLoggingCard extends StatelessWidget {
                       children: [
                         Text(
                           'Registro emocional diario',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: EunoraOnboardingAccompanimentPage.title,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: EunoraTypography.cardTitleStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.title,
+                            ),
                         ),
                         SizedBox(height: 6),
                         Text(
                           'Una pausa breve para reconocer cómo te sientes.',
                           maxLines: 2,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: EunoraOnboardingAccompanimentPage.secondary,
-                            fontSize: 12,
-                            height: 1.25,
-                          ),
+                          style: EunoraTypography.captionStyle.copyWith(
+color: EunoraOnboardingAccompanimentPage.secondary,
+                            ),
                         ),
                       ],
                     ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseEnvironmentPage extends StatefulWidget {
   const EunoraPauseEnvironmentPage({super.key});
@@ -15,10 +16,10 @@ class EunoraPauseEnvironmentPage extends StatefulWidget {
 class _EunoraPauseEnvironmentPageState
     extends State<EunoraPauseEnvironmentPage> {
   // Configuración fija y recursos.
-  static const String _backgroundAsset = 'assets/images/pause/pause_coral.png';
+  static const String _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_desconnect.png';
 
   static const String _environmentIcon =
-      'assets/images/pause/icons/ambient.png';
+      'assets/images/ilustration/ambient.png';
 
   static const int _initialSeconds = 5 * 60;
 
@@ -117,37 +118,33 @@ class _EunoraPauseEnvironmentPageState
 
                   const SizedBox(height: 12),
 
-                  Text(
+                 Text(
                     _formatTime(_remainingSeconds),
-                    style: const TextStyle(
-                      color: EunoraTokens.coral700,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraTokens.coral700,
+fontSize: 30,
+fontWeight: FontWeight.w800,
+),
                   ),
 
                   const SizedBox(height: 4),
 
-                  const Text(
+                  Text(
                     'Prueba un cambio pequeño',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: EunoraTypography.pageTitleStyle.copyWith(
                       color: EunoraTokens.coral700,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
 
                   const SizedBox(height: 6),
 
-                  const Text(
+                  Text(
                     'Moverte a otro espacio puede ayudar a cortar\n'
                     'el piloto automático.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: EunoraTypography.captionStyle.copyWith(
                       color: EunoraTokens.textSecondary,
-                      fontSize: 11,
-                      height: 1.3,
                     ),
                   ),
 
@@ -157,12 +154,11 @@ class _EunoraPauseEnvironmentPageState
 
                   const SizedBox(height: 8),
 
-                  const Text(
+                  Text(
                     'No necesitas salir de casa',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: EunoraTypography.captionStyle.copyWith(
                       color: EunoraTokens.textSecondary,
-                      fontSize: 10,
                     ),
                   ),
 
@@ -177,12 +173,10 @@ class _EunoraPauseEnvironmentPageState
                       _timer?.cancel();
                       Navigator.of(context).maybePop();
                     },
-                    child: const Text(
+                    child:  Text(
                       'Terminar antes',
-                      style: TextStyle(
+                      style: EunoraTypography.captionStyle.copyWith(
                         color: EunoraTokens.teal700,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -213,12 +207,11 @@ class _EunoraPauseEnvironmentPageState
 
         const SizedBox(width: 4),
 
-        const Text(
+        Text(
           'Cambiar de ambiente',
-          style: TextStyle(
+          style: EunoraTypography.sectionTitleStyle.copyWith(
             color: EunoraTokens.ink,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -234,11 +227,10 @@ class _EunoraPauseEnvironmentPageState
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: EunoraTokens.coral700,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-        ),
+        style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.coral700,
+fontWeight: FontWeight.w700,
+),
       ),
     );
   }
@@ -351,11 +343,10 @@ class _EunoraPauseEnvironmentPageState
             ),
             child: Text(
               '$number',
-              style: const TextStyle(
-                color: EunoraTokens.coral700,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-              ),
+              style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.coral700,
+fontWeight: FontWeight.w700,
+),
             ),
           ),
 
@@ -364,11 +355,9 @@ class _EunoraPauseEnvironmentPageState
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: EunoraTokens.coral700,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
+              style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.coral700,
+),
             ),
           ),
         ],
@@ -401,7 +390,10 @@ class _EunoraPauseEnvironmentPageState
         ),
         child: Text(
           text,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          style: EunoraTypography.secondaryStyle.copyWith(
+
+fontWeight: FontWeight.w700,
+),
         ),
       ),
     );

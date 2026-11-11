@@ -27,34 +27,64 @@ class _EunoraDataPageState extends State<EunoraDataPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Gestionar información',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: EunoraTypography.sectionTitleStyle.copyWith(
                   color: EunoraTokens.blue700,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+                  
+                  
                 ),
               ),
               const SizedBox(height: 14),
-              for (final entry in const [
-                ('Objetivos y hábitos', Icons.track_changes_rounded),
-                ('Sesiones e intervenciones', Icons.schedule_rounded),
-                ('Emociones y energía', Icons.sentiment_satisfied_alt_rounded),
+
+              for (final entry in [
+                ('Objetivos y hábitos', _goalIcon),
+                ('Sesiones e intervenciones', _interventionIcon),
+                ('Emociones y energía', _emotionIcon),
               ])
                 ListTile(
-                  leading: Icon(entry.$2, color: EunoraTokens.brandTeal),
-                  title: Text(entry.$1),
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: EunoraTokens.teal50,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Image.asset(
+                      entry.$2,
+                      width: 23,
+                      height: 23,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.info_outline,
+                        color: EunoraTokens.brandTeal,
+                        size: 23,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    entry.$1,
+                    style: EunoraTypography.bodyStyle.copyWith(
+                      
+                      
+                      fontWeight: FontWeight.w500,
+                      color: EunoraTokens.ink,
+                    ),
+                  ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _showMessage(
                       context,
                       entry.$1,
-                      'Esta revisión está simulada y lista para conectarse al backend.',
+                      'Esta revisión está simulada y lista '
+                      'para conectarse al backend.',
                     );
                   },
                 ),
+
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(sheetContext),
@@ -81,26 +111,26 @@ class _EunoraDataPageState extends State<EunoraDataPage> {
         const _SectionTitle('Lo que Eunora puede usar'),
         const SizedBox(height: 8),
         _DataRow(
-          iconPath: _focusIcon,
+          iconPath: _goalIcon,
           title: 'Tus objetivos y hábitos',
           subtitle: 'Para acompañar tu progreso',
           value: _ProfileDefaults.goalsAndHabitsDataStatus,
         ),
         _DataRow(
-          iconPath: _intentIcon,
+          iconPath: _interventionIcon,
           title: 'Sesiones e intervenciones',
           subtitle: 'Para detectar qué te ayuda',
           value: _ProfileDefaults.sessionsAndInterventionsDataStatus,
         ),
         _DataRow(
-          iconPath: _wellbeingIcon,
+          iconPath: _emotionIcon,
           title: 'Emociones y energía',
           subtitle: 'Registro opcional para observar bienestar',
           value: _ProfileDefaults.moodAndEnergyDataStatus,
         ),
         const SizedBox(height: 14),
         const _InfoCard(
-          iconPath: _privacyIcon,
+          iconPath: _sparklesIcon,
           title: 'Recomendaciones con IA',
           text: 'Eunora busca relaciones en tus patrones. Sus sugerencias orientan, pero no son diagnósticos.',
           color: EunoraTokens.purple50,

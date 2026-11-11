@@ -3,11 +3,12 @@ part of '../pages/agenda_edit_page.dart';
 extension _AgendaEditPageView on _EunoraAgendaEditPageState {
   Widget _buildEditPage(BuildContext context) {
     final matches = _goals.where((goal) => goal.id == _goalId);
-    final goalName = matches.isNotEmpty ? matches.first.title : null;
+    final goalName = matches.isNotEmpty ? matches.first.title : null;   
     return Scaffold(
-      body: SafeArea(
-        child: AgendaBackground(
-          flipHorizontally: true,
+      backgroundColor: const Color(0xFFF7FAF9),
+      body: AgendaBackground(
+        flipHorizontally: false,
+        child: SafeArea(
           child: Column(
             children: [
               const AgendaHeader(
@@ -30,11 +31,11 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                                   _title.text,
                                   key: const ValueKey('agenda_edit_title'),
                                   maxLines: 2,
-                                  style: const TextStyle(
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.w700,
+                                  
+                                  style: EunoraTypography.pageTitleStyle.copyWith(
                                     color: EunoraTokens.ink,
                                   ),
+
                                 ),
                               ),
                               IconButton(
@@ -52,7 +53,7 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                           _InfoCard(
                             key: const ValueKey('agenda_edit_schedule'),
                             background: EunoraTokens.blue100,
-                            icon: Icons.access_time,
+                            iconPath: 'assets/icons/features/clock.png',
                             iconColor: EunoraTokens.blue700,
                             title: _time == null
                                 ? 'Sin horario'
@@ -63,7 +64,7 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                           _InfoCard(
                             key: const ValueKey('agenda_edit_objective'),
                             background: EunoraTokens.amber100,
-                            icon: Icons.track_changes_outlined,
+                            iconPath: 'assets/icons/features/goal.png',
                             iconColor: EunoraTokens.amber700,
                             title: goalName ?? 'Sin objetivo vinculado',
                             onTap: _selectGoal,
@@ -102,10 +103,12 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                                       'Personal',
                                       'Trabajo',
                                     ][_kind.index],
-                                    style: const TextStyle(
+                                    
+                                    style: EunoraTypography.captionStyle.copyWith(
                                       color: EunoraTokens.ink,
-                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
                                     ),
+
                                   ),
                                 ),
                                 const Spacer(),
@@ -122,15 +125,16 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                                             child: Column(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Text(
+                                                Text(
                                                   'Elegir categoría',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
+                                                  style: EunoraTypography.sectionTitleStyle.copyWith(
+                                                    color: EunoraTokens.ink,
                                                   ),
                                                 ),
                                                 for (final value
                                                     in AgendaActivityKind
                                                         .values)
+                                                  
                                                   ListTile(
                                                     title: Text(
                                                       const [
@@ -139,6 +143,9 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                                                         'Personal',
                                                         'Trabajo',
                                                       ][value.index],
+                                                      style: EunoraTypography.bodyStyle.copyWith(
+                                                        color: EunoraTokens.ink,
+                                                      ),
                                                     ),
                                                     trailing: _kind == value
                                                         ? const Icon(
@@ -150,6 +157,7 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                                                       value,
                                                     ),
                                                   ),
+
                                               ],
                                             ),
                                           ),
@@ -177,21 +185,33 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
                           TextButton.icon(
                             key: const ValueKey('agenda_edit_delete'),
                             onPressed: _delete,
-                            icon: const Icon(Icons.delete_outline),
+                            
+                            icon: Image.asset(
+                              'assets/icons/actions/trash.png',
+                              width: 22,
+                              height: 22,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.delete_outline,
+                                color: EunoraTokens.coral600,
+                              ),
+                            ),
+
                             label: const Text('Quitar de la agenda'),
                             style: TextButton.styleFrom(
                               foregroundColor: EunoraTokens.coral600,
                             ),
                           ),
                           const SizedBox(height: 65),
-                          const Text(
+                          
+                          Text(
                             'Editar no cambia tu objetivo, solo tu plan para hoy.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: EunoraTypography.secondaryStyle.copyWith(
                               color: EunoraTokens.muted,
-                              fontSize: 12,
                             ),
                           ),
+
                         ],
                       ),
                     ),
@@ -209,31 +229,34 @@ extension _AgendaEditPageView on _EunoraAgendaEditPageState {
 class _EditLabel extends StatelessWidget {
   const _EditLabel(this.value);
   final String value;
+  
   @override
   Widget build(BuildContext context) => Text(
     value,
-    style: const TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
+    style: EunoraTypography.sectionTitleStyle.copyWith(
       color: EunoraTokens.ink,
     ),
   );
+
 }
+
 
 class _InfoCard extends StatelessWidget {
   const _InfoCard({
     super.key,
     required this.background,
-    required this.icon,
+    required this.iconPath,
     required this.iconColor,
     required this.title,
     required this.onTap,
   });
+
   final Color background;
-  final IconData icon;
+  final String iconPath;
   final Color iconColor;
   final String title;
   final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) => Material(
     color: background,
@@ -242,27 +265,45 @@ class _InfoCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(17),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 16,
+        ),
         child: Row(
           children: [
-            Icon(icon, color: iconColor, size: 28),
+            Image.asset(
+              iconPath,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => Icon(
+                Icons.info_outline,
+                color: iconColor,
+                size: 28,
+              ),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: EunoraTypography.cardTitleStyle.copyWith(
                   color: iconColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
                 ),
               ),
             ),
-            Text('Cambiar', style: TextStyle(color: iconColor, fontSize: 12)),
+            Text(
+              'Cambiar',
+              style: EunoraTypography.captionStyle.copyWith(
+                color: iconColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
     ),
   );
 }
+

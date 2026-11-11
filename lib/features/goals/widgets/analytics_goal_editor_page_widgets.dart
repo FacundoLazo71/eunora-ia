@@ -17,8 +17,8 @@ extension _GoalEditorPageWidgets on _EditorState {
                 onTap: () => Navigator.of(context).maybePop(),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: SvgPicture.asset(
-                    '${_EditorState._assets}volver.svg',
+                  child: Image.asset(
+                    'assets/icons/actions/back.png',
                     width: 22,
                     height: 22,
                   ),
@@ -32,11 +32,11 @@ extension _GoalEditorPageWidgets on _EditorState {
                 children: [
                   Text(
                     widget.goal == null ? 'Nuevo objetivo' : 'Editar objetivo',
-                    style: _t(16, weight: FontWeight.w600),
+                    style: EunoraTypography.pageTitleStyle.copyWith(color: _EditorState._ink),
                   ),
                   Text(
                     'Agrega algo que quieras cuidar hoy',
-                    style: _t(11, color: _EditorState._muted),
+                    style: EunoraTypography.secondaryStyle.copyWith(color: _EditorState._muted),
                   ),
                 ],
               ),
@@ -214,9 +214,10 @@ extension _GoalEditorPageWidgets on _EditorState {
       SwitchListTile(
         key: const ValueKey('goal_completed'),
         contentPadding: EdgeInsets.zero,
-        title: const Text('Objetivo completado'),
-        subtitle: const Text(
+        title: Text('Objetivo completado', style: EunoraTypography.bodyStyle.copyWith(color: _EditorState._ink)),
+        subtitle: Text(
           'Actívalo cuando decidas finalizar este objetivo.',
+          style: EunoraTypography.captionStyle.copyWith(color: _EditorState._muted),
         ),
         value: _completed,
         onChanged: _busy ? null : _setCompleted,
@@ -241,9 +242,9 @@ extension _GoalEditorPageWidgets on _EditorState {
         TextButton(
           key: const ValueKey('goal_delete'),
           onPressed: _busy ? null : _delete,
-          child: const Text(
+          child: Text(
             'Archivar objetivo',
-            style: TextStyle(color: Color(0xFFB6538F)),
+            style: EunoraTypography.bodyStyle.copyWith(color: Color(0xFFB6538F)),
           ),
         ),
       ],
@@ -251,7 +252,7 @@ extension _GoalEditorPageWidgets on _EditorState {
   );
 
   Widget _label(String text) =>
-      Text(text, style: _t(13, weight: FontWeight.w600));
+      Text(text, style: EunoraTypography.cardTitleStyle.copyWith(color: _EditorState._ink));
   Widget _field(TextEditingController controller, String hint, {Key? key}) =>
       TextField(
         key: key,

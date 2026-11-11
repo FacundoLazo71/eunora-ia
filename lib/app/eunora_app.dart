@@ -10,6 +10,7 @@ import '../features/onboarding/onboarding.dart';
 import 'app_dependencies.dart';
 import 'eunora_shell.dart';
 import 'api_onboarding_gate.dart';
+import '../core/theme/eunora_typography.dart';
 
 class EunoraApp extends StatefulWidget {
   const EunoraApp({
@@ -340,15 +341,30 @@ class _EunoraAppState extends State<EunoraApp> {
       key: ValueKey(_sessionRevision),
       title: 'Eunora',
       debugShowCheckedModeBanner: false,
+
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Inter',
+        fontFamily: EunoraTypography.fontFamily,
         scaffoldBackgroundColor: const Color(0xFFF7FAF9),
+
         colorScheme: ColorScheme.fromSeed(
           seedColor: EunoraTokens.brandTeal,
           surface: EunoraTokens.surface,
         ),
+
+        textTheme: const TextTheme(
+          headlineSmall: EunoraTypography.pageTitleStyle,
+          titleLarge: EunoraTypography.sectionTitleStyle,
+          titleMedium: EunoraTypography.cardTitleStyle,
+          bodyLarge: EunoraTypography.bodyStyle,
+          bodyMedium: EunoraTypography.secondaryStyle,
+          bodySmall: EunoraTypography.captionStyle,
+          labelLarge: EunoraTypography.cardTitleStyle,
+          labelMedium: EunoraTypography.secondaryStyle,
+          labelSmall: EunoraTypography.captionStyle,
+        ),
       ),
+
       home: dependencies.api != null
           ? _sessionHome()
           : widget.showOnboarding

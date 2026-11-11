@@ -38,7 +38,7 @@ void main() {
     final background = tester.widget<AgendaBackground>(
       find.byType(AgendaBackground),
     );
-    expect(background.flipHorizontally, isTrue);
+    expect(background.flipHorizontally, isFalse);
 
     final work = tester.widget<AgendaChoiceChip>(
       find.byKey(const ValueKey('agenda_kind_work')),

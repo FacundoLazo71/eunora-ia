@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/eunora_typography.dart';
+
 import '../widgets/onboarding_progress.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 class EunoraOnboardingFeaturesPage extends StatelessWidget {
   const EunoraOnboardingFeaturesPage({super.key, this.onFinished, this.onBack});
@@ -20,7 +23,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/onboarding/background.png',
+            'assets/images/backgrounds/06_botanical_background_onboarding.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.high,
@@ -67,7 +70,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                         minHeight: 22,
                                       ),
                                       icon: Image.asset(
-                                        'assets/images/onboarding/permissions/permissions_back.png',
+                                        'assets/icons/actions/back.png',
                                         width: 22,
                                         height: 22,
                                         fit: BoxFit.contain,
@@ -75,14 +78,12 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   'Eunora',
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    color: purple,
-                                    fontSize: 15,
+                                  style: EunoraTypography.cardTitleStyle.copyWith(
+color: purple,
                                     fontWeight: FontWeight.w700,
-                                  ),
+                                    ),
                                 ),
                               ],
                             ),
@@ -90,29 +91,24 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                           SizedBox(height: compact ? 10 : 16),
                           const EunoraOnboardingProgress(currentStep: 2),
                           SizedBox(height: compact ? 34 : 48),
-                          const Text(
+                          Text(
                             'Así puede acompañarte',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: EunoraOnboardingFeaturesPage.titleColor,
-                              fontSize: 26,
+                            style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraOnboardingFeaturesPage.titleColor,
                               fontWeight: FontWeight.w700,
-                            ),
+                              ),
                           ),
                           SizedBox(height: compact ? 12 : 14),
-                          const Center(
+                          Center(
                             child: SizedBox(
                               width: 312,
                               child: Text(
                                 'Pequeños cambios pueden ayudarte a recuperar tu tiempo, foco y bienestar.',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color: EunoraOnboardingFeaturesPage.secondary,
-                                  fontSize: 15,
-                                  height: 1.25,
-                                ),
+                                style: EunoraTypography.bodyStyle.copyWith(
+color: EunoraOnboardingFeaturesPage.secondary,
+                                  ),
                               ),
                             ),
                           ),
@@ -125,8 +121,9 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                 backgroundColor: const Color(0xFFF3F7FD),
                                 borderColor: const Color(0xFFA9C8F2),
                                 iconBackgroundColor: const Color(0xFFE6F0FD),
-                                iconPath: 'assets/images/onboarding/time_focus_final.png',
+                                iconPath: 'assets/icons/navigation/graph.png',
                                 iconScale: 0.62,
+                                iconColor: EunoraTokens.blue600,
                                 title: 'Entiende tu tiempo',
                                 description: 'Compara tiempo en pantalla recreativa con tus momentos de enfoque.',
                               ),
@@ -138,7 +135,9 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                 borderColor: const Color(0xFF9ADAC8),
                                 iconBackgroundColor: const Color(0xFFE3F7F0),
                                 iconPath:
-                                    'assets/images/onboarding/objectives.png',
+                                    'assets/icons/features/goal.png',
+                                iconScale: 0.62,
+                                iconColor: EunoraTokens.teal600,
                                 title: 'Avanza con intención',
                                 description: 'Crea objetivos, tareas e intenciones personales.',
                               ),
@@ -150,7 +149,9 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                 borderColor: const Color(0xFFF1B7D8),
                                 iconBackgroundColor: const Color(0xFFFDE8F3),
                                 iconPath:
-                                    'assets/images/onboarding/wellbeing.png',
+                                    'assets/icons/emotions/emotion.png',
+                                iconColor: EunoraTokens.pink600,
+                                iconScale: 0.62,
                                 title: 'Cuida tu bienestar',
                                 description: 'Registra emociones, hábitos e intervenciones para descubrir patrones.',
                               ),
@@ -162,7 +163,9 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                 borderColor: const Color(0xFFC8BFFF),
                                 iconBackgroundColor: const Color(0xFFEEE8FF),
                                 iconPath:
-                                    'assets/images/onboarding/privacy.png',
+                                    'assets/icons/decorative/sparkles.png',
+                                iconColor: EunoraTokens.purple600,
+                                iconScale: 0.62,
                                 title: 'Tú decides qué se registra',
                                 description: 'Apps como Eunora o Calculadora pueden quedar fuera del tiempo de distracción.',
                               ),
@@ -188,11 +191,7 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
-                            textStyle: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            textStyle: EunoraTypography.cardTitleStyle,
                           ),
                           child: const Text('Continuar'),
                         ),
@@ -217,6 +216,7 @@ class _FeatureCard extends StatelessWidget {
     required this.borderColor,
     required this.iconBackgroundColor,
     required this.iconPath,
+    required this.iconColor,
     this.iconScale = 0.8,
     required this.title,
     required this.description,
@@ -231,6 +231,7 @@ class _FeatureCard extends StatelessWidget {
   final double iconScale;
   final String title;
   final String description;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -256,13 +257,17 @@ class _FeatureCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
+            
             child: Image.asset(
               iconPath,
               width: iconSize * iconScale,
               height: iconSize * iconScale,
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
+              color: iconColor,
+              colorBlendMode: BlendMode.srcIn,
             ),
+
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -275,24 +280,20 @@ class _FeatureCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.bodyStyle.copyWith(
                     color: EunoraOnboardingFeaturesPage.titleColor,
-                    fontSize: height < 90 ? 14 : 15,
                     fontWeight: FontWeight.w600,
-                  ),
+                    ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   description,
                   maxLines: height < 90 ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.secondaryStyle.copyWith(
+fontSize: height < 90 ? EunoraTypography.caption : EunoraTypography.secondary,
                     color: EunoraOnboardingFeaturesPage.secondary,
-                    fontSize: height < 90 ? 12 : 13,
-                    height: 1.2,
-                  ),
+                    ),
                 ),
               ],
             ),

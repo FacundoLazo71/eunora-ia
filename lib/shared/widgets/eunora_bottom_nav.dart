@@ -14,7 +14,7 @@ class EunoraBottomNav extends StatelessWidget {
 
   static const _teal = Color(0xFF176B66);
   static const _muted = Color(0xFF667980);
-  static const _nav = 'assets/images/shared/';
+  static const _icons = 'assets/icons/navigation/';
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -33,38 +33,32 @@ class EunoraBottomNav extends StatelessWidget {
             child: Row(
               children: [
                 _item(
-                  0,
-                  'Inicio',
-                  selectedIndex == 0
-                      ? '${_nav}nav_inicio_activo.png'
-                      : '${_nav}nav_inicio_inactivo.png',
-                  width: 35,
-                  height: 34,
+                  0, 
+                  'Inicio', 
+                  '${_icons}home.png', 
+                  width: 28, 
+                  height: 28,
                 ),
                 _item(
                   1,
                   'Enfoque',
-                  selectedIndex == 1
-                      ? '${_nav}nav_enfoque_activo.png'
-                      : '${_nav}nav_enfoque_inactivo.png',
-                  width: 25,
-                  height: 25,
+                  '${_icons}focus.png',
+                  width: 28,
+                  height: 28,
                 ),
                 _item(
                   2,
                   'Analítica',
-                  selectedIndex == 2
-                      ? '${_nav}nav_analitica_activa.png'
-                      : '${_nav}nav_analitica_inactiva.png',
-                  width: 43,
-                  height: 36,
+                  '${_icons}graph.png',
+                  width: 32,
+                  height: 32,
                 ),
                 _item(
                   3,
                   'Perfil',
-                  '${_nav}nav_perfil_inactivo.png',
-                  width: 34,
-                  height: 31,
+                  '${_icons}profile.png',
+                  width: 28,
+                  height: 28,
                 ),
               ],
             ),
@@ -95,13 +89,13 @@ class EunoraBottomNav extends StatelessWidget {
             children: [
               SizedBox(
                 height: 36,
-                child: Center(
-                  child: Image.asset(
-                    image,
-                    width: width,
-                    height: height,
-                    fit: BoxFit.contain,
-                  ),
+                child: Image.asset(
+                  image,
+                  width: width,
+                  height: height,
+                  fit: BoxFit.contain,
+                  color: selectedIndex == index ? _teal : _muted,
+                  colorBlendMode: BlendMode.srcIn,
                 ),
               ),
               Text(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_client.dart';
 
 import '../domain/auth_account_models.dart';
@@ -115,24 +117,24 @@ class _EunoraOnboardingAnonymousProfilePageState
                     ),
                   ),
                   SizedBox(height: compact ? 18 : 39),
-                  const Text(
+                  Text(
                     'Tu nombre en Eunora',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+                      
                       color: EunoraAccountColors.title,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'No tiene que ser tu nombre real.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.sectionTitleStyle.copyWith(
+                      
                       color: EunoraAccountColors.secondary,
-                      fontSize: 15,
+                      
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -161,12 +163,12 @@ class _EunoraOnboardingAnonymousProfilePageState
                               color: const Color(0xFFE8E1FF),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Modo sin cuenta',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
+                              style: EunoraTypography.captionStyle.copyWith(
+                                
                                 color: EunoraAccountColors.purple,
-                                fontSize: 12,
+                                
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -189,11 +191,11 @@ class _EunoraOnboardingAnonymousProfilePageState
                                   child: Text(
                                     _initial,
                                     key: const Key('anonymous-avatar-initial'),
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
+                                    style: EunoraTypography.pageTitleStyle.copyWith(
+                                      
                                       color: Colors.white,
                                       fontSize: 26,
-                                      fontWeight: FontWeight.w600,
+                                      
                                     ),
                                   ),
                                 ),
@@ -209,7 +211,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                                       shape: BoxShape.circle,
                                     ),
                                     child: Image.asset(
-                                      '${EunoraAccountAssets.root}/profile_card.png',
+                                      'assets/icons/navigation/profile.png',
                                       color: EunoraAccountColors.purple,
                                       colorBlendMode: BlendMode.srcIn,
                                       filterQuality: FilterQuality.high,
@@ -221,12 +223,12 @@ class _EunoraOnboardingAnonymousProfilePageState
                           ),
                         ),
                         const SizedBox(height: 5),
-                        const Text(
+                        Text(
                           'Nombre o apodo',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
+                          style: EunoraTypography.captionStyle.copyWith(
+                            
                             color: EunoraAccountColors.title,
-                            fontSize: 12,
+                            
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -238,17 +240,17 @@ class _EunoraOnboardingAnonymousProfilePageState
                             controller: _nameController,
                             textInputAction: TextInputAction.done,
                             onSubmitted: (_) => _submit(),
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
+                            style: EunoraTypography.bodyStyle.copyWith(
+                              
                               color: EunoraAccountColors.title,
-                              fontSize: 14,
+                              
                             ),
                             decoration: InputDecoration(
                               hintText: 'Ej. Alex',
-                              hintStyle: const TextStyle(
-                                fontFamily: 'Inter',
+                              hintStyle: EunoraTypography.bodyStyle.copyWith(
+                                
                                 color: Color(0xFFB8C0CC),
-                                fontSize: 14,
+                                
                               ),
                               filled: true,
                               fillColor: Colors.white.withValues(alpha: 0.9),
@@ -276,12 +278,12 @@ class _EunoraOnboardingAnonymousProfilePageState
                           _error ?? 'Podrás cambiarlo después desde Perfil.',
                           key: const Key('anonymous-helper'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
+                          style: EunoraTypography.captionStyle.copyWith(
+                            
                             color: _error == null
                                 ? EunoraAccountColors.secondary
                                 : const Color(0xFFC75C6B),
-                            fontSize: 12,
+                            
                           ),
                         ),
                       ],
@@ -310,34 +312,34 @@ class _EunoraOnboardingAnonymousProfilePageState
                             shape: BoxShape.circle,
                           ),
                           child: Image.asset(
-                            '${EunoraAccountAssets.root}/profile_card.png',
+                            'assets/icons/navigation/profile.png',
                             color: EunoraAccountColors.teal,
                             colorBlendMode: BlendMode.srcIn,
                             filterQuality: FilterQuality.high,
                           ),
                         ),
                         const SizedBox(width: 13),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Solo se guarda en este dispositivo',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
+                                style: EunoraTypography.captionStyle.copyWith(
+                                  
                                   color: EunoraAccountColors.title,
-                                  fontSize: 12,
+                                  
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               SizedBox(height: 5),
                               Text(
                                 'No necesitas correo ni contraseña.',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
+                                style: EunoraTypography.captionStyle.copyWith(
+                                  
                                   color: Color(0xFF5F708F),
-                                  fontSize: 12,
+                                  
                                 ),
                               ),
                             ],

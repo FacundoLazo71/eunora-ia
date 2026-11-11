@@ -90,4 +90,11 @@ abstract final class EunoraTokens {
   static const double radiusLg = 16;
   static const double radiusXl = 24;
   static const double radiusPill = 999;
+  // Escala tipográfica global de Eunora.
+  static const double fontCaption = 12;
+  static const double fontSecondary = 13;
+  static const double fontBody = 14;
+  static const double fontSection = 16;
+  static const double fontTitle = 20;
+  static const double fontMetric = 28;
 }

@@ -19,47 +19,6 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
             // Mantiene el lienzo en 800 de alto como mínimo, sin limitar
             // el crecimiento del contenido cuando se abre la lista.
             const SizedBox(width: 360, height: 800),
-            // Imagen de fondo original 02.4: fondo relajante con taza y lavanda.
-            Positioned(
-              left: -33.26,
-              top: -241.12,
-              width: 450.25,
-              height: 800,
-              child: IgnorePointer(
-                child: Image.asset(
-                  '${_EunoraFocusBreakPageState._assets}descanso_fondo.png',
-                  key: const ValueKey('focus_break_background_image'),
-                  fit: BoxFit.fill,
-                ),
-              ),
-            ),
-            // El degradado también conserva el alto del lienzo de diseño.
-            Positioned(
-              left: 0,
-              top: 0,
-              width: 360,
-              height: 800,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  key: const ValueKey('focus_break_background_gradient'),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0, .61538, .69712, 1],
-                      colors: [
-                        Colors.white.withValues(alpha: .2),
-                        Colors.white.withValues(alpha: .2),
-                        _EunoraFocusBreakPageState._background.withValues(
-                          alpha: .94,
-                        ),
-                        _EunoraFocusBreakPageState._background,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -72,9 +31,15 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
                         26,
                         22,
                         22,
-                        SvgPicture.asset(
-                          '${_EunoraFocusBreakPageState._assets}volver.svg',
+                        
+                        Image.asset(
+                          'assets/icons/actions/back.png',
+                          width: 22,
+                          height: 22,
+                          fit: BoxFit.contain,
+                          colorBlendMode: BlendMode.srcIn,
                         ),
+
                       ),
                       _at(
                         5,
@@ -244,10 +209,12 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
           child: Row(
             children: [
               Image.asset(
-                '${_EunoraFocusBreakPageState._assets}descanso_notificacion.png',
-                width: 12,
-                height: 12,
+                'assets/icons/features/notification.png',
+                width: 19,
+                height: 19,
                 fit: BoxFit.contain,
+                color: _EunoraFocusBreakPageState._secondary,
+                colorBlendMode: BlendMode.srcIn,
               ),
               const SizedBox(width: 5),
               Expanded(
@@ -390,8 +357,8 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
     FontWeight weight, {
     Color color = _EunoraFocusBreakPageState._ink,
     double height = 1.17,
-  }) => TextStyle(
-    fontFamily: 'Inter',
+  }) => EunoraTypography.bodyStyle.copyWith(
+    
     fontSize: size,
     fontWeight: weight,
     color: color,

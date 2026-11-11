@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/material.dart';
 
 /// Registros de origen: nunca almacenar una conclusión o gráfico como imagen.
 /// [day] identifica el día calendario; [recordedAt] conserva la hora exacta
@@ -60,7 +61,35 @@ class WellbeingPattern {
   final String description;
   final String iconAsset;
   final WellbeingPatternCategory category;
+
+  int get iconColorValue => switch (id) {
+    'best-focus-hours' => 0xFFCA9540,
+    'rest' => 0xFF456EAB,
+    'mood' => 0xFFE996A6,
+    'meditation' => 0xFF8B7ED8,
+    'social' => 0xFFE996A6,
+    _ => 0xFF176B66,
+  };
 }
+
+
+class WellbeingPatternColors {
+  static const focus = Color(0xFFCA9540);
+  static const rest = Color(0xFF456EAB);
+  static const mood = Color(0xFFB6538F);
+  static const meditation = Color(0xFF8B7ED8);
+  static const social = Color(0xFFE996A6);
+
+  static Color fromId(String id) => switch (id) {
+    'best-focus-hours' => focus,
+    'rest' => rest,
+    'mood' => mood,
+    'meditation' => meditation,
+    'social' => social,
+    _ => const Color(0xFF176B66),
+  };
+}
+
 
 /// Las conclusiones son descriptivas, no causales; se omiten con evidencia insuficiente.
 class WellbeingAnalysis {
@@ -100,7 +129,6 @@ class WellbeingAnalysis {
   }
 
   List<WellbeingPattern> patterns(List<WellbeingRecord> period) {
-    const root = 'assets/images/analitica/';
 
     // Los registros horarios alimentan el gráfico de 24 horas. Para patrones
     // diarios se priorizan los resúmenes diarios y así no contar un mismo día
@@ -139,7 +167,7 @@ class WellbeingAnalysis {
           'best-focus-hours',
           'Horario de mayor foco',
           'Registraste más minutos de enfoque alrededor de las $hour:00.',
-          '${root}pattern_focus.png',
+          'assets/icons/decorative/star.png',
           WellbeingPatternCategory.focus,
         ),
       );
@@ -188,7 +216,7 @@ class WellbeingAnalysis {
           'rest',
           'Descansas mejor cuando cierras las pantallas',
           description,
-          '${root}pattern_rest.png',
+          'assets/icons/decorative/moon.png',
           WellbeingPatternCategory.wellbeing,
         ),
       );
@@ -219,7 +247,7 @@ class WellbeingAnalysis {
           'mood',
           'Ánimo registrado',
           'Tu ánimo promedio fue mayor los días que completaste tus objetivos.',
-          '${root}pattern_mood.png',
+          'assets/icons/decorative/heart.png',
           WellbeingPatternCategory.wellbeing,
         ),
       );
@@ -266,7 +294,7 @@ class WellbeingAnalysis {
           'meditation',
           'Tomarte un momento parece ayudarte a avanzar',
           'Los días con meditación guiada completaste más objetivos y tu ánimo fue más estable.',
-          '${root}loto.png',
+          'assets/icons/decorative/lotus.png',
           WellbeingPatternCategory.habits,
         ),
       );
@@ -296,7 +324,7 @@ class WellbeingAnalysis {
             'social',
             'Menos redes, más estabilidad',
             'En los días con menos tiempo en redes sociales, registraste un ánimo promedio más alto.',
-            '${root}pattern_mood.png',
+            'assets/icons/decorative/heart.png',
             WellbeingPatternCategory.wellbeing,
           ),
         );

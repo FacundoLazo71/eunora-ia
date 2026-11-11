@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_focus_sessions.dart';
 import '../../../core/api/focus_sync_notice.dart';
 
@@ -45,7 +46,6 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   static const _ink = Color(0xFF102A31);
   static const _secondary = Color(0xFF667980);
   static const _bg = Color(0xFFF7FAF9);
-  static const _assetDir = 'assets/images/enfoque/';
 
   late final FocusTimerController _timer;
   late final FocusSessionProgress _progress;
@@ -365,14 +365,54 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _bg,
-    body: SafeArea(
-      child: PopScope(
-        canPop: _allowPop,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _leave();
-        },
-        child: FocusIntrinsicCanvasViewport(child: _canvas()),
-      ),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Fondo oficial de Enfoque en curso.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Image.asset(
+              'assets/images/backgrounds/sunrise_lake_background_focus_timer.png',
+              key: const ValueKey('focus_timer_background_image'),
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+            ),
+          ),
+        ),
+
+        // Degradado continuo sobre toda la pantalla.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const ValueKey('focus_timer_background_gradient'),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.35),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.20),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.90),
+                    const Color(0xFFF7FAF9),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Contenido protegido por SafeArea.
+        SafeArea(
+          child: PopScope(
+            canPop: _allowPop,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _leave();
+            },
+            child: FocusIntrinsicCanvasViewport(child: _canvas()),
+          ),
+        ),
+      ],
     ),
   );
 }

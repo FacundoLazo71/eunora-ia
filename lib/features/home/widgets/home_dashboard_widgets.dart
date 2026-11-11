@@ -13,7 +13,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           24,
           40,
           40,
-          Image.asset('${_EunoraHomePageState._imageDir}logo_eunora.png'),
+          Image.asset('assets/images/ilustration/eunora.png'),
         ),
         _text(
           HomeFormatters.greeting(
@@ -42,7 +42,15 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           97,
           25,
           25,
-          Image.asset('${_EunoraHomePageState._imageDir}intencion_brujula.png'),
+          Transform.translate(
+            offset: const Offset(-0.5, -1.5),
+            child: Image.asset(
+              'assets/icons/features/compass.png',
+              fit: BoxFit.contain,
+              color: const Color(0xFF4A9A86),
+              colorBlendMode: BlendMode.srcIn,
+            ),
+          ),
         ),
         _text(
           'Tu intención actual',
@@ -100,7 +108,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           243,
           HomeFormatters.habits(metrics),
           'Hábitos clave',
-          'indicador_habitos.png',
+          'assets/icons/features/habit.png',
           iconX: 12,
           iconY: 14,
           iconW: 22,
@@ -112,7 +120,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           243,
           HomeFormatters.focus(metrics),
           'Enfoque total',
-          'indicador_tiempo.png',
+          'assets/icons/features/clock.png',
           iconX: 13,
           iconY: 14,
           iconW: 20,
@@ -127,7 +135,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
               ? HomeFormatters.labelOrEmpty(metrics.energyLabel)
               : MoodEnergyStore.moodLabel(widget.moodEnergyStore!.latest!.mood),
           'Ánimo y energía',
-          'indicador_energia.png',
+          'assets/icons/emotions/emotion.png',
           iconX: 14,
           iconY: 15,
           iconW: 18,
@@ -140,7 +148,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           301,
           HomeFormatters.labelOrEmpty(metrics.consciousUseLabel),
           'Uso consciente',
-          'indicador_uso_consciente.png',
+          'assets/icons/status/aware.png',
           iconX: 12,
           iconY: 13,
           iconW: 23,
@@ -167,7 +175,12 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           372,
           22,
           22,
-          Image.asset('${_EunoraHomePageState._imageDir}loto_pausa.png'),
+          Image.asset(
+            'assets/icons/decorative/lotus.png',
+            fit: BoxFit.contain,
+            color: EunoraTokens.purple700,
+            colorBlendMode: BlendMode.srcIn,
+          ),
         ),
         _text('Pausa consciente', 55, 367, 14, FontWeight.w600),
         _text(
@@ -222,14 +235,14 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
                 borderRadius: BorderRadius.circular(14),
                 side: const BorderSide(color: _EunoraHomePageState._border),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'No tienes actividades programadas para hoy',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.captionStyle.copyWith(
+                    
                     color: _EunoraHomePageState._secondary,
-                    fontSize: 12,
+                    
                   ),
                 ),
               ),
@@ -273,8 +286,12 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           width: iconW,
           height: iconH,
           child: Image.asset(
-            '${_EunoraHomePageState._imageDir}$iconName',
-            fit: BoxFit.fill,
+            iconName.startsWith('assets/')
+                ? iconName
+                : '${_EunoraHomePageState._imageDir}$iconName',
+            fit: BoxFit.contain,
+            color: const Color(0xFF4A9A86),
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         Positioned(
@@ -479,9 +496,9 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
     FontWeight weight, {
     Color color = _EunoraHomePageState._ink,
     double height = 1.17,
-  }) => TextStyle(
+  }) => EunoraTypography.bodyStyle.copyWith(
     color: color,
-    fontFamily: 'Inter',
+    
     fontSize: size,
     fontWeight: weight,
     height: height,

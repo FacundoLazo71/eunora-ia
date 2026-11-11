@@ -50,8 +50,7 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 background: const Color(0xFFFFF9F0),
                 border: const Color(0xFFEBC879),
                 foreground: const Color(0xFF7E581F),
-                asset:
-                    '${_EunoraAnalyticsProgressPageState._assets}objetivos.png',
+                asset: 'assets/icons/features/goal.png',
               ),
             ),
             const SizedBox(width: 10),
@@ -64,7 +63,7 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 background: const Color(0xFFF7F5FF),
                 border: const Color(0xFFC8BFFF),
                 foreground: const Color(0xFF574B96),
-                asset: '${_EunoraAnalyticsProgressPageState._assets}loto.png',
+                asset: 'assets/icons/decorative/lotus.png',
               ),
             ),
           ],
@@ -169,45 +168,47 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     required String asset,
   }) => Container(
     key: key,
-    constraints: const BoxConstraints(minHeight: 74),
-    padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+    constraints: const BoxConstraints(minHeight: 125),
+    padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: background,
       border: Border.all(color: border),
       borderRadius: BorderRadius.circular(14),
     ),
-    child: Row(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
                 title,
-                maxLines: 2,
-                style: _style(9, weight: FontWeight.w600, color: foreground),
+                maxLines: 3,
+                style: _style(11, weight: FontWeight.w600, color: foreground),
               ),
-              Text(
-                value,
-                style: _style(19, weight: FontWeight.bold, color: foreground),
-              ),
-              Text(
-                detail,
-                style: _style(
-                  9,
-                  color: _EunoraAnalyticsProgressPageState._muted,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 5),
+            Image.asset(
+              asset,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+              color: foreground,
+              colorBlendMode: BlendMode.srcIn,
+            ),
+          ],
         ),
-        Image.asset(
-          asset,
-          width: 40,
-          height: 42,
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => const SizedBox(width: 40),
+        const SizedBox(height: 6),
+        Text(
+          value,
+          style: _style(20, weight: FontWeight.bold, color: foreground),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          detail,
+          style: _style(9, color: _EunoraAnalyticsProgressPageState._muted),
         ),
       ],
     ),
@@ -228,10 +229,12 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
         child: Row(
           children: [
             Image.asset(
-              '${_EunoraAnalyticsProgressPageState._assets}progress_habit.png',
+              'assets/icons/features/habit.png',
               width: 34,
               height: 30,
               fit: BoxFit.contain,
+              color: _EunoraAnalyticsProgressPageState._teal,
+              colorBlendMode: BlendMode.srcIn,
               errorBuilder: (_, _, _) => const Icon(
                 Icons.autorenew,
                 size: 29,
@@ -312,9 +315,6 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     final border = isStudy ? const Color(0xFFA9C8F2) : const Color(0xFFC8BFFF);
     final tone = isStudy ? const Color(0xFF5F92DA) : const Color(0xFF8B7ED8);
     final barBg = isStudy ? const Color(0xFFCFE1FA) : const Color(0xFFDED6FF);
-    final icon = isStudy
-        ? '${_EunoraAnalyticsProgressPageState._assets}progress_goal_clipboard.png'
-        : '${_EunoraAnalyticsProgressPageState._assets}progress_goal_leaves.png';
 
     return Material(
       color: Colors.transparent,
@@ -373,25 +373,31 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: isStudy
-                      ? const Color(0xFFE5F0FF)
-                      : const Color(0xFFEEE9FF),
+                  color: Color(goal.iconColorValue).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Image.asset(
-                  icon,
-                  width: 26,
-                  height: 26,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Icon(
-                    isStudy
-                        ? Icons.assignment_turned_in_outlined
-                        : Icons.spa_outlined,
-                    color: tone,
-                    size: 23,
-                  ),
-                ),
+                child: goal.iconAsset != null
+                    ? Image.asset(
+                        goal.iconAsset!,
+                        width: 26,
+                        height: 26,
+                        fit: BoxFit.contain,
+                        color: Color(goal.iconColorValue),
+                        colorBlendMode: BlendMode.srcIn,
+                        errorBuilder: (_, _, _) => Icon(
+                          Icons.flag_outlined,
+                          size: 26,
+                          color: Color(goal.iconColorValue),
+                        ),
+                      )
+                    : Icon(
+                        goal.category.toLowerCase() == 'trabajo'
+                            ? Icons.work_outline
+                            : Icons.flag_outlined,
+                        size: 26,
+                        color: Color(goal.iconColorValue),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -411,23 +417,26 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                         ),
                         if (!inSheet) ...[
                           const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: barBg,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              goal.category,
-                              maxLines: 1,
-                              style: _style(
-                                8,
-                                color: isStudy
-                                    ? const Color(0xFF2E446B)
-                                    : const Color(0xFF574B96),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: barBg,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                goal.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _style(
+                                  8,
+                                  color: isStudy
+                                      ? const Color(0xFF2E446B)
+                                      : const Color(0xFF574B96),
+                                ),
                               ),
                             ),
                           ),
@@ -485,10 +494,12 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
                 shape: BoxShape.circle,
               ),
               child: Image.asset(
-                '${_EunoraAnalyticsProgressPageState._assets}progress_intervention.png',
+                'assets/icons/features/intervention.png',
                 width: 22,
                 height: 20,
                 fit: BoxFit.contain,
+                color: const Color(0xFF8B7ED8),
+                colorBlendMode: BlendMode.srcIn,
                 errorBuilder: (_, _, _) => const Icon(
                   Icons.chat_bubble_outline_rounded,
                   size: 19,
@@ -547,10 +558,12 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
             shape: BoxShape.circle,
           ),
           child: Image.asset(
-            '${_EunoraAnalyticsProgressPageState._assets}pattern_mood.png',
+            'assets/icons/decorative/heart.png',
             width: 25,
             height: 25,
             fit: BoxFit.contain,
+            color: const Color(0xFFC16A83),
+            colorBlendMode: BlendMode.srcIn,
             errorBuilder: (_, _, _) =>
                 const Icon(Icons.favorite_border, color: Color(0xFFC16A83)),
           ),
@@ -576,10 +589,12 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     padding: const EdgeInsets.fromLTRB(17, 14, 17, 14),
     decoration: BoxDecoration(
       color: const Color(0xFFFFF3CE),
+      
       image: const DecorationImage(
         image: AssetImage(
-          '${_EunoraAnalyticsProgressPageState._assets}progress_suggestion_banner.png',
+          'assets/images/banners/analytic_yellow_banner.png',
         ),
+
         fit: BoxFit.fill,
       ),
       border: Border.all(color: const Color(0xFFFECF79)),

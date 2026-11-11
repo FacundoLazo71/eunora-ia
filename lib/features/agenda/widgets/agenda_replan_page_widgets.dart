@@ -4,13 +4,14 @@ class _ConflictCard extends StatelessWidget {
   const _ConflictCard({
     required this.color,
     required this.border,
-    required this.icon,
+    required this.iconPath,
     required this.title,
     required this.subtitle,
   });
+
   final Color color;
   final Color border;
-  final IconData icon;
+  final String iconPath;
   final String title;
   final String subtitle;
 
@@ -26,7 +27,18 @@ class _ConflictCard extends StatelessWidget {
       children: [
         CircleAvatar(
           backgroundColor: Colors.white,
-          child: Icon(icon, color: EunoraTokens.coral600),
+          radius: 22,
+          child: Image.asset(
+            iconPath,
+            width: 25,
+            height: 25,
+            fit: BoxFit.contain,
+            color: EunoraTokens.coral600,
+            errorBuilder: (_, _, _) => const Icon(
+              Icons.event_note_outlined,
+              color: EunoraTokens.coral600,
+            ),
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -35,14 +47,16 @@ class _ConflictCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: EunoraTypography.cardTitleStyle.copyWith(
                   color: EunoraTokens.ink,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
+              const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(color: EunoraTokens.muted, fontSize: 11),
+                style: EunoraTypography.captionStyle.copyWith(
+                  color: EunoraTokens.muted,
+                ),
               ),
             ],
           ),
@@ -55,13 +69,14 @@ class _ConflictCard extends StatelessWidget {
 class _ReplanOption extends StatelessWidget {
   const _ReplanOption({
     required this.selected,
-    required this.icon,
+    required this.iconPath,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
+
   final bool selected;
-  final IconData icon;
+  final String iconPath;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -73,7 +88,9 @@ class _ReplanOption extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: selected ? EunoraTokens.purple50 : Colors.white,
+        color: selected
+            ? EunoraTokens.purple50
+            : Colors.white.withValues(alpha: 0.85),
         border: Border.all(
           color: selected ? EunoraTokens.purple300 : EunoraTokens.border,
         ),
@@ -82,12 +99,23 @@ class _ReplanOption extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
+            radius: 23,
             backgroundColor: selected
                 ? EunoraTokens.purple200
                 : EunoraTokens.neutral200,
-            child: Icon(
-              icon,
-              color: selected ? EunoraTokens.purple700 : EunoraTokens.muted,
+            child: Opacity(
+              opacity: selected ? 1.0 : 0.40,
+              child: Image.asset(
+                iconPath,
+                width: 25,
+                height: 25,
+                fit: BoxFit.contain,
+                color: EunoraTokens.purple700,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.auto_awesome,
+                  color: EunoraTokens.purple700,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -97,23 +125,21 @@ class _ReplanOption extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: EunoraTypography.cardTitleStyle.copyWith(
                     color: EunoraTokens.ink,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: EunoraTypography.captionStyle.copyWith(
                     color: EunoraTokens.muted,
-                    fontSize: 10,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Icon(
             selected
                 ? Icons.radio_button_checked

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import 'analytics_patterns_page.dart';
 import '../../goals/pages/analytics_progress_page.dart';
@@ -12,6 +14,7 @@ import 'analytics_focus_pattern_page.dart';
 import '../domain/wellbeing_data.dart';
 import '../data/mood_energy_store.dart';
 import '../../analytics/widgets/analytics_section_header.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 part '../widgets/analytics_wellbeing_page_widgets.dart';
 
@@ -36,7 +39,6 @@ class EunoraAnalyticsWellbeingPage extends StatefulWidget {
 }
 
 class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF102A31);
   static const _muted = Color(0xFF667980);
   static const _teal = Color(0xFF176B66);
@@ -124,16 +126,32 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
     return WellbeingAnalysis(_all).between(from, to);
   }
 
+  
   TextStyle _style(
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
   }) {
-    return TextStyle(
-      fontFamily: 'Inter',
-      fontSize: size,
-      color: color,
+    final double fontSize;
+
+    if (size >= 20) {
+      fontSize = size;
+    } else if (size >= 13) {
+      fontSize = EunoraTokens.fontSection;
+    } else if (size >= 11) {
+      fontSize = EunoraTokens.fontBody;
+    } else if (size >= 10) {
+      fontSize = EunoraTokens.fontSecondary;
+    } else {
+      fontSize = EunoraTokens.fontCaption;
+    }
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
       fontWeight: weight,
+      color: color,
+      height: 1.30,
     );
   }
 
@@ -196,53 +214,81 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   void _selectMetric(WellbeingMetric metric) =>
       setState(() => _metric = metric);
 
+  
   @override
   Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF9),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  IgnorePointer(
-                    child: Opacity(
-                      opacity: .20,
-                      child: Image.asset(
-                        '${_assets}resumen_fondo.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Fondo oficial compartido por Analítica.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+            ),
+          ),
+
+          // Degradado común.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
-                  Column(
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
                     children: [
                       EunoraAnalyticsSectionHeader(
                         title: 'Bienestar y patrones',
-                        subtitle: 'Tu estado también forma parte del progreso.',
+                        subtitle:
+                            'Tu estado también forma parte del progreso.',
                         selectedTab: 'Bienestar',
                         keyPrefix: 'wellbeing_tab',
                         backKey: const ValueKey('wellbeing_back'),
-                        backIconAsset: '${_assets}volver.svg',
-                        onBack: () => Navigator.of(context).maybePop(),
+                        backIconAsset: 'assets/icons/actions/back.png',
+                        onBack: () =>
+                            Navigator.of(context).maybePop(),
                         onSelectTab: _openTab,
                       ),
+
                       Expanded(
                         child: SingleChildScrollView(
                           key: const ValueKey('wellbeing_scroll'),
                           physics: const ClampingScrollPhysics(),
                           child: Center(
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 440),
+                              constraints:
+                                  const BoxConstraints(maxWidth: 440),
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  12,
+                                  16, 0, 16, 12,
                                 ),
                                 child: _body(),
                               ),
@@ -252,18 +298,19 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: widget.onTabSelected,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

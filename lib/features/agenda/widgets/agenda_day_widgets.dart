@@ -28,21 +28,23 @@ class _DayChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: SizedBox(
-          height: _agendaScreenWidth(context) < 340 ? 56 : 48,
+          height: _agendaScreenWidth(context) < 340 ? 60 : 48,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: EunoraTypography.caption,
+                  fontFamily: EunoraTypography.fontFamily,
                   color: selected ? Colors.white : EunoraTokens.muted,
                 ),
               ),
               Text(
                 number,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: EunoraTypography.sectionTitle,
+                  fontFamily: EunoraTypography.fontFamily,
                   fontWeight: FontWeight.w600,
                   color: selected ? Colors.white : _EunoraAgendaPageState._ink,
                 ),
@@ -82,7 +84,8 @@ class _ViewTab extends StatelessWidget {
           label,
           style: TextStyle(
             color: selected ? Colors.white : _EunoraAgendaPageState._subtle,
-            fontSize: 13,
+            fontSize: EunoraTypography.cardTitle,
+            fontFamily: EunoraTypography.fontFamily,
             fontWeight: FontWeight.w600,
           ),
         ),

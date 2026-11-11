@@ -30,7 +30,7 @@ class _AgendaItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: _agendaScreenWidth(context) < 340 ? 56 : 48,
+    height: _agendaScreenWidth(context) < 340 ? 72 : 64,
     child: Row(
       children: [
         if (scheduled)
@@ -40,7 +40,8 @@ class _AgendaItemCard extends StatelessWidget {
               _formattedTime(item.time),
               style: const TextStyle(
                 color: _EunoraAgendaPageState._subtle,
-                fontSize: 11,
+                fontSize: EunoraTypography.caption,
+                fontFamily: EunoraTypography.fontFamily,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -61,7 +62,7 @@ class _AgendaItemCard extends StatelessWidget {
                 Container(
                   key: ValueKey('agenda_category_${item.id}'),
                   width: 4,
-                  height: _agendaScreenWidth(context) < 340 ? 56 : 48,
+                  height: _agendaScreenWidth(context) < 340 ? 72 : 64,
                   color: _categoryColor(item.kind),
                 ),
                 const SizedBox(width: 10),
@@ -76,7 +77,8 @@ class _AgendaItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Color(0xFF102A31),
-                          fontSize: 12,
+                          fontSize: EunoraTypography.cardTitle,
+                          fontFamily: EunoraTypography.fontFamily,
                           fontWeight: FontWeight.w600,
                           height: 1.18,
                         ),
@@ -88,7 +90,8 @@ class _AgendaItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: _EunoraAgendaPageState._subtle,
-                          fontSize: 10,
+                          fontSize: EunoraTypography.caption,
+                          fontFamily: EunoraTypography.fontFamily,
                           height: 1.1,
                         ),
                       ),
@@ -202,20 +205,22 @@ class _AgendaFlexibleCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
-            child: isHabit
-                ? Image.asset(
-                    'assets/images/inicio/indicador_habitos.png',
-                    width: 34,
-                    height: 34,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) =>
-                        Icon(Icons.autorenew, color: accent),
-                  )
-                : Icon(
-                    Icons.assignment_turned_in_outlined,
-                    color: accent,
-                    size: 28,
-                  ),
+
+            child: Image.asset(
+              isHabit
+                  ? 'assets/icons/features/habit.png'
+                  : 'assets/icons/features/task.png',
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => Icon(
+                isHabit
+                    ? Icons.repeat_rounded
+                    : Icons.assignment_turned_in_outlined,
+                color: accent,
+                size: 26,
+              ),
+            ),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -320,67 +325,50 @@ class _AgendaFlexibleCard extends StatelessWidget {
 }
 
 /// Aviso informativo debajo de las actividades sin horario (Figma 05.2).
+
 class _AgendaFlexibleNotice extends StatelessWidget {
   const _AgendaFlexibleNotice();
 
   @override
   Widget build(BuildContext context) => Container(
     key: const ValueKey('agenda_flexible_notice'),
-    height: 80,
+    width: double.infinity,
+    height: 100,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: const Color(0xFFD6EAFB),
+      color: EunoraTokens.blue100,
       borderRadius: BorderRadius.circular(18),
     ),
     child: Stack(
+      fit: StackFit.expand,
       children: [
-        Positioned(
-          left: -48,
-          bottom: -50,
-          width: 170,
-          height: 150,
-          child: Opacity(
-            opacity: .24,
-            child: Image.asset(
-              'assets/images/onboarding/profile_background.png',
-              fit: BoxFit.cover,
-            ),
-          ),
+        Image.asset(
+          'assets/images/banners/no_schedule_banner.png',
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) =>
+              const ColoredBox(color: EunoraTokens.blue100),
         ),
-        Positioned(
-          right: -35,
-          top: -45,
-          width: 150,
-          height: 155,
-          child: Opacity(
-            opacity: .30,
-            child: Image.asset(
-              'assets/images/onboarding/profile_background.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        const Align(
-          alignment: Alignment.center,
+
+        Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   'No todo necesita un horario',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF26385A),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: EunoraTypography.cardTitleStyle.copyWith(
+                    color: EunoraTokens.ink,
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   'Hazlo cuando tengas un momento',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF26385A), fontSize: 11),
+                  style: EunoraTypography.secondaryStyle.copyWith(
+                    color: EunoraTokens.ink,
+                  ),
                 ),
               ],
             ),
@@ -390,3 +378,4 @@ class _AgendaFlexibleNotice extends StatelessWidget {
     ),
   );
 }
+

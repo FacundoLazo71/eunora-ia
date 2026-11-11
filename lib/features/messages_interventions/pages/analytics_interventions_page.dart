@@ -24,6 +24,36 @@ class _EunoraAnalyticsInterventionsPageState
       muted = Color(0xFF5F708F),
       purple = Color(0xFF8B7ED8),
       border = Color(0xFFE4E9F0);
+
+  
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = ink,
+  }) {
+    final double fontSize;
+
+    if (size >= 18) {
+      fontSize = 20;
+    } else if (size >= 14) {
+      fontSize = 16;
+    } else if (size >= 11) {
+      fontSize = 14;
+    } else if (size >= 10) {
+      fontSize = 13;
+    } else {
+      fontSize = 12;
+    }
+
+    return TextStyle(
+      fontFamily: 'Inter',
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      height: 1.3,
+    );
+  }
+
   List<EunoraIntervention> items = [];
   int filter = 0;
   bool loading = true, failed = false;
@@ -97,29 +127,48 @@ class _EunoraAnalyticsInterventionsPageState
 
   @override
   Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFCFA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFFFBFCFA)),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: .2,
-                        child: Image.asset(
-                          'assets/images/analitica/resumen_fondo.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Column(
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.20,
+              child: Image.asset(
+                'assets/images/backgrounds/02_botanical_background_analytic.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ),
+        const Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    Color(0x1AF7FAF9),
+                    Color(0x00F7FAF9),
+                    Color(0xD9F7FAF9),
+                    Color(0xFFF7FAF9),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(child: Column(
                     children: [
                       _header(),
                       Expanded(
@@ -170,19 +219,18 @@ class _EunoraAnalyticsInterventionsPageState
                               ),
                       ),
                     ],
+                  )),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: widget.onTabSelected,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -205,18 +253,16 @@ class _EunoraAnalyticsInterventionsPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Intervenciones',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
+                style: _text(
+                  20,
+                  weight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 3),
               Text(
                 'Pausas que Eunora te ha sugerido.',
-                style: TextStyle(fontSize: 11, color: muted),
+                style: _text(12, color: muted),
               ),
             ],
           ),
@@ -258,41 +304,83 @@ class _EunoraAnalyticsInterventionsPageState
       ),
       child: Row(
         children: [
-          const Icon(Icons.spa_outlined, size: 35, color: purple),
-          const SizedBox(width: 12),
+          
+          Image.asset(
+            'assets/icons/wellbeing/meditation.png',
+            width: 35,
+            height: 35,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Icon(
+              Icons.spa_outlined, size: 35, color: purple,
+            ),
+            
+          ),
+
+          
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   '${weekItems.length} sugerencias esta semana',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: _text(
+                    13,
+                    weight: FontWeight.w600,
                     color: ink,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$done realizadas · $post pospuestas · $rej descartadas',
-                  style: TextStyle(fontSize: 10, color: muted),
+                  style: _text(
+                    10,
+                    color: muted,
+                  ),
                 ),
               ],
             ),
           ),
+
+          
           Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '$help',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: purple,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$help',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF4DAF8C),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Image.asset(
+                    'assets/icons/decorative/leaves.png',
+                    width: 19,
+                    height: 19,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.eco_outlined, size: 19, color: purple,
+                    ),
+                    
+                  ),
+                ],
+              ),
+              const Text(
+                'te ayudaron',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: muted,
                 ),
               ),
-              Text('te ayudaron', style: TextStyle(fontSize: 9, color: muted)),
             ],
           ),
+
         ],
       ),
     );
@@ -310,7 +398,7 @@ class _EunoraAnalyticsInterventionsPageState
               onTap: () => setState(() => filter = i),
               borderRadius: BorderRadius.circular(20),
               child: Container(
-                height: 32,
+                height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: filter == i ? purple : Colors.white,
@@ -320,9 +408,9 @@ class _EunoraAnalyticsInterventionsPageState
                 child: Text(
                   labels[i],
                   maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w500,
+                  style: _text(
+                    9,
+                    weight: FontWeight.w500,
                     color: filter == i ? Colors.white : muted,
                   ),
                 ),
@@ -366,28 +454,30 @@ class _EunoraAnalyticsInterventionsPageState
         key: ValueKey('intervention_card_${item.id}'),
         onTap: () => _detail(item),
         borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 87,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 104),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(9, 9, 10, 8),
             child: Row(
-              children: [
+              children: [ 
                 Container(
                   width: 45,
                   height: 45,
+                  alignment: Alignment.center,
                   decoration: const BoxDecoration(
                     color: Color(0xFFF0FBF8),
                     shape: BoxShape.circle,
                   ),
                   child: Image.asset(
-                    'assets/images/analitica/progress_intervention.png',
+                    item.iconAsset,
                     width: 25,
                     height: 25,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      _icon(item.title),
+                    
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.spa_outlined,
                       size: 24,
-                      color: const Color(0xFF237E78),
+                      color: Color(0xFF237E78),
                     ),
                   ),
                 ),
@@ -400,11 +490,7 @@ class _EunoraAnalyticsInterventionsPageState
                         item.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: ink,
-                        ),
+                        style: _text(13, weight: FontWeight.w600, color: ink),
                       ),
                       const SizedBox(height: 4),
                       Wrap(
@@ -421,20 +507,20 @@ class _EunoraAnalyticsInterventionsPageState
                             ),
                             child: Text(
                               status.$1,
-                              style: TextStyle(fontSize: 9, color: status.$3),
+                              style: _text(9, color: status.$3),
                             ),
                           ),
                           if (item.durationMinutes > 0)
                             Text(
                               '· ${item.durationMinutes} min',
-                              style: TextStyle(fontSize: 9, color: muted),
+                              style: _text(9, color: muted),
                             ),
                         ],
                       ),
-                      const Spacer(),
+                      const SizedBox(height: 7),
                       Text(
                         '$day, $time',
-                        style: TextStyle(fontSize: 9, color: muted),
+                        style: _text(9, color: muted),
                       ),
                     ],
                   ),
@@ -476,14 +562,6 @@ class _EunoraAnalyticsInterventionsPageState
     ),
   };
 
-  IconData _icon(String t) => t.contains('emoción')
-      ? Icons.favorite_border
-      : t.contains('intención')
-      ? Icons.explore_outlined
-      : t.contains('pantalla')
-      ? Icons.phone_android_outlined
-      : Icons.air_outlined;
-
   Widget _hint() => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
@@ -498,7 +576,7 @@ class _EunoraAnalyticsInterventionsPageState
         Expanded(
           child: Text(
             'Cada pausa es opcional. Tú decides cuáles aceptar y cuándo.',
-            style: TextStyle(fontSize: 10, color: muted),
+            style: _text(10, color: muted),
           ),
         ),
       ],
@@ -512,7 +590,7 @@ class _EunoraAnalyticsInterventionsPageState
         Text(
           t,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: muted),
+          style: _text(12, color: muted),
         ),
         if (retry != null)
           TextButton(onPressed: retry, child: const Text('Reintentar')),

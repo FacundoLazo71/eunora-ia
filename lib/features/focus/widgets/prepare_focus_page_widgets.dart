@@ -45,9 +45,13 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                 26,
                 22,
                 22,
-                SvgPicture.asset(
-                  '${_EunoraPrepareFocusPageState._assets}volver.svg',
+                Image.asset(
+                  'assets/icons/actions/back.png',
+                  width: 24,
+                  height: 24,
                   fit: BoxFit.contain,
+                  color: const Color(0xFF19796F),
+                  colorBlendMode: BlendMode.srcIn,
                 ),
               ),
               _at(
@@ -76,8 +80,10 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                 29,
                 27,
                 Image.asset(
-                  '${_EunoraPrepareFocusPageState._assets}opcion_objetivo.png',
+                  'assets/icons/features/goal.png',
                   fit: BoxFit.contain,
+                  color: _EunoraPrepareFocusPageState._green,
+                  colorBlendMode: BlendMode.srcIn,
                 ),
               ),
               _text(
@@ -225,7 +231,7 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                   width: 50,
                   height: 49,
                   child: Image.asset(
-                    '${_EunoraPrepareFocusPageState._assets}preparar_aura.png',
+                    'assets/images/ilustration/aura.png',
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -258,11 +264,13 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                     child: Row(
                       children: [
                         Image.asset(
-                          '${_EunoraPrepareFocusPageState._assets}preparar_campana.png',
-                          width: 19,
-                          height: 19,
-                          fit: BoxFit.contain,
-                        ),
+                        'assets/icons/features/notification.png',
+                        width: 19,
+                        height: 19,
+                        fit: BoxFit.contain,
+                        color: _EunoraPrepareFocusPageState._secondary,
+                        colorBlendMode: BlendMode.srcIn,
+                      ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -399,7 +407,7 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
               borderRadius: BorderRadius.circular(16),
               image: DecorationImage(
                 image: const AssetImage(
-                  'assets/images/enfoque/preparar_mensaje_fondo.png',
+                  'assets/images/banners/my_message_banner.png',
                 ),
                 fit: BoxFit.cover,
               ),
@@ -434,15 +442,15 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                           child: InkWell(
                             onTap: _editMessage,
                             borderRadius: BorderRadius.circular(16),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 68,
                               height: 36,
                               child: Center(
                                 child: Text(
                                   'Editar ›',
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 11,
+                                  style: EunoraTypography.captionStyle.copyWith(
+                                    
+                                    
                                     fontWeight: FontWeight.w500,
                                     color: _EunoraPrepareFocusPageState._green,
                                   ),
@@ -660,8 +668,8 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
     FontWeight weight, {
     Color color = _EunoraPrepareFocusPageState._ink,
     double height = 1.17,
-  }) => TextStyle(
-    fontFamily: 'Inter',
+  }) => EunoraTypography.bodyStyle.copyWith(
+    
     fontSize: size,
     fontWeight: weight,
     color: color,

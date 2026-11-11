@@ -4,6 +4,7 @@ import '../../../core/theme/eunora_tokens.dart';
 import '../domain/agenda_item.dart';
 import '../widgets/agenda_shared_widgets.dart';
 import 'agenda_preview_page.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/agenda_replan_page_widgets.dart';
 
@@ -42,8 +43,10 @@ class _EunoraAgendaReplanPageState extends State<EunoraAgendaReplanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: AgendaBackground(
+    backgroundColor: const Color(0xFFF7FAF9),
+    body: AgendaBackground(
+      flipHorizontally: false,
+      child: SafeArea(
         child: Column(
           children: [
             const AgendaHeader(
@@ -59,42 +62,44 @@ class _EunoraAgendaReplanPageState extends State<EunoraAgendaReplanPage> {
                     _ConflictCard(
                       color: EunoraTokens.coral50,
                       border: EunoraTokens.coral300,
-                      icon: Icons.calendar_month_outlined,
+                      iconPath: 'assets/icons/navigation/calendar.png',
                       title: widget.newItem.title,
                       subtitle:
                           '${widget.newItem.time?.format(context) ?? '09:00'} · Actividad nueva',
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
                         'Se cruza con:',
-                        style: TextStyle(
+                        style: EunoraTypography.sectionTitleStyle.copyWith(
                           color: EunoraTokens.ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
+
                     const _ConflictCard(
                       color: EunoraTokens.amber50,
                       border: EunoraTokens.amber300,
-                      icon: Icons.list_alt_outlined,
+                      iconPath: 'assets/icons/features/notebook.png',
                       title: 'Trabajo proyecto',
                       subtitle: '09:00–10:00',
                     ),
+
                     const SizedBox(height: 20),
-                    const Text(
+
+                    Text(
                       '¿Cómo quieres reorganizar tu día?',
-                      style: TextStyle(
+                      style: EunoraTypography.sectionTitleStyle.copyWith(
                         color: EunoraTokens.ink,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
+
                     const SizedBox(height: 14),
+
                     _ReplanOption(
                       selected: automatic,
-                      icon: Icons.auto_awesome,
+                      iconPath: 'assets/icons/decorative/sparkles.png',
                       title: 'Organizar automáticamente',
                       subtitle: 'Eunora moverá Estudiar al siguiente horario disponible.',
                       onTap: () => setState(() => automatic = true),
@@ -102,19 +107,21 @@ class _EunoraAgendaReplanPageState extends State<EunoraAgendaReplanPage> {
                     const SizedBox(height: 12),
                     _ReplanOption(
                       selected: !automatic,
-                      icon: Icons.calendar_month_outlined,
+                      iconPath: 'assets/icons/navigation/calendar.png',
                       title: 'Elegir otro horario',
                       subtitle:
                           'Selecciona cuándo continuar con “Trabajo proyecto”.',
                       onTap: _chooseManualTime,
                     ),
+
                     if (!automatic)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           'Nuevo horario: ${manualTime.format(context)}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+
+                          style: EunoraTypography.secondaryStyle.copyWith(
                             color: EunoraTokens.purple700,
                             fontWeight: FontWeight.w600,
                           ),

@@ -71,7 +71,7 @@ class _AnonymousSessionPageState extends State<_AnonymousSessionPage> {
       children: [
         const Text(
           'Sesión anónima',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          style: EunoraTypography.pageTitleStyle,
         ),
         const SizedBox(height: 12),
         const Text(

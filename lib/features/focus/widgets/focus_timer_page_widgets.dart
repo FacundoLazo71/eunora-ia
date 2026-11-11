@@ -21,39 +21,6 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
             // el crecimiento del contenido cuando se abre la lista.
             const SizedBox(width: 360, height: 800),
             // El fondo conserva la altura de diseño aunque la lista crezca.
-            Positioned(
-              left: 0,
-              top: 0,
-              width: 360,
-              height: 800,
-              child: Image.asset(
-                '${_EunoraFocusTimerPageState._assetDir}temporizador_fondo.png',
-                key: const ValueKey('focus_timer_background_image'),
-                fit: BoxFit.cover,
-              ),
-            ),
-            Positioned(
-              left: 0,
-              top: 0,
-              width: 360,
-              height: 800,
-              child: DecoratedBox(
-                key: const ValueKey('focus_timer_background_gradient'),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0, .61, .70, 1],
-                    colors: [
-                      Colors.white.withValues(alpha: .20),
-                      Colors.white.withValues(alpha: .20),
-                      _EunoraFocusTimerPageState._bg.withValues(alpha: .9),
-                      _EunoraFocusTimerPageState._bg,
-                    ],
-                  ),
-                ),
-              ),
-            ),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -66,8 +33,12 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
                         26,
                         22,
                         22,
-                        SvgPicture.asset(
-                          '${_EunoraFocusTimerPageState._assetDir}volver.svg',
+                        Image.asset(
+                          'assets/icons/actions/back.png',
+                          width: 24,
+                          height: 24,
+                          fit: BoxFit.contain,
+                          colorBlendMode: BlendMode.srcIn,
                         ),
                       ),
                       _at(
@@ -212,10 +183,12 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
           child: Row(
             children: [
               Image.asset(
-                '${_EunoraFocusTimerPageState._assetDir}preparar_campana.png',
+                'assets/icons/features/notification.png',
                 width: 19,
                 height: 19,
                 fit: BoxFit.contain,
+                color: _EunoraFocusTimerPageState._secondary,
+                colorBlendMode: BlendMode.srcIn,
               ),
               const SizedBox(width: 5),
               Expanded(
@@ -355,8 +328,8 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
     FontWeight weight, {
     Color color = _EunoraFocusTimerPageState._ink,
     double height = 1.17,
-  }) => TextStyle(
-    fontFamily: 'Inter',
+  }) => EunoraTypography.bodyStyle.copyWith(
+    
     fontSize: size,
     fontWeight: weight,
     color: color,

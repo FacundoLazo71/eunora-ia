@@ -18,13 +18,13 @@ class DemoAnalyticsRepository implements AnalyticsRepository {
         id: 'best-focus-hours',
         title: 'Horario de mayor foco',
         description: 'Tu concentración es mayor entre las 09:00 y 11:00',
-        iconAsset: 'assets/images/analitica/pattern_focus.png',
+        iconAsset: 'assets/icons/decorative/star.png',
       ),
       AnalyticsPattern(
         id: 'rest',
         title: 'Descansas mejor cuando cierras las pantallas',
         description: '+20% de foco al día siguiente',
-        iconAsset: 'assets/images/analitica/pattern_rest.png',
+        iconAsset: 'assets/icons/decorative/moon.png',
       ),
       AnalyticsPattern(
         id: 'mood',
@@ -32,7 +32,7 @@ class DemoAnalyticsRepository implements AnalyticsRepository {
         description:
             'Tu ánimo positivo apareció con mayor frecuencia los días '
             'que cumpliste tus objetivos',
-        iconAsset: 'assets/images/analitica/pattern_mood.png',
+        iconAsset: 'assets/icons/decorative/heart.png',
       ),
     ],
     recreationalChange: '-28%',

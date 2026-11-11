@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/eunora_typography.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/api/api_focus_sessions.dart';
 
@@ -48,7 +49,6 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   static const _background = Color(0xFFF7FAF9);
   static const _border = Color(0xFFE4E9F0);
   static const _soft = Color(0xFFE3F6EF);
-  static const _assets = 'assets/images/enfoque/';
 
   FocusPreparation? _data;
   AgendaActivity? _activity;
@@ -180,11 +180,11 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const ListTile(
+              ListTile(
                 title: Text(
                   'Cambiar actividad de enfoque',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.bodyStyle.copyWith(
+                    
                     fontWeight: FontWeight.w600,
                   ),
                 ),

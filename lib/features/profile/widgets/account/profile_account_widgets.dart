@@ -22,8 +22,8 @@ class _AccountNameCard extends StatelessWidget {
           backgroundColor: EunoraTokens.purple500,
           child: Text(
             name.isEmpty ? 'A' : name[0].toUpperCase(),
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: EunoraTypography.bodyStyle.copyWith(
+              
               color: Colors.white,
               fontWeight: FontWeight.w600,
             ),
@@ -35,10 +35,10 @@ class _AccountNameCard extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: EunoraTypography.bodyStyle.copyWith(
+              
               color: EunoraTokens.ink,
-              fontSize: 14,
+              
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -81,6 +81,7 @@ class _AccountContent extends StatelessWidget {
       const SizedBox(height: 18),
 
       // Tarjeta verde: estado de la cuenta.
+      
       Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
@@ -93,22 +94,27 @@ class _AccountContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
               decoration: BoxDecoration(
                 color: const Color(0xFFC7F0E2),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.circle, size: 9, color: Color(0xFF61BE9E)),
-                  SizedBox(width: 6),
+                  const Icon(
+                    Icons.circle,
+                    size: 9,
+                    color: Color(0xFF61BE9E),
+                  ),
+                  const SizedBox(width: 6),
                   Text(
                     'Activo ahora',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 11,
-                      color: Color(0xFF19796F),
+                    style: EunoraTypography.captionStyle.copyWith(
+                      color: const Color(0xFF19796F),
                     ),
                   ),
                 ],
@@ -119,14 +125,15 @@ class _AccountContent extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 23,
-                  backgroundColor: Color(0xFFDDF8F1),
-                  child: Icon(
-                    Icons.person_outline,
-                    size: 28,
-                    color: Color(0xFF08796F),
+                  backgroundColor: const Color(0xFFDDF8F1),
+                  child: Image.asset(
+                    'assets/icons/navigation/profile.png',
+                    width: 28,
+                    height: 28,
+                    fit: BoxFit.contain,
                   ),
                 ),
-                SizedBox(width: 13),
+                const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,21 +142,17 @@ class _AccountContent extends StatelessWidget {
                         hasAccount
                             ? 'Tu progreso está respaldado'
                             : 'Estás usando Eunora sin cuenta',
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 14,
+                        style: EunoraTypography.bodyStyle.copyWith(
                           fontWeight: FontWeight.w600,
                           color: EunoraTokens.blue700,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         hasAccount
                             ? 'La sesión está activa en modo demostración.'
                             : 'Tus datos se guardan en este dispositivo.',
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 11,
+                        style: EunoraTypography.captionStyle.copyWith(
                           color: EunoraTokens.muted,
                         ),
                       ),
@@ -161,6 +164,7 @@ class _AccountContent extends StatelessWidget {
           ],
         ),
       ),
+
 
       const SizedBox(height: 18),
 
@@ -176,16 +180,18 @@ class _AccountContent extends StatelessWidget {
           ),
           child: Column(
             children: [
-              const Row(
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
                     radius: 23,
                     backgroundColor: Color(0xFFEEE8FF),
-                    child: Icon(
-                      Icons.cloud_outlined,
-                      size: 27,
+                    child: Image.asset(
+                      'assets/icons/status/cloud.png',
+                      width: 28,
+                      height: 28,
                       color: Color(0xFF8C74D5),
+                      fit: BoxFit.contain,
                     ),
                   ),
                   SizedBox(width: 13),
@@ -195,9 +201,9 @@ class _AccountContent extends StatelessWidget {
                       children: [
                         Text(
                           '¿Quieres respaldar tu progreso?',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 14,
+                          style: EunoraTypography.bodyStyle.copyWith(
+                            
+                            
                             fontWeight: FontWeight.w600,
                             color: EunoraTokens.blue700,
                           ),
@@ -205,10 +211,10 @@ class _AccountContent extends StatelessWidget {
                         SizedBox(height: 5),
                         Text(
                           'Crea una cuenta para conservar tus datos y acceder desde otros dispositivos.',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 11,
-                            height: 1.3,
+                          style: EunoraTypography.captionStyle.copyWith(
+                            
+                            
+                            
                             color: EunoraTokens.muted,
                           ),
                         ),
@@ -234,7 +240,7 @@ class _AccountContent extends StatelessWidget {
                         ),
                         child: const Text(
                           'Crear cuenta',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 11),
+                          style: EunoraTypography.captionStyle,
                         ),
                       ),
                     ),
@@ -255,7 +261,7 @@ class _AccountContent extends StatelessWidget {
                         ),
                         child: const Text(
                           'Iniciar sesión',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 11),
+                          style: EunoraTypography.captionStyle,
                         ),
                       ),
                     ),
@@ -286,15 +292,17 @@ class _AccountContent extends StatelessWidget {
           border: Border.all(color: const Color(0xFF75B9DA)),
           borderRadius: BorderRadius.circular(18),
         ),
-        child: const Row(
+        child: Row(
           children: [
             CircleAvatar(
               radius: 23,
               backgroundColor: Color(0xFFCBEAFF),
-              child: Icon(
-                Icons.shield_outlined,
-                size: 27,
+              child: Image.asset(
+                'assets/icons/features/security.png',
+                width: 28,
+                height: 28,
                 color: Color(0xFF449BC7),
+                fit: BoxFit.contain,
               ),
             ),
             SizedBox(width: 13),
@@ -304,9 +312,9 @@ class _AccountContent extends StatelessWidget {
                 children: [
                   Text(
                     'Privacidad primero',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 14,
+                    style: EunoraTypography.bodyStyle.copyWith(
+                      
+                      
                       fontWeight: FontWeight.w600,
                       color: EunoraTokens.blue700,
                     ),
@@ -314,10 +322,10 @@ class _AccountContent extends StatelessWidget {
                   SizedBox(height: 4),
                   Text(
                     'Tu correo no es obligatorio. Puedes seguir usando Eunora sin registrarte.',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 11,
-                      height: 1.25,
+                    style: EunoraTypography.captionStyle.copyWith(
+                      
+                      
+                      
                       color: EunoraTokens.muted,
                     ),
                   ),
@@ -334,16 +342,16 @@ class _AccountContent extends StatelessWidget {
       InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onShowAccountInfo,
-        child: const Padding(
+        child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   '¿Qué cambia al crear una cuenta?',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11,
+                  style: EunoraTypography.captionStyle.copyWith(
+                    
+                    
                     color: Color(0xFF8C74D5),
                   ),
                 ),

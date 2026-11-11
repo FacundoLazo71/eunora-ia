@@ -25,6 +25,18 @@ class _EunoraAnalyticsInterventionDetailPageState
       muted = Color(0xFF5F708F),
       purple = Color(0xFF8A78C7),
       teal = Color(0xFF176B66);
+  TextStyle _text(
+    double fontSize, {
+    FontWeight weight = FontWeight.w400,
+    Color color = ink,
+  }) => TextStyle(
+    fontFamily: 'Inter',
+    fontSize: fontSize,
+    fontWeight: weight,
+    color: color,
+    height: 1.3,
+  );
+
   bool busy = false;
   EunoraIntervention get item => widget.intervention;
   String get status => switch (item.status) {
@@ -56,7 +68,7 @@ class _EunoraAnalyticsInterventionDetailPageState
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFFBFCFA),
+      backgroundColor: const Color(0xFFF7FAF9),
       builder: (_) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -64,18 +76,14 @@ class _EunoraAnalyticsInterventionDetailPageState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Información utilizada',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
+                style: _text(20, weight: FontWeight.w600, color: ink),
               ),
               const SizedBox(height: 8),
               Text(
                 'Información considerada para contextualizar esta sugerencia:',
-                style: TextStyle(fontSize: 11, color: muted),
+                style: _text(14, color: muted),
               ),
               const SizedBox(height: 10),
               for (final value in item.usedInformation)
@@ -90,10 +98,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          value,
-                          style: const TextStyle(fontSize: 12, color: ink),
-                        ),
+                        child: Text(value, style: _text(14, color: ink)),
                       ),
                     ],
                   ),
@@ -107,29 +112,49 @@ class _EunoraAnalyticsInterventionDetailPageState
 
   @override
   Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFCFA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFFFBFCFA)),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: .2,
-                        child: Image.asset(
-                          'assets/images/analitica/resumen_fondo.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      Color(0x1AF7FAF9),
+                      Color(0x00F7FAF9),
+                      Color(0xD9F7FAF9),
+                      Color(0xFFF7FAF9),
+                    ],
                   ),
-                  Column(
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
                     children: [
                       _header(),
                       Expanded(
@@ -143,21 +168,19 @@ class _EunoraAnalyticsInterventionDetailPageState
                                 children: [
                                   _summary(),
                                   const SizedBox(height: 10),
+
                                   _section(
                                     '¿Por qué apareció?',
-                                    Icons.explore_outlined,
                                     Text(
                                       item.reason,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: muted,
-                                      ),
+                                      style: _text(14, color: muted),
                                     ),
+                                    iconAsset:
+                                        'assets/icons/features/compass.png',
                                   ),
                                   const SizedBox(height: 10),
                                   _section(
                                     'Tu respuesta',
-                                    Icons.chat_bubble_outline,
                                     Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -183,10 +206,16 @@ class _EunoraAnalyticsInterventionDetailPageState
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(
-                                          Icons.spa_outlined,
-                                          color: teal,
-                                          size: 22,
+                                        Image.asset(
+                                          'assets/icons/decorative/leaves.png',
+                                          width: 22,
+                                          height: 22,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (_, _, _) => const Icon(
+                                            Icons.spa_outlined,
+                                            color: teal,
+                                            size: 22,
+                                          ),
                                         ),
                                         const SizedBox(width: 10),
                                         Expanded(
@@ -194,18 +223,15 @@ class _EunoraAnalyticsInterventionDetailPageState
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              const Text(
+                                              Text(
                                                 'Resultado',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  color: teal,
-                                                ),
+                                                style: _text(14, color: teal),
                                               ),
                                               Text(
                                                 item.result,
-                                                style: const TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w600,
+                                                style: _text(
+                                                  16,
+                                                  weight: FontWeight.w600,
                                                   color: ink,
                                                 ),
                                               ),
@@ -241,14 +267,11 @@ class _EunoraAnalyticsInterventionDetailPageState
                                             color: purple,
                                           ),
                                           const SizedBox(width: 8),
-                                          const Expanded(
+                                          Expanded(
                                             child: Text(
                                               'Ver qué información utilizó '
                                               'Eunora',
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                color: ink,
-                                              ),
+                                              style: _text(14, color: ink),
                                             ),
                                           ),
                                           const Icon(
@@ -275,7 +298,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                                           ? const CircularProgressIndicator(
                                               color: Colors.white,
                                             )
-                                          : const Text('Repetir actividad'),
+                                          : Text('Repetir actividad'),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -295,7 +318,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                                         ),
                                         shape: const StadiumBorder(),
                                       ),
-                                      child: const Text('Ver otra pausa'),
+                                      child: Text('Ver otra pausa'),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -303,10 +326,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                                     'Tus respuestas ayudan a personalizar '
                                     'futuras sugerencias.',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: muted,
-                                    ),
+                                    style: _text(12, color: muted),
                                   ),
                                 ],
                               ),
@@ -316,18 +336,18 @@ class _EunoraAnalyticsInterventionDetailPageState
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: widget.onTabSelected,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -350,18 +370,14 @@ class _EunoraAnalyticsInterventionDetailPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Detalle de intervención',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
+                style: _text(20, weight: FontWeight.w600, color: ink),
               ),
               const SizedBox(height: 3),
               Text(
                 'Lo que ocurrió y cómo te ayudó.',
-                style: TextStyle(fontSize: 11, color: muted),
+                style: _text(14, color: muted),
               ),
             ],
           ),
@@ -387,19 +403,22 @@ class _EunoraAnalyticsInterventionDetailPageState
           Container(
             width: 54,
             height: 54,
+            alignment: Alignment.center,
             decoration: const BoxDecoration(
               color: Color(0xFFEEE9FF),
               shape: BoxShape.circle,
             ),
             child: Image.asset(
-              'assets/images/analitica/progress_intervention.png',
+              item.iconAsset,
               width: 30,
               height: 30,
               fit: BoxFit.contain,
+
               errorBuilder: (_, _, _) =>
                   const Icon(Icons.spa_outlined, size: 29, color: purple),
             ),
           ),
+
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -407,11 +426,7 @@ class _EunoraAnalyticsInterventionDetailPageState
               children: [
                 Text(
                   item.title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: ink,
-                  ),
+                  style: _text(16, weight: FontWeight.w600, color: ink),
                 ),
                 const SizedBox(height: 5),
                 Wrap(
@@ -428,22 +443,19 @@ class _EunoraAnalyticsInterventionDetailPageState
                             : const Color(0xFFFFF0D4),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(
-                        status,
-                        style: const TextStyle(fontSize: 10, color: teal),
-                      ),
+                      child: Text(status, style: _text(12, color: teal)),
                     ),
                     if (item.durationMinutes > 0)
                       Text(
                         '· ${item.durationMinutes} min',
-                        style: TextStyle(fontSize: 10, color: muted),
+                        style: _text(12, color: muted),
                       ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${occurredAt.day}/${occurredAt.month} · $time',
-                  style: TextStyle(fontSize: 10, color: muted),
+                  style: _text(12, color: muted),
                 ),
               ],
             ),
@@ -453,7 +465,7 @@ class _EunoraAnalyticsInterventionDetailPageState
     );
   }
 
-  Widget _section(String title, IconData icon, Widget child) => Container(
+  Widget _section(String title, Widget child, {String? iconAsset}) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: Colors.white,
@@ -465,14 +477,21 @@ class _EunoraAnalyticsInterventionDetailPageState
       children: [
         Row(
           children: [
-            Icon(icon, size: 20, color: teal),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: ink,
+            if (iconAsset != null) ...[
+              Image.asset(
+                iconAsset,
+                width: 20,
+                height: 20,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.explore_outlined, size: 20, color: teal),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Text(
+                title,
+                style: _text(16, weight: FontWeight.w600, color: ink),
               ),
             ),
           ],
@@ -482,6 +501,7 @@ class _EunoraAnalyticsInterventionDetailPageState
       ],
     ),
   );
+
   Widget _bullet(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 5),
     child: Row(
@@ -489,7 +509,7 @@ class _EunoraAnalyticsInterventionDetailPageState
         const Icon(Icons.check_circle_outline, size: 17, color: teal),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: const TextStyle(fontSize: 11, color: ink)),
+          child: Text(text, style: _text(14, color: ink)),
         ),
       ],
     ),

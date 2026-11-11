@@ -8,15 +8,16 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
         key: const ValueKey('add_habit_back'),
         onTap: () => Navigator.of(context).maybePop(),
         borderRadius: BorderRadius.circular(20),
-        child: const SizedBox(
-          width: 28,
-          height: 28,
-          child: Icon(
-            Icons.arrow_back,
-            size: 22,
-            color: _EunoraAgregarHabitoPageState._ink,
-          ),
+        child: 
+          
+        Image.asset(
+          'assets/icons/actions/back.png',
+          width: 24,
+          height: 24,
+          fit: BoxFit.contain,
+          colorBlendMode: BlendMode.srcIn,
         ),
+
       ),
       const SizedBox(width: 17),
       Expanded(
@@ -108,11 +109,14 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
-                  children: [
-                    const Icon(
-                      Icons.track_changes_outlined,
-                      size: 29,
-                      color: Color(0xFF9B8548),
+                  children: [                   
+                    Image.asset(
+                      'assets/icons/features/goal.png',
+                      width: 29,
+                      height: 29,
+                      fit: BoxFit.contain,
+                      color: const Color(0xFF9B8548),
+                      colorBlendMode: BlendMode.srcIn,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -224,7 +228,7 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
           borderRadius: BorderRadius.circular(14),
           onTap: () => _selectFrequency(value),
           child: SizedBox(
-            height: 40,
+            height: 58,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -281,11 +285,13 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
     );
   }
 
+  
   Widget _agendaSection() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _fieldLabel('¿Quieres añadirlo a tu agenda?'),
       const SizedBox(height: 8),
+
       Row(
         children: [
           Expanded(
@@ -293,49 +299,36 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
               title: 'Sin horario',
               detail: 'Aparecerá entre tus actividades pendientes.',
               selected: !_withSchedule,
-              icon: Icons.pending_actions_outlined,
+              iconAsset: 'assets/icons/features/plan.png',
               onTap: _selectWithoutSchedule,
             ),
           ),
+
           const SizedBox(width: 8),
+
           Expanded(
             child: _agendaChoice(
               title: 'Elegir horario',
-              detail: 'Se reflejará en tu agenda.',
+              detail: _withSchedule && _scheduledTime != null
+                  ? 'Hora: ${_timeLabel(_scheduledTime!)}'
+                  : 'Se reflejará en tu agenda.',
               selected: _withSchedule,
-              icon: Icons.access_time,
+              iconAsset: 'assets/icons/features/clock.png',
               onTap: _selectWithSchedule,
             ),
           ),
         ],
       ),
-      if (_withSchedule) ...[
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const ValueKey('add_habit_pick_time'),
-          onPressed: _chooseTime,
-          icon: const Icon(Icons.schedule, size: 17),
-          label: Text(
-            _scheduledTime == null
-                ? 'Seleccionar hora'
-                : 'Hora: ${_timeLabel(_scheduledTime!)}',
-          ),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _EunoraAgregarHabitoPageState._teal,
-            side: const BorderSide(
-              color: _EunoraAgregarHabitoPageState._tealBorder,
-            ),
-          ),
-        ),
-      ],
     ],
   );
+
 
   Widget _agendaChoice({
     required String title,
     required String detail,
     required bool selected,
-    required IconData icon,
+    String? iconAsset,
+    IconData? icon,
     required VoidCallback onTap,
   }) => Material(
     color: selected ? _EunoraAgregarHabitoPageState._tealSoft : Colors.white,
@@ -354,7 +347,7 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: SizedBox(
-        height: 79,
+        height: 110,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(9, 9, 7, 7),
           child: Row(
@@ -366,12 +359,21 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                 decoration: const BoxDecoration(
                   color: Color(0xFFDDF4EC),
                   shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  size: 17,
-                  color: _EunoraAgregarHabitoPageState._teal,
-                ),
+                ),          
+                child: iconAsset != null
+                    ? Image.asset(
+                        iconAsset,
+                        width: 10,
+                        height: 10,
+                        fit: BoxFit.contain,
+                        color: _EunoraAgregarHabitoPageState._teal,
+                        colorBlendMode: BlendMode.srcIn,
+                      )
+                    : Icon(
+                        icon ?? Icons.circle_outlined,
+                        size: 17,
+                        color: _EunoraAgregarHabitoPageState._teal,
+                      ),
               ),
               const SizedBox(width: 7),
               Expanded(
@@ -380,7 +382,8 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
                   children: [
                     Text(
                       title,
-                      maxLines: 1,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: _text(10, weight: FontWeight.w600),
                     ),
@@ -442,27 +445,38 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
     ),
   );
 
+  
   Widget _activeSwitch() => Container(
     height: 48,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
       color: _EunoraAgregarHabitoPageState._tealSoft,
-      border: Border.all(color: _EunoraAgregarHabitoPageState._tealBorder),
+      border: Border.all(
+        color: _EunoraAgregarHabitoPageState._tealBorder,
+      ),
       borderRadius: BorderRadius.circular(16),
     ),
     child: Row(
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 14,
-          backgroundColor: Color(0xFFDDF4EC),
-          child: Icon(
-            Icons.eco_outlined,
-            size: 17,
+          backgroundColor: const Color(0xFFDDF4EC),
+          child: Image.asset(
+            'assets/icons/decorative/leaf.png',
+            width: 17,
+            height: 17,
+            fit: BoxFit.contain,
             color: _EunoraAgregarHabitoPageState._teal,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         const SizedBox(width: 12),
-        Expanded(child: Text('Hábito activo', style: _text(12))),
+        Expanded(
+          child: Text(
+            'Hábito activo',
+            style: _text(12),
+          ),
+        ),
         Switch(
           key: const ValueKey('add_habit_active'),
           value: _active,
@@ -499,16 +513,32 @@ extension _AgregarHabitoPageWidgets on _EunoraAgregarHabitoPageState {
             ),
     ),
   );
-
+ 
   TextStyle _text(
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _EunoraAgregarHabitoPageState._ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: 1.2,
-  );
+  }) {
+    final double fontSize;
+
+    if (size >= 18) {
+      fontSize = 20;
+    } else if (size >= 14) {
+      fontSize = 16;
+    } else if (size >= 11) {
+      fontSize = 14;
+    } else if (size >= 10) {
+      fontSize = 13;
+    } else {
+      fontSize = 12;
+    }
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      height: 1.30,
+    );
+  }
 }

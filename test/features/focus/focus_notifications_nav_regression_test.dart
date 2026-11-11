@@ -39,21 +39,22 @@ void main() {
           .toList();
     }
 
-    const shared = 'assets/images/shared/';
+    const shared = 'assets/icons/navigation/';
     final home = await iconsFor(0);
     expect(home, [
-      '${shared}nav_inicio_activo.png',
-      '${shared}nav_enfoque_inactivo.png',
-      '${shared}nav_analitica_inactiva.png',
-      '${shared}nav_perfil_inactivo.png',
+      '${shared}home.png',
+      '${shared}focus.png',
+      '${shared}graph.png',
+      '${shared}profile.png',
     ]);
     final focus = await iconsFor(1);
     expect(focus, [
-      '${shared}nav_inicio_inactivo.png',
-      '${shared}nav_enfoque_activo.png',
-      '${shared}nav_analitica_inactiva.png',
-      '${shared}nav_perfil_inactivo.png',
+      '${shared}home.png',
+      '${shared}focus.png',
+      '${shared}graph.png',
+      '${shared}profile.png',
     ]);
+    // La selección ahora se diferencia por el color, no por otro PNG.
     // Además de comprobar las rutas, cada imagen debe existir en el bundle.
     for (final path in {...home, ...focus}) {
       final bytes = await rootBundle.load(path);

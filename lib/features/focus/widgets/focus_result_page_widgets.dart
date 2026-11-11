@@ -8,30 +8,19 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
-        const Positioned.fill(
-          child: ColoredBox(color: _EunoraFocusResultPageState._bg),
-        ),
-        Positioned(
-          left: 0,
-          top: -105,
-          width: 360,
-          height: 842,
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: .20,
-              child: Image.asset(
-                '${_EunoraFocusResultPageState._assets}resultado_fondo.png',
-                fit: BoxFit.fill,
-              ),
-            ),
-          ),
-        ),
         _at(
           17,
           26,
           22,
           22,
-          SvgPicture.asset('${_EunoraFocusResultPageState._assets}volver.svg'),
+          
+          Image.asset(
+            'assets/icons/actions/back.png',
+            fit: BoxFit.contain,
+            color: _EunoraFocusResultPageState._green,
+            colorBlendMode: BlendMode.srcIn,
+          ),
+
         ),
         _at(6, 9, 46, 51, _tap(() => _selectTab(1), 'Volver a Enfoque')),
         _text('Sesión finalizada', 62, 26, 18, FontWeight.w600, width: 280),
@@ -74,8 +63,10 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           34,
           27,
           Image.asset(
-            'assets/images/shared/resultado_check.png',
+            'assets/icons/actions/check.png',
             fit: BoxFit.contain,
+            color: _EunoraFocusResultPageState._green,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _at(
@@ -84,8 +75,10 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           36,
           35,
           Image.asset(
-            '${_EunoraFocusResultPageState._assets}resultado_reloj.png',
+            'assets/icons/features/clock.png',
             fit: BoxFit.contain,
+            color: const Color(0xFF6497C0),
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _text(
@@ -150,8 +143,10 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           40,
           38,
           Image.asset(
-            '${_EunoraFocusResultPageState._assets}resultado_objetivo.png',
+            'assets/icons/features/goal.png',
             fit: BoxFit.contain,
+            color: _EunoraFocusResultPageState._green,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _text(plan.title, 77, 238, 13, FontWeight.w500, width: 190),
@@ -304,9 +299,9 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: Opacity(
-              opacity: .40,
+              opacity: .35,
               child: Image.asset(
-                '${_EunoraFocusResultPageState._assets}resultado_banner.png',
+                'assets/images/banners/focus_results_banner.png',
                 fit: BoxFit.cover,
               ),
             ),
@@ -410,8 +405,8 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
     double size,
     FontWeight weight, {
     Color color = _EunoraFocusResultPageState._ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
+  }) => EunoraTypography.bodyStyle.copyWith(
+    
     fontSize: size,
     fontWeight: weight,
     height: 1.16,

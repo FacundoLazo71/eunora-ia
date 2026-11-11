@@ -121,7 +121,7 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
         const _SectionTitle('Control de tus datos'),
         const SizedBox(height: 8),
         _ControlRow(
-          icon: Icons.pause_rounded,
+          iconPath: _pauseIcon,
           iconColor: const Color(0xFFD5A638),
           title: 'Pausar recolección',
           subtitle: 'Detén temporalmente el registro',
@@ -133,7 +133,7 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
           ),
         ),
         _ControlRow(
-          icon: Icons.file_download_outlined,
+          iconPath: _downloadIcon,
           iconColor: const Color(0xFF6EA9BF),
           title: 'Descargar una copia',
           subtitle: 'Lleva tus datos contigo',
@@ -145,7 +145,7 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
           ),
         ),
         _ControlRow(
-          icon: Icons.delete_outline_rounded,
+          iconPath: _trashIcon,
           iconColor: const Color(0xFFB56E78),
           title: 'Borrar datos del dispositivo',
           subtitle: 'Elimina tu historial local',
@@ -155,7 +155,7 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
         ),
         const SizedBox(height: 10),
         const _InfoCard(
-          iconPath: _privacyIcon,
+          iconPath: _sparklesIcon,
           title: 'Eunora no lee el contenido',
           text: 'No accedemos a tus mensajes, contraseñas ni contenido de tus aplicaciones.',
           color: EunoraTokens.purple50,

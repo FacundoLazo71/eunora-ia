@@ -70,7 +70,7 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _MasterPreference(
-          iconPath: _wellbeingIcon,
+          iconPath: _notificationIcon,
           title: 'Permitir notificaciones',
           value: enabled,
           onChanged: _setNotificationsEnabled,
@@ -79,21 +79,21 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
         const _SectionTitle('Qué quieres recibir'),
         const SizedBox(height: 8),
         _ToggleRow(
-          iconPath: _intentIcon,
+          iconPath: _lotusIcon,
           title: 'Intervenciones',
           subtitle: 'Pausas cuando podrían ayudarte',
           value: interventions && enabled,
           onChanged: (value) => setState(() => interventions = value),
         ),
         _ToggleRow(
-          iconPath: _wellbeingIcon,
+          iconPath: _habitIcon,
           title: 'Hábitos y actividades',
           subtitle: 'Avisos de lo que elegiste hacer',
           value: habits && enabled,
           onChanged: (value) => setState(() => habits = value),
         ),
         _ToggleRow(
-          iconPath: _focusIcon,
+          iconPath: _analyticIcon,
           title: 'Resumen semanal',
           subtitle: 'Un vistazo a tus avances',
           value: weeklySummary && enabled,
@@ -103,7 +103,7 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
         const _SectionTitle('Momentos de silencio'),
         const SizedBox(height: 8),
         _SilentHoursRow(
-          iconPath: _privacyIcon,
+          iconPath: _moonIcon,
           subtitle: silentHours
               ? '${silentFrom.format(context)} a ${silentUntil.format(context)}'
               : 'Desactivado',
@@ -115,7 +115,7 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
         ),
         const SizedBox(height: 12),
         _InfoCard(
-          iconPath: _privacyIcon,
+          iconPath: _alertIcon,
           text: 'Eunora no enviará avisos fuera de lo que elijas.',
           textAlign: TextAlign.center,
           color: EunoraTokens.purple50,

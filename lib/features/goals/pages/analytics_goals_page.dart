@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../core/theme/eunora_typography.dart';
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../../home/domain/home_repository.dart';
@@ -25,7 +26,6 @@ class EunoraAnalyticsGoalsPage extends StatefulWidget {
 }
 
 class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF26385A);
   static const _muted = Color(0xFF667980);
   static const _teal = Color(0xFF176B66);
@@ -105,68 +105,113 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    color: color,
-    fontWeight: weight,
-  );
+  }) {
+    final fontSize = switch (size) {
+      >= 20 => size,
+      >= 16 => 20.0,
+      >= 14 => 16.0,
+      >= 11 => 14.0,
+      >= 10 => 13.0,
+      _ => 12.0,
+    };
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      color: color,
+      fontWeight: weight,
+      height: 1.3,
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFFBFCFA),
-    body: SafeArea(
-      child: Column(
+  Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                IgnorePointer(
-                  child: Opacity(
-                    opacity: .20,
-                    child: Image.asset(
-                      '${_assets}resumen_fondo.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
+          // Fondo compartido de Analítica.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+            ),
+          ),
+
+          // Degradado compartido.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
                 ),
-                Column(
-                  children: [
-                    _header(),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        key: const ValueKey('goals_scroll'),
-                        physics: const ClampingScrollPhysics(),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(18, 6, 18, 22),
-                              child: _body(),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      _header(),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: const ValueKey('goals_scroll'),
+                          physics: const ClampingScrollPhysics(),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 440),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  18,
+                                  6,
+                                  18,
+                                  22,
+                                ),
+                                child: _body(),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
                 ),
               ],
             ),
           ),
-          SizedBox(
-            height: 56,
-            child: EunoraBottomNav(
-              selectedIndex: 2,
-              onDestinationSelected: widget.onTabSelected,
-            ),
-          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 
   Widget _header() => Center(
     child: ConstrainedBox(
@@ -184,8 +229,8 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
                 onTap: () => Navigator.of(context).maybePop(),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: SvgPicture.asset(
-                    '${_assets}volver.svg',
+                  child: Image.asset(
+                    'assets/icons/actions/back.png',
                     width: 22,
                     height: 22,
                   ),
@@ -240,6 +285,10 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
           padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFFFFFAF1),
+            image: const DecorationImage(
+              image: AssetImage('assets/images/banners/goal_banner.png'),
+              fit: BoxFit.cover,
+            ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xFFEBC879)),
           ),
@@ -276,17 +325,6 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
                       style: _t(10, color: _muted),
                     ),
                   ],
-                ),
-              ),
-              Image.asset(
-                '${_assets}objetivos.png',
-                width: 55,
-                height: 55,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.track_changes_outlined,
-                  size: 50,
-                  color: Color(0xFFB18A41),
                 ),
               ),
             ],
@@ -390,6 +428,19 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
         Icons.flag_outlined,
       ),
     };
+
+    final String? categoryIconAsset = switch (goal.category) {
+      GoalCategory.personal => 'assets/icons/features/book.png',
+
+      GoalCategory.study => 'assets/icons/features/task.png',
+
+      GoalCategory.wellbeing => 'assets/icons/decorative/leaves.png',
+
+      // Conservamos los iconos actuales.
+      GoalCategory.work => null,
+      GoalCategory.other => null,
+    };
+
     final durationLabel = switch (goal.duration) {
       GoalDuration.thisWeek => 'Esta semana',
       GoalDuration.thisMonth => 'Este mes',
@@ -425,14 +476,15 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
                 height: 45,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
-                child:
-                    goal.category == GoalCategory.wellbeing ||
-                        goal.category == GoalCategory.study
+
+                child: categoryIconAsset != null
                     ? Image.asset(
-                        '$_assets${goal.category == GoalCategory.wellbeing ? 'progress_goal_leaves.png' : 'progress_goal_clipboard.png'}',
-                        width: 28,
-                        height: 28,
+                        categoryIconAsset,
+                        width: 26,
+                        height: 26,
                         fit: BoxFit.contain,
+                        color: tone,
+                        colorBlendMode: BlendMode.srcIn,
                         errorBuilder: (_, _, _) =>
                             Icon(symbol, size: 26, color: tone),
                       )

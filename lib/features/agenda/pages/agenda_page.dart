@@ -13,6 +13,7 @@ import '../domain/agenda_item.dart';
 import 'agenda_replan_page.dart';
 import 'agenda_server_replan_page.dart';
 import '../widgets/agenda_shared_widgets.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/agenda_page_sections.dart';
 part '../widgets/agenda_day_widgets.dart';
@@ -314,11 +315,13 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
 
   void _showFlexibleActivities() => setState(() => scheduled = false);
 
+  
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: AgendaBackground(
-        flipHorizontally: true, // 05.1: ramas arriba a la derecha como Figma.
+    backgroundColor: const Color(0xFFF7FAF9),
+    body: AgendaBackground(
+      flipHorizontally: false,
+      child: SafeArea(
         child: Column(
           children: [
             AgendaHeader(
@@ -330,12 +333,18 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
                 onPressed: _chooseDate,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+
                 icon: Image.asset(
-                  'assets/images/enfoque/opcion_agenda.png',
+                  'assets/icons/navigation/calendar.png',
                   width: 23,
                   height: 23,
                   color: EunoraTokens.purple600,
                   fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.calendar_month_outlined,
+                    color: EunoraTokens.purple600,
+                    size: 23,
+                  ),
                 ),
               ),
             ),
@@ -385,20 +394,17 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Actividades sin horario',
-                                  style: TextStyle(
+                                  style: EunoraTypography.sectionTitleStyle.copyWith(
                                     color: _ink,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(height: 5),
-                                const Text(
+                                Text(
                                   'Elige cuándo hacerlas o complétalas cuando tengas un momento.',
-                                  style: TextStyle(
+                                  style: EunoraTypography.bodyStyle.copyWith(
                                     color: _subtle,
-                                    fontSize: 11,
                                   ),
                                 ),
                               ],

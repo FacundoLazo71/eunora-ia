@@ -57,7 +57,7 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _MasterPreference(
-          iconPath: _intentIcon,
+          iconPath: _sparklesIcon,
           title: 'Permitir sugerencias',
           value: enabled,
           onChanged: (value) => setState(() => enabled = value),
@@ -66,21 +66,21 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
         const _SectionTitle('Cuándo sugerir una pausa'),
         const SizedBox(height: 8),
         _ToggleRow(
-          iconPath: _intentIcon,
+          iconPath: _compassIcon,
           title: 'Al desviarme de mi intención',
           subtitle: 'Según el límite que elegiste',
           value: intentionDeviation && enabled,
           onChanged: (value) => setState(() => intentionDeviation = value),
         ),
         _ToggleRow(
-          iconPath: _focusIcon,
+          iconPath: _focusreminderIcon,
           title: 'Después de mucho tiempo seguido',
           subtitle: 'Cuando llevas un rato sin descansar',
           value: longSession && enabled,
           onChanged: (value) => setState(() => longSession = value),
         ),
         _ToggleRow(
-          iconPath: _wellbeingIcon,
+          iconPath: _analyticIcon,
           title: 'Si noto un patrón que puede ayudarte',
           subtitle: 'Basado en tus registros',
           value: helpfulPattern && enabled,
@@ -130,16 +130,16 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       SizedBox(width: 28),
                       Expanded(
                         child: Text(
                           'Ver mis intervenciones',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13,
+                          style: EunoraTypography.secondaryStyle.copyWith(
+                            
+                            
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -168,31 +168,34 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
                   color: EunoraTokens.purple50,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.white,
-                      child: Icon(
-                        Icons.info_outline_rounded,
-                        size: 21,
-                        color: EunoraTokens.purple700,
-                      ),
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Siempre puedes posponer o descartar una sugerencia.',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          height: 1.25,
-                          color: EunoraTokens.blue700,
+                
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: Colors.white,
+                        child: Image.asset(
+                          _alertIcon,
+                          width: 22,
+                          height: 22,
+                          fit: BoxFit.contain,
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Siempre puedes posponer o descartar una sugerencia.',
+                          style: EunoraTypography.secondaryStyle.copyWith(
+                            
+                            
+                            
+                            color: EunoraTokens.blue700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
               ),
             ],
           ),

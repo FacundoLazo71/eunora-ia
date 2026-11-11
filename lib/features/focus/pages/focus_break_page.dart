@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_focus_sessions.dart';
 import '../../../core/api/focus_sync_notice.dart';
 
@@ -47,7 +48,6 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
   static const _ink = Color(0xFF102A31);
   static const _secondary = Color(0xFF667980);
   static const _background = Color(0xFFF7FAF9);
-  static const _assets = 'assets/images/enfoque/';
 
   late final FocusTimerController _timer;
   late final FocusSessionProgress _progress;
@@ -211,14 +211,54 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _background,
-    body: SafeArea(
-      child: PopScope(
-        canPop: _closing,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && !_closing) _finishDay();
-        },
-        child: FocusIntrinsicCanvasViewport(child: _canvas()),
-      ),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Fondo oficial de Descanso entre bloques.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Image.asset(
+              'assets/images/backgrounds/tea_background_break_timer.png',
+              key: const ValueKey('focus_break_background_image'),
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+            ),
+          ),
+        ),
+
+        // Degradado continuo hacia el fondo claro de Eunora.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const ValueKey('focus_break_background_gradient'),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    _background.withValues(alpha: 0.35),
+                    _background.withValues(alpha: 0.20),
+                    _background.withValues(alpha: 0.90),
+                    _background,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Contenido original protegido por SafeArea.
+        SafeArea(
+          child: PopScope(
+            canPop: _closing,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop && !_closing) _finishDay();
+            },
+            child: FocusIntrinsicCanvasViewport(child: _canvas()),
+          ),
+        ),
+      ],
     ),
   );
 }

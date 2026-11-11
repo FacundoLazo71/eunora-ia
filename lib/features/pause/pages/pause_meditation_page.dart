@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseMeditationPage extends StatefulWidget {
   const EunoraPauseMeditationPage({super.key});
@@ -16,7 +17,7 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
   // Configuración fija y estado.
   static const int _totalSeconds = 300;
   static const String _meditationIconAsset =
-      'assets/images/pause/icons/meditation.png';
+      'assets/images/ilustration/meditation.png';
 
   Timer? _timer;
   int _secondsRemaining = _totalSeconds;
@@ -153,7 +154,7 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/pause/pause_purple.png',
+              'assets/images/backgrounds/05_botanical_background_calm_down.png',
               fit: BoxFit.cover,
             ),
           ),
@@ -172,10 +173,9 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
                         const SizedBox(height: 12),
                         Text(
                           _timerText,
-                          style: const TextStyle(
+                          style: EunoraTypography.pageTitleStyle.copyWith(
                             color: EunoraTokens.purple700,
                             fontSize: 34,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -187,19 +187,16 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
                               Text(
                                 advice.title,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: EunoraTypography.pageTitleStyle.copyWith(
                                   color: EunoraTokens.purple700,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 advice.description,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: EunoraTypography.secondaryStyle.copyWith(
                                   color: EunoraTokens.textSecondary,
-                                  fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -214,7 +211,12 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
                         if (_started)
                           TextButton(
                             onPressed: _finish,
-                            child: const Text('Terminar antes'),
+                            child: Text(
+                              'Terminar antes',
+                              style: EunoraTypography.captionStyle.copyWith(
+                                color: EunoraTokens.purple700,
+                              ),
+                            ),
                           ),
                       ],
                     ),
@@ -237,13 +239,11 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
           onPressed: () => Navigator.maybePop(context),
           icon: const Icon(Icons.arrow_back),
         ),
-        const Expanded(
+        Expanded(
           child: Text(
             'Meditación breve',
-            style: TextStyle(
-              color: Color(0xFF102A31),
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+            style: EunoraTypography.pageTitleStyle.copyWith(
+              color: const Color(0xFF102A31),
             ),
           ),
         ),
@@ -257,9 +257,11 @@ class _EunoraPauseMeditationPageState extends State<EunoraPauseMeditationPage> {
       color: EunoraTokens.purple100,
       borderRadius: BorderRadius.circular(14),
     ),
-    child: const Text(
+    child: Text(
       'Pausa de 5 minutos',
-      style: TextStyle(color: EunoraTokens.purple700, fontSize: 10),
+      style: EunoraTypography.captionStyle.copyWith(
+        color: EunoraTokens.purple700,
+      ),
     ),
   );
 

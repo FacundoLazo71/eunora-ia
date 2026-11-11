@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../domain/auth_account_models.dart';
 import '../widgets/auth_account_widgets.dart';
 
@@ -143,25 +145,25 @@ class _EunoraOnboardingCreateAccountPageState
                     ),
                   ),
                   SizedBox(height: compact ? 10 : 23),
-                  const Text(
+                  Text(
                     'Crear cuenta',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+                      
                       color: EunoraAccountColors.title,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Guarda tu progreso y continúa en cualquier dispositivo.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.sectionTitleStyle.copyWith(
+                      
                       color: EunoraAccountColors.secondary,
-                      fontSize: 15,
-                      height: 1.3,
+                      
+                      
                     ),
                   ),
                   SizedBox(height: compact ? 20 : 32),
@@ -169,7 +171,7 @@ class _EunoraOnboardingCreateAccountPageState
                     fieldKey: const Key('create-name'),
                     controller: _nameController,
                     hint: 'Nombre o apodo',
-                    iconPath: '${EunoraAccountAssets.root}/profile_input.png',
+                    iconPath: 'assets/icons/navigation/profile.png',
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 10),
@@ -177,7 +179,7 @@ class _EunoraOnboardingCreateAccountPageState
                     fieldKey: const Key('create-email'),
                     controller: _emailController,
                     hint: 'Correo electrónico',
-                    iconPath: '${EunoraAccountAssets.root}/email.png',
+                    iconPath: 'assets/icons/features/envelope.png',
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                   ),
@@ -186,7 +188,7 @@ class _EunoraOnboardingCreateAccountPageState
                     fieldKey: const Key('create-password'),
                     controller: _passwordController,
                     hint: 'Contraseña',
-                    iconPath: '${EunoraAccountAssets.root}/lock.png',
+                    iconPath: 'assets/icons/features/lock.png',
                     obscureText: !_showPassword,
                     textInputAction: TextInputAction.next,
                     suffix: EunoraPasswordEye(
@@ -200,7 +202,7 @@ class _EunoraOnboardingCreateAccountPageState
                     fieldKey: const Key('create-confirm-password'),
                     controller: _confirmController,
                     hint: 'Confirmar contraseña',
-                    iconPath: '${EunoraAccountAssets.root}/lock.png',
+                    iconPath: 'assets/icons/features/lock.png',
                     obscureText: !_showConfirmation,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(),
@@ -249,13 +251,13 @@ class _EunoraOnboardingCreateAccountPageState
                           Expanded(
                             child: GestureDetector(
                               onLongPress: _showLegalInformation,
-                              child: const Text.rich(
+                              child: Text.rich(
                                 TextSpan(
                                   text: 'Acepto la ',
                                   children: [
                                     TextSpan(
                                       text: 'política de privacidad',
-                                      style: TextStyle(
+                                      style: EunoraTypography.bodyStyle.copyWith(
                                         color: EunoraAccountColors.purple,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -263,7 +265,7 @@ class _EunoraOnboardingCreateAccountPageState
                                     TextSpan(text: ' y los '),
                                     TextSpan(
                                       text: 'términos de uso',
-                                      style: TextStyle(
+                                      style: EunoraTypography.bodyStyle.copyWith(
                                         color: EunoraAccountColors.purple,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -271,11 +273,11 @@ class _EunoraOnboardingCreateAccountPageState
                                     TextSpan(text: '.'),
                                   ],
                                 ),
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
+                                style: EunoraTypography.captionStyle.copyWith(
+                                  
                                   color: EunoraAccountColors.secondary,
-                                  fontSize: 12,
-                                  height: 1.35,
+                                  
+                                  
                                 ),
                               ),
                             ),
@@ -290,10 +292,10 @@ class _EunoraOnboardingCreateAccountPageState
                       _error!,
                       key: const Key('create-error'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.captionStyle.copyWith(
+                        
                         color: Color(0xFFC75C6B),
-                        fontSize: 12,
+                        
                       ),
                     ),
                   ],
@@ -305,7 +307,7 @@ class _EunoraOnboardingCreateAccountPageState
                     onPressed: _submit,
                   ),
                   const SizedBox(height: 16),
-                  const Row(
+                  Row(
                     children: [
                       Expanded(
                         child: Divider(color: EunoraAccountColors.border),
@@ -314,10 +316,10 @@ class _EunoraOnboardingCreateAccountPageState
                         padding: EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
                           'o',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
+                          style: EunoraTypography.secondaryStyle.copyWith(
+                            
                             color: EunoraAccountColors.secondary,
-                            fontSize: 13,
+                            
                           ),
                         ),
                       ),
@@ -333,7 +335,7 @@ class _EunoraOnboardingCreateAccountPageState
                       key: const Key('create-google'),
                       onPressed: _finishWithGoogle,
                       icon: Image.asset(
-                        '${EunoraAccountAssets.root}/google.png',
+                        'assets/icons/external/google.png',
                         width: 24,
                         height: 24,
                       ),
@@ -347,9 +349,9 @@ class _EunoraOnboardingCreateAccountPageState
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        textStyle: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 14,
+                        textStyle: EunoraTypography.bodyStyle.copyWith(
+                          
+                          
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -361,12 +363,12 @@ class _EunoraOnboardingCreateAccountPageState
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 2,
                     children: [
-                      const Text(
+                      Text(
                         '¿Ya tienes una cuenta?',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
+                        style: EunoraTypography.secondaryStyle.copyWith(
+                          
                           color: EunoraAccountColors.secondary,
-                          fontSize: 13,
+                          
                         ),
                       ),
                       TextButton(
@@ -387,9 +389,9 @@ class _EunoraOnboardingCreateAccountPageState
                       style: TextButton.styleFrom(
                         foregroundColor: EunoraAccountColors.purple,
                         visualDensity: VisualDensity.compact,
-                        textStyle: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 13,
+                        textStyle: EunoraTypography.secondaryStyle.copyWith(
+                          
+                          
                           fontWeight: FontWeight.w600,
                         ),
                       ),

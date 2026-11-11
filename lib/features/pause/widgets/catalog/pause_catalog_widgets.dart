@@ -26,10 +26,8 @@ class _CategoryCard extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: EunoraTypography.cardTitleStyle.copyWith(
             color: EunoraTokens.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 10),
@@ -65,13 +63,22 @@ class _PauseCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(13),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         child: Row(
           children: [
             CircleAvatar(
-              radius: 16,
+              radius: 17,
               backgroundColor: spec.softColor,
-              child: Icon(spec.icon, size: 18, color: spec.color),
+              child: Image.asset(
+                spec.iconAsset,
+                width: 18,
+                height: 18,
+                fit: BoxFit.contain,
+                color: spec.color,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) =>
+                    Icon(Icons.circle, size: 12, color: spec.color),
+              ),
             ),
             const SizedBox(width: 7),
             Expanded(
@@ -82,17 +89,15 @@ class _PauseCard extends StatelessWidget {
                     spec.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: EunoraTypography.captionStyle.copyWith(
                       color: EunoraTokens.ink,
-                      fontSize: 9,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     '· ${spec.duration}',
-                    style: const TextStyle(
+                    style: EunoraTypography.captionStyle.copyWith(
                       color: EunoraTokens.muted,
-                      fontSize: 8,
                     ),
                   ),
                 ],

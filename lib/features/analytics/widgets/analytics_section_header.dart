@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+
+import '../../../core/theme/eunora_typography.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 /// Encabezado compartido para Analítica 03.1 / 03.2.
 /// Permanece fuera del scroll y conserva exactamente el mismo tamaño y
@@ -32,10 +35,15 @@ class EunoraAnalyticsSectionHeader extends StatelessWidget {
   static const _selected = Color(0xFF0D4547);
 
   TextStyle _style(double size, FontWeight weight, {Color color = _ink}) =>
-      TextStyle(
-        fontFamily: 'Inter',
-        fontSize: size,
+      EunoraTypography.bodyStyle.copyWith(
+        
+        fontSize: size >= 16
+            ? EunoraTokens.fontTitle
+            : size >= 11
+            ? EunoraTokens.fontSecondary
+            : EunoraTokens.fontCaption,
         fontWeight: weight,
+        height: 1.25,
         color: color,
       );
 
@@ -66,16 +74,16 @@ class EunoraAnalyticsSectionHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         child: Align(
                           alignment: Alignment.topLeft,
-                          child: SvgPicture.asset(
-                            backIconAsset,
-                            width: 22,
-                            height: 22,
-                            placeholderBuilder: (_) => const Icon(
-                              Icons.arrow_back,
-                              size: 22,
-                              color: _ink,
+                          child: 
+                            Image.asset(
+                              'assets/icons/actions/back.png',
+                              width: 22,
+                              height: 22,
+                              fit: BoxFit.contain,
+                              color: const Color(0xFF176B66),
+                              colorBlendMode: BlendMode.srcIn,
                             ),
-                          ),
+
                         ),
                       ),
                     ),

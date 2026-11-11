@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
 import '../models/pause_models.dart';
 
-/// Catálogo local utilizado mientras Pausas todavía no obtiene su contenido
-/// desde el backend. Mantenerlo separado evita mezclar datos con la interfaz.
 const pauseSpecs = <PauseSpec>[
   PauseSpec(
     kind: PauseKind.breathing,
@@ -14,8 +11,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Por la nariz, sin apurarte',
     color: EunoraTokens.purple700,
     softColor: EunoraTokens.purple100,
-    icon: Icons.air,
-    backgroundAsset: 'assets/images/pause/pause_purple.png',
+    iconAsset: 'assets/icons/wellbeing/breathe.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_calm_down.png',
   ),
   PauseSpec(
     kind: PauseKind.meditation,
@@ -25,8 +22,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Deja pasar los pensamientos sin perseguirlos',
     color: EunoraTokens.purple700,
     softColor: EunoraTokens.purple100,
-    icon: Icons.self_improvement,
-    backgroundAsset: 'assets/images/pause/pause_purple.png',
+    iconAsset: 'assets/icons/wellbeing/meditation.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_calm_down.png',
   ),
   PauseSpec(
     kind: PauseKind.sensory,
@@ -36,8 +33,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Observa tu entorno sin apurarte.',
     color: EunoraTokens.teal700,
     softColor: EunoraTokens.teal100,
-    icon: Icons.visibility_outlined,
-    backgroundAsset: 'assets/images/pause/pause_teal.png',
+    iconAsset: 'assets/icons/wellbeing/sensory.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_clear.png',
   ),
   PauseSpec(
     kind: PauseKind.mentalDump,
@@ -47,8 +44,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Escribe sin ordenar. Solo tú verás esto.',
     color: EunoraTokens.teal700,
     softColor: EunoraTokens.teal100,
-    icon: Icons.edit_note,
-    backgroundAsset: 'assets/images/pause/pause_teal.png',
+    iconAsset: 'assets/icons/wellbeing/dump.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_clear.png',
   ),
   PauseSpec(
     kind: PauseKind.stretch,
@@ -58,8 +55,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Inhala, sube los hombros y suéltalos despacio al exhalar.',
     color: EunoraTokens.blue700,
     softColor: EunoraTokens.blue100,
-    icon: Icons.accessibility_new,
-    backgroundAsset: 'assets/images/pause/pause_blue.png',
+    iconAsset: 'assets/icons/wellbeing/stretch.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_move.png',
   ),
   PauseSpec(
     kind: PauseKind.walk,
@@ -69,8 +66,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Nota el contacto de tus pies con el suelo y mira suavemente a tu alrededor.',
     color: EunoraTokens.blue700,
     softColor: EunoraTokens.blue100,
-    icon: Icons.directions_walk,
-    backgroundAsset: 'assets/images/pause/pause_blue.png',
+    iconAsset: 'assets/icons/wellbeing/walk.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_move.png',
   ),
   PauseSpec(
     kind: PauseKind.emotion,
@@ -80,8 +77,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Puedes elegir una o varias zonas.',
     color: EunoraTokens.pink700,
     softColor: EunoraTokens.pink100,
-    icon: Icons.sentiment_satisfied_alt,
-    backgroundAsset: 'assets/images/pause/pause_pink.png',
+    iconAsset: 'assets/icons/emotions/emotion.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_feel.png',
   ),
   PauseSpec(
     kind: PauseKind.situation,
@@ -91,8 +88,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Cuéntalo como si lo hubiera visto una cámara: solo lo que pasó, sin explicar por qué.',
     color: EunoraTokens.pink700,
     softColor: EunoraTokens.pink100,
-    icon: Icons.psychology_alt_outlined,
-    backgroundAsset: 'assets/images/pause/pause_pink.png',
+    iconAsset: 'assets/icons/wellbeing/situation.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_feel.png',
   ),
   PauseSpec(
     kind: PauseKind.screenBreak,
@@ -102,8 +99,8 @@ const pauseSpecs = <PauseSpec>[
     description: 'Respira y vuelve cuando te sientas listo.',
     color: EunoraTokens.coral700,
     softColor: EunoraTokens.coral100,
-    icon: Icons.phone_android,
-    backgroundAsset: 'assets/images/pause/pause_coral.png',
+    iconAsset: 'assets/icons/wellbeing/phone_pause.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_desconnect.png',
   ),
   PauseSpec(
     kind: PauseKind.environment,
@@ -114,7 +111,7 @@ const pauseSpecs = <PauseSpec>[
         'Moverte a otro espacio puede ayudar a cortar el piloto automático.',
     color: EunoraTokens.coral700,
     softColor: EunoraTokens.coral100,
-    icon: Icons.door_front_door_outlined,
-    backgroundAsset: 'assets/images/pause/pause_coral.png',
+    iconAsset: 'assets/icons/wellbeing/ambient.png',
+    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_desconnect.png',
   ),
 ];

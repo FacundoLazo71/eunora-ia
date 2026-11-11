@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 /// Pantalla independiente para la pausa "Descarga mental".
 ///
@@ -16,7 +17,7 @@ class EunoraPauseMentalDumpPage extends StatefulWidget {
 
 class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
   // Estado, recursos y controladores.
-  static const _backgroundAsset = 'assets/images/pause/pause_teal.png';
+  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_clear.png';
 
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
@@ -75,24 +76,19 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
                         const SizedBox(height: 24),
                         _suggestedTime(),
                         const SizedBox(height: 16),
-                        Text(
+                       Text(
                           'Suelta lo que tienes en\nmente',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: EunoraTypography.pageTitleStyle.copyWith(
                             color: EunoraTokens.teal700,
-                            fontSize: 22,
-                            height: 1.08,
-                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                       Text(
                           'Escribe sin ordenar. Solo tú verás esto.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: EunoraTypography.captionStyle.copyWith(
                             color: EunoraTokens.textSecondary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -127,12 +123,11 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
           color: EunoraTokens.ink,
         ),
         const SizedBox(width: 8),
-        Text(
+       Text(
           'Descarga mental',
-          style: TextStyle(
+          style: EunoraTypography.sectionTitleStyle.copyWith(
             color: EunoraTokens.ink,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -148,9 +143,8 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
       ),
       child: Text(
         '3 minutos sugeridos',
-        style: TextStyle(
+        style: EunoraTypography.captionStyle.copyWith(
           color: EunoraTokens.teal700,
-          fontSize: 10,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -177,14 +171,14 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
             minLines: null,
             keyboardType: TextInputType.multiline,
             textInputAction: TextInputAction.newline,
-            style: TextStyle(
+            style: EunoraTypography.secondaryStyle.copyWith(
               color: EunoraTokens.ink,
-              fontSize: 13,
-              height: 1.68,
             ),
             decoration: InputDecoration(
               hintText: 'Tengo dando vueltas...',
-              hintStyle: TextStyle(color: EunoraTokens.muted, fontSize: 12),
+              hintStyle: EunoraTypography.captionStyle.copyWith(
+                color: EunoraTokens.muted,
+              ),
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
               isCollapsed: true,
@@ -207,12 +201,10 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
         children: [
           Icon(Icons.lock_outline, size: 18, color: EunoraTokens.teal500),
           const SizedBox(width: 7),
-          Text(
+         Text(
             'Puedes borrarlo al terminar',
-            style: TextStyle(
+            style: EunoraTypography.captionStyle.copyWith(
               color: EunoraTokens.teal700,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -233,9 +225,11 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
             borderRadius: BorderRadius.circular(25),
           ),
         ),
-        child: const Text(
+        child:  Text(
           'Terminar y borrar',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          style: EunoraTypography.secondaryStyle.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -255,9 +249,11 @@ class _EunoraPauseMentalDumpPageState extends State<EunoraPauseMentalDumpPage> {
             borderRadius: BorderRadius.circular(25),
           ),
         ),
-        child: const Text(
+        child:  Text(
           'Guardar para después',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          style: EunoraTypography.secondaryStyle.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

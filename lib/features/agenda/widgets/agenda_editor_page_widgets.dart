@@ -18,10 +18,12 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
         ? 'Seleccionar un objetivo'
         : selectedGoal.first.title;
 
+    
     return Scaffold(
-      body: SafeArea(
-        child: AgendaBackground(
-          flipHorizontally: true,
+      backgroundColor: const Color(0xFFF7FAF9),
+      body: AgendaBackground(
+        flipHorizontally: false,
+        child: SafeArea(
           child: Column(
             children: [
               AgendaHeader(title: title, subtitle: subtitle),
@@ -109,7 +111,7 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                                   label:
                                       _time?.format(context) ??
                                       'Elegir horario',
-                                  icon: Icons.schedule_outlined,
+                                  iconPath: 'assets/icons/features/clock.png',
                                   backgroundColor: Colors.white,
                                   selected: _time != null,
                                   onTap: _chooseTime,
@@ -174,7 +176,7 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                                 child: Row(
                                   children: [
                                     Image.asset(
-                                      'assets/images/analitica/objetivos.png',
+                                      'assets/icons/features/goal.png',
                                       width: 32,
                                       height: 32,
                                       fit: BoxFit.contain,
@@ -249,15 +251,23 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                                 border: Border.all(color: EunoraTokens.blue300),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Row(
+                              child: Row(
                                 children: [
+                                  
                                   CircleAvatar(
                                     backgroundColor: EunoraTokens.blue100,
-                                    child: Icon(
-                                      Icons.event_repeat,
-                                      color: EunoraTokens.blue700,
+                                    child: Image.asset(
+                                      'assets/icons/actions/reschedule.png',
+                                      width: 24,
+                                      height: 24,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, _, _) => const Icon(
+                                        Icons.event_repeat,
+                                        color: EunoraTokens.blue700,
+                                      ),
                                     ),
                                   ),
+
                                   SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
@@ -339,14 +349,15 @@ class _TimeOption extends StatelessWidget {
     required this.selected,
     required this.backgroundColor,
     required this.onTap,
-    this.icon,
-  });
+    this.iconPath,
+  }) : icon = null;
 
   final String label;
   final bool selected;
   final Color backgroundColor;
   final VoidCallback onTap;
   final IconData? icon;
+  final String? iconPath;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -372,18 +383,32 @@ class _TimeOption extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: 16, color: EunoraTokens.teal700),
+              
+              if (iconPath != null || icon != null) ...[
+                if (iconPath != null)
+                  Image.asset(
+                    iconPath!,
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  )
+                else
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: EunoraTokens.teal700,
+                  ),
                 const SizedBox(width: 6),
               ],
+
+              
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
                     maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 13,
+                    style: EunoraTypography.secondaryStyle.copyWith(
                       color: EunoraTokens.teal700,
                       fontWeight: FontWeight.w500,
                     ),
@@ -402,13 +427,13 @@ class _Label extends StatelessWidget {
   const _Label(this.text);
   final String text;
 
+  
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
+    style: EunoraTypography.cardTitleStyle.copyWith(
       color: EunoraTokens.ink,
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
     ),
   );
+
 }

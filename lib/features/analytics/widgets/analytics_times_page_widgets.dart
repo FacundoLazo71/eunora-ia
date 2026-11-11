@@ -27,6 +27,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     ],
   );
 
+  
   Widget _periods() => ClipRRect(
     borderRadius: BorderRadius.circular(16),
     child: Row(
@@ -41,23 +42,29 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                 key: ValueKey('times_period_$i'),
                 onTap: () => _selectPeriod(i),
                 child: SizedBox(
-                  height: 32,
+                  height: 46,
                   child: Center(
-                    child: Text(
-                      const [
-                        'Hoy',
-                        'Esta semana',
-                        'Este mes',
-                        'Personalizar',
-                      ][i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _style(
-                        9.4,
-                        weight: FontWeight.w500,
-                        color: _period == i
-                            ? Colors.white
-                            : _EunoraAnalyticsTimesPageState._teal,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 3,
+                      ),
+                      child: Text(
+                        const [
+                          'Hoy',
+                          'Esta\nsemana',
+                          'Este\nmes',
+                          'Personalizar',
+                        ][i],
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: _style(
+                          9.4,
+                          weight: FontWeight.w500,
+                          color: _period == i
+                              ? Colors.white
+                              : _EunoraAnalyticsTimesPageState._teal,
+                        ),
                       ),
                     ),
                   ),
@@ -89,10 +96,12 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
           ),
           child: Center(
             child: Image.asset(
-              'assets/images/shared/resultado_check.png',
+              'assets/icons/actions/check.png',
               width: 22,
               height: 22,
               fit: BoxFit.contain,
+              color: _EunoraAnalyticsTimesPageState._teal,
+              colorBlendMode: BlendMode.srcIn,
             ),
           ),
         ),
@@ -175,7 +184,10 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
           ],
         ),
         const SizedBox(height: 7),
-        SizedBox(height: 88, child: _bars()),
+        SizedBox(
+          height: 110,
+          child: _bars(),
+        ),
       ],
     ),
   );
@@ -299,7 +311,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
   Widget _insights() => Row(
     children: [
       _insight(
-        'insight_subida.png',
+        'subida',
         const Color(0xFFD1F2E7),
         _EunoraAnalyticsTimesPageState._teal,
         'Más tiempo de enfoque',
@@ -307,7 +319,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
       ),
       const SizedBox(width: 9),
       _insight(
-        'insight_bajada.png',
+        'bajada',
         const Color(0xFFE1EEFF),
         const Color(0xFF3478B3),
         'Menos tiempo en redes',
@@ -315,7 +327,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
       ),
       const SizedBox(width: 9),
       _insight(
-        'insight_equilibrio.png',
+        'equilibrio',
         const Color(0xFFEFE6FF),
         const Color(0xFF8B7ED8),
         'Uso más equilibrado',
@@ -325,15 +337,15 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
   );
 
   Widget _insight(
-    String iconFile,
+    String iconType,
     Color bg,
     Color fg,
     String title,
     String subtitle,
   ) => Expanded(
     child: Container(
-      constraints: const BoxConstraints(minHeight: 77),
-      padding: const EdgeInsets.fromLTRB(4, 5, 4, 5),
+      constraints: const BoxConstraints(minHeight: 115),
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: _EunoraAnalyticsTimesPageState._border),
@@ -345,17 +357,26 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
           CircleAvatar(
             radius: 14,
             backgroundColor: bg,
-            // En Figma la flecha de «Menos tiempo en redes» se invierte
-            // verticalmente. Solo invertimos el icono, no su fondo circular.
+            // Iconos oficiales: una flecha para subida/bajada y hojas
+            // para equilibrio. Conservamos los colores de cada indicador.
             child: Transform.flip(
-              flipY: iconFile == 'insight_bajada.png',
+              flipY: iconType == 'bajada',
               child: Image.asset(
-                '${_EunoraAnalyticsTimesPageState._asset}$iconFile',
+                iconType == 'equilibrio'
+                    ? 'assets/icons/decorative/leaves.png'
+                    : 'assets/icons/actions/arrow.png',
                 width: 17,
                 height: 17,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) =>
-                    Icon(Icons.trending_up, size: 17, color: fg),
+                color: fg,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) => Icon(
+                  iconType == 'equilibrio'
+                      ? Icons.spa_outlined
+                      : Icons.arrow_upward,
+                  size: 17,
+                  color: fg,
+                ),
               ),
             ),
           ),
@@ -378,36 +399,58 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     ),
   );
 
+  
   Widget _categories() {
-    const rows = <(String, String, String, String, Color)>[
-      ('Redes sociales', '6h 12m', '38%', 'cat_redes.png', Color(0xFFE996A6)),
+    // Categoría, tiempo, porcentaje, icono, color e icono oficial.
+    const rows = <(String, String, String, String, Color, bool)>[
+      (
+        'Redes sociales',
+        '6h 12m',
+        '38%',
+        'assets/icons/features/social_media.png',
+        Color(0xFFE996A6),
+        true,
+      ),
       (
         'Entretenimiento',
         '4h 18m',
         '26%',
-        'cat_entretenimiento.png',
+        'assets/icons/decorative/sparkles.png',
         Color(0xFFEBC879),
+        false,
       ),
       (
         'Productividad',
         '2h 36m',
         '16%',
-        'cat_productividad.png',
+        'assets/icons/features/task.png',
         Color(0xFFA9C8F2),
+        true,
       ),
       (
         'Comunicación',
         '1h 40m',
         '11%',
-        'cat_comunicacion.png',
+        'assets/icons/features/comunication.png',
         Color(0xFF6CC1AE),
+        true,
       ),
-      ('Otros', '1h 26m', '9%', 'cat_otros.png', Color(0xFF667980)),
+      (
+        'Otros',
+        '1h 26m',
+        '9%',
+        'assets/icons/actions/otros.png',
+        Color(0xFF667980),
+        false,
+      ),
     ];
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: _EunoraAnalyticsTimesPageState._border),
+        border: Border.all(
+          color: _EunoraAnalyticsTimesPageState._border,
+        ),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -423,10 +466,12 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
               color: Colors.transparent,
               child: InkWell(
                 key: ValueKey('times_category_$i'),
-                onTap: () => _notice('Detalle de ${rows[i].$1}: próximamente.'),
+                onTap: () => _notice(
+                  'Detalle de ${rows[i].$1}: próximamente.',
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 5,
+                    vertical: 7,
                     horizontal: 12,
                   ),
                   child: Row(
@@ -440,8 +485,12 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                         ),
                         padding: const EdgeInsets.all(3),
                         child: Image.asset(
-                          '${_EunoraAnalyticsTimesPageState._asset}${rows[i].$4}',
+                          rows[i].$4,
                           fit: BoxFit.contain,
+                          color: rows[i].$6
+                              ? Colors.white
+                              : null,
+                          colorBlendMode: BlendMode.srcIn,
                           errorBuilder: (_, _, _) => const Icon(
                             Icons.category_outlined,
                             size: 13,
@@ -460,11 +509,17 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                       ),
                       SizedBox(
                         width: 62,
-                        child: Text(rows[i].$2, style: _style(10)),
+                        child: Text(
+                          rows[i].$2,
+                          style: _style(10),
+                        ),
                       ),
                       SizedBox(
                         width: 42,
-                        child: Text(rows[i].$3, style: _style(10)),
+                        child: Text(
+                          rows[i].$3,
+                          style: _style(10),
+                        ),
                       ),
                       const Icon(
                         Icons.chevron_right,

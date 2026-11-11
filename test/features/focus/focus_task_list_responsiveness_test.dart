@@ -124,14 +124,13 @@ void main() {
     // ListView.builder crea las filas a medida que aparecen. Desplazamos
     // el contenido hasta que se materialice la última tarea completada.
     final completedFinder = find.byKey(const ValueKey('focus_task_t11'));
-    for (
-      var attempt = 0;
-      attempt < 40 && completedFinder.evaluate().isEmpty;
-      attempt++
-    ) {
-      await tester.drag(scrollable, const Offset(0, -120));
-      await tester.pump();
-    }
+    await tester.scrollUntilVisible(
+      completedFinder,
+      110,
+      scrollable: scrollable,
+      maxScrolls: 100,
+    );
+    await tester.pump();
     expect(completedFinder, findsOneWidget);
     expect(
       tester.state<ScrollableState>(scrollable).position.pixels,

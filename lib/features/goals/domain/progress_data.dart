@@ -19,6 +19,30 @@ class ProgressGoal {
   final int totalTasks;
   final ProgressGoalKind kind;
 
+  // Iconos y tonos vinculados a la categoría del objetivo.
+
+  String? get iconAsset => switch (category.toLowerCase()) {
+    'personal' => 'assets/icons/features/book.png',
+
+    'estudio' => 'assets/icons/features/task.png',
+
+    'bienestar' || 'cuidado personal' => 'assets/icons/decorative/leaves.png',
+
+    // Conservan los iconos Material originales.
+    'trabajo' || 'otro' => null,
+
+    _ => null,
+  };
+
+  int get iconColorValue => switch (category.toLowerCase()) {
+    'personal' => 0xFFB6538F,
+    'estudio' => 0xFF456EAB,
+    'bienestar' || 'cuidado personal' => 0xFF7165BE,
+    'trabajo' => 0xFF176B66,
+    'otro' => 0xFF667980,
+    _ => 0xFF667980,
+  };
+
   double get completion => totalTasks > 0
       ? (completedTasks / totalTasks).clamp(0.0, 1.0).toDouble()
       : 0;

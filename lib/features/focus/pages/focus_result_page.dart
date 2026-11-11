@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/eunora_typography.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/api/api_focus_sessions.dart';
@@ -132,23 +134,66 @@ class _EunoraFocusResultPageState extends State<EunoraFocusResultPage> {
     },
     child: Scaffold(
       backgroundColor: _bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (widget.sessions != null)
-              FocusSyncNotice(sessions: widget.sessions!),
-            Expanded(
-              child: FocusCanvasViewport(designHeight: 744, child: _canvas()),
-            ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 1,
-                onDestinationSelected: _selectTab,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Fondo extendido a toda la pantalla.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/01_botanical_background_focus.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+
+          // Degradado continuo hacia el fondo claro.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      _bg.withValues(alpha: 0.35),
+                      _bg.withValues(alpha: 0.20),
+                      _bg.withValues(alpha: 0.90),
+                      _bg,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                if (widget.sessions != null)
+                  FocusSyncNotice(sessions: widget.sessions!),
+                Expanded(
+                  child: FocusCanvasViewport(
+                    designHeight: 744,
+                    child: _canvas(),
+                  ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 1,
+                    onDestinationSelected: _selectTab,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     ),
   );

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 enum _BreathingPhase { inhale, hold, exhale }
 
@@ -17,7 +18,7 @@ class EunoraPauseBreathingPage extends StatefulWidget {
 class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
     with SingleTickerProviderStateMixin {
   // Configuración fija, controladores y estado.
-  static const _lungsAsset = 'assets/images/pause/icons/lungs.png';
+  static const _lungsAsset = 'assets/images/ilustration/breathe.png';
   static const _totalSeconds = 120;
 
   late final AnimationController _breathingController;
@@ -170,7 +171,7 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
       children: [
         Positioned.fill(
           child: Image.asset(
-            'assets/images/pause/pause_purple.png',
+            'assets/images/backgrounds/05_botanical_background_calm_down.png',
             fit: BoxFit.cover,
           ),
         ),
@@ -189,47 +190,58 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
                       const SizedBox(height: 42),
                       Text(
                         _timerText,
-                        style: const TextStyle(
+                        
+                        style: EunoraTypography.pageTitleStyle.copyWith(
                           color: EunoraTokens.purple700,
                           fontSize: 34,
                           fontWeight: FontWeight.w600,
                         ),
+
                       ),
                       const SizedBox(height: 6),
                       Text(
                         _headline,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        
+                        style: EunoraTypography.pageTitleStyle.copyWith(
                           color: EunoraTokens.purple700,
-                          fontSize: 23,
-                          fontWeight: FontWeight.w600,
                         ),
+
                       ),
                       const SizedBox(height: 6),
                       Text(
                         _description,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        
+                        style: EunoraTypography.secondaryStyle.copyWith(
                           color: EunoraTokens.textSecondary,
-                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
+
                       ),
                       const SizedBox(height: 18),
-                      const Text(
+                      
+                      Text(
                         'Sigue el ritmo del círculo',
-                        style: TextStyle(
+                        style: EunoraTypography.captionStyle.copyWith(
                           color: EunoraTokens.textSecondary,
-                          fontSize: 12,
                         ),
                       ),
+
                       const SizedBox(height: 22),
                       _primaryButton(),
                       if (_started) ...[
                         const SizedBox(height: 6),
                         TextButton(
                           onPressed: _finish,
-                          child: const Text('Terminar antes'),
+                          
+                          child: Text(
+                            'Terminar antes',
+                            style: EunoraTypography.captionStyle.copyWith(
+                              color: EunoraTokens.purple700,
+                            ),
+                          ),
+
                         ),
                       ],
                     ],
@@ -252,16 +264,16 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
           onPressed: () => Navigator.maybePop(context),
           icon: const Icon(Icons.arrow_back),
         ),
-        const Expanded(
+        
+        Expanded(
           child: Text(
             'Respiración guiada',
-            style: TextStyle(
-              color: Color(0xFF102A31),
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+            style: EunoraTypography.pageTitleStyle.copyWith(
+              color: const Color(0xFF102A31),
             ),
           ),
         ),
+
       ],
     ),
   );
@@ -272,10 +284,14 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
       color: EunoraTokens.purple100,
       borderRadius: BorderRadius.circular(14),
     ),
-    child: const Text(
-      'Pausa de 2 minutos',
-      style: TextStyle(color: EunoraTokens.purple700, fontSize: 10),
-    ),
+    child: 
+      Text(
+        'Pausa de 2 minutos',
+        style: EunoraTypography.captionStyle.copyWith(
+          color: EunoraTokens.purple700,
+        ),
+      ),
+
   );
 
   Widget _visual() => SizedBox(
@@ -304,8 +320,8 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
         child: Center(
           child: Image.asset(
             _lungsAsset,
-            width: 178,
-            height: 178,
+            width: 320,
+            height: 320,
             fit: BoxFit.contain,
           ),
         ),
@@ -328,7 +344,12 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
             : _playing
             ? 'Pausar'
             : 'Reanudar',
-        style: const TextStyle(fontWeight: FontWeight.w600),
+        
+          style: EunoraTypography.bodyStyle.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+
       ),
     ),
   );

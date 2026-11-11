@@ -14,6 +14,7 @@ import 'pause_sensory_page.dart';
 import 'pause_situation_page.dart';
 import 'pause_stretch_page.dart';
 import 'pause_walk_page.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/catalog/pause_catalog_widgets.dart';
 
@@ -65,27 +66,48 @@ class EunoraPauseCatalogPage extends StatelessWidget {
   // Catálogo visual en el mismo orden que aparece en pantalla.
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFF8F4FF), Color(0xFFF5FFFB)],
+    backgroundColor: const Color(0xFFF7FAF9),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFFF7FAF9)),
+
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.5,
+              child: Image.asset(
+                'assets/images/backgrounds/05_botanical_background_aura_pause.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),
-          Opacity(
-            opacity: .16,
-            child: Image.asset(
-              'assets/images/onboarding/botanical.png',
-              fit: BoxFit.cover,
+        ),
+
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.10),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.0),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.85),
+                    const Color(0xFFF7FAF9),
+                  ],
+                ),
+              ),
             ),
           ),
-          SingleChildScrollView(
+        ),
+
+        SafeArea(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,49 +116,47 @@ class EunoraPauseCatalogPage extends StatelessWidget {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.maybePop(context),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: Color(0xFF2E446B),
+                      ),
                     ),
                     const SizedBox(width: 4),
-                    const Text(
+                    Text(
                       'Pausa consciente',
-                      style: TextStyle(
-                        color: Color(0xFF102A31),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                      style: EunoraTypography.pageTitleStyle.copyWith(
+                        color: const Color(0xFF102A31),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Center(
+                Center(
                   child: Column(
                     children: [
                       Text(
                         'Elige una pausa según cómo te sientas.',
-                        style: TextStyle(
+                        textAlign: TextAlign.center,
+                        style: EunoraTypography.bodyStyle.copyWith(
                           color: EunoraTokens.muted,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
                         'Pequeñas pausas también cuentan.',
-                        style: TextStyle(
+                        textAlign: TextAlign.center,
+                        style: EunoraTypography.captionStyle.copyWith(
                           color: EunoraTokens.muted,
-                          fontSize: 10,
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   '¿Qué necesitas ahora?',
-                  style: TextStyle(
+                  style: EunoraTypography.sectionTitleStyle.copyWith(
                     color: EunoraTokens.ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -173,8 +193,8 @@ class EunoraPauseCatalogPage extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

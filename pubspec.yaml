@@ -24,16 +24,20 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/inicio/
     - assets/images/enfoque/
     - assets/images/shared/
     - assets/images/analitica/
-    - assets/images/onboarding/
-    - assets/images/onboarding/permissions/
-    - assets/images/onboarding/accompaniment/
-    - assets/images/onboarding/account/
-    - assets/images/pause/
-    - assets/images/pause/icons/
+    - assets/icons/navigation/
+    - assets/icons/actions/
+    - assets/icons/status/
+    - assets/icons/emotions/
+    - assets/icons/wellbeing/
+    - assets/icons/features/
+    - assets/icons/decorative/
+    - assets/icons/external/
+    - assets/images/backgrounds/
+    - assets/images/banners/
+    - assets/images/ilustration/
   fonts:
     - family: Inter
       fonts:

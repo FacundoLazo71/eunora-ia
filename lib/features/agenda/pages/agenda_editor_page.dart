@@ -6,6 +6,7 @@ import '../../../core/theme/eunora_tokens.dart';
 import '../../goals/domain/goals_data.dart';
 import '../domain/agenda_item.dart';
 import '../widgets/agenda_shared_widgets.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/agenda_editor_page_widgets.dart';
 
@@ -171,10 +172,17 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
                     ),
                     for (final goal in _goals)
                       ListTile(
-                        key: ValueKey('agenda_goal_${goal.id}'),
-                        leading: const Icon(
-                          Icons.track_changes_outlined,
-                          color: EunoraTokens.amber600,
+                        key: ValueKey('agenda_goal_${goal.id}'),                      
+                        leading: Image.asset(
+                          'assets/icons/features/goal.png',
+                          width: 28,
+                          height: 28,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.flag_outlined,
+                            color: EunoraTokens.amber600,
+                            size: 28,
+                          ),
                         ),
                         title: Text(goal.title),
                         trailing: goal.id == _goalId

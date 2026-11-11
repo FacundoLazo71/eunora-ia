@@ -6,28 +6,20 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
       clipBehavior: Clip.none,
       children: [
         // Imagen original de fondo del frame de Figma (la ilustración botánica).
-        Positioned.fill(
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: .20,
-              child: Image.asset(
-                '${_EunoraFocusPageState._assets}enfoque_fondo.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-        ),
-
         _at(
           17,
           26,
           22,
           22,
-          SvgPicture.asset(
-            '${_EunoraFocusPageState._assets}volver.svg',
+          
+          Image.asset(
+            'assets/icons/actions/back.png',
+            width: 24,
+            height: 24,
             fit: BoxFit.contain,
+            colorBlendMode: BlendMode.srcIn,
           ),
+
         ),
         _at(
           10,
@@ -64,8 +56,10 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           26,
           25,
           Image.asset(
-            '${_EunoraFocusPageState._assets}sugerencia_agenda.png',
+            'assets/icons/navigation/calendar.png',
             fit: BoxFit.contain,
+            color: _EunoraFocusPageState._green,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _text(
@@ -136,8 +130,10 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           20,
           22,
           Image.asset(
-            '${_EunoraFocusPageState._assets}opcion_agenda.png',
+            'assets/icons/navigation/calendar.png',
             fit: BoxFit.contain,
+            color: _EunoraFocusPageState._green,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _at(
@@ -146,8 +142,10 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           29,
           27,
           Image.asset(
-            '${_EunoraFocusPageState._assets}opcion_objetivo.png',
+            'assets/icons/features/goal.png',
             fit: BoxFit.contain,
+            color: _EunoraFocusPageState._green,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _at(
@@ -156,8 +154,10 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           21,
           20,
           Image.asset(
-            '${_EunoraFocusPageState._assets}opcion_libre.png',
+            'assets/icons/navigation/focus.png',
             fit: BoxFit.contain,
+            color: _EunoraFocusPageState._green,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         _text(
@@ -271,8 +271,8 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
     double size,
     FontWeight weight, {
     Color color = _EunoraFocusPageState._ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
+  }) => EunoraTypography.bodyStyle.copyWith(
+    
     color: color,
     fontSize: size,
     fontWeight: weight,

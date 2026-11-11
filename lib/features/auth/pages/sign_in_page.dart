@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../domain/auth_account_models.dart';
 import '../widgets/auth_account_widgets.dart';
 
@@ -100,25 +102,25 @@ class _EunoraOnboardingSignInPageState
                     ),
                   ),
                   SizedBox(height: compact ? 18 : 38),
-                  const Text(
+                  Text(
                     'Iniciar sesión',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+                      
                       color: EunoraAccountColors.title,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Guarda tu progreso y accede desde otros dispositivos.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.sectionTitleStyle.copyWith(
+                      
                       color: EunoraAccountColors.secondary,
-                      fontSize: 15,
-                      height: 1.3,
+                      
+                      
                     ),
                   ),
                   SizedBox(height: compact ? 25 : 42),
@@ -137,9 +139,9 @@ class _EunoraOnboardingSignInPageState
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        textStyle: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 14,
+                        textStyle: EunoraTypography.bodyStyle.copyWith(
+                          
+                          
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -149,7 +151,7 @@ class _EunoraOnboardingSignInPageState
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Image.asset(
-                              '${EunoraAccountAssets.root}/google.png',
+                              'assets/icons/external/google.png',
                               width: 24,
                               height: 24,
                               filterQuality: FilterQuality.high,
@@ -174,10 +176,10 @@ class _EunoraOnboardingSignInPageState
                           constraints.maxWidth < 340
                               ? 'o usa tu correo'
                               : 'o ingresa con tu correo',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
+                          style: EunoraTypography.captionStyle.copyWith(
+                            
                             color: EunoraAccountColors.secondary,
-                            fontSize: 12,
+                            
                           ),
                         ),
                       ),
@@ -191,7 +193,7 @@ class _EunoraOnboardingSignInPageState
                     fieldKey: const Key('sign-in-email-field'),
                     controller: _emailController,
                     hint: 'Correo electrónico',
-                    iconPath: '${EunoraAccountAssets.root}/email.png',
+                    iconPath: 'assets/icons/features/envelope.png',
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                   ),
@@ -200,7 +202,7 @@ class _EunoraOnboardingSignInPageState
                     fieldKey: const Key('sign-in-password-field'),
                     controller: _passwordController,
                     hint: 'Contraseña',
-                    iconPath: '${EunoraAccountAssets.root}/lock.png',
+                    iconPath: 'assets/icons/features/lock.png',
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submitEmail(),
@@ -216,10 +218,10 @@ class _EunoraOnboardingSignInPageState
                       _error!,
                       key: const Key('sign-in-error'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.captionStyle.copyWith(
+                        
                         color: Color(0xFFC75C6B),
-                        fontSize: 12,
+                        
                       ),
                     ),
                   ],

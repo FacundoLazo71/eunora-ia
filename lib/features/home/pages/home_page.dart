@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../core/theme/eunora_tokens.dart';
 import '../../auth/auth.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
@@ -437,62 +439,70 @@ class _EunoraHomePageState extends State<EunoraHomePage>
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF9),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final scale = width / 360;
-            final canvasHeight = activities.isEmpty
-                ? 549.0
-                : 445.0 + activities.length * 54.0 + 22.0;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                // Mismo fondo ilustrado y opacidad del frame original de Figma.
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: .22,
-                      child: Image.asset(
-                        '${_imageDir}inicio_fondo.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Fondo de Inicio, extendido detrás de la barra de estado.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.22,
+                child: Image.asset(
+                  'assets/images/backgrounds/serene_background_home.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
                 ),
-                Column(
+              ),
+            ),
+          ),
+
+          // El contenido sigue respetando las zonas seguras.
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final scale = width / 360;
+                final canvasHeight = activities.isEmpty
+                    ? 549.0
+                    : 445.0 + activities.length * 54.0 + 22.0;
+
+                return Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
-                        child: SizedBox(
-                          width: width,
-                          height: canvasHeight * scale,
-                          child: FittedBox(
-                            fit: BoxFit.fill,
+                    Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const ClampingScrollPhysics(),
                             child: SizedBox(
-                              width: 360,
-                              height: canvasHeight,
-                              child: _homeCanvas(dashboard, activities),
+                              width: width,
+                              height: canvasHeight * scale,
+                              child: FittedBox(
+                                fit: BoxFit.fill,
+                                child: SizedBox(
+                                  width: 360,
+                                  height: canvasHeight,
+                                  child: _homeCanvas(dashboard, activities),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 56,
-                      child: EunoraBottomNav(
-                        selectedIndex: 0,
-                        onDestinationSelected: _selectTab,
-                      ),
+                        SizedBox(
+                          height: 56,
+                          child: EunoraBottomNav(
+                            selectedIndex: 0,
+                            onDestinationSelected: _selectTab,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-              ],
-            );
-          },
-        ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

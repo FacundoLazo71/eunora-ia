@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/progress_data.dart';
 import '../domain/goals_data.dart';
@@ -14,6 +16,7 @@ import '../../messages_interventions/domain/messages_interventions.dart';
 import '../data/demo_progress_repository.dart';
 import '../data/goals_backed_progress_repository.dart';
 import '../../analytics/widgets/analytics_section_header.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 part '../widgets/analytics_progress_page_widgets.dart';
 
@@ -46,7 +49,6 @@ class EunoraAnalyticsProgressPage extends StatefulWidget {
 
 class _EunoraAnalyticsProgressPageState
     extends State<EunoraAnalyticsProgressPage> {
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF102A31);
   static const _muted = Color(0xFF667980);
   static const _teal = Color(0xFF176B66);
@@ -97,18 +99,36 @@ class _EunoraAnalyticsProgressPageState
     }
   }
 
+  
   TextStyle _style(
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
     FontStyle fontStyle = FontStyle.normal,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    fontStyle: fontStyle,
-  );
+  }) {
+    final double fontSize;
+
+    if (size >= 18) {
+      fontSize = EunoraTokens.fontTitle;
+    } else if (size >= 13) {
+      fontSize = EunoraTokens.fontSection;
+    } else if (size >= 11) {
+      fontSize = EunoraTokens.fontBody;
+    } else if (size >= 10) {
+      fontSize = EunoraTokens.fontSecondary;
+    } else {
+      fontSize = EunoraTokens.fontCaption;
+    }
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      fontStyle: fontStyle,
+      height: 1.30,
+    );
+  }
 
   void _openTab(String tab) {
     if (widget.onSelectSection != null) {
@@ -247,70 +267,103 @@ class _EunoraAnalyticsProgressPageState
     );
   }
 
+  
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF7FAF9),
-    body: SafeArea(
-      child: Column(
+  Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: .20,
-                      child: Image.asset(
-                        '${_assets}resumen_fondo.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+            ),
+          ),
+
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
                 ),
-                Column(
-                  children: [
-                    EunoraAnalyticsSectionHeader(
-                      title: 'Progreso y objetivos',
-                      subtitle: 'Tus objetivos, hábitos e intervenciones.',
-                      selectedTab: 'Progreso',
-                      keyPrefix: 'progress_tab',
-                      backKey: const ValueKey('progress_back'),
-                      backIconAsset: '${_assets}volver.svg',
-                      onBack: () => Navigator.of(context).maybePop(),
-                      onSelectTab: _openTab,
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        key: const ValueKey('progress_scroll'),
-                        physics: const ClampingScrollPhysics(),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-                              child: _body(),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      EunoraAnalyticsSectionHeader(
+                        title: 'Progreso y objetivos',
+                        subtitle:
+                            'Tus objetivos, hábitos e intervenciones.',
+                        selectedTab: 'Progreso',
+                        keyPrefix: 'progress_tab',
+                        backKey: const ValueKey('progress_back'),
+                        backIconAsset: 'assets/icons/actions/back.png',
+                        onBack: () =>
+                            Navigator.of(context).maybePop(),
+                        onSelectTab: _openTab,
+                      ),
+
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: const ValueKey('progress_scroll'),
+                          physics: const ClampingScrollPhysics(),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints:
+                                  const BoxConstraints(maxWidth: 440),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  18, 0, 18, 18,
+                                ),
+                                child: _body(),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected:
+                        widget.onTabSelected,
+                  ),
                 ),
               ],
             ),
           ),
-          SizedBox(
-            height: 56,
-            child: EunoraBottomNav(
-              selectedIndex: 2,
-              onDestinationSelected: widget.onTabSelected,
-            ),
-          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

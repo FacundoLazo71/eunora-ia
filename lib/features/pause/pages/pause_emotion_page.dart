@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseEmotionPage extends StatefulWidget {
   const EunoraPauseEmotionPage({super.key});
@@ -11,9 +12,9 @@ class EunoraPauseEmotionPage extends StatefulWidget {
 
 class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
   // Contenido fijo de la actividad.
-  static const _backgroundAsset = 'assets/images/pause/pause_pink.png';
+  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_feel.png';
 
-  static const _bodyIcon = 'assets/images/pause/icons/body.png';
+  static const _bodyIcon = 'assets/images/ilustration/body.png';
 
   static const _zones = [
     'Cabeza o mandíbula',
@@ -111,11 +112,10 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
                           onPressed: () {
                             Navigator.of(context).maybePop();
                           },
-                          child: const Text(
+                          child:  Text(
                             'Terminar antes',
-                            style: TextStyle(
+                            style: EunoraTypography.captionStyle.copyWith(
                               color: EunoraTokens.teal700,
-                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -144,22 +144,22 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
 
           const SizedBox(height: 8),
 
-          const Text(
+          Text(
             '¿Dónde lo notas?',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.pageTitleStyle.copyWith(
               color: EunoraTokens.pink700,
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
             ),
           ),
 
           const SizedBox(height: 4),
 
-          const Text(
+          Text(
             'Puedes elegir una o varias zonas.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 10),
+            style: EunoraTypography.captionStyle.copyWith(
+              color: EunoraTokens.textSecondary,
+            ),
           ),
 
           const SizedBox(height: 10),
@@ -168,9 +168,11 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
 
           const SizedBox(height: 4),
 
-          const Text(
+          Text(
             'No logro ubicarlo todavía',
-            style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 10),
+            style: EunoraTypography.captionStyle.copyWith(
+              color: EunoraTokens.textSecondary,
+            ),
           ),
         ],
       );
@@ -189,22 +191,22 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
 
             const SizedBox(height: 8),
 
-            const Text(
+            Text(
               '¿Cómo se siente?',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: EunoraTypography.pageTitleStyle.copyWith(
                 color: EunoraTokens.pink700,
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
               ),
             ),
 
             const SizedBox(height: 4),
 
-            const Text(
+            Text(
               'Elige una o varias sensaciones que reconozcas.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: EunoraTokens.textSecondary, fontSize: 10),
+              style: EunoraTypography.captionStyle.copyWith(
+                color: EunoraTokens.textSecondary,
+              ),
             ),
 
             const SizedBox(height: 12),
@@ -243,25 +245,21 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
 
           const SizedBox(height: 12),
 
-          const Text(
+          Text(
             'Una recomendación para ti',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.pageTitleStyle.copyWith(
               color: EunoraTokens.pink700,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
             ),
           ),
 
           const SizedBox(height: 8),
 
-          const Text(
+          Text(
             'Ahora que reconociste lo que ocurre en tu cuerpo, puedes hacer una pausa y observarlo con calma.',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: EunoraTypography.captionStyle.copyWith(
               color: EunoraTokens.textSecondary,
-              fontSize: 12,
-              height: 1.35,
             ),
           ),
 
@@ -275,14 +273,11 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
               color: EunoraTokens.pink100.withValues(alpha: 0.90),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Text(
+            child:  Text(
               'Prueba inhalar lentamente por la nariz y exhalar por la boca. No necesitas cambiar lo que sientes; solo darte un momento para notarlo.',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: EunoraTypography.captionStyle.copyWith(
                 color: EunoraTokens.pink700,
-                fontSize: 12,
-                height: 1.4,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -304,12 +299,11 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
           color: EunoraTokens.ink,
         ),
         const SizedBox(width: 6),
-        const Text(
+        Text(
           'Identificar mi emoción',
-          style: TextStyle(
+          style: EunoraTypography.sectionTitleStyle.copyWith(
             color: EunoraTokens.ink,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -325,11 +319,10 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: EunoraTokens.pink700,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-        ),
+        style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.pink700,
+fontWeight: FontWeight.w700,
+),
       ),
     );
   }
@@ -341,8 +334,8 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
       child: Center(
         child: Image.asset(
           _bodyIcon,
-          width: 205,
-          height: 205,
+          width: 220,
+          height: 220,
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) {
             return const Icon(
@@ -443,11 +436,9 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
               child: Text(
                 text,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: EunoraTokens.pink700,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.pink700,
+),
               ),
             ),
             Container(
@@ -479,9 +470,11 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
           foregroundColor: Colors.white,
           disabledBackgroundColor: EunoraTokens.pink300.withValues(alpha: .55),
         ),
-        child: const Text(
+        child:  Text(
           'Continuar',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          style: EunoraTypography.secondaryStyle.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

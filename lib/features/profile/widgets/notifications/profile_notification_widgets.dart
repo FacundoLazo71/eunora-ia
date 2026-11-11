@@ -39,22 +39,22 @@ class _SilentHoursRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'No molestar',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.bodyStyle.copyWith(
+                      
                       color: EunoraTokens.blue700,
-                      fontSize: 14,
+                      
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
+                    style: EunoraTypography.secondaryStyle.copyWith(
+                      
                       color: EunoraTokens.muted,
-                      fontSize: 11,
+                      
                     ),
                   ),
                 ],

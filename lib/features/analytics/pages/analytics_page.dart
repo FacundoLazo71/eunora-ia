@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/analytics_repository.dart';
 import '../domain/analytics_summary.dart';
@@ -14,6 +15,7 @@ import '../../habits/domain/habit_repository.dart';
 import '../../messages_interventions/domain/messages_interventions.dart';
 import '../../wellbeing/wellbeing.dart';
 import '../widgets/analytics_section_header.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 part '../widgets/analytics_page_widgets.dart';
 
@@ -54,7 +56,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
   static const _muted = Color(0xFF667980);
   static const _teal = Color(0xFF176B66);
   static const _border = Color(0xFFE4E9F0);
-  static const _assets = 'assets/images/analitica/';
+  static const _assets = 'assets/';
 
   AnalyticsSummary? _summary;
   bool _loading = true;
@@ -200,32 +202,51 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _bg,
-    body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) => Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: _bg),
-                  // A diferencia de Positioned.fill dentro de una lista, el
-                  // fondo depende SOLO del viewport, no del alto del contenido.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: .20,
-                        child: Image.asset(
-                          '${_assets}resumen_fondo.png',
-                          fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Encabezado y pestañas fuera del scroll: posición estable.
-                  Column(
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Fondo extendido detrás de la barra de estado.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.20,
+              child: Image.asset(
+                'assets/images/backgrounds/02_botanical_background_analytic.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
+            ),
+          ),
+        ),
+
+        // Degradado suave hacia el fondo claro de Eunora.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    _bg.withValues(alpha: 0.10),
+                    _bg.withValues(alpha: 0.0),
+                    _bg.withValues(alpha: 0.85),
+                    _bg,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Contenido original dentro de la zona segura.
+        SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Column(
                     children: [
                       EunoraAnalyticsSectionHeader(
                         title: 'Tu progreso',
@@ -233,7 +254,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
                         selectedTab: 'Resumen',
                         keyPrefix: 'analytics_tab',
                         backKey: const ValueKey('analytics_back'),
-                        backIconAsset: '${_assets}volver.svg',
+                        backIconAsset: 'assets/icons/actions/back.png',
                         onBack: () => widget.onTabSelected(0),
                         onSelectTab: (tab) {
                           if (tab == 'Tiempos') {
@@ -247,6 +268,7 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
                           }
                         },
                       ),
+
                       Expanded(
                         child: SingleChildScrollView(
                           key: const ValueKey('analytics_scroll'),
@@ -264,19 +286,20 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+
+              SizedBox(
+                height: 56,
+                child: EunoraBottomNav(
+                  selectedIndex: 2,
+                  onDestinationSelected: widget.onTabSelected,
+                ),
+              ),
+            ],
           ),
-          SizedBox(
-            height: 56,
-            child: EunoraBottomNav(
-              selectedIndex: 2,
-              onDestinationSelected: widget.onTabSelected,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

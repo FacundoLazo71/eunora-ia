@@ -57,14 +57,6 @@ class _ProfileShell extends StatelessWidget {
             ? 480.0
             : constraints.maxWidth;
 
-        // Inicio fue construido sobre una base de 360 px.
-        // Este escalado hace que la barra de Perfil se vea igual.
-        final navScale = constraints.maxWidth > 360
-            ? (constraints.maxWidth / 360.0).clamp(1.0, 1.15).toDouble()
-            : 1.0;
-
-        final navHeight = 56.0 * navScale;
-
         final navigation = EunoraBottomNav(
           selectedIndex: 3,
           onDestinationSelected: onTabSelected,
@@ -96,17 +88,8 @@ class _ProfileShell extends StatelessWidget {
                 top: false,
                 child: SizedBox(
                   width: double.infinity,
-                  height: navHeight,
-                  child: navScale == 1.0
-                      ? navigation
-                      : FittedBox(
-                          fit: BoxFit.fill,
-                          child: SizedBox(
-                            width: 360,
-                            height: 56,
-                            child: navigation,
-                          ),
-                        ),
+                  height: 56,
+                  child: navigation,
                 ),
               ),
             ),
@@ -171,28 +154,51 @@ class _ProfileBackground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      const ColoredBox(color: EunoraTokens.background),
-      Opacity(
-        opacity: 0.16,
-        child: Image.asset(
-          _background,
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-          filterQuality: FilterQuality.high,
-          errorBuilder: (context, error, stackTrace) => Image.asset(
-            _fallbackBackground,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            filterQuality: FilterQuality.high,
+  Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: bg),
+
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.20,
+              child: Image.asset(
+                _background,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
+            ),
           ),
         ),
-      ),
-      child,
-    ],
-  );
+
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    bg.withValues(alpha: 0.10),
+                    bg.withValues(alpha: 0.0),
+                    bg.withValues(alpha: 0.85),
+                    bg,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        child,
+      ],
+    );
+  }
 }
 
 class _PageHeading extends StatelessWidget {
@@ -209,12 +215,12 @@ class _PageHeading extends StatelessWidget {
         title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontFamily: 'Inter',
+        style: EunoraTypography.pageTitleStyle.copyWith(
+          
           color: EunoraTokens.ink,
-          fontSize: 20,
-          height: 1.2,
-          fontWeight: FontWeight.w600,
+          
+          
+          
         ),
       ),
       const SizedBox(height: 3),
@@ -222,11 +228,11 @@ class _PageHeading extends StatelessWidget {
         subtitle,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontFamily: 'Inter',
+        style: EunoraTypography.bodyStyle.copyWith(
+          
           color: EunoraTokens.muted,
-          fontSize: 14,
-          height: 1.25,
+          
+          
         ),
       ),
     ],

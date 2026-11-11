@@ -23,20 +23,20 @@ class _MasterPreference extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: EunoraTypography.bodyStyle.copyWith(
+              
               color: EunoraTokens.ink,
-              fontSize: 14,
+              
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
         Text(
           value ? 'Activadas' : 'Desactivadas',
-          style: const TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.captionStyle.copyWith(
+            
             color: EunoraTokens.brandPurple,
-            fontSize: 11,
+            
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -122,10 +122,10 @@ class _ChoiceGroup extends StatelessWidget {
         side: BorderSide(
           color: isSelected ? EunoraTokens.purple400 : EunoraTokens.border,
         ),
-        labelStyle: TextStyle(
-          fontFamily: 'Inter',
+        labelStyle: EunoraTypography.captionStyle.copyWith(
+          
           color: isSelected ? EunoraTokens.purple700 : EunoraTokens.ink,
-          fontSize: 12,
+          
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
         ),
       );

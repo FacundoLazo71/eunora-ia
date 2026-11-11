@@ -30,6 +30,21 @@ class _EunoraAnalyticsMessagesPageState
       muted = Color(0xFF5F708F),
       pink = Color(0xFFB6538F),
       purple = Color(0xFF7165BE);
+
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = ink,
+  }) {
+    return TextStyle(
+      fontFamily: 'Inter',
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: 1.3,
+    );
+  }
+
   List<EunoraMessage> items = [];
   bool loading = true, failed = false;
   @override
@@ -99,29 +114,52 @@ class _EunoraAnalyticsMessagesPageState
 
   @override
   Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFCFA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFFFBFCFA)),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: .2,
-                        child: Image.asset(
-                          'assets/images/analitica/resumen_fondo.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
-                  Column(
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
                     children: [
                       _header(),
                       Expanded(
@@ -150,6 +188,7 @@ class _EunoraAnalyticsMessagesPageState
                                         const SizedBox(height: 12),
                                         _createButton(),
                                         const SizedBox(height: 18),
+
                                         if (items.isEmpty)
                                           _empty(
                                             'Todavía no tienes mensajes. '
@@ -169,18 +208,19 @@ class _EunoraAnalyticsMessagesPageState
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 2,
-                onDestinationSelected: widget.onTabSelected,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -188,38 +228,44 @@ class _EunoraAnalyticsMessagesPageState
   Widget _header() => Padding(
     padding: const EdgeInsets.fromLTRB(18, 22, 18, 14),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
           key: const ValueKey('messages_back'),
           onTap: () => Navigator.maybePop(context),
-          child: const SizedBox(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
             width: 28,
             height: 28,
-            child: Icon(Icons.arrow_back, size: 22, color: ink),
+            child: Center(
+              child: 
+              
+                Image.asset(
+                  'assets/icons/actions/back.png',
+                  width: 22,
+                  height: 22,
+                  fit: BoxFit.contain,
+                  color: ink,
+                  colorBlendMode: BlendMode.srcIn,
+                  errorBuilder: (_, _, _) =>
+                      const Icon(Icons.arrow_back, size: 22, color: ink),
+                ),
+
+            ),
           ),
         ),
+
         const SizedBox(width: 17),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Mis mensajes',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
-              ),
+              Text('Mis mensajes', style: _text(20, weight: FontWeight.w600)),
               const SizedBox(height: 3),
               Text(
                 'Palabras que elegiste para acompañarte.',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11,
-                  color: muted,
-                ),
+                style: _text(13, color: muted),
               ),
             ],
           ),
@@ -239,55 +285,65 @@ class _EunoraAnalyticsMessagesPageState
         backgroundColor: purple,
         foregroundColor: Colors.white,
         shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        textStyle: _text(14, weight: FontWeight.w600, color: Colors.white),
       ),
     ),
   );
 
   Widget _summary() {
     final n = items.where((m) => m.active).length;
+
     return Container(
-      height: 100,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 110),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF7FC),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/banners/message_banner.png'),
+          fit: BoxFit.cover,
+        ),
         border: Border.all(color: const Color(0xFFF8D5EA)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
             decoration: const BoxDecoration(
               color: Color(0xFFF8E4F0),
               shape: BoxShape.circle,
             ),
             child: Image.asset(
-              'assets/images/analitica/focus_detail_sprout.png',
-              width: 30,
-              height: 30,
+              'assets/icons/decorative/heart.png',
+              width: 26,
+              height: 26,
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) =>
-                  const Icon(Icons.spa_outlined, size: 30, color: pink),
+                  const Icon(Icons.favorite_border, size: 26, color: pink),
             ),
           ),
-          const SizedBox(width: 14),
+
+          const SizedBox(width: 12),
+
           Text(
             '$n',
             style: const TextStyle(
-              fontSize: 27,
+              fontFamily: 'Inter',
+              fontSize: 28,
               fontWeight: FontWeight.bold,
               color: pink,
             ),
           ),
+
           const SizedBox(width: 8),
+
           Expanded(
             child: Text(
               'mensajes activos',
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 14, color: muted),
+              style: _text(14, color: muted),
             ),
           ),
         ],
@@ -308,34 +364,36 @@ class _EunoraAnalyticsMessagesPageState
         Container(
           width: 38,
           height: 38,
+          alignment: Alignment.center,
           decoration: const BoxDecoration(
             color: Color(0xFFF8E4F0),
             shape: BoxShape.circle,
           ),
           child: Image.asset(
-            'assets/images/analitica/focus_detail_sprout.png',
-            width: 20,
-            height: 20,
+            'assets/icons/decorative/heart.png',
+            width: 22,
+            height: 22,
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) =>
-                const Icon(Icons.favorite_border, size: 19, color: pink),
+                const Icon(Icons.favorite_border, size: 22, color: pink),
           ),
         ),
+
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             m.text,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF2E446B),
+            style: _text(
+              14,
+              weight: FontWeight.w600,
+              color: const Color(0xFF2E446B),
             ),
           ),
         ),
         SizedBox(
-          width: 60,
+          width: 72,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -348,7 +406,7 @@ class _EunoraAnalyticsMessagesPageState
               ),
               Text(
                 m.active ? 'Activo' : 'Inactivo',
-                style: TextStyle(fontSize: 9, color: muted),
+                style: _text(12, color: muted),
               ),
             ],
           ),
@@ -376,7 +434,7 @@ class _EunoraAnalyticsMessagesPageState
         Text(
           t,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: muted),
+          style: _text(14, color: muted),
         ),
         if (action != null)
           TextButton(onPressed: action, child: const Text('Reintentar')),

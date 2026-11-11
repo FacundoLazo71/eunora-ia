@@ -22,7 +22,7 @@ class PauseSpec {
     required this.description,
     required this.color,
     required this.softColor,
-    required this.icon,
+    required this.iconAsset,
     required this.backgroundAsset,
   });
 
@@ -33,6 +33,6 @@ class PauseSpec {
   final String description;
   final Color color;
   final Color softColor;
-  final IconData icon;
+  final String iconAsset;
   final String backgroundAsset;
 }

@@ -111,11 +111,11 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               padding: const EdgeInsets.symmetric(horizontal: 8),
             ),
-            child: const Text(
+            child: Text(
               'Editar',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 11,
+              style: EunoraTypography.captionStyle.copyWith(
+                
+                
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -130,7 +130,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
         const _SectionTitle('Privacidad y control'),
         const SizedBox(height: 9),
         _SummaryRow(
-          iconPath: _privacyIcon,
+          iconPath: _securityIcon,
           title: widget.api == null
               ? 'Permisos del dispositivo'
               : 'Privacidad y consentimientos',
@@ -153,7 +153,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           ),
         ),
         _SummaryRow(
-          iconPath: _privacyIcon,
+          iconPath: _eunoraknowledgeIcon,
           title: 'Lo que Eunora conoce',
           subtitle: 'Datos y patrones guardados',
           value: _ProfileDefaults.dataStatus,
@@ -161,7 +161,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
               _open(EunoraDataPage(onTabSelected: widget.onTabSelected)),
         ),
         _SummaryRow(
-          iconPath: _privacyIcon,
+          iconPath: _accessIcon,
           title: 'Cuenta y acceso',
           subtitle: widget.sessions == null
               ? 'Modo local en este dispositivo'
@@ -181,7 +181,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
         const _SectionTitle('Preferencias'),
         const SizedBox(height: 9),
         _SummaryRow(
-          iconPath: _wellbeingIcon,
+          iconPath: _notificationIcon,
           title: 'Notificaciones',
           subtitle: 'Recordatorios y pausas suaves',
           value: widget.api == null
@@ -197,7 +197,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           ),
         ),
         _SummaryRow(
-          iconPath: _focusIcon,
+          iconPath: _focusreminderIcon,
           title: 'Recordatorios de foco',
           subtitle: 'Según tus objetivos',
           value: widget.api == null
@@ -213,7 +213,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           ),
         ),
         _SummaryRow(
-          iconPath: _intentIcon,
+          iconPath: _interventionIcon,
           title: 'Intervenciones y sugerencias',
           subtitle: 'Según tus preferencias',
           value: _ProfileDefaults.interventionsStatus,

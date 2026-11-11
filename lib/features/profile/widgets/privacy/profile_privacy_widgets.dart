@@ -2,7 +2,7 @@ part of '../../profile.dart';
 
 class _ControlRow extends StatelessWidget {
   const _ControlRow({
-    required this.icon,
+    required this.iconPath,
     required this.iconColor,
     required this.title,
     required this.subtitle,
@@ -11,7 +11,7 @@ class _ControlRow extends StatelessWidget {
     this.danger = false,
   });
 
-  final IconData icon;
+  final String iconPath;
   final Color iconColor;
   final String title;
   final String subtitle;
@@ -40,12 +40,21 @@ class _ControlRow extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: iconColor,
+                  color: iconColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.white, size: 20),
+                child: Image.asset(
+                  iconPath,
+                  width: 22,
+                  height: 22,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) =>
+                      Icon(Icons.shield_outlined, size: 22, color: iconColor),
+                ),
               ),
+
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -56,11 +65,11 @@ class _ControlRow extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.bodyStyle.copyWith(
+                        
                         color: EunoraTokens.ink,
-                        fontSize: 14,
-                        height: 1.15,
+                        
+                        
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -69,11 +78,11 @@ class _ControlRow extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.captionStyle.copyWith(
+                        
                         color: EunoraTokens.muted,
-                        fontSize: 12,
-                        height: 1.2,
+                        
+                        
                       ),
                     ),
                   ],
@@ -82,12 +91,12 @@ class _ControlRow extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 actionLabel,
-                style: TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.captionStyle.copyWith(
+                  
                   color: danger
                       ? EunoraTokens.coral700
                       : EunoraTokens.brandPurple,
-                  fontSize: 12,
+                  
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -129,23 +138,23 @@ class _PermissionsCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Permisos del dispositivo',
-          style: TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.pageTitleStyle.copyWith(
+            
             color: EunoraTokens.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+            
+            
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Eunora solo los usa para las funciones que eliges.',
-          style: TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.secondaryStyle.copyWith(
+            
             color: EunoraTokens.muted,
-            fontSize: 13,
-            height: 1.3,
+            
+            
           ),
         ),
         const SizedBox(height: 14),
@@ -199,11 +208,11 @@ class _PermissionItem extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.sectionTitleStyle.copyWith(
+                  
                   color: EunoraTokens.ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  
+                  
                 ),
               ),
               const SizedBox(height: 3),
@@ -211,10 +220,10 @@ class _PermissionItem extends StatelessWidget {
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.secondaryStyle.copyWith(
+                  
                   color: EunoraTokens.muted,
-                  fontSize: 13,
+                  
                 ),
               ),
             ],

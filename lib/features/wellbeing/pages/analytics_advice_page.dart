@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+
+import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 
 /// Vista 03.7 de Figma. Las recomendaciones se reciben desde la pantalla
@@ -35,6 +36,15 @@ class EunoraAdvice {
   final String description;
   final EunoraAdviceCategory category;
   final String? detail;
+
+  String get iconAsset => switch (id) {
+    'pause' => 'assets/icons/decorative/lotus.png',
+    'focus' => 'assets/icons/features/clock.png',
+    'steps' => 'assets/icons/features/goal.png',
+    'sleep' => 'assets/icons/decorative/moon.png',
+    'wins' => 'assets/icons/wellbeing/situation.png',
+    _ => 'assets/icons/features/goal.png',
+  };
 }
 
 /// El contenido de Figma es un conjunto de ejemplo, no registros de la persona.
@@ -80,7 +90,6 @@ const eunoraDemoAdvices = <EunoraAdvice>[
 ];
 
 class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF102A31);
   static const _muted = Color(0xFF667980);
   static const _border = Color(0xFFD7E4E0);
@@ -98,101 +107,144 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-  );
+  }) {
+    final fontSize = switch (size) {
+      >= 20 => size,
+      >= 16 => 20.0,
+      >= 14 => 16.0,
+      >= 11 => 14.0,
+      >= 10 => 13.0,
+      _ => 12.0,
+    };
+
+    return EunoraTypography.bodyStyle.copyWith(
+      
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      height: 1.3,
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF7FAF9),
-    body: SafeArea(
-      child: Column(
+  Widget build(BuildContext context) {
+    const bg = Color(0xFFF7FAF9);
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                IgnorePointer(
-                  child: Opacity(
-                    opacity: .20,
-                    child: Image.asset(
-                      '${_assets}resumen_fondo.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      bg.withValues(alpha: 0.10),
+                      bg.withValues(alpha: 0.0),
+                      bg.withValues(alpha: 0.85),
+                      bg,
+                    ],
                   ),
                 ),
-                Column(
-                  children: [
-                    _header(),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        key: const ValueKey('advice_scroll'),
-                        physics: const ClampingScrollPhysics(),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _intro(),
-                                  const SizedBox(height: 12),
-                                  _filters(),
-                                  const SizedBox(height: 12),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          'Recomendados ahora',
-                                          style: _style(
-                                            12,
-                                            weight: FontWeight.w600,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      _header(),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: const ValueKey('advice_scroll'),
+                          physics: const ClampingScrollPhysics(),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 440),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  18,
+                                  0,
+                                  18,
+                                  20,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _intro(),
+                                    const SizedBox(height: 12),
+                                    _filters(),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            'Recomendados ahora',
+                                            style: _style(
+                                              14,
+                                              weight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      Text(
-                                        'Según tus registros',
-                                        style: _style(10, color: _muted),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  if (_visible.isEmpty)
-                                    _empty()
-                                  else
-                                    for (final item in _visible) ...[
-                                      _adviceCard(item),
-                                      const SizedBox(height: 12),
-                                    ],
-                                ],
+                                        Text(
+                                          'Según tus registros',
+                                          style: _style(12, color: _muted),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    if (_visible.isEmpty)
+                                      _empty()
+                                    else
+                                      for (final item in _visible) ...[
+                                        _adviceCard(item),
+                                        const SizedBox(height: 12),
+                                      ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 56,
+                  child: EunoraBottomNav(
+                    selectedIndex: 2,
+                    onDestinationSelected: widget.onTabSelected,
+                  ),
                 ),
               ],
             ),
           ),
-          SizedBox(
-            height: 56,
-            child: EunoraBottomNav(
-              selectedIndex: 2,
-              onDestinationSelected: widget.onTabSelected,
-            ),
-          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 
   Widget _header() => Center(
     child: ConstrainedBox(
@@ -210,13 +262,17 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
                 onTap: () => Navigator.of(context).maybePop(),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: SvgPicture.asset(
-                    '${_assets}volver.svg',
-                    width: 22,
-                    height: 22,
-                    placeholderBuilder: (_) =>
-                        const Icon(Icons.arrow_back, size: 22),
-                  ),
+                  child: 
+                    Image.asset(
+                      'assets/icons/actions/back.png',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                      colorBlendMode: BlendMode.srcIn,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.arrow_back, size: 22, color: _ink),
+                    ),
+
                 ),
               ),
             ),
@@ -264,10 +320,17 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
             color: Colors.white,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.auto_awesome_outlined,
-            size: 25,
-            color: Color(0xFF8B7ED8),
+
+          child: Image.asset(
+            'assets/icons/decorative/sparkles.png',
+            width: 26,
+            height: 26,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Icon(
+              Icons.auto_awesome_outlined,
+              size: 26,
+              color: Color(0xFF8B7ED8),
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -316,7 +379,7 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
                 onTap: () => setState(() => _filter = i),
                 borderRadius: BorderRadius.circular(18),
                 child: SizedBox(
-                  height: 30,
+                  height: 40,
                   child: Center(
                     child: Text(
                       labels[i],
@@ -338,22 +401,7 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
     );
   }
 
-  // En Figma 03.7 todos los iconos de consejo usan un círculo azul suave
-  // y trazos azul oscuro, sin la mezcla de colores anterior.
-  ({Color color, IconData icon}) _appearance(EunoraAdvice item) => (
-    color: const Color(0xFFE7F0FC),
-    icon: switch (item.id) {
-      'pause' => Icons.spa_outlined,
-      'focus' => Icons.schedule_outlined,
-      'steps' => Icons.track_changes_outlined,
-      'sleep' => Icons.nightlight_outlined,
-      'wins' => Icons.volunteer_activism_outlined,
-      _ => Icons.auto_awesome_outlined,
-    },
-  );
-
   Widget _adviceCard(EunoraAdvice item) {
-    final look = _appearance(item);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -361,7 +409,7 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
         borderRadius: BorderRadius.circular(16),
         onTap: () => _showDetail(item),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 76),
+          constraints: const BoxConstraints(minHeight: 96),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -374,16 +422,23 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
                 width: 44,
                 height: 44,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: look.color,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE7F0FC),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  look.icon,
-                  size: 28,
-                  color: const Color(0xFF26385A),
+                child: Image.asset(
+                  item.iconAsset,
+                  width: 27,
+                  height: 27,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.auto_awesome_outlined,
+                    size: 27,
+                    color: Color(0xFF26385A),
+                  ),
                 ),
               ),
+
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

@@ -43,24 +43,24 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 '¿Cuándo quieres que te recordemos?',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.pageTitleStyle.copyWith(
+                  
                   color: EunoraTokens.blue700,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  
+                  
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Elige con cuánta anticipación quieres recibir el aviso.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Inter',
+                style: EunoraTypography.bodyStyle.copyWith(
+                  
                   color: EunoraTokens.muted,
-                  fontSize: 12,
+                  
                 ),
               ),
               const SizedBox(height: 10),
@@ -73,7 +73,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                         : minutes == 60
                         ? '1 hora antes'
                         : '$minutes minutos antes',
-                    style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                    style: EunoraTypography.bodyStyle,
                   ),
                   trailing: minutes == activityLeadMinutes
                       ? const Icon(
@@ -131,32 +131,32 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
           child: Row(
             children: [
               const _FocusIconCircle(
-                icon: Icons.schedule_rounded,
+                iconPath: _focusreminderIcon,
                 backgroundColor: EunoraTokens.blue50,
                 iconColor: EunoraTokens.blue700,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Usar recordatorios de foco',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.bodyStyle.copyWith(
+                        
                         color: EunoraTokens.blue700,
-                        fontSize: 14,
+                        
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Activados',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
+                      style: EunoraTypography.secondaryStyle.copyWith(
+                        
                         color: EunoraTokens.muted,
-                        fontSize: 11,
+                        
                       ),
                     ),
                   ],
@@ -180,7 +180,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
 
         // Antes de una actividad: solo lleva flecha.
         _FocusReminderRow(
-          icon: Icons.calendar_month_outlined,
+          iconPath: _calendarIcon,
           iconBackground: EunoraTokens.blue50,
           iconColor: EunoraTokens.blue700,
           title: 'Antes de una actividad',
@@ -192,7 +192,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
 
         // Sesión postergada: lleva interruptor.
         _FocusReminderRow(
-          icon: Icons.play_circle_outline_rounded,
+          iconPath: _resumeIcon,
           iconBackground: EunoraTokens.teal50,
           iconColor: EunoraTokens.teal700,
           title: 'Si postergo una sesión',
@@ -205,7 +205,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
 
         // Después de una pausa: lleva interruptor.
         _FocusReminderRow(
-          icon: Icons.pause_rounded,
+          iconPath: _pauseIcon,
           iconBackground: EunoraTokens.purple50,
           iconColor: EunoraTokens.purple700,
           title: 'Después de una pausa',
@@ -257,11 +257,11 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
               'Un equilibrio entre acompañarte y dejarte avanzar a tu ritmo.',
           },
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'Inter',
+          style: EunoraTypography.secondaryStyle.copyWith(
+            
             color: EunoraTokens.muted,
-            fontSize: 11,
-            height: 1.25,
+            
+            
           ),
         ),
 
@@ -287,17 +287,26 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
-                child: Image.asset(_privacyIcon, fit: BoxFit.contain),
+
+                child: Image.asset(
+                  _sparklesIcon,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.auto_awesome_outlined,
+                    color: EunoraTokens.purple700,
+                    size: 22,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Tus recordatorios se adaptan a tus actividades, no crean obligaciones.',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: EunoraTypography.bodyStyle.copyWith(
+                    
                     color: EunoraTokens.purple700,
-                    fontSize: 12,
-                    height: 1.25,
+                    
+                    
                   ),
                 ),
               ),

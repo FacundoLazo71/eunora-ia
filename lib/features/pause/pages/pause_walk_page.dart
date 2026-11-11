@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/theme/eunora_typography.dart';
 
 class EunoraPauseWalkPage extends StatefulWidget {
   const EunoraPauseWalkPage({super.key});
@@ -13,8 +14,8 @@ class EunoraPauseWalkPage extends StatefulWidget {
 
 class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
   // Configuración fija y estado.
-  static const _backgroundAsset = 'assets/images/pause/pause_blue.png';
-  static const _walkImage = 'assets/images/pause/walk/walking.png';
+  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_move.png';
+  static const _walkImage = 'assets/images/ilustration/walk.png';
   static const _totalSeconds = 600;
 
   Timer? _timer;
@@ -89,31 +90,27 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
                   const SizedBox(height: 18),
                   _imagePlaceholder(),
                   const SizedBox(height: 16),
-                  Text(
+                 Text(
                     _timeText,
-                    style: const TextStyle(
-                      color: EunoraTokens.ink,
-                      fontSize: 38,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: EunoraTypography.pageTitleStyle.copyWith(
+color: EunoraTokens.ink,
+fontSize: 38,
+fontWeight: FontWeight.w800,
+),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Siente cada paso',
-                    style: TextStyle(
+                    style: EunoraTypography.pageTitleStyle.copyWith(
                       color: EunoraTokens.ink,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Nota el contacto de tus pies con el suelo y mira suavemente a tu alrededor.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: EunoraTypography.captionStyle.copyWith(
                       color: EunoraTokens.textSecondary,
-                      fontSize: 12,
-                      height: 1.25,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -145,12 +142,11 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
         color: EunoraTokens.ink,
       ),
       const SizedBox(width: 4),
-      const Text(
+      Text(
         'Caminar conscientemente',
-        style: TextStyle(
+        style: EunoraTypography.sectionTitleStyle.copyWith(
           color: EunoraTokens.ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     ],
@@ -162,11 +158,10 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
       color: EunoraTokens.blue100,
       borderRadius: BorderRadius.circular(20),
     ),
-    child: const Text(
+    child:  Text(
       'Caminata de 10 minutos',
-      style: TextStyle(
+      style: EunoraTypography.captionStyle.copyWith(
         color: EunoraTokens.blue700,
-        fontSize: 10,
         fontWeight: FontWeight.w700,
       ),
     ),
@@ -192,22 +187,28 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
     ),
   );
 
+  
   Widget _instructionCards() => Row(
     children: [
       Expanded(
-        child: _instructionCard(Icons.directions_walk, 'Camina a tu\nritmo'),
+        child: _instructionCard(
+          'assets/icons/wellbeing/walk.png',
+          'Camina a tu\nritmo',
+        ),
       ),
       const SizedBox(width: 12),
       Expanded(
         child: _instructionCard(
-          Icons.visibility_outlined,
+          'assets/icons/features/eye.png',
           'Mira por\ndonde vas',
         ),
       ),
     ],
   );
 
-  Widget _instructionCard(IconData icon, String text) => Container(
+
+  
+  Widget _instructionCard(String imagePath, String text) => Container(
     height: 58,
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: BoxDecoration(
@@ -217,21 +218,25 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
     ),
     child: Row(
       children: [
-        Icon(icon, size: 24, color: EunoraTokens.blue600),
+        Image.asset(
+          imagePath,
+          width: 24,
+          height: 24,
+          fit: BoxFit.contain,
+        ),
         const SizedBox(width: 7),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: EunoraTokens.blue700,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
+            style: EunoraTypography.captionStyle.copyWith(
+color: EunoraTokens.blue700,
+),
           ),
         ),
       ],
     ),
   );
+
 
   Widget _actionButton() {
     if (!_started) {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+import '../../core/theme/eunora_typography.dart';
 import '../../core/theme/eunora_tokens.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_settings.dart';

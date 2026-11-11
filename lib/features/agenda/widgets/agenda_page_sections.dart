@@ -7,7 +7,7 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
 
     return SizedBox(
-      height: _narrowScreen ? 56 : 48,
+      height: _narrowScreen ? 60 : 48,
       child: Row(
         children: [
           _DayChip(
@@ -84,7 +84,7 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
 
   Widget _summary() => Container(
     key: const ValueKey('agenda_progress_card'),
-    height: _narrowScreen ? 100 : 90,
+    height: _narrowScreen ? 106 : 100,
     padding: const EdgeInsets.fromLTRB(15, 10, 15, 12),
     decoration: BoxDecoration(
       color: EunoraTokens.teal50,
@@ -108,7 +108,8 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
                       style: TextStyle(
                         color: _EunoraAgendaPageState._ink,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: EunoraTypography.cardTitle,
+                        fontFamily: EunoraTypography.fontFamily,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -117,7 +118,8 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
                       maxLines: 1,
                       style: const TextStyle(
                         color: EunoraTokens.muted,
-                        fontSize: 11,
+                        fontSize: EunoraTypography.secondary,
+                        fontFamily: EunoraTypography.fontFamily,
                       ),
                     ),
                   ],
@@ -133,13 +135,14 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
                     style: const TextStyle(
                       color: EunoraTokens.teal700,
                       fontSize: 22,
+                      fontFamily: EunoraTypography.fontFamily,
                       fontWeight: FontWeight.bold,
                       height: 1.0,
                     ),
                   ),
                   const Text(
                     'completadas',
-                    style: TextStyle(color: EunoraTokens.muted, fontSize: 10),
+                    style: TextStyle(color: EunoraTokens.muted, fontSize: EunoraTypography.caption, fontFamily: EunoraTypography.fontFamily),
                   ),
                 ],
               ),
@@ -172,14 +175,15 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
             _agendaListTitle,
             style: const TextStyle(
               color: _EunoraAgendaPageState._ink,
-              fontSize: 17,
+              fontSize: EunoraTypography.sectionTitle,
+              fontFamily: EunoraTypography.fontFamily,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
         SizedBox(
-          width: 90,
-          height: 30,
+          width: 96,
+          height: 36,
           child: OutlinedButton.icon(
             key: const ValueKey('agenda_add'),
             onPressed: () => _add(),
@@ -191,9 +195,10 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
               side: const BorderSide(color: EunoraTokens.border),
               shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(horizontal: 7),
-              minimumSize: const Size(90, 30),
+              minimumSize: const Size(96, 36),
               textStyle: const TextStyle(
-                fontSize: 11,
+                fontSize: EunoraTypography.caption,
+                fontFamily: EunoraTypography.fontFamily,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -220,7 +225,8 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: _EunoraAgendaPageState._ink,
-            fontSize: 13,
+            fontSize: EunoraTypography.cardTitle,
+            fontFamily: EunoraTypography.fontFamily,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -228,7 +234,7 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
         const Text(
           'Cuando agregues una actividad, aparecerá aquí.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: _EunoraAgendaPageState._subtle, fontSize: 11),
+          style: TextStyle(color: _EunoraAgendaPageState._subtle, fontSize: EunoraTypography.body, fontFamily: EunoraTypography.fontFamily),
         ),
         if (!scheduled) ...[
           const SizedBox(height: 12),
@@ -281,26 +287,17 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
               color: Color(0xFFD8E8FF),
               shape: BoxShape.circle,
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Image.asset(
-                  'assets/images/enfoque/sugerencia_agenda.png',
-                  width: 39,
-                  height: 39,
-                  color: EunoraTokens.blue700,
-                  fit: BoxFit.contain,
-                ),
-                const Positioned(
-                  right: 2,
-                  bottom: 1,
-                  child: Icon(
-                    Icons.autorenew_rounded,
-                    size: 18,
-                    color: EunoraTokens.blue700,
-                  ),
-                ),
-              ],
+
+            child: Image.asset(
+              'assets/icons/actions/reschedule.png',
+              width: 39,
+              height: 39,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const Icon(
+                Icons.event_repeat_outlined,
+                color: EunoraTokens.blue700,
+                size: 30,
+              ),
             ),
           ),
         ),

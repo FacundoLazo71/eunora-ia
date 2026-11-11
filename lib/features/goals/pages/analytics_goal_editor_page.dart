@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../core/theme/eunora_typography.dart';
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/goals_data.dart';
@@ -30,7 +31,6 @@ class _EditableStep {
 }
 
 class _EditorState extends State<EunoraGoalEditorPage> {
-  static const _assets = 'assets/images/analitica/';
   static const _ink = Color(0xFF26385A);
   static const _muted = Color(0xFF667980);
   static const _purple = Color(0xFF8A78C7);
@@ -75,16 +75,27 @@ class _EditorState extends State<EunoraGoalEditorPage> {
     super.dispose();
   }
 
+  // Usa la escala tipográfica oficial, sin tamaños arbitrarios.
   TextStyle _t(
     double size, {
     FontWeight weight = FontWeight.w400,
     Color color = _ink,
-  }) => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: size,
-    color: color,
-    fontWeight: weight,
-  );
+  }) {
+    final TextStyle base;
+    if (size <= 12) {
+      base = EunoraTypography.captionStyle;
+    } else if (size <= 13) {
+      base = EunoraTypography.secondaryStyle;
+    } else if (size <= 14) {
+      base = EunoraTypography.bodyStyle;
+    } else if (size <= 16) {
+      base = EunoraTypography.sectionTitleStyle;
+    } else {
+      base = EunoraTypography.pageTitleStyle;
+    }
+    return base.copyWith(color: color, fontWeight: weight);
+  }
+
   void _toast(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   void _addStep() => setState(() {
@@ -209,26 +220,47 @@ class _EditorState extends State<EunoraGoalEditorPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFFBFCFA),
-    body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                IgnorePointer(
-                  child: Opacity(
-                    opacity: .20,
-                    child: Image.asset(
-                      '${_assets}resumen_fondo.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
+    backgroundColor: const Color(0xFFF7FAF9),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        // El fondo se extiende también detrás de la barra de estado.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.20,
+              child: Image.asset(
+                'assets/images/backgrounds/02_botanical_background_analytic.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.55, 0.85, 1.0],
+                  colors: [
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.10),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.0),
+                    const Color(0xFFF7FAF9).withValues(alpha: 0.85),
+                    const Color(0xFFF7FAF9),
+                  ],
                 ),
-                Column(
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Column(
                   children: [
                     _header(),
                     Expanded(
@@ -259,18 +291,18 @@ class _EditorState extends State<EunoraGoalEditorPage> {
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              SizedBox(
+                height: 56,
+                child: EunoraBottomNav(
+                  selectedIndex: 2,
+                  onDestinationSelected: widget.onTabSelected,
+                ),
+              ),
+            ],
           ),
-          SizedBox(
-            height: 56,
-            child: EunoraBottomNav(
-              selectedIndex: 2,
-              onDestinationSelected: widget.onTabSelected,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
