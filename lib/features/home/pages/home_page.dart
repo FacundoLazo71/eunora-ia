@@ -8,6 +8,8 @@ import '../domain/home_dashboard.dart';
 import '../domain/home_repository.dart';
 import '../presentation/home_formatters.dart';
 import '../../agenda/agenda.dart';
+import '../../messages_interventions/domain/context_support.dart';
+import '../../messages_interventions/widgets/context_support_card.dart';
 
 part '../widgets/home_dashboard_widgets.dart';
 
@@ -29,6 +31,7 @@ class EunoraHomePage extends StatefulWidget {
     this.onOpenPause,
     this.onOpenIntention,
     this.agendaStore,
+    this.contextSupport,
   });
 
   final HomeRepository repository;
@@ -43,6 +46,7 @@ class EunoraHomePage extends StatefulWidget {
   final Future<void> Function()? onOpenPause;
   final Future<void> Function()? onOpenIntention;
   final AgendaSessionStore? agendaStore;
+  final ContextSupportRepository? contextSupport;
 
   @override
   State<EunoraHomePage> createState() => _EunoraHomePageState();
@@ -466,17 +470,31 @@ class _EunoraHomePageState extends State<EunoraHomePage>
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const ClampingScrollPhysics(),
-                        child: SizedBox(
-                          width: width,
-                          height: canvasHeight * scale,
-                          child: FittedBox(
-                            fit: BoxFit.fill,
-                            child: SizedBox(
-                              width: 360,
-                              height: canvasHeight,
-                              child: _homeCanvas(dashboard, activities),
+                        child: Column(
+                          children: [
+                            if (widget.contextSupport != null)
+                              Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: ContextSupportCard(
+                                  key: ValueKey(dashboard.currentIntention?.id),
+                                  repository: widget.contextSupport!,
+                                  trigger: 'start',
+                                  messageOnly: true,
+                                ),
+                              ),
+                            SizedBox(
+                              width: width,
+                              height: canvasHeight * scale,
+                              child: FittedBox(
+                                fit: BoxFit.fill,
+                                child: SizedBox(
+                                  width: 360,
+                                  height: canvasHeight,
+                                  child: _homeCanvas(dashboard, activities),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),

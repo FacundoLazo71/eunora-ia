@@ -194,3 +194,8 @@ exportación con notas optativas y borrado recuperable. [Contrato móvil y lími
 P-13 conecta Resumen, Tiempos, Progreso y Perfil a fuentes reales, con rangos y zona
 IANA, cobertura y ausencia de dato explícitas. El bienestar privado se combina
 localmente sin enviar notas. [Contrato móvil y límites](docs/p13-analytics.md).
+
+P-14 presenta mensajes activos en su contexto y sugerencias por reglas con motivo
+y fuente. Los límites de repetición sobreviven al reinicio por servidor/perfil;
+sin evidencia no se inventa una recomendación y el preset sigue siendo tu elección.
+[Contrato móvil y límites](docs/p14-support.md).

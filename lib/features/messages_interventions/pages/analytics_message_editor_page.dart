@@ -228,7 +228,7 @@ class _EunoraAnalyticsMessageEditorPageState
                                   const SizedBox(height: 8),
                                   _triggerRow(
                                     EunoraMessageTrigger.home,
-                                    'En el inicio',
+                                    'En Inicio y al preparar enfoque',
                                     Icons.home_outlined,
                                   ),
                                   const SizedBox(height: 8),

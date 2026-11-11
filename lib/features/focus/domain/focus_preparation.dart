@@ -10,6 +10,8 @@ class FocusPreparation {
     required this.suggestedBreakMinutes,
     this.suggestionExplanation,
     this.personalMessage,
+    this.contextMessage,
+    this.suggestionSource,
     this.preferQuietNotifications = false,
     this.goalId,
   }) : steps = List.unmodifiable(steps);
@@ -17,10 +19,12 @@ class FocusPreparation {
   final AgendaActivity? activity;
   final String? goalId;
   final List<FocusStep> steps;
-  final int suggestedFocusMinutes;
-  final int suggestedBreakMinutes;
+  final int? suggestedFocusMinutes;
+  final int? suggestedBreakMinutes;
   final String? suggestionExplanation;
   final String? personalMessage;
+  final String? contextMessage;
+  final String? suggestionSource;
 
   /// Preferencia local: NO cambia el modo No molestar de Android.
   final bool preferQuietNotifications;

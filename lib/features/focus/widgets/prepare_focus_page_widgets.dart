@@ -184,56 +184,72 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // El texto de la recomendación puede ocupar más de una línea.
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 65),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Eunora te sugiere:',
-                        style: _style(12, FontWeight.w600),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '${data.suggestedFocusMinutes} min de enfoque + '
-                        '${data.suggestedBreakMinutes} min de descanso',
-                        style: _style(13, FontWeight.w600),
-                        softWrap: true,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        data.suggestionExplanation ??
-                            'Sugerencia de duración para esta sesión.',
-                        style: _style(
-                          10,
-                          FontWeight.w400,
-                          color: _EunoraPrepareFocusPageState._secondary,
+        if (_supportVisible)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 65),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          data.suggestionSource == 'rules'
+                              ? 'Sugerencia por reglas:'
+                              : 'Eunora te sugiere:',
+                          style: _style(12, FontWeight.w600),
                         ),
-                        softWrap: true,
-                      ),
-                    ],
+                        const SizedBox(height: 5),
+                        Text(
+                          data.suggestedFocusMinutes == null
+                              ? 'Sin sugerencia de duración basada en historial'
+                              : '${data.suggestedFocusMinutes} min de enfoque + '
+                                    '${data.suggestedBreakMinutes} min de descanso',
+                          style: _style(13, FontWeight.w600),
+                          softWrap: true,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          data.suggestionExplanation ??
+                              'Sugerencia de duración para esta sesión.',
+                          style: _style(
+                            10,
+                            FontWeight.w400,
+                            color: _EunoraPrepareFocusPageState._secondary,
+                          ),
+                          softWrap: true,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 50,
-                  height: 49,
-                  child: Image.asset(
-                    '${_EunoraPrepareFocusPageState._assets}preparar_aura.png',
-                    fit: BoxFit.contain,
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 50,
+                    height: 49,
+                    child: Image.asset(
+                      '${_EunoraPrepareFocusPageState._assets}preparar_aura.png',
+                      fit: BoxFit.contain,
+                    ),
                   ),
-                ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
+        if (_supportVisible && data.contextMessage != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Tu mensaje personal', style: _style(12, FontWeight.w600)),
+                Text(data.contextMessage!, style: _style(12, FontWeight.w400)),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 10),
         // No hay divisores de ancho completo flotando sobre los módulos.
         // La tarjeta es una pieza autónoma y su altura se adapta al texto.
         Padding(
