@@ -34,6 +34,10 @@ class ApiFocusSessions extends ChangeNotifier {
   String? error;
   bool blocked = false;
   bool busy = false;
+  bool _restoring = false;
+
+  // Reading server state keeps confirmed work valid; writes suspend immediately.
+  bool get suspendsUsageCapture => busy && !_restoring;
 
   bool get exists => _saved != null;
   bool get pending => _saved != null && (_saved!['pending'] as List).isNotEmpty;
@@ -45,8 +49,13 @@ class ApiFocusSessions extends ChangeNotifier {
   bool get startConfirmed => _session != null;
   String? get usageCaptureSessionId => _session?['id'] as String?;
   String? get usageCaptureOwner => _owner;
+  // Confirmed transitions prevent upload groups from joining consecutive blocks.
+  Set<int> get usageWorkBoundaries => {
+    for (final event in (_saved?['events'] as List? ?? []).cast<Json>())
+      DateTime.parse(event['occurred_at'] as String).millisecondsSinceEpoch,
+  };
   DateTime? get usageCaptureWorkEnd {
-    if (busy ||
+    if (suspendsUsageCapture ||
         pending ||
         blocked ||
         !startConfirmed ||
@@ -70,6 +79,8 @@ class ApiFocusSessions extends ChangeNotifier {
       status < 500 &&
       ![401, 408, 425, 429].contains(status);
   Json? get _session => _saved?['session'] as Json?;
+  String? get activeServerId =>
+      phase == 'ended' ? null : _session?['id'] as String?;
   String get phase {
     if (_saved == null) return 'ended';
     final events = _timeline;
@@ -146,6 +157,7 @@ class ApiFocusSessions extends ChangeNotifier {
     bool restoring = false,
   }) {
     final result = _tail.then((_) async {
+      _restoring = restoring;
       busy = true;
       notifyListeners();
       try {
@@ -166,6 +178,7 @@ class ApiFocusSessions extends ChangeNotifier {
         await operation();
       } finally {
         busy = false;
+        _restoring = false;
         notifyListeners();
       }
     });

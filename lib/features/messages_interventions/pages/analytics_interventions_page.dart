@@ -1,3 +1,5 @@
+import '../../../core/api/api_pause_executions.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/eunora_bottom_nav.dart';
@@ -8,10 +10,12 @@ import '../domain/messages_interventions.dart';
 class EunoraAnalyticsInterventionsPage extends StatefulWidget {
   const EunoraAnalyticsInterventionsPage({
     super.key,
+    this.pauseExecutions,
     required this.repository,
     required this.onTabSelected,
   });
   final MessagesInterventionsRepository repository;
+  final ApiPauseExecutions? pauseExecutions;
   final ValueChanged<int> onTabSelected;
   @override
   State<EunoraAnalyticsInterventionsPage> createState() =>
@@ -96,18 +100,14 @@ class _EunoraAnalyticsInterventionsPageState
   List<EunoraIntervention> get visible {
     if (filter == 0) return items;
     final status = switch (filter) {
-      1 => EunoraInterventionStatus.completed,
+      1 => EunoraInterventionStatus.accepted,
       2 => EunoraInterventionStatus.postponed,
-      _ => EunoraInterventionStatus.rejected,
+      3 => EunoraInterventionStatus.rejected,
+      4 => EunoraInterventionStatus.dismissed,
+      5 => EunoraInterventionStatus.intentionalUse,
+      _ => EunoraInterventionStatus.pending,
     };
-    return items
-        .where(
-          (i) => filter == 1
-              ? (i.status == EunoraInterventionStatus.completed ||
-                    i.status == EunoraInterventionStatus.accepted)
-              : i.status == status,
-        )
-        .toList();
+    return items.where((i) => i.status == status).toList();
   }
 
   Future<void> _detail(EunoraIntervention item) async {
@@ -117,6 +117,7 @@ class _EunoraAnalyticsInterventionsPageState
         builder: (_) => EunoraAnalyticsInterventionDetailPage(
           intervention: item,
           repository: widget.repository,
+          pauseExecutions: widget.pauseExecutions,
           onTabSelected: widget.onTabSelected,
         ),
       ),
@@ -290,6 +291,9 @@ class _EunoraAnalyticsInterventionsPageState
             .where((i) => i.status == EunoraInterventionStatus.rejected)
             .length,
         help = weekItems.where((i) => i.helped).length;
+    final accepted = weekItems
+        .where((i) => i.status == EunoraInterventionStatus.accepted)
+        .length;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -320,56 +324,72 @@ class _EunoraAnalyticsInterventionsPageState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '$done realizadas · $post pospuestas · $rej descartadas',
+                  widget.repository.usesServerInterventions
+                      ? '$accepted aceptadas · $post pospuestas · $rej rechazadas'
+                      : '$accepted aceptadas · $done realizadas · $post pospuestas · $rej rechazadas',
                   style: _text(10, color: muted),
                 ),
               ],
             ),
           ),
-
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$help',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF4DAF8C),
+          if (!widget.repository.usesServerInterventions)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$help',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF4DAF8C),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 5),
-                  Image.asset(
-                    'assets/icons/decorative/leaves.png',
-                    width: 19,
-                    height: 19,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) =>
-                        const Icon(Icons.eco_outlined, size: 19, color: purple),
-                  ),
-                ],
-              ),
-              const Text(
-                'te ayudaron',
-                style: TextStyle(fontSize: 13, color: muted),
-              ),
-            ],
-          ),
+                    const SizedBox(width: 5),
+                    Image.asset(
+                      'assets/icons/decorative/leaves.png',
+                      width: 19,
+                      height: 19,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.eco_outlined,
+                        size: 19,
+                        color: purple,
+                      ),
+                    ),
+                  ],
+                ),
+                const Text(
+                  'te ayudaron',
+                  style: TextStyle(fontSize: 13, color: muted),
+                ),
+              ],
+            ),
         ],
       ),
     );
   }
 
   Widget _filters() {
-    const labels = ['Todas', 'Aceptadas', 'Pospuestas', 'Rechazadas'];
-    return Row(
+    const labels = [
+      'Todas',
+      'Aceptadas',
+      'Pospuestas',
+      'Rechazadas',
+      'Descartadas',
+      'Uso intencional',
+      'Pendientes',
+    ];
+    return Wrap(
+      spacing: 5,
+      runSpacing: 5,
       children: [
         for (var i = 0; i < labels.length; i++) ...[
           if (i > 0) const SizedBox(width: 5),
-          Expanded(
+          SizedBox(
+            width: 96,
             child: InkWell(
               key: ValueKey('interventions_filter_$i'),
               onTap: () => setState(() => filter = i),
@@ -530,9 +550,19 @@ class _EunoraAnalyticsInterventionsPageState
       const Color(0xFFA8792F),
     ),
     EunoraInterventionStatus.rejected => (
-      'Descartada',
+      'Rechazada',
       const Color(0xFFFCEAF0),
       const Color(0xFF8F4655),
+    ),
+    EunoraInterventionStatus.dismissed => (
+      'Descartada',
+      const Color(0xFFF0F3F5),
+      const Color(0xFF5F708F),
+    ),
+    EunoraInterventionStatus.intentionalUse => (
+      'Uso intencional',
+      const Color(0xFFE7F0FC),
+      const Color(0xFF426B9A),
     ),
   };
 

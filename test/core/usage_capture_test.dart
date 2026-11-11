@@ -8,6 +8,7 @@ import 'package:eunora/core/usage/usage_capture_widgets.dart';
 import 'package:eunora/features/profile/pages/api_settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_focus_sessions_test.dart'
@@ -103,14 +104,26 @@ class CaptureSettings extends ApiSettings {
   }
 }
 
+class DeferredFocusServer extends FocusServer {
+  Completer<void>? readGate;
+
+  @override
+  Future<http.Response> send(http.Request request) async {
+    if (request.method == 'GET' &&
+        request.url.path.endsWith('/focus-sessions/$sessionId')) {
+      await readGate?.future;
+    }
+    return super.send(request);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<(FocusHarness, CaptureSettings, UsagePlatform, UsageCaptureController)>
-  setup({bool start = true}) async {
-    final server = FocusServer();
-    final h = FocusHarness(server);
+  setup({bool start = true, FocusServer? server}) async {
+    final h = FocusHarness(server ?? FocusServer());
     if (start) {
       await h.sessions.start(focusPlan());
     } else {
@@ -122,7 +135,7 @@ void main() {
       settings: settings,
       focus: h.sessions,
       platform: platform,
-      now: () => server.time,
+      now: () => h.server.time,
     );
     addTearDown(controller.dispose);
     return (h, settings, platform, controller);
@@ -282,6 +295,72 @@ void main() {
       controller.foreground = false;
       await controller.refresh();
       expect(platform.running, isTrue);
+    },
+  );
+
+  test(
+    'read reconciliation preserves capture through background and return',
+    () async {
+      final server = DeferredFocusServer();
+      final (h, _, platform, controller) = await setup(server: server);
+      controller.attach();
+      await controller.refresh();
+      controller.lifecycle(false);
+      platform.calls.clear();
+      server.readGate = Completer<void>();
+      final restoring = h.sessions.retry();
+      await Future<void>.delayed(Duration.zero);
+      expect(h.sessions.busy, isTrue);
+      expect(h.sessions.usageCaptureWorkEnd, isNotNull);
+      expect(platform.running, isTrue);
+      await controller.refresh();
+      expect(platform.running, isTrue);
+      expect(platform.lastPolicy!['foreground'], isFalse);
+      controller.lifecycle(true);
+      server.readGate!.complete();
+      await restoring;
+      await controller.refresh();
+      expect(platform.running, isTrue);
+      expect(platform.calls.where((call) => call['method'] == 'stop'), isEmpty);
+    },
+  );
+
+  test(
+    'a server pause discovered during reconciliation still stops capture',
+    () async {
+      final (h, _, platform, controller) = await setup();
+      controller.attach();
+      await controller.refresh();
+      h.server.time = h.server.time.add(const Duration(seconds: 10));
+      h.server.events.add({
+        'action': 'pause',
+        'phase_after': 'paused_work',
+        'occurred_at': h.server.time.toIso8601String(),
+      });
+      h.server.session!['phase'] = 'paused_work';
+      await h.sessions.retry();
+      await controller.refresh();
+      expect(platform.running, isFalse);
+      expect(h.sessions.usageCaptureWorkEnd, isNull);
+    },
+  );
+
+  test(
+    'a pending pause stops background capture despite a failed request',
+    () async {
+      final (h, _, platform, controller) = await setup();
+      controller.attach();
+      await controller.refresh();
+      controller.lifecycle(false);
+      h.server.rejectEvent = 503;
+      await h.sessions.event('pause');
+      await controller.refresh();
+      expect(h.sessions.pending, isTrue);
+      expect(platform.running, isFalse);
+      expect(platform.serviceAlive, isFalse);
+      await h.sessions.retry();
+      await controller.refresh();
+      expect(platform.running, isFalse);
     },
   );
 

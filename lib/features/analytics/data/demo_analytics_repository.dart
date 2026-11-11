@@ -35,7 +35,9 @@ class DemoAnalyticsRepository implements AnalyticsRepository {
         iconAsset: 'assets/icons/decorative/heart.png',
       ),
     ],
-    recreationalChange: '-28%',
+    usageChange: '-28%',
+    usageKind: AnalyticsUsageKind.recreational,
+    comparisonKind: AnalyticsComparisonKind.previousWeek,
     focusChange: '+40%',
     bestDay: 'Mié',
   );

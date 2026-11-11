@@ -22,7 +22,7 @@ void main() {
       containsAll(['best-focus-hours', 'rest', 'mood', 'meditation', 'social']),
     );
     expect(patterns, hasLength(5));
-    expect(patterns.last.title, 'Menos redes, más estabilidad');
+    expect(patterns.last.title, 'Uso de redes y ánimo registrado');
     expect(WellbeingAnalysis([]).patterns([]), isEmpty);
     expect(WellbeingAnalysis.mean([null, null]), isNull);
   });

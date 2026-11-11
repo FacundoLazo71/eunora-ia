@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
+import '../domain/analytics_report.dart';
+import '../widgets/real_analytics_panel.dart';
+
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../widgets/analytics_section_header.dart';
 import '../../wellbeing/pages/analytics_wellbeing_page.dart';
@@ -21,9 +24,11 @@ class EunoraAnalyticsTimesPage extends StatefulWidget {
     required this.isDemo,
     required this.onTabSelected,
     this.onSelectSection,
+    this.historyRepository,
   });
 
   final ValueChanged<String>? onSelectSection;
+  final AnalyticsHistoryRepository? historyRepository;
   final bool isDemo;
   final ValueChanged<int> onTabSelected;
 
@@ -33,7 +38,6 @@ class EunoraAnalyticsTimesPage extends StatefulWidget {
 }
 
 class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
-  static const _asset = 'assets/images/analitica/';
   static const _ink = Color(0xFF102A31);
   static const _secondary = Color(0xFF667980);
   static const _teal = Color(0xFF176B66);

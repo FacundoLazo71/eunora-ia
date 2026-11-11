@@ -11,11 +11,13 @@ class GoalsBackedProgressRepository implements ProgressRepository {
     required this.homeRepository,
     required this.baseRepository,
     this.messagesRepository,
+    this.periodCountersFromBase = false,
   });
   final GoalsRepository goalsRepository;
   final HomeRepository homeRepository;
   final ProgressRepository baseRepository;
   final MessagesInterventionsRepository? messagesRepository;
+  final bool periodCountersFromBase;
   bool get isDemo => baseRepository is DemoProgressRepository;
 
   @override
@@ -32,10 +34,16 @@ class GoalsBackedProgressRepository implements ProgressRepository {
     return ProgressOverview(
       // Estos contadores son del estado actual. Todavía NO hay marcas de
       // tiempo para afirmar que se completaron específicamente esta semana.
-      goalsCompletedThisWeek: goals.isEmpty
+      goalsCompletedThisWeek: periodCountersFromBase
+          ? base.goalsCompletedThisWeek
+          : goals.isEmpty
           ? null
           : goals.where((g) => g.isCompleted).length,
-      goalsPlannedThisWeek: goals.isEmpty ? null : goals.length,
+      goalsPlannedThisWeek: periodCountersFromBase
+          ? base.goalsPlannedThisWeek
+          : goals.isEmpty
+          ? null
+          : goals.length,
       habitsCompletedToday: home.metrics.completedHabits,
       habitsPlannedToday: home.metrics.totalHabits,
       interventionsTaken: base.interventionsTaken,

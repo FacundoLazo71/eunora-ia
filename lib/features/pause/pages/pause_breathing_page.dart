@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
 import '../../../core/theme/eunora_typography.dart';
+import '../widgets/pause_recording.dart';
 
 enum _BreathingPhase { inhale, hold, exhale }
 
@@ -72,7 +73,8 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
   }
 
   // Acciones y temporizadores.
-  void _start() {
+  Future<void> _start() async {
+    if (!await PauseRecording.start(context) || !mounted) return;
     setState(() {
       _started = true;
       _playing = true;
@@ -89,6 +91,7 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
     }
 
     setState(() => _playing = !_playing);
+    PauseRecording.playing(context, _playing);
     if (_playing) {
       _startTimer();
       _startPhaseTimer();
@@ -158,9 +161,7 @@ class _EunoraPauseBreathingPageState extends State<EunoraPauseBreathingPage>
     _timer?.cancel();
     _phaseTimer?.cancel();
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Respiración registrada.')));
-    Navigator.pop(context);
+    PauseRecording.finish(context);
   }
 
   // Composición visual principal.

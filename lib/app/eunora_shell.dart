@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../features/analytics/domain/analytics_report.dart';
+
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/focus/focus.dart';
@@ -8,6 +10,7 @@ import '../features/habits/habits.dart';
 import '../features/home/home.dart';
 import '../features/intentions/intentions.dart';
 import '../features/messages_interventions/messages_interventions.dart';
+import '../features/messages_interventions/widgets/intervention_inbox.dart';
 import '../features/pause/pause.dart';
 import '../features/profile/profile.dart';
 import '../features/wellbeing/wellbeing.dart';
@@ -27,6 +30,22 @@ class EunoraShell extends StatefulWidget {
 
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWellbeing();
+  }
+
+  Future<void> _loadWellbeing() async {
+    if (!widget.dependencies.moodEnergyStore.persistent) return;
+    try {
+      await widget.dependencies.moodEnergyStore.load();
+    } catch (_) {
+      return;
+    }
+    if (mounted) setState(() {});
+  }
 
   void _selectTab(int index) {
     if (index == 0 || index == 1 || index == 2 || index == 3) {
@@ -96,6 +115,12 @@ class _EunoraShellState extends State<EunoraShell> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsTimesPage(
+          historyRepository:
+              widget.dependencies.analyticsRepository
+                  is AnalyticsHistoryRepository
+              ? widget.dependencies.analyticsRepository
+                    as AnalyticsHistoryRepository
+              : null,
           isDemo: demo,
           onTabSelected: _selectTab,
           onSelectSection: _openAnalyticsSection,
@@ -169,7 +194,12 @@ class _EunoraShellState extends State<EunoraShell> {
 
   Future<void> _openPause() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const EunoraPauseCatalogPage()),
+      MaterialPageRoute<void>(
+        builder: (_) => EunoraPauseCatalogPage(
+          api: widget.dependencies.pauseExecutions,
+          focusSessionId: widget.dependencies.focusSessions?.activeServerId,
+        ),
+      ),
     );
   }
 
@@ -177,6 +207,7 @@ class _EunoraShellState extends State<EunoraShell> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EunoraAnalyticsInterventionsPage(
+          pauseExecutions: widget.dependencies.pauseExecutions,
           repository: widget.dependencies.messagesInterventionsRepository,
           onTabSelected: _selectTab,
         ),
@@ -185,7 +216,28 @@ class _EunoraShellState extends State<EunoraShell> {
   }
 
   @override
-  Widget build(BuildContext context) => switch (_selectedIndex) {
+  Widget build(BuildContext context) => Stack(
+    children: [
+      _page(),
+      if (widget
+          .dependencies
+          .messagesInterventionsRepository
+          .usesServerInterventions)
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 76,
+          child: InterventionInbox(
+            pauseExecutions: widget.dependencies.pauseExecutions,
+            repository: widget.dependencies.messagesInterventionsRepository,
+            uploader: widget.dependencies.usageCapture?.uploader,
+            onTabSelected: _selectTab,
+          ),
+        ),
+    ],
+  );
+
+  Widget _page() => switch (_selectedIndex) {
     1 => EunoraFocusPage(
       sessions: widget.dependencies.focusSessions,
       repository: widget.dependencies.focusRepository,
@@ -207,6 +259,11 @@ class _EunoraShellState extends State<EunoraShell> {
       onTabSelected: _selectTab,
     ),
     3 => EunoraProfilePage(
+      historyRepository:
+          widget.dependencies.analyticsRepository is AnalyticsHistoryRepository
+          ? widget.dependencies.analyticsRepository
+                as AnalyticsHistoryRepository
+          : null,
       usageCapture: widget.dependencies.usageCapture,
       api: widget.dependencies.api,
       sessions: widget.dependencies.api?.sessions,

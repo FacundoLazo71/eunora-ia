@@ -277,7 +277,7 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
                                   : 'Marcar ${step.title} como completada',
                               checked: checked,
                               child: SvgPicture.asset(
-                                '$_EunoraFocusResultPageState._assets$statusIcon',
+                                '${_EunoraFocusResultPageState._assets}$statusIcon',
                                 width: 18,
                                 height: 18,
                               ),

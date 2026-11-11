@@ -92,7 +92,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('patterns_card_social')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Menos redes, más estabilidad'), findsWidgets);
+    expect(find.text('Uso de redes y ánimo registrado'), findsWidgets);
     expect(
       find.textContaining('no demuestra que una actividad cause'),
       findsOneWidget,

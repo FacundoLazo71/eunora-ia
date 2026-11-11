@@ -43,7 +43,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
                   SizedBox(height: compact ? 8 : 10),
               ],
             ],
-            if (summary.recreationalChange != null ||
+            if (summary.usageChange != null ||
                 summary.focusChange != null ||
                 summary.bestDay != null) ...[
               SizedBox(height: compact ? 14 : 24),
@@ -91,7 +91,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         ),
         const SizedBox(width: 9),
         Image.asset(
-          '${_EunoraAnalyticsPageState._assets}hojas.png',
+          'assets/images/analitica/hojas.png',
           width: 52,
           height: 72,
           fit: BoxFit.contain,
@@ -131,7 +131,7 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             icon: 'assets/icons/decorative/lotus.png',
             tone: const Color(0xFFEEE8FF),
             value: data.wellbeingStatus ?? '—',
-            label: 'Bienestar general',
+            label: data.isDemo ? 'Bienestar general' : 'Último registro',
             detail: data.wellbeingDetail ?? '—',
             valueFontSize: 15,
           ),
@@ -321,7 +321,9 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Comparado con la semana anterior',
+          data.comparisonKind == AnalyticsComparisonKind.previousWeek
+              ? 'Comparado con la semana anterior'
+              : 'Comparado con el periodo anterior de igual duración',
           style: _style(
             9,
             FontWeight.w500,
@@ -334,8 +336,10 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
           children: [
             Expanded(
               child: _comparisonValue(
-                data.recreationalChange ?? '—',
-                'Tiempo recreativo',
+                data.usageChange ?? '—',
+                data.usageKind == AnalyticsUsageKind.observed
+                    ? 'Uso observado'
+                    : 'Tiempo recreativo',
               ),
             ),
             const SizedBox(width: 5),
@@ -349,32 +353,34 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             Expanded(child: _comparisonValue(data.bestDay ?? '—', 'Mejor día')),
           ],
         ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/icons/actions/check.png',
-              width: 14,
-              height: 14,
-              fit: BoxFit.contain,
-              color: _EunoraAnalyticsPageState._teal,
-              colorBlendMode: BlendMode.srcIn,
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                'Apps productivas no cuentan como tiempo recreativo.',
-                style: _style(
-                  8,
-                  FontWeight.w400,
-                  color: _EunoraAnalyticsPageState._muted,
-                ),
-                textAlign: TextAlign.center,
+        if (data.usageKind == AnalyticsUsageKind.recreational) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/icons/actions/check.png',
+                width: 14,
+                height: 14,
+                fit: BoxFit.contain,
+                color: _EunoraAnalyticsPageState._teal,
+                colorBlendMode: BlendMode.srcIn,
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  'Apps productivas no cuentan como tiempo recreativo.',
+                  style: _style(
+                    8,
+                    FontWeight.w400,
+                    color: _EunoraAnalyticsPageState._muted,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     ),
   );

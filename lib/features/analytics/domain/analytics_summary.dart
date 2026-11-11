@@ -14,6 +14,10 @@ class AnalyticsPattern {
   final String iconAsset;
 }
 
+enum AnalyticsUsageKind { recreational, observed }
+
+enum AnalyticsComparisonKind { previousWeek, precedingEqualElapsedTime }
+
 class AnalyticsSummary {
   const AnalyticsSummary({
     required this.isDemo,
@@ -24,7 +28,9 @@ class AnalyticsSummary {
     required this.wellbeingStatus,
     required this.wellbeingDetail,
     required this.patterns,
-    required this.recreationalChange,
+    required this.usageChange,
+    required this.usageKind,
+    required this.comparisonKind,
     required this.focusChange,
     required this.bestDay,
   });
@@ -37,7 +43,9 @@ class AnalyticsSummary {
   final String? wellbeingStatus;
   final String? wellbeingDetail;
   final List<AnalyticsPattern> patterns;
-  final String? recreationalChange;
+  final String? usageChange;
+  final AnalyticsUsageKind usageKind;
+  final AnalyticsComparisonKind comparisonKind;
   final String? focusChange;
   final String? bestDay;
 
@@ -46,7 +54,7 @@ class AnalyticsSummary {
       focusTotal != null ||
       wellbeingStatus != null ||
       patterns.isNotEmpty ||
-      recreationalChange != null ||
+      usageChange != null ||
       focusChange != null ||
       bestDay != null;
 
@@ -59,7 +67,9 @@ class AnalyticsSummary {
     wellbeingStatus: null,
     wellbeingDetail: null,
     patterns: [],
-    recreationalChange: null,
+    usageChange: null,
+    usageKind: AnalyticsUsageKind.observed,
+    comparisonKind: AnalyticsComparisonKind.precedingEqualElapsedTime,
     focusChange: null,
     bestDay: null,
   );

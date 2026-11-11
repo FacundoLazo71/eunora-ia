@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/api/api_pause_executions.dart';
+import '../../../core/api/api_client.dart';
+import '../widgets/pause_recording.dart';
 import '../data/pause_catalog_data.dart';
 import '../models/pause_models.dart';
 import 'pause_activity_page.dart';
@@ -18,49 +21,228 @@ import '../../../core/theme/eunora_typography.dart';
 
 part '../widgets/catalog/pause_catalog_widgets.dart';
 
-class EunoraPauseCatalogPage extends StatelessWidget {
-  const EunoraPauseCatalogPage({super.key});
+class EunoraPauseCatalogPage extends StatefulWidget {
+  const EunoraPauseCatalogPage({
+    super.key,
+    this.api,
+    this.interventionId,
+    this.focusSessionId,
+  });
+  final ApiPauseExecutions? api;
+  final String? interventionId, focusSessionId;
+  @override
+  State<EunoraPauseCatalogPage> createState() => _EunoraPauseCatalogPageState();
+}
+
+class _EunoraPauseCatalogPageState extends State<EunoraPauseCatalogPage> {
+  bool _loading = true;
+  String? _error;
+  Json? _pending;
+  final List<Json> _history = [];
+  bool _more = true;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load({bool append = false}) async {
+    if (widget.api == null) {
+      setState(() => _loading = false);
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final catalog = await widget.api!.catalog();
+      for (final spec in pauseSpecs) {
+        final match = catalog
+            .where((row) => row['id'] == spec.kind.name)
+            .single;
+        if (match['duration_seconds'] != spec.durationSeconds) {
+          throw const FormatException('Incompatible pause catalog');
+        }
+      }
+      final waiting = await widget.api!.pending();
+      final rows = await widget.api!.history(
+        offset: append ? _history.length : 0,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pending = waiting;
+        if (!append) _history.clear();
+        _history.addAll(rows);
+        _more = rows.length == 20;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'No pudimos recuperar las pausas. Reintenta.');
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _recover({bool abandon = false, bool discard = false}) async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      if (discard) {
+        await widget.api!.discardRejectedStart();
+      } else {
+        await widget.api!.retry();
+      }
+      if (abandon && await widget.api!.pending() != null) {
+        // A process restart has no trustworthy running clock: never invent duration.
+        await widget.api!.finish(completed: false, effectiveSeconds: null);
+      }
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = 'La pausa sigue pendiente; conservamos la misma operación.';
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  List<Widget> _records() => [
+    if (_loading) const LinearProgressIndicator(),
+    if (_error != null) ...[
+      Text(_error!),
+      TextButton(
+        onPressed: _loading ? null : _load,
+        child: const Text('Actualizar pausas'),
+      ),
+    ],
+    if (_pending != null)
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              const Text('Hay una pausa pendiente de confirmación o cierre.'),
+              if (_pending!['rejected'] == true && _pending!['finish'] == null)
+                TextButton(
+                  onPressed: _loading ? null : () => _recover(discard: true),
+                  child: const Text(
+                    'Descartar inicio rechazado si no existe en el servidor',
+                  ),
+                ),
+              TextButton(
+                onPressed: _loading ? null : () => _recover(),
+                child: const Text('Recuperar pausa pendiente'),
+              ),
+              if (_pending!['finish'] == null)
+                TextButton(
+                  onPressed: _loading ? null : () => _recover(abandon: true),
+                  child: const Text('Cerrar pausa pendiente como abandonada'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    if (_history.isNotEmpty) ...[
+      const Text('Historial de pausas'),
+      for (final row in _history)
+        ListTile(
+          title: Text(
+            pauseSpecs
+                    .where((s) => s.kind.name == row['exercise_id'])
+                    .firstOrNull
+                    ?.title ??
+                row['exercise_id'] as String,
+          ),
+          subtitle: Text(
+            '${row['status'] == 'completed'
+                ? 'Completada'
+                : row['status'] == 'abandoned'
+                ? 'Abandonada'
+                : 'En curso'} · ${row['effective_seconds'] == null ? 'Duración desconocida' : '${row['effective_seconds']} s'}',
+          ),
+          trailing: Text(
+            DateTime.parse(row['started_at'] as String)
+                .toLocal()
+                .toString()
+                .substring(0, 16),
+          ),
+        ),
+      if (_more)
+        TextButton(
+          onPressed: _loading ? null : () => _load(append: true),
+          child: const Text('Cargar más pausas'),
+        ),
+    ],
+  ];
 
   // Navegación hacia la pausa seleccionada.
-  void _open(BuildContext context, PauseKind kind) {
-    Navigator.push(
+  Future<void> _open(BuildContext context, PauseKind kind) async {
+    if (widget.api != null &&
+        (_loading || _error != null || _pending != null)) {
+      return;
+    }
+    await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) {
-          if (kind == PauseKind.breathing) {
-            return const EunoraPauseBreathingPage();
-          }
-          if (kind == PauseKind.meditation) {
-            return const EunoraPauseMeditationPage();
-          }
-          if (kind == PauseKind.sensory) {
-            return const EunoraPauseSensoryPage();
-          }
-          if (kind == PauseKind.mentalDump) {
-            return const EunoraPauseMentalDumpPage();
-          }
-          if (kind == PauseKind.stretch) {
-            return const EunoraPauseStretchPage();
-          }
-          if (kind == PauseKind.walk) {
-            return const EunoraPauseWalkPage();
-          }
-          if (kind == PauseKind.screenBreak) {
-            return const EunoraPauseScreenBreakPage();
-          }
-          if (kind == PauseKind.environment) {
-            return const EunoraPauseEnvironmentPage();
-          }
-          if (kind == PauseKind.emotion) {
-            return const EunoraPauseEmotionPage();
-          }
-          if (kind == PauseKind.situation) {
-            return const EunoraPauseSituationPage();
-          }
-          return EunoraPauseActivityPage(kind: kind);
+          final child = _activity(kind);
+          return widget.api == null
+              ? child
+              : RecordedPausePage(
+                  api: widget.api!,
+                  exerciseId: kind.name,
+                  interventionId: widget.interventionId,
+                  focusSessionId: widget.focusSessionId,
+                  startOnOpen: const {
+                    PauseKind.mentalDump,
+                    PauseKind.emotion,
+                    PauseKind.situation,
+                  }.contains(kind),
+                  child: child,
+                );
         },
       ),
     );
+    if (mounted) await _load();
+  }
+
+  Widget _activity(PauseKind kind) {
+    if (kind == PauseKind.breathing) {
+      return const EunoraPauseBreathingPage();
+    }
+    if (kind == PauseKind.meditation) {
+      return const EunoraPauseMeditationPage();
+    }
+    if (kind == PauseKind.sensory) {
+      return const EunoraPauseSensoryPage();
+    }
+    if (kind == PauseKind.mentalDump) {
+      return const EunoraPauseMentalDumpPage();
+    }
+    if (kind == PauseKind.stretch) {
+      return const EunoraPauseStretchPage();
+    }
+    if (kind == PauseKind.walk) {
+      return const EunoraPauseWalkPage();
+    }
+    if (kind == PauseKind.screenBreak) {
+      return const EunoraPauseScreenBreakPage();
+    }
+    if (kind == PauseKind.environment) {
+      return const EunoraPauseEnvironmentPage();
+    }
+    if (kind == PauseKind.emotion) {
+      return const EunoraPauseEmotionPage();
+    }
+    if (kind == PauseKind.situation) {
+      return const EunoraPauseSituationPage();
+    }
+    return EunoraPauseActivityPage(kind: kind);
   }
 
   // Catálogo visual en el mismo orden que aparece en pantalla.
@@ -152,6 +334,7 @@ class EunoraPauseCatalogPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                ..._records(),
                 const SizedBox(height: 20),
                 Text(
                   '¿Qué necesitas ahora?',

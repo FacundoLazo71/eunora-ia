@@ -139,5 +139,58 @@ El modo API conecta sesión anónima persistente y adaptadores de intención, ob
 tareas, hábitos, mensajes y agenda básica. P-02 completa recuperación, rotación y
 revocación de sesión. [P-05 conecta foco y recuperación](docs/FOCO_API_P05.md).
 [P-06 alinea objetivos, tareas y hábitos](docs/OBJETIVOS_HABITOS_P06.md).
-Captura de uso, analítica completa y los demás
+La analítica completa y los demás
 pendientes se entregan por separado; las pruebas con mocks no certifican Android real.
+
+P-09 conecta los agregados Android con `usage-metrics`: agrupa ventanas contiguas
+durante unos cinco minutos, separa cambios de contexto y transiciones confirmadas
+de foco, y vacía el tramo restante cuando termina el trabajo. Cada categoría usa
+su duración real dentro de la ventana; no se inventan instantes de cambio de app.
+La cola guarda UUID y cuerpo antes del POST, separados por API/perfil; los
+reintentos conservan el mismo contenido, verifican propietario autenticado y
+respetan `Retry-After` y un intervalo mínimo de 16 segundos entre intentos.
+Los rechazos definitivos quedan visibles para revisión y reintento explícito.
+La cola y los recibos locales se limitan a 24 h y 4096 operaciones pendientes;
+los vencidos sin confirmar se muestran en Ajustes. Los agregados locales se
+conservan para consultar cobertura, sin tokens, nombres de apps ni eventos crudos.
+
+El envío exige permiso de uso, consentimiento de procesamiento vigente y foco
+reconciliado; una revocación elimina pendientes y un nuevo otorgamiento no revive
+ventanas anteriores. La cobertura parcial llega como `coverage_complete=false`
+y el backend se abstiene de intervenir o generar muestras válidas. Los huecos
+no equivalen a uso cero. Los envíos se procesan mientras vive el proceso Flutter;
+al reabrir se recuperan los pendientes, sin prometer trabajo de red con la app
+cerrada. Se requiere el backend con migración `20261108_0017`. La prueba física de
+captura de P-08 no sustituye la aceptación del envío P-09 en el teléfono, ni una
+medición de batería ni la certificación del 90 %.
+
+P-10 conecta las cinco respuestas de intervención, el historial y el feedback con
+sus estados reales. Una acción se guarda por servidor/perfil antes de enviarse;
+los reintentos conservan UUID y contenido, respetan `Retry-After` y verifican el
+evento confirmado. Solo un rechazo definitivo confirmado permite descartar
+explícitamente una respuesta sin aplicar. La explicación y versión de estrategia
+proceden del servidor. Aceptar no registra una pausa realizada. El aviso dentro
+de la app consulta las candidatas permitidas por el backend al volver, recibir
+métricas o actualizarse en primer plano; no añade notificaciones de Android.
+Requiere el backend P-10 (detalle, lectura de feedback y UUID en el historial).
+La prueba física del ciclo intervención → respuesta queda pendiente.
+
+P-11 conecta las diez pausas con `/exercises` y `/exercise-executions` (backend
+con migración `20261110_0018`). Inicio, finalización y abandono se guardan por
+perfil con UUID estables; una respuesta perdida conserva el mismo cierre para
+reintentar. El catálogo permite recuperar pendientes y consultar historia paginada.
+Aceptar una intervención sigue siendo distinto de completar una pausa; desde una
+intervención aceptada se puede iniciar una ejecución vinculada. La duración efectiva
+excluye las pausas del temporizador. Tras reiniciar, un inicio sin cierre se puede
+abandonar con duración desconocida (`null`). El borrador de descarga mental queda únicamente
+en el dispositivo y separado por servidor/perfil; el resultado enviado no lleva texto.
+No se solicita una nueva prueba física hasta la ronda concentrada acordada al
+aproximarse al 80 % funcional; esta entrega no certifica el 90 %.
+
+P-12 añade persistencia local de ánimo/energía y envío numérico optativo con
+consentimiento propio. Bienestar → Gestionar registros permite consulta paginada,
+exportación con notas optativas y borrado recuperable. [Contrato móvil y límites](docs/p12-wellbeing.md).
+
+P-13 conecta Resumen, Tiempos, Progreso y Perfil a fuentes reales, con rangos y zona
+IANA, cobertura y ausencia de dato explícitas. El bienestar privado se combina
+localmente sin enviar notas. [Contrato móvil y límites](docs/p13-analytics.md).

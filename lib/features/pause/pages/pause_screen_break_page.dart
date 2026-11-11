@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
 import '../../../core/theme/eunora_typography.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseScreenBreakPage extends StatefulWidget {
   const EunoraPauseScreenBreakPage({super.key});
@@ -46,7 +47,8 @@ class _EunoraPauseScreenBreakPageState
   }
 
   // Acciones y temporizador.
-  void _start() {
+  Future<void> _start() async {
+    if (!await PauseRecording.start(context) || !mounted) return;
     setState(() {
       _started = true;
       _paused = false;
@@ -56,6 +58,7 @@ class _EunoraPauseScreenBreakPageState
       if (_remaining <= 1) {
         _timer?.cancel();
         setState(() => _remaining = 0);
+        PauseRecording.playing(context, false);
       } else {
         setState(() => _remaining--);
       }
@@ -64,7 +67,7 @@ class _EunoraPauseScreenBreakPageState
 
   void _finish() {
     if (_remaining > 0) return;
-    Navigator.of(context).pop();
+    PauseRecording.finish(context);
   }
 
   // Composición visual principal.
@@ -88,7 +91,7 @@ class _EunoraPauseScreenBreakPageState
                 children: [
                   _header(context),
                   const SizedBox(height: 20),
-                  _pill('Descanso de 2 minutos'),
+                  _pill('Descanso de 5 minutos'),
                   const SizedBox(height: 14),
                   _iconPlaceholder(),
                   const SizedBox(height: 22),
@@ -115,7 +118,7 @@ class _EunoraPauseScreenBreakPageState
                   const SizedBox(height: 4),
                   TextButton(
                     onPressed: _started
-                        ? () => Navigator.of(context).pop()
+                        ? () => PauseRecording.finish(context, completed: false)
                         : null,
                     child: Text(
                       'Terminar antes',

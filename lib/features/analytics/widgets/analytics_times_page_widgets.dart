@@ -1,31 +1,33 @@
 part of '../pages/analytics_times_page.dart';
 
 extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
-  Widget _content() => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _periods(),
-      const SizedBox(height: 14),
-      _filter(),
-      const SizedBox(height: 11),
-      if (_showWeeklyDemo) ...[
-        _chartCard(),
-        const SizedBox(height: 12),
-        _banner(),
-        const SizedBox(height: 10),
-        _insights(),
-        const SizedBox(height: 10),
-        Text(
-          'Tiempo por categoría',
-          style: _style(11, weight: FontWeight.w600),
-        ),
-        const SizedBox(height: 6),
-        _categories(),
-      ] else
-        _emptyPeriod(),
-    ],
-  );
+  Widget _content() => widget.historyRepository != null
+      ? RealAnalyticsPanel(repository: widget.historyRepository!)
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _periods(),
+            const SizedBox(height: 14),
+            _filter(),
+            const SizedBox(height: 11),
+            if (_showWeeklyDemo) ...[
+              _chartCard(),
+              const SizedBox(height: 12),
+              _banner(),
+              const SizedBox(height: 10),
+              _insights(),
+              const SizedBox(height: 10),
+              Text(
+                'Tiempo por categoría',
+                style: _style(11, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              _categories(),
+            ] else
+              _emptyPeriod(),
+          ],
+        );
 
   Widget _periods() => ClipRRect(
     borderRadius: BorderRadius.circular(16),
@@ -282,7 +284,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            '${_EunoraAnalyticsTimesPageState._asset}tiempos_banner.png',
+            'assets/images/banners/Banner menta con hoja.png',
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) =>
                 const ColoredBox(color: Color(0xFFDDF4EC)),

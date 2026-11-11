@@ -131,8 +131,27 @@ class WellbeingAnalysis {
     // Los registros horarios alimentan el gráfico de 24 horas. Para patrones
     // diarios se priorizan los resúmenes diarios y así no contar un mismo día
     // varias veces por tener varias observaciones horarias.
-    final dailyRecords = period.where((record) => record.recordedAt == null);
-    final source = dailyRecords.isNotEmpty ? dailyRecords.toList() : period;
+    final daily = <int, WellbeingRecord>{
+      for (final record in period.where((r) => r.recordedAt == null))
+        _dateKey(record.day): record,
+    };
+    final observations = period.where((r) => r.recordedAt != null).toList()
+      ..sort((a, b) => a.recordedAt!.compareTo(b.recordedAt!));
+    for (final observation in observations) {
+      final old = daily[_dateKey(observation.day)] ?? observation;
+      daily[_dateKey(observation.day)] = WellbeingRecord(
+        day: old.day,
+        mood: observation.mood ?? old.mood,
+        energy: observation.energy ?? old.energy,
+        focusMinutes: old.focusMinutes,
+        focusStartHour: old.focusStartHour,
+        socialMinutes: old.socialMinutes,
+        usedScreensLate: old.usedScreensLate,
+        meditated: old.meditated,
+        goalsCompleted: old.goalsCompleted,
+      );
+    }
+    final source = daily.values.toList();
     final result = <WellbeingPattern>[];
 
     // 1. Horario de mayor foco.
@@ -183,7 +202,11 @@ class WellbeingAnalysis {
       final usedLate = record.usedScreensLate;
       if (usedLate == null) continue;
 
-      final nextDay = _date(record.day).add(const Duration(days: 1));
+      final nextDay = DateTime(
+        record.day.year,
+        record.day.month,
+        record.day.day + 1,
+      );
       final nextEnergy = dailyByDate[_dateKey(nextDay)]?.energy;
       if (nextEnergy == null) continue;
 
@@ -202,17 +225,14 @@ class WellbeingAnalysis {
         lateMean != null &&
         noLateMean != null &&
         noLateMean > lateMean) {
-      final improvement = lateMean > 0
-          ? ((noLateMean - lateMean) / lateMean * 100).round()
-          : null;
-      final description = improvement == null
-          ? 'Registraste más energía al día siguiente cuando no usaste pantallas hasta tarde.'
-          : '+$improvement% de energía al día siguiente, en promedio.';
+      final difference = (noLateMean - lateMean).toStringAsFixed(1);
+      final description =
+          'La energía declarada media fue $difference puntos mayor al día siguiente en los registros sin pantallas tardías. Es una asociación descriptiva.';
 
       result.add(
         WellbeingPattern(
           'rest',
-          'Descansas mejor cuando cierras las pantallas',
+          'Pantallas tardías y energía declarada',
           description,
           'assets/icons/decorative/moon.png',
           WellbeingPatternCategory.wellbeing,
@@ -290,7 +310,7 @@ class WellbeingAnalysis {
       result.add(
         const WellbeingPattern(
           'meditation',
-          'Tomarte un momento parece ayudarte a avanzar',
+          'Meditación y objetivos registrados',
           'Los días con meditación guiada completaste más objetivos y tu ánimo fue más estable.',
           'assets/icons/decorative/lotus.png',
           WellbeingPatternCategory.habits,
@@ -320,7 +340,7 @@ class WellbeingAnalysis {
         result.add(
           const WellbeingPattern(
             'social',
-            'Menos redes, más estabilidad',
+            'Uso de redes y ánimo registrado',
             'En los días con menos tiempo en redes sociales, registraste un ánimo promedio más alto.',
             'assets/icons/decorative/heart.png',
             WellbeingPatternCategory.wellbeing,

@@ -6,6 +6,7 @@ import '../api/api_client.dart';
 import '../api/api_focus_sessions.dart';
 import '../api/api_settings.dart';
 import 'android_usage_capture.dart';
+import 'usage_metric_uploader.dart';
 
 /// Fresh consent authorizes a short native lease; stopping never waits for HTTP.
 class UsageCaptureController extends ChangeNotifier {
@@ -13,11 +14,13 @@ class UsageCaptureController extends ChangeNotifier {
     required this.settings,
     required this.focus,
     this.platform = const AndroidUsageCapture(),
+    this.uploader,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
   final ApiSettings settings;
   final ApiFocusSessions focus;
   final AndroidUsageCapture platform;
+  final UsageMetricUploader? uploader;
   final DateTime Function() now;
   UsageJson snapshot = {
     'state': 'checking',
@@ -37,6 +40,8 @@ class UsageCaptureController extends ChangeNotifier {
     if (_disposed) return;
     if (_attached) return;
     _attached = true;
+    uploader?.addListener(_uploadChanged);
+    uploader?.attach();
     focus.addListener(_focusChanged);
     settings.api.sessions.addListener(_sessionChanged);
     _timer = Timer.periodic(const Duration(seconds: 15), (_) {
@@ -51,9 +56,11 @@ class UsageCaptureController extends ChangeNotifier {
 
   void detach() {
     _revision++;
+    uploader?.detach();
     if (!_attached) return;
     _attached = false;
     _timer?.cancel();
+    uploader?.removeListener(_uploadChanged);
     focus.removeListener(_focusChanged);
     settings.api.sessions.removeListener(_sessionChanged);
     platform.stop(now()).catchError((Object _) {});
@@ -62,6 +69,10 @@ class UsageCaptureController extends ChangeNotifier {
   void _focusChanged() {
     if (focus.busy) {
       _revision++;
+      if (!focus.suspendsUsageCapture && focus.usageCaptureWorkEnd != null) {
+        return;
+      }
+      uploader?.invalidate();
       snapshot = {...snapshot, 'running': false, 'state': 'checking'};
       notifyListeners();
       platform.stop(now()).catchError((Object _) {});
@@ -72,6 +83,7 @@ class UsageCaptureController extends ChangeNotifier {
 
   void _sessionChanged() {
     _revision++;
+    uploader?.invalidate();
     _owner = null;
     snapshot = {'state': 'checking', 'permission': 'unknown', 'running': false};
     notifyListeners();
@@ -82,6 +94,15 @@ class UsageCaptureController extends ChangeNotifier {
   void lifecycle(bool visible) {
     foreground = visible;
     if (visible) refresh();
+  }
+
+  void _uploadChanged() {
+    if (!_disposed) notifyListeners();
+  }
+
+  void _upload() {
+    final upload = uploader;
+    if (upload != null) unawaited(upload.refresh());
   }
 
   Future<void> refresh() async {
@@ -135,6 +156,7 @@ class UsageCaptureController extends ChangeNotifier {
       snapshot = captured;
       error = null;
       notifyListeners();
+      _upload();
     } catch (failure) {
       if (revision != _revision) return;
       if (failure is ApiException &&
@@ -163,6 +185,7 @@ class UsageCaptureController extends ChangeNotifier {
       if (revision != _revision) return;
       snapshot = value;
       notifyListeners();
+      _upload();
     } catch (_) {
       if (revision != _revision) return;
       snapshot = {...snapshot, 'running': false, 'state': 'unavailable'};
@@ -174,6 +197,7 @@ class UsageCaptureController extends ChangeNotifier {
   Future<void> pause() async {
     if (_disposed) return;
     _revision++;
+    uploader?.invalidate();
     Object? failure;
     try {
       await platform.stop(now());
@@ -225,6 +249,7 @@ class UsageCaptureController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     detach();
+    uploader?.dispose();
     super.dispose();
   }
 }

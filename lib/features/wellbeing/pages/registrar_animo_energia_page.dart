@@ -51,11 +51,37 @@ class _EunoraRegistrarAnimoEnergiaPageState
   int? _mood;
   int? _energy;
   bool _saving = false;
+  bool _share = false;
+  String? _noticeVersion;
+  bool _loaded = false;
+
+  Future<void> _load() async {
+    try {
+      await widget.store.load();
+      if (!mounted) return;
+      setState(() => _loaded = true);
+      final notice = await widget.store.sharingNotice();
+      if (mounted) {
+        setState(
+          () => _noticeVersion = notice?['required_notice_version'] as String?,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loaded = true;
+        });
+      }
+    }
+  }
+
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _loaded = !widget.store.persistent;
+    _load();
     final last = widget.store.latest;
     final now = DateTime.now();
     if (last != null &&
@@ -81,7 +107,20 @@ class _EunoraRegistrarAnimoEnergiaPageState
       _error = null;
     });
     try {
-      await widget.store.save(mood: _mood!, energy: _energy!, note: _note.text);
+      await widget.store.save(
+        mood: _mood!,
+        energy: _energy!,
+        note: _note.text,
+        share: _share,
+        noticeVersion: _noticeVersion,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(widget.store.syncMessage ?? 'Registro guardado.'),
+          ),
+        );
+      }
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (_) {
@@ -187,7 +226,30 @@ class _EunoraRegistrarAnimoEnergiaPageState
 
                           const SizedBox(height: 14),
                           _noteCard(),
-
+                          const SizedBox(height: 12),
+                          const Text(
+                            'La nota se guarda solo en este dispositivo.',
+                          ),
+                          if (widget.store.api != null) ...[
+                            CheckboxListTile(
+                              key: const ValueKey('wellbeing_share'),
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(
+                                'Compartir los números de este registro',
+                              ),
+                              subtitle: Text(
+                                _noticeVersion == null
+                                    ? 'Sin conexión al aviso: puedes guardar localmente.'
+                                    : 'Opcional. Ánimo y energía (1–5), fecha y zona para tu historial. Retención remota: 90 días. Sin notas ni entrenamiento. Puedes revocar en Privacidad. Aviso $_noticeVersion.',
+                              ),
+                              value: _share,
+                              onChanged: _saving || _noticeVersion == null
+                                  ? null
+                                  : (value) =>
+                                        setState(() => _share = value ?? false),
+                            ),
+                          ] else
+                            const Text('Se guardará solo en este dispositivo.'),
                           if (_error != null) ...[
                             const SizedBox(height: 12),
                             Text(
@@ -204,7 +266,10 @@ class _EunoraRegistrarAnimoEnergiaPageState
                             child: FilledButton(
                               key: const ValueKey('mood_energy_save'),
                               onPressed:
-                                  _mood != null && _energy != null && !_saving
+                                  _loaded &&
+                                      _mood != null &&
+                                      _energy != null &&
+                                      !_saving
                                   ? _save
                                   : null,
                               style: FilledButton.styleFrom(

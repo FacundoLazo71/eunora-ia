@@ -1,3 +1,5 @@
+import '../core/api/api_pause_executions.dart';
+import '../core/api/api_analytics.dart';
 import '../core/config/app_config.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_agenda_store.dart';
@@ -8,6 +10,7 @@ import '../core/api/local_content.dart';
 import '../core/api/secure_credential_store.dart';
 import '../core/api/api_settings.dart';
 import '../core/usage/usage_capture_controller.dart';
+import '../core/usage/usage_metric_uploader.dart';
 import '../features/agenda/agenda.dart';
 import '../features/analytics/analytics.dart';
 import '../features/auth/auth.dart';
@@ -45,7 +48,8 @@ class AppDependencies {
     AgendaSessionStore? agendaStore,
     MoodEnergyStore? moodEnergyStore,
     WellbeingRepository? wellbeingRepository,
-  }) : userStore = userStore ?? EunoraUserStore.shared,
+  }) : pauseExecutions = api == null ? null : ApiPauseExecutions(api),
+       userStore = userStore ?? EunoraUserStore.shared,
        agendaStore = agendaStore ?? AgendaSessionStore(),
        moodEnergyStore = moodEnergyStore ?? MoodEnergyStore.shared,
        taskCompletionStore =
@@ -101,6 +105,7 @@ class AppDependencies {
 
   late final HomeRepository homeRepository;
   final ApiClient? api;
+  final ApiPauseExecutions? pauseExecutions;
   final ApiFocusSessions? focusSessions;
   final UsageCaptureController? usageCapture;
   late final IntentionRepository intentionRepository;
@@ -124,7 +129,9 @@ class AppDependencies {
       case 'demo':
         final taskStore = InMemoryFocusTaskCompletionStore();
         final agendaStore = AgendaSessionStore();
-        final moodEnergyStore = MoodEnergyStore.shared;
+        final moodEnergyStore = MoodEnergyStore(
+          persistenceKey: 'eunora.wellbeing.${AppConfig.dataMode}',
+        );
 
         final goals = SharedGoalsRepository(
           taskCompletionStore: taskStore,
@@ -178,7 +185,9 @@ class AppDependencies {
       case 'empty':
         final taskStore = InMemoryFocusTaskCompletionStore();
         final agendaStore = AgendaSessionStore();
-        final moodEnergyStore = MoodEnergyStore.shared;
+        final moodEnergyStore = MoodEnergyStore(
+          persistenceKey: 'eunora.wellbeing.${AppConfig.dataMode}',
+        );
 
         final goals = SharedGoalsRepository(taskCompletionStore: taskStore);
 
@@ -245,12 +254,35 @@ class AppDependencies {
     final tasks = InMemoryFocusTaskCompletionStore();
     final focus = ApiFocusSessions(api, local, goals, tasks);
     final habits = ApiHabitRepository(api, local);
+    final settings = ApiSettings(api);
+    final mood = MoodEnergyStore(api: api);
+    final analytics = ApiAnalyticsRepository(api, mood);
+    final home = ApiHomeRepository(
+      api,
+      local,
+      intentions,
+      focusSessions: focus,
+    );
     return AppDependencies(
       api: api,
+      moodEnergyStore: mood,
+      analyticsRepository: analytics,
+      wellbeingRepository: MoodEnergyWellbeingRepository(
+        base: ApiWellbeingRepository(analytics, mood),
+        store: mood,
+      ),
+      progressRepository: GoalsBackedProgressRepository(
+        goalsRepository: goals,
+        homeRepository: home,
+        periodCountersFromBase: true,
+        baseRepository: ApiProgressRepository(analytics),
+        messagesRepository: ApiMessagesRepository(api, local),
+      ),
       focusSessions: focus,
       usageCapture: UsageCaptureController(
-        settings: ApiSettings(api),
+        settings: settings,
         focus: focus,
+        uploader: UsageMetricUploader(settings: settings, focus: focus),
       ),
       focusPreparationRepository: ApiFocusPreparationRepository(
         api,
@@ -259,12 +291,7 @@ class AppDependencies {
         tasks,
       ),
       taskCompletionStore: tasks,
-      homeRepository: ApiHomeRepository(
-        api,
-        local,
-        intentions,
-        focusSessions: focus,
-      ),
+      homeRepository: home,
       intentionRepository: intentions,
       goalsRepository: goals,
       habitRepository: habits,

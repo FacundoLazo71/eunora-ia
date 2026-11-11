@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
 import '../../../core/theme/eunora_typography.dart';
+import '../widgets/pause_recording.dart';
 
 class EunoraPauseSensoryPage extends StatefulWidget {
   const EunoraPauseSensoryPage({super.key});
@@ -54,7 +55,10 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
   bool get _canContinue => _selected.length >= int.parse(_steps[_step].number);
 
   // Acciones y navegación.
-  void _start() => setState(() => _started = true);
+  Future<void> _start() async {
+    if (!await PauseRecording.start(context) || !mounted) return;
+    setState(() => _started = true);
+  }
 
   void _continue() {
     if (!_canContinue) return;
@@ -70,10 +74,7 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
 
   void _finish() {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Pausa sensorial registrada.')),
-    );
-    Navigator.pop(context);
+    PauseRecording.finish(context);
   }
 
   // Composición visual principal.
