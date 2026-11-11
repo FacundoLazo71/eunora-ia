@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../domain/auth_account_models.dart';
 import '../widgets/auth_account_widgets.dart';
@@ -106,7 +105,6 @@ class _EunoraOnboardingSignInPageState
                     'Iniciar sesión',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.pageTitleStyle.copyWith(
-                      
                       color: EunoraAccountColors.title,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
@@ -117,10 +115,7 @@ class _EunoraOnboardingSignInPageState
                     'Guarda tu progreso y accede desde otros dispositivos.',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.sectionTitleStyle.copyWith(
-                      
                       color: EunoraAccountColors.secondary,
-                      
-                      
                     ),
                   ),
                   SizedBox(height: compact ? 25 : 42),
@@ -140,8 +135,6 @@ class _EunoraOnboardingSignInPageState
                           borderRadius: BorderRadius.circular(10),
                         ),
                         textStyle: EunoraTypography.bodyStyle.copyWith(
-                          
-                          
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -177,9 +170,7 @@ class _EunoraOnboardingSignInPageState
                               ? 'o usa tu correo'
                               : 'o ingresa con tu correo',
                           style: EunoraTypography.captionStyle.copyWith(
-                            
                             color: EunoraAccountColors.secondary,
-                            
                           ),
                         ),
                       ),
@@ -219,9 +210,7 @@ class _EunoraOnboardingSignInPageState
                       key: const Key('sign-in-error'),
                       textAlign: TextAlign.center,
                       style: EunoraTypography.captionStyle.copyWith(
-                        
                         color: Color(0xFFC75C6B),
-                        
                       ),
                     ),
                   ],

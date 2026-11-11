@@ -378,4 +378,3 @@ class _AgendaFlexibleNotice extends StatelessWidget {
     ),
   );
 }
-

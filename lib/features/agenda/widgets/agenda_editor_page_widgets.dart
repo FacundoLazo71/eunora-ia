@@ -18,7 +18,6 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
         ? 'Seleccionar un objetivo'
         : selectedGoal.first.title;
 
-    
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF9),
       body: AgendaBackground(
@@ -253,7 +252,6 @@ extension _AgendaEditorPageView on _EunoraAgendaEditorPageState {
                               ),
                               child: Row(
                                 children: [
-                                  
                                   CircleAvatar(
                                     backgroundColor: EunoraTokens.blue100,
                                     child: Image.asset(
@@ -383,7 +381,6 @@ class _TimeOption extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              
               if (iconPath != null || icon != null) ...[
                 if (iconPath != null)
                   Image.asset(
@@ -393,15 +390,10 @@ class _TimeOption extends StatelessWidget {
                     fit: BoxFit.contain,
                   )
                 else
-                  Icon(
-                    icon,
-                    size: 20,
-                    color: EunoraTokens.teal700,
-                  ),
+                  Icon(icon, size: 20, color: EunoraTokens.teal700),
                 const SizedBox(width: 6),
               ],
 
-              
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -427,13 +419,9 @@ class _Label extends StatelessWidget {
   const _Label(this.text);
   final String text;
 
-  
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: EunoraTypography.cardTitleStyle.copyWith(
-      color: EunoraTokens.ink,
-    ),
+    style: EunoraTypography.cardTitleStyle.copyWith(color: EunoraTokens.ink),
   );
-
 }

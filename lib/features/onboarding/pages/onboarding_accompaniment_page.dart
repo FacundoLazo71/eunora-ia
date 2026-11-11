@@ -132,9 +132,9 @@ class _EunoraOnboardingAccompanimentPageState
                               '¿Cómo quieres que te\nacompañe?',
                               textAlign: TextAlign.center,
                               style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.title,
+                                color: EunoraOnboardingAccompanimentPage.title,
                                 fontWeight: FontWeight.w700,
-                                ),
+                              ),
                             ),
                           ),
                           SizedBox(height: compact ? 8 : 12),
@@ -145,9 +145,9 @@ color: EunoraOnboardingAccompanimentPage.title,
                               'que quieres cuidar. Podrás cambiarla más adelante.',
                               textAlign: TextAlign.center,
                               style: EunoraTypography.bodyStyle.copyWith(
-color:
+                                color:
                                     EunoraOnboardingAccompanimentPage.secondary,
-                                ),
+                              ),
                             ),
                           ),
                           SizedBox(height: compact ? 14 : 28),
@@ -161,8 +161,7 @@ color:
                                 EunoraSuggestionFrequency.frequent,
                             title: 'Más frecuente',
                             subtitle: 'Varias veces al día',
-                            iconPath:
-                                'assets/icons/decorative/sparkles.png',
+                            iconPath: 'assets/icons/decorative/sparkles.png',
                             iconColor: EunoraTokens.purple600,
                             iconBackground: const Color(0xFFEEE9FF),
                             onPressed: _selectFrequency,
@@ -177,8 +176,7 @@ color:
                                 EunoraSuggestionFrequency.balanced,
                             title: 'Equilibrada',
                             subtitle: 'Unas pocas veces al día',
-                            iconPath:
-                                'assets/icons/decorative/heart.png',
+                            iconPath: 'assets/icons/decorative/heart.png',
                             iconColor: EunoraTokens.purple600,
                             iconBackground: const Color(0xFFEEE9FF),
                             onPressed: _selectFrequency,
@@ -192,8 +190,7 @@ color:
                                 _frequency == EunoraSuggestionFrequency.calm,
                             title: 'Más tranquila',
                             subtitle: 'Solo cuando sea importante',
-                            iconPath:
-                                'assets/icons/decorative/leaf.png',
+                            iconPath: 'assets/icons/decorative/leaf.png',
                             iconColor: EunoraTokens.purple600,
                             iconBackground: const Color(0xFFEEE9FF),
                             onPressed: _selectFrequency,
@@ -291,9 +288,9 @@ class _Header extends StatelessWidget {
           Text(
             'Eunora',
             style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.purple,
+              color: EunoraOnboardingAccompanimentPage.purple,
               fontWeight: FontWeight.w700,
-              ),
+            ),
           ),
         ],
       ),
@@ -311,8 +308,8 @@ class _SectionTitle extends StatelessWidget {
     return Text(
       text,
       style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.title,
-        ),
+        color: EunoraOnboardingAccompanimentPage.title,
+      ),
     );
   }
 }
@@ -397,8 +394,8 @@ class _FrequencyCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.title,
-                            ),
+                            color: EunoraOnboardingAccompanimentPage.title,
+                          ),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -406,8 +403,8 @@ color: EunoraOnboardingAccompanimentPage.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: EunoraTypography.captionStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.secondary,
-                            ),
+                            color: EunoraOnboardingAccompanimentPage.secondary,
+                          ),
                         ),
                       ],
                     ),
@@ -578,9 +575,9 @@ class _IntentionChip extends StatelessWidget {
                 label,
                 maxLines: 1,
                 style: EunoraTypography.captionStyle.copyWith(
-color: foreground,
+                  color: foreground,
                   fontWeight: FontWeight.w500,
-                  ),
+                ),
               ),
             ),
           ),
@@ -632,16 +629,16 @@ class _EmotionLoggingCard extends StatelessWidget {
                         Text(
                           'Registro emocional diario',
                           style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.title,
-                            ),
+                            color: EunoraOnboardingAccompanimentPage.title,
+                          ),
                         ),
                         SizedBox(height: 6),
                         Text(
                           'Una pausa breve para reconocer cómo te sientes.',
                           maxLines: 2,
                           style: EunoraTypography.captionStyle.copyWith(
-color: EunoraOnboardingAccompanimentPage.secondary,
-                            ),
+                            color: EunoraOnboardingAccompanimentPage.secondary,
+                          ),
                         ),
                       ],
                     ),

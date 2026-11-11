@@ -19,7 +19,6 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
   final VoidCallback onSignIn;
   final VoidCallback onContinueWithoutAccount;
 
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -119,8 +118,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                           iconPath: 'assets/icons/status/cloud.png',
                           iconColor: EunoraAccountColors.purple,
                           title: 'Crear una cuenta',
-                          description:
-                              'Respalda tu progreso y accede desde otros dispositivos.',
+                          description: 'Respalda tu progreso y accede desde otros dispositivos.',
                         ),
                         SizedBox(height: compact ? 12 : 15),
                         Center(
@@ -171,7 +169,6 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _CloudIllustration extends StatelessWidget {
@@ -270,16 +267,16 @@ class _AccountOptionCard extends StatelessWidget {
                       Text(
                         title,
                         style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraAccountColors.title,
+                          color: EunoraAccountColors.title,
                           fontWeight: FontWeight.w700,
-                          ),
+                        ),
                       ),
                       const SizedBox(height: 7),
                       Text(
                         description,
                         style: EunoraTypography.captionStyle.copyWith(
-color: Color(0xFF5F708F),
-                          ),
+                          color: Color(0xFF5F708F),
+                        ),
                       ),
                     ],
                   ),
@@ -314,9 +311,9 @@ class _ActiveBadge extends StatelessWidget {
         Text(
           'Activo',
           style: EunoraTypography.captionStyle.copyWith(
-color: EunoraAccountColors.teal,
+            color: EunoraAccountColors.teal,
             fontWeight: FontWeight.w600,
-            ),
+          ),
         ),
       ],
     );

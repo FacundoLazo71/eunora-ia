@@ -32,8 +32,6 @@ class _EunoraDataPageState extends State<EunoraDataPage> {
                 textAlign: TextAlign.center,
                 style: EunoraTypography.sectionTitleStyle.copyWith(
                   color: EunoraTokens.blue700,
-                  
-                  
                 ),
               ),
               const SizedBox(height: 14),
@@ -67,8 +65,6 @@ class _EunoraDataPageState extends State<EunoraDataPage> {
                   title: Text(
                     entry.$1,
                     style: EunoraTypography.bodyStyle.copyWith(
-                      
-                      
                       fontWeight: FontWeight.w500,
                       color: EunoraTokens.ink,
                     ),

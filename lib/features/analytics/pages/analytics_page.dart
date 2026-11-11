@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/analytics_repository.dart';

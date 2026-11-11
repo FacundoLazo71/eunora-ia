@@ -25,7 +25,6 @@ class AgendaBackground extends StatelessWidget {
       children: [
         const ColoredBox(color: bg),
 
-        
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
@@ -35,16 +34,13 @@ class AgendaBackground extends StatelessWidget {
                 fit: BoxFit.cover,
                 alignment: Alignment.topCenter,
                 errorBuilder: (context, error, stackTrace) {
-                  debugPrint(
-                    'ERROR CARGANDO FONDO AGENDA: $error',
-                  );
+                  debugPrint('ERROR CARGANDO FONDO AGENDA: $error');
                   return const SizedBox.shrink();
                 },
               ),
             ),
           ),
         ),
-
 
         Positioned.fill(
           child: IgnorePointer(
@@ -74,7 +70,6 @@ class AgendaBackground extends StatelessWidget {
     );
   }
 }
-
 
 class AgendaHeader extends StatelessWidget {
   const AgendaHeader({

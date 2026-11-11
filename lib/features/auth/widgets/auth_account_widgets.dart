@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
+
 abstract final class EunoraAccountColors {
   static const purple = Color(0xFF8A78C7);
   static const purpleBorder = Color(0xFFC8BFFF);
@@ -16,9 +16,9 @@ abstract final class EunoraAccountColors {
 }
 
 abstract final class EunoraAccountAssets {
-  static const background = 'assets/images/backgrounds/06_botanical_background_onboarding.png';
-  static const back =
-      'assets/icons/actions/back.png';
+  static const background =
+      'assets/images/backgrounds/06_botanical_background_onboarding.png';
+  static const back = 'assets/icons/actions/back.png';
   static const root = 'assets/';
 }
 
@@ -146,16 +146,12 @@ class EunoraAccountField extends StatelessWidget {
         obscureText: obscureText,
         onSubmitted: onSubmitted,
         style: EunoraTypography.bodyStyle.copyWith(
-          
           color: EunoraAccountColors.title,
-          
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: EunoraTypography.bodyStyle.copyWith(
-            
             color: EunoraAccountColors.secondary,
-            
           ),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.92),
@@ -228,9 +224,8 @@ Future<bool> showEunoraGoogleSessionDialog(
         'Sesión iniciada',
         textAlign: TextAlign.center,
         style: EunoraTypography.pageTitleStyle.copyWith(
-          
           color: EunoraAccountColors.title,
-          
+
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -259,10 +254,7 @@ Future<bool> showEunoraGoogleSessionDialog(
                 : 'Tu cuenta de Google se vinculó correctamente con Eunora.',
             textAlign: TextAlign.center,
             style: EunoraTypography.secondaryStyle.copyWith(
-              
               color: EunoraAccountColors.secondary,
-              
-              
             ),
           ),
         ],

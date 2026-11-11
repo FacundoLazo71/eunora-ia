@@ -142,7 +142,11 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
                   ),
                   const Text(
                     'completadas',
-                    style: TextStyle(color: EunoraTokens.muted, fontSize: EunoraTypography.caption, fontFamily: EunoraTypography.fontFamily),
+                    style: TextStyle(
+                      color: EunoraTokens.muted,
+                      fontSize: EunoraTypography.caption,
+                      fontFamily: EunoraTypography.fontFamily,
+                    ),
                   ),
                 ],
               ),
@@ -234,7 +238,11 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
         const Text(
           'Cuando agregues una actividad, aparecerá aquí.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: _EunoraAgendaPageState._subtle, fontSize: EunoraTypography.body, fontFamily: EunoraTypography.fontFamily),
+          style: TextStyle(
+            color: _EunoraAgendaPageState._subtle,
+            fontSize: EunoraTypography.body,
+            fontFamily: EunoraTypography.fontFamily,
+          ),
         ),
         if (!scheduled) ...[
           const SizedBox(height: 12),

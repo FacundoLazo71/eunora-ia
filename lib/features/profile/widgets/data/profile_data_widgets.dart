@@ -16,9 +16,8 @@ class _StatusChip extends StatelessWidget {
     child: Text(
       label ?? (active ? 'Concedido' : 'No conectado'),
       style: EunoraTypography.captionStyle.copyWith(
-        
         color: active ? EunoraTokens.teal700 : EunoraTokens.coral700,
-        
+
         fontWeight: FontWeight.w600,
       ),
     ),
@@ -44,10 +43,7 @@ class _DataSummaryCard extends StatelessWidget {
           'Información que puedes registrar',
           textAlign: TextAlign.center,
           style: EunoraTypography.sectionTitleStyle.copyWith(
-            
             color: EunoraTokens.blue700,
-            
-            
           ),
         ),
         const SizedBox(height: 8),
@@ -55,10 +51,8 @@ class _DataSummaryCard extends StatelessWidget {
           'Solo se consideran los datos que decides entregar.',
           textAlign: TextAlign.center,
           style: EunoraTypography.captionStyle.copyWith(
-            
             color: EunoraTokens.muted,
-            
-            
+
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -95,9 +89,7 @@ class _Tag extends StatelessWidget {
     child: Text(
       label,
       style: EunoraTypography.captionStyle.copyWith(
-        
         color: EunoraTokens.blue700,
-        
       ),
     ),
   );
@@ -191,9 +183,8 @@ class _ManageDataCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EunoraTypography.bodyStyle.copyWith(
-                        
                         color: EunoraTokens.ink,
-                        
+
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -201,9 +192,7 @@ class _ManageDataCard extends StatelessWidget {
                     Text(
                       'Tú mantienes el control',
                       style: EunoraTypography.captionStyle.copyWith(
-                        
                         color: EunoraTokens.muted,
-                        
                       ),
                     ),
                   ],
@@ -213,9 +202,8 @@ class _ManageDataCard extends StatelessWidget {
               Text(
                 'Abrir',
                 style: EunoraTypography.captionStyle.copyWith(
-                  
                   color: EunoraTokens.muted,
-                  
+
                   fontWeight: FontWeight.w500,
                 ),
               ),

@@ -47,10 +47,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                 '¿Cuándo quieres que te recordemos?',
                 textAlign: TextAlign.center,
                 style: EunoraTypography.pageTitleStyle.copyWith(
-                  
                   color: EunoraTokens.blue700,
-                  
-                  
                 ),
               ),
               const SizedBox(height: 6),
@@ -58,9 +55,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                 'Elige con cuánta anticipación quieres recibir el aviso.',
                 textAlign: TextAlign.center,
                 style: EunoraTypography.bodyStyle.copyWith(
-                  
                   color: EunoraTokens.muted,
-                  
                 ),
               ),
               const SizedBox(height: 10),
@@ -144,9 +139,8 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                     Text(
                       'Usar recordatorios de foco',
                       style: EunoraTypography.bodyStyle.copyWith(
-                        
                         color: EunoraTokens.blue700,
-                        
+
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -154,9 +148,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                     Text(
                       'Activados',
                       style: EunoraTypography.secondaryStyle.copyWith(
-                        
                         color: EunoraTokens.muted,
-                        
                       ),
                     ),
                   ],
@@ -258,10 +250,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
           },
           textAlign: TextAlign.center,
           style: EunoraTypography.secondaryStyle.copyWith(
-            
             color: EunoraTokens.muted,
-            
-            
           ),
         ),
 
@@ -303,10 +292,7 @@ class _EunoraFocusRemindersPageState extends State<EunoraFocusRemindersPage> {
                 child: Text(
                   'Tus recordatorios se adaptan a tus actividades, no crean obligaciones.',
                   style: EunoraTypography.bodyStyle.copyWith(
-                    
                     color: EunoraTokens.purple700,
-                    
-                    
                   ),
                 ),
               ),

@@ -41,16 +41,26 @@ class _EunoraPauseActivityPageState extends State<EunoraPauseActivityPage>
 
   // Datos derivados del tipo y estado actual.
   String get _backgroundAsset => switch (widget.kind) {
-    PauseKind.breathing => 'assets/images/backgrounds/05_botanical_background_calm_down.png',
-    PauseKind.meditation => 'assets/images/backgrounds/05_botanical_background_calm_down.png',
-    PauseKind.sensory => 'assets/images/backgrounds/05_botanical_background_clear.png',
-    PauseKind.mentalDump => 'assets/images/backgrounds/05_botanical_background_clear.png',
-    PauseKind.stretch => 'assets/images/backgrounds/05_botanical_background_move.png',
-    PauseKind.walk => 'assets/images/backgrounds/05_botanical_background_move.png',
-    PauseKind.emotion => 'assets/images/backgrounds/05_botanical_background_feel.png',
-    PauseKind.situation => 'assets/images/backgrounds/05_botanical_background_feel.png',
-    PauseKind.screenBreak => 'assets/images/backgrounds/05_botanical_background_desconnect.png',
-    PauseKind.environment => 'assets/images/backgrounds/05_botanical_background_desconnect.png',
+    PauseKind.breathing =>
+      'assets/images/backgrounds/05_botanical_background_calm_down.png',
+    PauseKind.meditation =>
+      'assets/images/backgrounds/05_botanical_background_calm_down.png',
+    PauseKind.sensory =>
+      'assets/images/backgrounds/05_botanical_background_clear.png',
+    PauseKind.mentalDump =>
+      'assets/images/backgrounds/05_botanical_background_clear.png',
+    PauseKind.stretch =>
+      'assets/images/backgrounds/05_botanical_background_move.png',
+    PauseKind.walk =>
+      'assets/images/backgrounds/05_botanical_background_move.png',
+    PauseKind.emotion =>
+      'assets/images/backgrounds/05_botanical_background_feel.png',
+    PauseKind.situation =>
+      'assets/images/backgrounds/05_botanical_background_feel.png',
+    PauseKind.screenBreak =>
+      'assets/images/backgrounds/05_botanical_background_desconnect.png',
+    PauseKind.environment =>
+      'assets/images/backgrounds/05_botanical_background_desconnect.png',
   };
 
   PauseSpec get _spec => pauseSpecs[widget.kind.index];

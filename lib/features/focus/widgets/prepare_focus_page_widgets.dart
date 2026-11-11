@@ -264,13 +264,13 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                     child: Row(
                       children: [
                         Image.asset(
-                        'assets/icons/features/notification.png',
-                        width: 19,
-                        height: 19,
-                        fit: BoxFit.contain,
-                        color: _EunoraPrepareFocusPageState._secondary,
-                        colorBlendMode: BlendMode.srcIn,
-                      ),
+                          'assets/icons/features/notification.png',
+                          width: 19,
+                          height: 19,
+                          fit: BoxFit.contain,
+                          color: _EunoraPrepareFocusPageState._secondary,
+                          colorBlendMode: BlendMode.srcIn,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -449,8 +449,6 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                                 child: Text(
                                   'Editar ›',
                                   style: EunoraTypography.captionStyle.copyWith(
-                                    
-                                    
                                     fontWeight: FontWeight.w500,
                                     color: _EunoraPrepareFocusPageState._green,
                                   ),
@@ -669,7 +667,6 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
     Color color = _EunoraPrepareFocusPageState._ink,
     double height = 1.17,
   }) => EunoraTypography.bodyStyle.copyWith(
-    
     fontSize: size,
     fontWeight: weight,
     color: color,

@@ -23,7 +23,6 @@ class _AccountNameCard extends StatelessWidget {
           child: Text(
             name.isEmpty ? 'A' : name[0].toUpperCase(),
             style: EunoraTypography.bodyStyle.copyWith(
-              
               color: Colors.white,
               fontWeight: FontWeight.w600,
             ),
@@ -36,9 +35,8 @@ class _AccountNameCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EunoraTypography.bodyStyle.copyWith(
-              
               color: EunoraTokens.ink,
-              
+
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -81,7 +79,6 @@ class _AccountContent extends StatelessWidget {
       const SizedBox(height: 18),
 
       // Tarjeta verde: estado de la cuenta.
-      
       Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
@@ -94,10 +91,7 @@ class _AccountContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFFC7F0E2),
                 borderRadius: BorderRadius.circular(20),
@@ -105,11 +99,7 @@ class _AccountContent extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.circle,
-                    size: 9,
-                    color: Color(0xFF61BE9E),
-                  ),
+                  const Icon(Icons.circle, size: 9, color: Color(0xFF61BE9E)),
                   const SizedBox(width: 6),
                   Text(
                     'Activo ahora',
@@ -165,7 +155,6 @@ class _AccountContent extends StatelessWidget {
         ),
       ),
 
-
       const SizedBox(height: 18),
 
       // Tarjeta morada: crear cuenta o iniciar sesión.
@@ -202,8 +191,6 @@ class _AccountContent extends StatelessWidget {
                         Text(
                           '¿Quieres respaldar tu progreso?',
                           style: EunoraTypography.bodyStyle.copyWith(
-                            
-                            
                             fontWeight: FontWeight.w600,
                             color: EunoraTokens.blue700,
                           ),
@@ -212,9 +199,6 @@ class _AccountContent extends StatelessWidget {
                         Text(
                           'Crea una cuenta para conservar tus datos y acceder desde otros dispositivos.',
                           style: EunoraTypography.captionStyle.copyWith(
-                            
-                            
-                            
                             color: EunoraTokens.muted,
                           ),
                         ),
@@ -313,8 +297,6 @@ class _AccountContent extends StatelessWidget {
                   Text(
                     'Privacidad primero',
                     style: EunoraTypography.bodyStyle.copyWith(
-                      
-                      
                       fontWeight: FontWeight.w600,
                       color: EunoraTokens.blue700,
                     ),
@@ -323,9 +305,6 @@ class _AccountContent extends StatelessWidget {
                   Text(
                     'Tu correo no es obligatorio. Puedes seguir usando Eunora sin registrarte.',
                     style: EunoraTypography.captionStyle.copyWith(
-                      
-                      
-                      
                       color: EunoraTokens.muted,
                     ),
                   ),
@@ -350,8 +329,6 @@ class _AccountContent extends StatelessWidget {
                 child: Text(
                   '¿Qué cambia al crear una cuenta?',
                   style: EunoraTypography.captionStyle.copyWith(
-                    
-                    
                     color: Color(0xFF8C74D5),
                   ),
                 ),

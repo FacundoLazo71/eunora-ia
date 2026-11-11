@@ -210,14 +210,8 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
     );
   }
 
-  
   Widget _periodTabs() {
-    const labels = [
-      'Hoy',
-      'Esta\nsemana',
-      'Este\nmes',
-      'Personalizar',
-    ];
+    const labels = ['Hoy', 'Esta\nsemana', 'Este\nmes', 'Personalizar'];
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -236,8 +230,7 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                     height: 46,
                     child: Center(
                       child: Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Text(
                           labels[index],
                           maxLines: 2,
@@ -305,7 +298,7 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                 height: 112,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [                  
+                  children: [
                     _face(
                       'assets/icons/emotions/happy.png',
                       const Color(0xFFEEB7D5),
@@ -352,7 +345,7 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4),          
+                    const SizedBox(height: 4),
                     SizedBox(
                       height: 24,
                       child: Row(
@@ -360,17 +353,13 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
                           for (var i = 0; i < labels.length; i++)
                             Expanded(
                               child: Text(
-                                _period == WellbeingPeriod.today &&
-                                        i % 4 != 0
+                                _period == WellbeingPeriod.today && i % 4 != 0
                                     ? ''
                                     : labels[i],
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 overflow: TextOverflow.clip,
-                                style: _style(
-                                  9,
-                                  color: _WellbeingState._muted,
-                                ),
+                                style: _style(9, color: _WellbeingState._muted),
                               ),
                             ),
                         ],
@@ -550,15 +539,11 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  
   Widget _face(String iconAsset, Color color) {
     return Container(
       width: 30,
       height: 30,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       padding: const EdgeInsets.all(5),
       child: Image.asset(
         iconAsset,
@@ -568,7 +553,6 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
       ),
     );
   }
-
 
   Widget _metricSwitch() {
     return Align(
@@ -625,18 +609,14 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         onTap: pattern.id == 'best-focus-hours'
             ? () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  
-                builder: (_) => EunoraAnalyticsFocusPatternPage(
-                  records: patternRecords,
-                  pattern: pattern,
-                  onTabSelected: (index) {
-                    Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
-                    );
-                    widget.onTabSelected(index);
-                  },
-                ),
-
+                  builder: (_) => EunoraAnalyticsFocusPatternPage(
+                    records: patternRecords,
+                    pattern: pattern,
+                    onTabSelected: (index) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      widget.onTabSelected(index);
+                    },
+                  ),
                 ),
               )
             : null,

@@ -80,10 +80,11 @@ class EunoraOnboardingFeaturesPage extends StatelessWidget {
                                 ),
                                 Text(
                                   'Eunora',
-                                  style: EunoraTypography.cardTitleStyle.copyWith(
-color: purple,
-                                    fontWeight: FontWeight.w700,
-                                    ),
+                                  style: EunoraTypography.cardTitleStyle
+                                      .copyWith(
+                                        color: purple,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                 ),
                               ],
                             ),
@@ -95,9 +96,9 @@ color: purple,
                             'Así puede acompañarte',
                             textAlign: TextAlign.center,
                             style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraOnboardingFeaturesPage.titleColor,
+                              color: EunoraOnboardingFeaturesPage.titleColor,
                               fontWeight: FontWeight.w700,
-                              ),
+                            ),
                           ),
                           SizedBox(height: compact ? 12 : 14),
                           Center(
@@ -107,8 +108,8 @@ color: EunoraOnboardingFeaturesPage.titleColor,
                                 'Pequeños cambios pueden ayudarte a recuperar tu tiempo, foco y bienestar.',
                                 textAlign: TextAlign.center,
                                 style: EunoraTypography.bodyStyle.copyWith(
-color: EunoraOnboardingFeaturesPage.secondary,
-                                  ),
+                                  color: EunoraOnboardingFeaturesPage.secondary,
+                                ),
                               ),
                             ),
                           ),
@@ -134,8 +135,7 @@ color: EunoraOnboardingFeaturesPage.secondary,
                                 backgroundColor: const Color(0xFFF0FBF8),
                                 borderColor: const Color(0xFF9ADAC8),
                                 iconBackgroundColor: const Color(0xFFE3F7F0),
-                                iconPath:
-                                    'assets/icons/features/goal.png',
+                                iconPath: 'assets/icons/features/goal.png',
                                 iconScale: 0.62,
                                 iconColor: EunoraTokens.teal600,
                                 title: 'Avanza con intención',
@@ -148,8 +148,7 @@ color: EunoraOnboardingFeaturesPage.secondary,
                                 backgroundColor: const Color(0xFFFFF7FC),
                                 borderColor: const Color(0xFFF1B7D8),
                                 iconBackgroundColor: const Color(0xFFFDE8F3),
-                                iconPath:
-                                    'assets/icons/emotions/emotion.png',
+                                iconPath: 'assets/icons/emotions/emotion.png',
                                 iconColor: EunoraTokens.pink600,
                                 iconScale: 0.62,
                                 title: 'Cuida tu bienestar',
@@ -257,7 +256,7 @@ class _FeatureCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            
+
             child: Image.asset(
               iconPath,
               width: iconSize * iconScale,
@@ -267,7 +266,6 @@ class _FeatureCard extends StatelessWidget {
               color: iconColor,
               colorBlendMode: BlendMode.srcIn,
             ),
-
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -283,7 +281,7 @@ class _FeatureCard extends StatelessWidget {
                   style: EunoraTypography.bodyStyle.copyWith(
                     color: EunoraOnboardingFeaturesPage.titleColor,
                     fontWeight: FontWeight.w600,
-                    ),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -291,9 +289,11 @@ class _FeatureCard extends StatelessWidget {
                   maxLines: height < 90 ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
                   style: EunoraTypography.secondaryStyle.copyWith(
-fontSize: height < 90 ? EunoraTypography.caption : EunoraTypography.secondary,
+                    fontSize: height < 90
+                        ? EunoraTypography.caption
+                        : EunoraTypography.secondary,
                     color: EunoraOnboardingFeaturesPage.secondary,
-                    ),
+                  ),
                 ),
               ],
             ),

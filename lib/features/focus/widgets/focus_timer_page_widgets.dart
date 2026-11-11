@@ -329,7 +329,6 @@ extension _FocusTimerPageWidgets on _EunoraFocusTimerPageState {
     Color color = _EunoraFocusTimerPageState._ink,
     double height = 1.17,
   }) => EunoraTypography.bodyStyle.copyWith(
-    
     fontSize: size,
     fontWeight: weight,
     color: color,

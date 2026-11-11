@@ -58,10 +58,8 @@ class _FocusReminderRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: EunoraTypography.bodyStyle.copyWith(
-                        
                         color: EunoraTokens.blue700,
-                        
-                        
+
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -71,10 +69,7 @@ class _FocusReminderRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: EunoraTypography.secondaryStyle.copyWith(
-                        
                         color: EunoraTokens.muted,
-                        
-                        
                       ),
                     ),
                   ],
@@ -167,8 +162,6 @@ class _FrequencyButton extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: EunoraTypography.captionStyle.copyWith(
-          
-          
           fontWeight: FontWeight.w600,
         ),
       ),

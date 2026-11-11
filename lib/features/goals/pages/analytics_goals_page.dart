@@ -116,7 +116,6 @@ class _GoalsState extends State<EunoraAnalyticsGoalsPage> {
     };
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       color: color,
       fontWeight: weight,

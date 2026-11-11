@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_focus_sessions.dart';
 import '../../../core/api/focus_sync_notice.dart';

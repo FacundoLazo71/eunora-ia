@@ -14,7 +14,8 @@ class EunoraPauseStretchPage extends StatefulWidget {
 
 class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
   // Contenido fijo de la actividad.
-  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_move.png';
+  static const _backgroundAsset =
+      'assets/images/backgrounds/05_botanical_background_move.png';
   static const _stretchImages = [
     'assets/images/ilustration/relax.png',
     'assets/images/pause/stretch/neck.png',
@@ -121,20 +122,20 @@ class _EunoraPauseStretchPageState extends State<EunoraPauseStretchPage> {
                   const SizedBox(height: 18),
                   _imagePlaceholder(_stretchImages[_step]),
                   const SizedBox(height: 18),
-                 Text(
+                  Text(
                     current.$1,
                     textAlign: TextAlign.center,
                     style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraTokens.ink,
-),
+                      color: EunoraTokens.ink,
+                    ),
                   ),
                   const SizedBox(height: 6),
-                 Text(
+                  Text(
                     current.$2,
                     textAlign: TextAlign.center,
                     style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.textSecondary,
-),
+                      color: EunoraTokens.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   _timerChip(),
@@ -188,9 +189,9 @@ color: EunoraTokens.textSecondary,
     child: Text(
       text,
       style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.blue700,
-fontWeight: FontWeight.w700,
-),
+        color: EunoraTokens.blue700,
+        fontWeight: FontWeight.w700,
+      ),
     ),
   );
 
@@ -222,23 +223,22 @@ fontWeight: FontWeight.w700,
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
-      
-    children: [
-      Image.asset(
-        'assets/icons/features/clock.png',
-        width: 24,
-        height: 24,
-        fit: BoxFit.contain,
-      ),
-      const SizedBox(width: 8),
-     Text(
-        _timeText,
-        style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraTokens.ink,
-),
-      ),
-    ],
 
+      children: [
+        Image.asset(
+          'assets/icons/features/clock.png',
+          width: 24,
+          height: 24,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          _timeText,
+          style: EunoraTypography.pageTitleStyle.copyWith(
+            color: EunoraTokens.ink,
+          ),
+        ),
+      ],
     ),
   );
 

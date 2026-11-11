@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
+
 /// Objetivo + tarea actual, con altura determinada por el título y el texto.
 /// Mantiene el espacio del control «Ver más» sin posiciones independientes.
 class FocusActivityTaskSection extends StatelessWidget {
@@ -26,8 +26,6 @@ class FocusActivityTaskSection extends StatelessWidget {
         Text(
           'Objetivo de esta sesión',
           style: EunoraTypography.captionStyle.copyWith(
-            
-            
             fontWeight: FontWeight.w500,
             color: _green,
           ),
@@ -42,10 +40,8 @@ class FocusActivityTaskSection extends StatelessWidget {
             maxLines: constraints.hasBoundedHeight ? 1 : 4,
             overflow: TextOverflow.ellipsis,
             style: EunoraTypography.bodyStyle.copyWith(
-              
-              
               fontWeight: FontWeight.w600,
-              
+
               color: _ink,
             ),
           ),
@@ -54,8 +50,6 @@ class FocusActivityTaskSection extends StatelessWidget {
         Text(
           'Tarea en progreso',
           style: EunoraTypography.captionStyle.copyWith(
-            
-            
             fontWeight: FontWeight.w500,
             color: _green,
           ),

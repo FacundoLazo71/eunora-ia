@@ -12,7 +12,8 @@ class EunoraPauseEmotionPage extends StatefulWidget {
 
 class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
   // Contenido fijo de la actividad.
-  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_feel.png';
+  static const _backgroundAsset =
+      'assets/images/backgrounds/05_botanical_background_feel.png';
 
   static const _bodyIcon = 'assets/images/ilustration/body.png';
 
@@ -112,7 +113,7 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
                           onPressed: () {
                             Navigator.of(context).maybePop();
                           },
-                          child:  Text(
+                          child: Text(
                             'Terminar antes',
                             style: EunoraTypography.captionStyle.copyWith(
                               color: EunoraTokens.teal700,
@@ -273,7 +274,7 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
               color: EunoraTokens.pink100.withValues(alpha: 0.90),
               borderRadius: BorderRadius.circular(14),
             ),
-            child:  Text(
+            child: Text(
               'Prueba inhalar lentamente por la nariz y exhalar por la boca. No necesitas cambiar lo que sientes; solo darte un momento para notarlo.',
               textAlign: TextAlign.center,
               style: EunoraTypography.captionStyle.copyWith(
@@ -320,9 +321,9 @@ class _EunoraPauseEmotionPageState extends State<EunoraPauseEmotionPage> {
       child: Text(
         text,
         style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.pink700,
-fontWeight: FontWeight.w700,
-),
+          color: EunoraTokens.pink700,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -437,8 +438,8 @@ fontWeight: FontWeight.w700,
                 text,
                 overflow: TextOverflow.ellipsis,
                 style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.pink700,
-),
+                  color: EunoraTokens.pink700,
+                ),
               ),
             ),
             Container(
@@ -470,7 +471,7 @@ color: EunoraTokens.pink700,
           foregroundColor: Colors.white,
           disabledBackgroundColor: EunoraTokens.pink300.withValues(alpha: .55),
         ),
-        child:  Text(
+        child: Text(
           'Continuar',
           style: EunoraTypography.secondaryStyle.copyWith(
             fontWeight: FontWeight.w700,

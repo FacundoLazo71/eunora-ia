@@ -79,7 +79,6 @@ class _EunoraAgendaEditPageState extends State<EunoraAgendaEditPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
               Text(
                 'Vincular a un objetivo',
                 style: EunoraTypography.pageTitleStyle.copyWith(
@@ -102,7 +101,7 @@ class _EunoraAgendaEditPageState extends State<EunoraAgendaEditPage> {
                     ),
                     for (final goal in _goals)
                       ListTile(
-                        key: ValueKey('agenda_edit_goal_${goal.id}'),               
+                        key: ValueKey('agenda_edit_goal_${goal.id}'),
                         leading: Image.asset(
                           'assets/icons/features/goal.png',
                           width: 28,

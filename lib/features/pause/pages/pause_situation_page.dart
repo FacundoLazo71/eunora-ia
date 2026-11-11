@@ -13,7 +13,8 @@ class EunoraPauseSituationPage extends StatefulWidget {
 
 class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
   // Configuración fija y estado.
-  static const String _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_feel.png';
+  static const String _backgroundAsset =
+      'assets/images/backgrounds/05_botanical_background_feel.png';
 
   static const String _situationIcon =
       'assets/images/ilustration/situation.png';
@@ -88,7 +89,7 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
                     onPressed: () {
                       Navigator.of(context).maybePop();
                     },
-                    child:  Text(
+                    child: Text(
                       'Terminar antes',
                       style: EunoraTypography.captionStyle.copyWith(
                         color: EunoraTokens.teal700,
@@ -157,7 +158,7 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
 
         const SizedBox(height: 6),
 
-         Align(
+        Align(
           alignment: Alignment.centerLeft,
           child: Text(
             'No necesitas escribir todos los detalles.',
@@ -303,9 +304,9 @@ class _EunoraPauseSituationPageState extends State<EunoraPauseSituationPage> {
         text,
         textAlign: TextAlign.center,
         style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.pink700,
-fontWeight: FontWeight.w700,
-),
+          color: EunoraTokens.pink700,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -351,14 +352,12 @@ fontWeight: FontWeight.w700,
         maxLines: null,
         expands: true,
         textAlignVertical: TextAlignVertical.top,
-        style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.ink,
-),
+        style: EunoraTypography.captionStyle.copyWith(color: EunoraTokens.ink),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.muted,
-),
+            color: EunoraTokens.muted,
+          ),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.86),
           contentPadding: const EdgeInsets.all(13),
@@ -394,7 +393,6 @@ color: EunoraTokens.muted,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          
           Image.asset(
             'assets/icons/features/eye.png',
             width: 26,
@@ -402,15 +400,14 @@ color: EunoraTokens.muted,
             fit: BoxFit.contain,
           ),
 
-
           const SizedBox(width: 10),
 
           Expanded(
             child: Text(
               text,
               style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.pink700,
-),
+                color: EunoraTokens.pink700,
+              ),
             ),
           ),
         ],
@@ -431,7 +428,7 @@ color: EunoraTokens.pink700,
             borderRadius: BorderRadius.circular(26),
           ),
         ),
-        child:  Text(
+        child: Text(
           'Continuar',
           style: EunoraTypography.secondaryStyle.copyWith(
             fontWeight: FontWeight.w700,

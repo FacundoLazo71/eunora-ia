@@ -14,7 +14,8 @@ class EunoraPauseWalkPage extends StatefulWidget {
 
 class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
   // Configuración fija y estado.
-  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_move.png';
+  static const _backgroundAsset =
+      'assets/images/backgrounds/05_botanical_background_move.png';
   static const _walkImage = 'assets/images/ilustration/walk.png';
   static const _totalSeconds = 600;
 
@@ -90,13 +91,13 @@ class _EunoraPauseWalkPageState extends State<EunoraPauseWalkPage> {
                   const SizedBox(height: 18),
                   _imagePlaceholder(),
                   const SizedBox(height: 16),
-                 Text(
+                  Text(
                     _timeText,
                     style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraTokens.ink,
-fontSize: 38,
-fontWeight: FontWeight.w800,
-),
+                      color: EunoraTokens.ink,
+                      fontSize: 38,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -158,7 +159,7 @@ fontWeight: FontWeight.w800,
       color: EunoraTokens.blue100,
       borderRadius: BorderRadius.circular(20),
     ),
-    child:  Text(
+    child: Text(
       'Caminata de 10 minutos',
       style: EunoraTypography.captionStyle.copyWith(
         color: EunoraTokens.blue700,
@@ -187,7 +188,6 @@ fontWeight: FontWeight.w800,
     ),
   );
 
-  
   Widget _instructionCards() => Row(
     children: [
       Expanded(
@@ -206,8 +206,6 @@ fontWeight: FontWeight.w800,
     ],
   );
 
-
-  
   Widget _instructionCard(String imagePath, String text) => Container(
     height: 58,
     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -218,25 +216,19 @@ fontWeight: FontWeight.w800,
     ),
     child: Row(
       children: [
-        Image.asset(
-          imagePath,
-          width: 24,
-          height: 24,
-          fit: BoxFit.contain,
-        ),
+        Image.asset(imagePath, width: 24, height: 24, fit: BoxFit.contain),
         const SizedBox(width: 7),
         Expanded(
           child: Text(
             text,
             style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.blue700,
-),
+              color: EunoraTokens.blue700,
+            ),
           ),
         ),
       ],
     ),
   );
-
 
   Widget _actionButton() {
     if (!_started) {

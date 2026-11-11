@@ -374,9 +374,7 @@ class _EunoraAnalyticsMessageEditorPageState
             width: 28,
             height: 28,
             child: Center(
-              child: 
-              
-              Image.asset(
+              child: Image.asset(
                 'assets/icons/actions/back.png',
                 width: 22,
                 height: 22,
@@ -386,7 +384,6 @@ class _EunoraAnalyticsMessageEditorPageState
                 errorBuilder: (_, _, _) =>
                     const Icon(Icons.arrow_back, size: 22, color: ink),
               ),
-
             ),
           ),
         ),

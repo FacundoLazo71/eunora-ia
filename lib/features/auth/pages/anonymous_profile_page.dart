@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_client.dart';
 
@@ -121,7 +120,6 @@ class _EunoraOnboardingAnonymousProfilePageState
                     'Tu nombre en Eunora',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.pageTitleStyle.copyWith(
-                      
                       color: EunoraAccountColors.title,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
@@ -132,9 +130,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                     'No tiene que ser tu nombre real.',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.sectionTitleStyle.copyWith(
-                      
                       color: EunoraAccountColors.secondary,
-                      
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -166,9 +162,8 @@ class _EunoraOnboardingAnonymousProfilePageState
                             child: Text(
                               'Modo sin cuenta',
                               style: EunoraTypography.captionStyle.copyWith(
-                                
                                 color: EunoraAccountColors.purple,
-                                
+
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -191,12 +186,11 @@ class _EunoraOnboardingAnonymousProfilePageState
                                   child: Text(
                                     _initial,
                                     key: const Key('anonymous-avatar-initial'),
-                                    style: EunoraTypography.pageTitleStyle.copyWith(
-                                      
-                                      color: Colors.white,
-                                      fontSize: 26,
-                                      
-                                    ),
+                                    style: EunoraTypography.pageTitleStyle
+                                        .copyWith(
+                                          color: Colors.white,
+                                          fontSize: 26,
+                                        ),
                                   ),
                                 ),
                                 Positioned(
@@ -226,9 +220,8 @@ class _EunoraOnboardingAnonymousProfilePageState
                         Text(
                           'Nombre o apodo',
                           style: EunoraTypography.captionStyle.copyWith(
-                            
                             color: EunoraAccountColors.title,
-                            
+
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -241,16 +234,12 @@ class _EunoraOnboardingAnonymousProfilePageState
                             textInputAction: TextInputAction.done,
                             onSubmitted: (_) => _submit(),
                             style: EunoraTypography.bodyStyle.copyWith(
-                              
                               color: EunoraAccountColors.title,
-                              
                             ),
                             decoration: InputDecoration(
                               hintText: 'Ej. Alex',
                               hintStyle: EunoraTypography.bodyStyle.copyWith(
-                                
                                 color: Color(0xFFB8C0CC),
-                                
                               ),
                               filled: true,
                               fillColor: Colors.white.withValues(alpha: 0.9),
@@ -279,11 +268,9 @@ class _EunoraOnboardingAnonymousProfilePageState
                           key: const Key('anonymous-helper'),
                           textAlign: TextAlign.center,
                           style: EunoraTypography.captionStyle.copyWith(
-                            
                             color: _error == null
                                 ? EunoraAccountColors.secondary
                                 : const Color(0xFFC75C6B),
-                            
                           ),
                         ),
                       ],
@@ -327,9 +314,8 @@ class _EunoraOnboardingAnonymousProfilePageState
                               Text(
                                 'Solo se guarda en este dispositivo',
                                 style: EunoraTypography.captionStyle.copyWith(
-                                  
                                   color: EunoraAccountColors.title,
-                                  
+
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -337,9 +323,7 @@ class _EunoraOnboardingAnonymousProfilePageState
                               Text(
                                 'No necesitas correo ni contraseña.',
                                 style: EunoraTypography.captionStyle.copyWith(
-                                  
                                   color: Color(0xFF5F708F),
-                                  
                                 ),
                               ),
                             ],

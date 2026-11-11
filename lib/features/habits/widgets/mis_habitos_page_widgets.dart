@@ -16,9 +16,7 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
               width: 28,
               height: 28,
               child: Center(
-                child: 
-                
-                Image.asset(
+                child: Image.asset(
                   'assets/icons/actions/back.png',
                   width: 24,
                   height: 24,
@@ -26,7 +24,6 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                   color: const Color(0xFF19796F),
                   colorBlendMode: BlendMode.srcIn,
                 ),
-
               ),
             ),
           ),
@@ -620,7 +617,6 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
     }
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       fontWeight: weight,
       color: color,
@@ -789,10 +785,10 @@ class _CreateHabitSheetState extends State<_CreateHabitSheet> {
       ),
     ),
   );
-  static TextStyle _style(double size, FontWeight weight) => EunoraTypography.bodyStyle.copyWith(
-    
-    fontSize: size,
-    fontWeight: weight,
-    color: const Color(0xFF26385A),
-  );
+  static TextStyle _style(double size, FontWeight weight) =>
+      EunoraTypography.bodyStyle.copyWith(
+        fontSize: size,
+        fontWeight: weight,
+        color: const Color(0xFF26385A),
+      );
 }

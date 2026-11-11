@@ -589,11 +589,9 @@ extension _AnalyticsProgressPageWidgets on _EunoraAnalyticsProgressPageState {
     padding: const EdgeInsets.fromLTRB(17, 14, 17, 14),
     decoration: BoxDecoration(
       color: const Color(0xFFFFF3CE),
-      
+
       image: const DecorationImage(
-        image: AssetImage(
-          'assets/images/banners/analytic_yellow_banner.png',
-        ),
+        image: AssetImage('assets/images/banners/analytic_yellow_banner.png'),
 
         fit: BoxFit.fill,
       ),

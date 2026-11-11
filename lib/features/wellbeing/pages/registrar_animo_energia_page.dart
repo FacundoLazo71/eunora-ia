@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../data/mood_energy_store.dart';
@@ -39,7 +38,7 @@ class _EunoraRegistrarAnimoEnergiaPageState
     'Alta',
     'Muy alta',
   ];
-  
+
   static const _moodIcons = [
     'assets/icons/emotions/bad.png',
     'assets/icons/emotions/tense.png',
@@ -94,169 +93,165 @@ class _EunoraRegistrarAnimoEnergiaPageState
     }
   }
 
-  
-@override
-Widget build(BuildContext context) => Scaffold(
-  backgroundColor: const Color.fromARGB(246, 247, 250, 249),
-  body: Stack(
-    fit: StackFit.expand,
-    children: [
-      // Fondo que cubre toda la pantalla, incluida la barra de estado.
-      Positioned.fill(
-        child: IgnorePointer(
-          child: Opacity(
-            opacity: 0.10,
-            child: Image.asset(
-              'assets/images/backgrounds/07_botanical_background.png',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color.fromARGB(246, 247, 250, 249),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Fondo que cubre toda la pantalla, incluida la barra de estado.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.10,
+              child: Image.asset(
+                'assets/images/backgrounds/07_botanical_background.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             ),
           ),
         ),
-      ),
 
-      // El contenido permanece dentro del área segura.
-      SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _header(context),
-                        const SizedBox(height: 23),
-                        Text(
-                          '¿Cómo te sientes hoy?',
-                          style: EunoraTypography.pageTitleStyle.copyWith(
-                            color: _ink,
-                            fontWeight: FontWeight.w700,
+        // El contenido permanece dentro del área segura.
+        SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _header(context),
+                          const SizedBox(height: 23),
+                          Text(
+                            '¿Cómo te sientes hoy?',
+                            style: EunoraTypography.pageTitleStyle.copyWith(
+                              color: _ink,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 7),
-                        Text(
-                          'Registra cómo estás en este momento, sin juicios ni presión.',
-                          style: EunoraTypography.captionStyle.copyWith(
-                            color: _muted,
+                          const SizedBox(height: 7),
+                          Text(
+                            'Registra cómo estás en este momento, sin juicios ni presión.',
+                            style: EunoraTypography.captionStyle.copyWith(
+                              color: _muted,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 22),
+                          const SizedBox(height: 22),
 
-                        _scaleCard(
-                          title: 'Tu ánimo',
-                          subtitle: '¿Qué emoción describe mejor tu momento?',
-                          labels: _moodLabels,
-                          selected: _mood,
-                          tone: _pink,
-                          background: const Color(0xFFFFF2F8),
-                          keyPrefix: 'mood_value_',
-                          iconFor: (i) => Image.asset(
-                            _moodIcons[i],
-                            width: 23,
-                            height: 23,
-                            fit: BoxFit.contain,
-                            color: _pink,
-                            colorBlendMode: BlendMode.srcIn,
+                          _scaleCard(
+                            title: 'Tu ánimo',
+                            subtitle: '¿Qué emoción describe mejor tu momento?',
+                            labels: _moodLabels,
+                            selected: _mood,
+                            tone: _pink,
+                            background: const Color(0xFFFFF2F8),
+                            keyPrefix: 'mood_value_',
+                            iconFor: (i) => Image.asset(
+                              _moodIcons[i],
+                              width: 23,
+                              height: 23,
+                              fit: BoxFit.contain,
+                              color: _pink,
+                              colorBlendMode: BlendMode.srcIn,
+                            ),
+                            onSelect: (value) => setState(() => _mood = value),
                           ),
-                          onSelect: (value) =>
-                              setState(() => _mood = value),
-                        ),
 
-                        const SizedBox(height: 14),
+                          const SizedBox(height: 14),
 
-                        _scaleCard(
-                          title: 'Tu energía',
-                          subtitle: '¿Cuánta energía sientes que tienes?',
-                          labels: _energyLabels,
-                          selected: _energy,
-                          tone: _teal,
-                          background: const Color(0xFFF0FBF8),
-                          keyPrefix: 'energy_value_',
-                          iconFor: (_) => const Icon(
-                            Icons.bolt_outlined,
-                            color: _teal,
-                            size: 23,
+                          _scaleCard(
+                            title: 'Tu energía',
+                            subtitle: '¿Cuánta energía sientes que tienes?',
+                            labels: _energyLabels,
+                            selected: _energy,
+                            tone: _teal,
+                            background: const Color(0xFFF0FBF8),
+                            keyPrefix: 'energy_value_',
+                            iconFor: (_) => const Icon(
+                              Icons.bolt_outlined,
+                              color: _teal,
+                              size: 23,
+                            ),
+                            onSelect: (value) =>
+                                setState(() => _energy = value),
                           ),
-                          onSelect: (value) =>
-                              setState(() => _energy = value),
-                        ),
 
-                        const SizedBox(height: 14),
-                        _noteCard(),
+                          const SizedBox(height: 14),
+                          _noteCard(),
 
-                        if (_error != null) ...[
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              _error!,
+                              style: EunoraTypography.bodyStyle.copyWith(
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+
+                          const SizedBox(height: 22),
+                          SizedBox(
+                            height: 48,
+                            child: FilledButton(
+                              key: const ValueKey('mood_energy_save'),
+                              onPressed:
+                                  _mood != null && _energy != null && !_saving
+                                  ? _save
+                                  : null,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _purple,
+                                shape: const StadiumBorder(),
+                              ),
+                              child: _saving
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text('Guardar registro'),
+                            ),
+                          ),
+
                           const SizedBox(height: 12),
                           Text(
-                            _error!,
-                            style: EunoraTypography.bodyStyle.copyWith(
-                              color: Colors.red,
+                            'Tu registro es personal. Puedes volver a registrar cómo te sientes más tarde.',
+                            textAlign: TextAlign.center,
+                            style: EunoraTypography.captionStyle.copyWith(
+                              color: _muted,
                             ),
                           ),
                         ],
-
-                        const SizedBox(height: 22),
-                        SizedBox(
-                          height: 48,
-                          child: FilledButton(
-                            key: const ValueKey('mood_energy_save'),
-                            onPressed:
-                                _mood != null &&
-                                    _energy != null &&
-                                    !_saving
-                                ? _save
-                                : null,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: _purple,
-                              shape: const StadiumBorder(),
-                            ),
-                            child: _saving
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text('Guardar registro'),
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-                        Text(
-                          'Tu registro es personal. Puedes volver a registrar cómo te sientes más tarde.',
-                          textAlign: TextAlign.center,
-                          style: EunoraTypography.captionStyle.copyWith(
-                            color: _muted,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
 
-            SizedBox(
-              height: 56,
-              child: EunoraBottomNav(
-                selectedIndex: 0,
-                onDestinationSelected: widget.onTabSelected,
+              SizedBox(
+                height: 56,
+                child: EunoraBottomNav(
+                  selectedIndex: 0,
+                  onDestinationSelected: widget.onTabSelected,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    ],
-  ),
-);
+      ],
+    ),
+  );
 
   Widget _header(BuildContext context) => Row(
     children: [
@@ -271,11 +266,7 @@ Widget build(BuildContext context) => Scaffold(
         child: Text(
           'Registrar ánimo y energía',
           maxLines: 2,
-          style: EunoraTypography.sectionTitleStyle.copyWith(
-            
-            
-            color: _ink,
-          ),
+          style: EunoraTypography.sectionTitleStyle.copyWith(color: _ink),
         ),
       ),
     ],
@@ -303,14 +294,13 @@ Widget build(BuildContext context) => Scaffold(
       children: [
         Text(
           title,
-          style: EunoraTypography.sectionTitleStyle.copyWith(
-            color: _ink,
-            
-            
-          ),
+          style: EunoraTypography.sectionTitleStyle.copyWith(color: _ink),
         ),
         const SizedBox(height: 4),
-        Text(subtitle, style: EunoraTypography.captionStyle.copyWith(color: _muted, )),
+        Text(
+          subtitle,
+          style: EunoraTypography.captionStyle.copyWith(color: _muted),
+        ),
         const SizedBox(height: 15),
         Row(
           children: [
@@ -352,7 +342,6 @@ Widget build(BuildContext context) => Scaffold(
                                 maxLines: 1,
                                 textAlign: TextAlign.center,
                                 style: EunoraTypography.captionStyle.copyWith(
-                                  
                                   fontWeight: FontWeight.w600,
                                   color: _ink,
                                 ),
@@ -386,7 +375,7 @@ Widget build(BuildContext context) => Scaffold(
           '¿Quieres agregar algo? (opcional)',
           style: EunoraTypography.secondaryStyle.copyWith(
             color: _ink,
-            
+
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -400,7 +389,7 @@ Widget build(BuildContext context) => Scaffold(
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
             hintText: '¿Qué ocurrió o qué necesitas ahora?',
-            hintStyle: EunoraTypography.captionStyle.copyWith(color: _muted, ),
+            hintStyle: EunoraTypography.captionStyle.copyWith(color: _muted),
             filled: true,
             fillColor: _background,
             border: OutlineInputBorder(

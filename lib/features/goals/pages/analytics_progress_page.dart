@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/progress_data.dart';
@@ -99,7 +98,6 @@ class _EunoraAnalyticsProgressPageState
     }
   }
 
-  
   TextStyle _style(
     double size, {
     FontWeight weight = FontWeight.w400,
@@ -121,7 +119,6 @@ class _EunoraAnalyticsProgressPageState
     }
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       fontWeight: weight,
       color: color,
@@ -267,7 +264,6 @@ class _EunoraAnalyticsProgressPageState
     );
   }
 
-  
   @override
   Widget build(BuildContext context) {
     const bg = Color(0xFFF7FAF9);
@@ -318,14 +314,12 @@ class _EunoraAnalyticsProgressPageState
                     children: [
                       EunoraAnalyticsSectionHeader(
                         title: 'Progreso y objetivos',
-                        subtitle:
-                            'Tus objetivos, hábitos e intervenciones.',
+                        subtitle: 'Tus objetivos, hábitos e intervenciones.',
                         selectedTab: 'Progreso',
                         keyPrefix: 'progress_tab',
                         backKey: const ValueKey('progress_back'),
                         backIconAsset: 'assets/icons/actions/back.png',
-                        onBack: () =>
-                            Navigator.of(context).maybePop(),
+                        onBack: () => Navigator.of(context).maybePop(),
                         onSelectTab: _openTab,
                       ),
 
@@ -335,11 +329,13 @@ class _EunoraAnalyticsProgressPageState
                           physics: const ClampingScrollPhysics(),
                           child: Center(
                             child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(maxWidth: 440),
+                              constraints: const BoxConstraints(maxWidth: 440),
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                  18, 0, 18, 18,
+                                  18,
+                                  0,
+                                  18,
+                                  18,
                                 ),
                                 child: _body(),
                               ),
@@ -355,8 +351,7 @@ class _EunoraAnalyticsProgressPageState
                   height: 56,
                   child: EunoraBottomNav(
                     selectedIndex: 2,
-                    onDestinationSelected:
-                        widget.onTabSelected,
+                    onDestinationSelected: widget.onTabSelected,
                   ),
                 ),
               ],

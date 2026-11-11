@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import 'analytics_patterns_page.dart';
@@ -126,7 +125,6 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
     return WellbeingAnalysis(_all).between(from, to);
   }
 
-  
   TextStyle _style(
     double size, {
     FontWeight weight = FontWeight.w400,
@@ -147,7 +145,6 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
     }
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       fontWeight: weight,
       color: color,
@@ -214,7 +211,6 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
   void _selectMetric(WellbeingMetric metric) =>
       setState(() => _metric = metric);
 
-  
   @override
   Widget build(BuildContext context) {
     const bg = Color(0xFFF7FAF9);
@@ -267,14 +263,12 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
                     children: [
                       EunoraAnalyticsSectionHeader(
                         title: 'Bienestar y patrones',
-                        subtitle:
-                            'Tu estado también forma parte del progreso.',
+                        subtitle: 'Tu estado también forma parte del progreso.',
                         selectedTab: 'Bienestar',
                         keyPrefix: 'wellbeing_tab',
                         backKey: const ValueKey('wellbeing_back'),
                         backIconAsset: 'assets/icons/actions/back.png',
-                        onBack: () =>
-                            Navigator.of(context).maybePop(),
+                        onBack: () => Navigator.of(context).maybePop(),
                         onSelectTab: _openTab,
                       ),
 
@@ -284,11 +278,13 @@ class _WellbeingState extends State<EunoraAnalyticsWellbeingPage> {
                           physics: const ClampingScrollPhysics(),
                           child: Center(
                             child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(maxWidth: 440),
+                              constraints: const BoxConstraints(maxWidth: 440),
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                  16, 0, 16, 12,
+                                  16,
+                                  0,
+                                  16,
+                                  12,
                                 ),
                                 child: _body(),
                               ),

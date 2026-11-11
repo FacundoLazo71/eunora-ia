@@ -94,7 +94,9 @@ void main() {
         (widget) =>
             widget is Image &&
             widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName.endsWith('06_botanical_background_onboarding.png'),
+            (widget.image as AssetImage).assetName.endsWith(
+              '06_botanical_background_onboarding.png',
+            ),
       ),
     );
     expect(background.fit, BoxFit.cover);

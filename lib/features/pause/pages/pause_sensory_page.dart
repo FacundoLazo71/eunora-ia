@@ -121,7 +121,7 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
                         const SizedBox(height: 12),
                         _squareBanner(current),
                         const SizedBox(height: 12),
-                       Text(
+                        Text(
                           'Toca uno por cada cosa que encuentres',
                           style: EunoraTypography.captionStyle.copyWith(
                             color: EunoraTokens.teal700,
@@ -159,7 +159,7 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
           onPressed: () => Navigator.maybePop(context),
           icon: const Icon(Icons.arrow_back),
         ),
-         Expanded(
+        Expanded(
           child: Text(
             'Pausa sensorial',
             style: EunoraTypography.sectionTitleStyle.copyWith(
@@ -177,7 +177,7 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
       color: EunoraTokens.teal100,
       borderRadius: BorderRadius.circular(14),
     ),
-    child:  Text(
+    child: Text(
       'Pausa 5-4-3-2-1',
       style: EunoraTypography.captionStyle.copyWith(
         color: EunoraTokens.teal700,
@@ -188,11 +188,11 @@ class _EunoraPauseSensoryPageState extends State<EunoraPauseSensoryPage> {
   Widget _progress() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-     Text(
+      Text(
         'Paso ${_step + 1} de 5',
         style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.muted,
-),
+          color: EunoraTokens.muted,
+        ),
       ),
       const SizedBox(height: 7),
       Row(
@@ -235,20 +235,20 @@ color: EunoraTokens.muted,
             child: Icon(current.icon, size: 42, color: EunoraTokens.teal700),
           ),
           const SizedBox(height: 5),
-         Text(
+          Text(
             current.number,
             style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraTokens.teal700,
-fontSize: 38,
-fontWeight: FontWeight.w700,
-),
+              color: EunoraTokens.teal700,
+              fontSize: 38,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-         Text(
+          Text(
             current.title,
             textAlign: TextAlign.center,
             style: EunoraTypography.sectionTitleStyle.copyWith(
-color: EunoraTokens.teal700,
-),
+              color: EunoraTokens.teal700,
+            ),
           ),
         ],
       ),

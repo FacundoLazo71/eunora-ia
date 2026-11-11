@@ -27,7 +27,6 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     ],
   );
 
-  
   Widget _periods() => ClipRRect(
     borderRadius: BorderRadius.circular(16),
     child: Row(
@@ -45,9 +44,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                   height: 46,
                   child: Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 3,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: Text(
                         const [
                           'Hoy',
@@ -184,10 +181,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
           ],
         ),
         const SizedBox(height: 7),
-        SizedBox(
-          height: 110,
-          child: _bars(),
-        ),
+        SizedBox(height: 110, child: _bars()),
       ],
     ),
   );
@@ -399,7 +393,6 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     ),
   );
 
-  
   Widget _categories() {
     // Categoría, tiempo, porcentaje, icono, color e icono oficial.
     const rows = <(String, String, String, String, Color, bool)>[
@@ -448,9 +441,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(
-          color: _EunoraAnalyticsTimesPageState._border,
-        ),
+        border: Border.all(color: _EunoraAnalyticsTimesPageState._border),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -466,9 +457,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
               color: Colors.transparent,
               child: InkWell(
                 key: ValueKey('times_category_$i'),
-                onTap: () => _notice(
-                  'Detalle de ${rows[i].$1}: próximamente.',
-                ),
+                onTap: () => _notice('Detalle de ${rows[i].$1}: próximamente.'),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 7,
@@ -487,9 +476,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                         child: Image.asset(
                           rows[i].$4,
                           fit: BoxFit.contain,
-                          color: rows[i].$6
-                              ? Colors.white
-                              : null,
+                          color: rows[i].$6 ? Colors.white : null,
                           colorBlendMode: BlendMode.srcIn,
                           errorBuilder: (_, _, _) => const Icon(
                             Icons.category_outlined,
@@ -509,17 +496,11 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                       ),
                       SizedBox(
                         width: 62,
-                        child: Text(
-                          rows[i].$2,
-                          style: _style(10),
-                        ),
+                        child: Text(rows[i].$2, style: _style(10)),
                       ),
                       SizedBox(
                         width: 42,
-                        child: Text(
-                          rows[i].$3,
-                          style: _style(10),
-                        ),
+                        child: Text(rows[i].$3, style: _style(10)),
                       ),
                       const Icon(
                         Icons.chevron_right,

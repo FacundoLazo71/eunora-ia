@@ -31,7 +31,7 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
                         26,
                         22,
                         22,
-                        
+
                         Image.asset(
                           'assets/icons/actions/back.png',
                           width: 22,
@@ -39,7 +39,6 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
                           fit: BoxFit.contain,
                           colorBlendMode: BlendMode.srcIn,
                         ),
-
                       ),
                       _at(
                         5,
@@ -358,7 +357,6 @@ extension _FocusBreakPageWidgets on _EunoraFocusBreakPageState {
     Color color = _EunoraFocusBreakPageState._ink,
     double height = 1.17,
   }) => EunoraTypography.bodyStyle.copyWith(
-    
     fontSize: size,
     fontWeight: weight,
     color: color,

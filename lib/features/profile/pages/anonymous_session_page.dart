@@ -69,10 +69,7 @@ class _AnonymousSessionPageState extends State<_AnonymousSessionPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Sesión anónima',
-          style: EunoraTypography.pageTitleStyle,
-        ),
+        const Text('Sesión anónima', style: EunoraTypography.pageTitleStyle),
         const SizedBox(height: 12),
         const Text(
           'La credencial se guarda de forma segura en este dispositivo y permite volver a tu perfil al reiniciar. Si desinstalas la app o pierdes esa credencial, no podrás recuperar el acceso. Esta versión no ofrece cuentas, Google ni recuperación en otro dispositivo.',

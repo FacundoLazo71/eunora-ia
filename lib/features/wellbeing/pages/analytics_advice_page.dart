@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 
@@ -118,7 +117,6 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
     };
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       fontWeight: weight,
       color: color,
@@ -262,17 +260,15 @@ class _AdvicePageState extends State<EunoraAnalyticsAdvicePage> {
                 onTap: () => Navigator.of(context).maybePop(),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: 
-                    Image.asset(
-                      'assets/icons/actions/back.png',
-                      width: 22,
-                      height: 22,
-                      fit: BoxFit.contain,
-                      colorBlendMode: BlendMode.srcIn,
-                      errorBuilder: (_, _, _) =>
-                          const Icon(Icons.arrow_back, size: 22, color: _ink),
-                    ),
-
+                  child: Image.asset(
+                    'assets/icons/actions/back.png',
+                    width: 22,
+                    height: 22,
+                    fit: BoxFit.contain,
+                    colorBlendMode: BlendMode.srcIn,
+                    errorBuilder: (_, _, _) =>
+                        const Icon(Icons.arrow_back, size: 22, color: _ink),
+                  ),
                 ),
               ),
             ),

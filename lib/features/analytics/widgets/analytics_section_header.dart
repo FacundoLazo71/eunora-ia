@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../core/theme/eunora_tokens.dart';
 
@@ -36,7 +35,6 @@ class EunoraAnalyticsSectionHeader extends StatelessWidget {
 
   TextStyle _style(double size, FontWeight weight, {Color color = _ink}) =>
       EunoraTypography.bodyStyle.copyWith(
-        
         fontSize: size >= 16
             ? EunoraTokens.fontTitle
             : size >= 11
@@ -74,16 +72,14 @@ class EunoraAnalyticsSectionHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         child: Align(
                           alignment: Alignment.topLeft,
-                          child: 
-                            Image.asset(
-                              'assets/icons/actions/back.png',
-                              width: 22,
-                              height: 22,
-                              fit: BoxFit.contain,
-                              color: const Color(0xFF176B66),
-                              colorBlendMode: BlendMode.srcIn,
-                            ),
-
+                          child: Image.asset(
+                            'assets/icons/actions/back.png',
+                            width: 22,
+                            height: 22,
+                            fit: BoxFit.contain,
+                            color: const Color(0xFF176B66),
+                            colorBlendMode: BlendMode.srcIn,
+                          ),
                         ),
                       ),
                     ),

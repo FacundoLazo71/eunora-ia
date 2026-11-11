@@ -11,7 +11,7 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
           26,
           22,
           22,
-          
+
           Image.asset(
             'assets/icons/actions/back.png',
             width: 24,
@@ -19,7 +19,6 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
             fit: BoxFit.contain,
             colorBlendMode: BlendMode.srcIn,
           ),
-
         ),
         _at(
           10,
@@ -272,7 +271,6 @@ extension _FocusPageWidgets on _EunoraFocusPageState {
     FontWeight weight, {
     Color color = _EunoraFocusPageState._ink,
   }) => EunoraTypography.bodyStyle.copyWith(
-    
     color: color,
     fontSize: size,
     fontWeight: weight,

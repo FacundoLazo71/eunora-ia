@@ -66,10 +66,8 @@ class _ControlRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EunoraTypography.bodyStyle.copyWith(
-                        
                         color: EunoraTokens.ink,
-                        
-                        
+
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -79,10 +77,7 @@ class _ControlRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EunoraTypography.captionStyle.copyWith(
-                        
                         color: EunoraTokens.muted,
-                        
-                        
                       ),
                     ),
                   ],
@@ -92,11 +87,10 @@ class _ControlRow extends StatelessWidget {
               Text(
                 actionLabel,
                 style: EunoraTypography.captionStyle.copyWith(
-                  
                   color: danger
                       ? EunoraTokens.coral700
                       : EunoraTokens.brandPurple,
-                  
+
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -141,20 +135,14 @@ class _PermissionsCard extends StatelessWidget {
         Text(
           'Permisos del dispositivo',
           style: EunoraTypography.pageTitleStyle.copyWith(
-            
             color: EunoraTokens.ink,
-            
-            
           ),
         ),
         const SizedBox(height: 6),
         Text(
           'Eunora solo los usa para las funciones que eliges.',
           style: EunoraTypography.secondaryStyle.copyWith(
-            
             color: EunoraTokens.muted,
-            
-            
           ),
         ),
         const SizedBox(height: 14),
@@ -209,10 +197,7 @@ class _PermissionItem extends StatelessWidget {
               Text(
                 title,
                 style: EunoraTypography.sectionTitleStyle.copyWith(
-                  
                   color: EunoraTokens.ink,
-                  
-                  
                 ),
               ),
               const SizedBox(height: 3),
@@ -221,9 +206,7 @@ class _PermissionItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EunoraTypography.secondaryStyle.copyWith(
-                  
                   color: EunoraTokens.muted,
-                  
                 ),
               ),
             ],

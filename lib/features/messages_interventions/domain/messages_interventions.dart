@@ -56,12 +56,11 @@ class EunoraIntervention {
   final int durationMinutes;
   final List<String> usedInformation;
   final bool helped;
-  
+
   String get iconAsset {
     final name = title.trim().toLowerCase();
 
-    if (name.contains('respiración') ||
-        name.contains('respiracion')) {
+    if (name.contains('respiración') || name.contains('respiracion')) {
       return 'assets/icons/wellbeing/breathe.png';
     }
 
@@ -75,8 +74,7 @@ class EunoraIntervention {
       return 'assets/icons/status/aware.png';
     }
 
-    if (name.contains('emoción') ||
-        name.contains('emocion')) {
+    if (name.contains('emoción') || name.contains('emocion')) {
       return 'assets/icons/emotions/emotion.png';
     }
 

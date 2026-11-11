@@ -24,9 +24,8 @@ class _MasterPreference extends StatelessWidget {
           child: Text(
             title,
             style: EunoraTypography.bodyStyle.copyWith(
-              
               color: EunoraTokens.ink,
-              
+
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -34,9 +33,8 @@ class _MasterPreference extends StatelessWidget {
         Text(
           value ? 'Activadas' : 'Desactivadas',
           style: EunoraTypography.captionStyle.copyWith(
-            
             color: EunoraTokens.brandPurple,
-            
+
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -123,9 +121,8 @@ class _ChoiceGroup extends StatelessWidget {
           color: isSelected ? EunoraTokens.purple400 : EunoraTokens.border,
         ),
         labelStyle: EunoraTypography.captionStyle.copyWith(
-          
           color: isSelected ? EunoraTokens.purple700 : EunoraTokens.ink,
-          
+
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
         ),
       );

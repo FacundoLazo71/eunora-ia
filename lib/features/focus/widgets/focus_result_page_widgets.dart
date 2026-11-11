@@ -13,14 +13,13 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
           26,
           22,
           22,
-          
+
           Image.asset(
             'assets/icons/actions/back.png',
             fit: BoxFit.contain,
             color: _EunoraFocusResultPageState._green,
             colorBlendMode: BlendMode.srcIn,
           ),
-
         ),
         _at(6, 9, 46, 51, _tap(() => _selectTab(1), 'Volver a Enfoque')),
         _text('Sesión finalizada', 62, 26, 18, FontWeight.w600, width: 280),
@@ -406,7 +405,6 @@ extension _FocusResultPageWidgets on _EunoraFocusResultPageState {
     FontWeight weight, {
     Color color = _EunoraFocusResultPageState._ink,
   }) => EunoraTypography.bodyStyle.copyWith(
-    
     fontSize: size,
     fontWeight: weight,
     height: 1.16,

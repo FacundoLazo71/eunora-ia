@@ -240,9 +240,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
                   'No tienes actividades programadas para hoy',
                   textAlign: TextAlign.center,
                   style: EunoraTypography.captionStyle.copyWith(
-                    
                     color: _EunoraHomePageState._secondary,
-                    
                   ),
                 ),
               ),
@@ -498,7 +496,7 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
     double height = 1.17,
   }) => EunoraTypography.bodyStyle.copyWith(
     color: color,
-    
+
     fontSize: size,
     fontWeight: weight,
     height: height,

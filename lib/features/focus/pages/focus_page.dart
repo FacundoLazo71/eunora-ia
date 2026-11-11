@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../core/api/api_focus_sessions.dart';
 import 'focus_timer_page.dart';
@@ -137,9 +136,6 @@ class _EunoraFocusPageState extends State<EunoraFocusPage> {
                 child: Text(
                   'Elegir actividad de mi agenda',
                   style: EunoraTypography.sectionTitleStyle.copyWith(
-                    
-                    
-                    
                     color: _ink,
                   ),
                 ),

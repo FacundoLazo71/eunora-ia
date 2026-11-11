@@ -238,19 +238,16 @@ class _EunoraAnalyticsMessagesPageState
             width: 28,
             height: 28,
             child: Center(
-              child: 
-              
-                Image.asset(
-                  'assets/icons/actions/back.png',
-                  width: 22,
-                  height: 22,
-                  fit: BoxFit.contain,
-                  color: ink,
-                  colorBlendMode: BlendMode.srcIn,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.arrow_back, size: 22, color: ink),
-                ),
-
+              child: Image.asset(
+                'assets/icons/actions/back.png',
+                width: 22,
+                height: 22,
+                fit: BoxFit.contain,
+                color: ink,
+                colorBlendMode: BlendMode.srcIn,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.arrow_back, size: 22, color: ink),
+              ),
             ),
           ),
         ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../../goals/domain/goals_data.dart';
@@ -221,13 +220,11 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
         : chosen;
   }
 
-  
   @override
   Widget build(BuildContext context) {
     const bg = Color(0xFFF7FAF9);
 
-    final horizontal =
-        MediaQuery.sizeOf(context).width < 360 ? 14.0 : 18.0;
+    final horizontal = MediaQuery.sizeOf(context).width < 360 ? 14.0 : 18.0;
 
     return Scaffold(
       backgroundColor: bg,
@@ -284,11 +281,9 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
                     ),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints:
-                            const BoxConstraints(maxWidth: 440),
+                        constraints: const BoxConstraints(maxWidth: 440),
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _header(),
                             const SizedBox(height: 24),
@@ -316,10 +311,7 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
                               const SizedBox(height: 10),
                               Text(
                                 _error!,
-                                style: _text(
-                                  11,
-                                  color: Colors.red.shade700,
-                                ),
+                                style: _text(11, color: Colors.red.shade700),
                               ),
                             ],
 
@@ -411,7 +403,6 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
     _scheduledTime = null;
   });
 
-  
   Future<void> _selectWithSchedule() async {
     await _chooseTime();
 
@@ -423,7 +414,6 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
       });
     }
   }
-
 
   void _setActive(bool value) => setState(() => _active = value);
 }

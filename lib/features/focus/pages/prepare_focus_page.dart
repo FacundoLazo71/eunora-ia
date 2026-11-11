@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../core/api/api_focus_sessions.dart';
@@ -184,7 +185,6 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
                 title: Text(
                   'Cambiar actividad de enfoque',
                   style: EunoraTypography.bodyStyle.copyWith(
-                    
                     fontWeight: FontWeight.w600,
                   ),
                 ),

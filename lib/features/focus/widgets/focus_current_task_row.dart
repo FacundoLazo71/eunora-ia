@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
+
 /// Fila compartida de 02.3 y 02.4: el botón sigue al título, sin superponerse.
 /// Una tarea extensa se acorta visualmente, pero puede leerse con una pulsación
 /// prolongada (Tooltip), sin desplazar las acciones inferiores del diseño.
@@ -37,11 +37,8 @@ class FocusCurrentTaskRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EunoraTypography.bodyStyle.copyWith(
-              
-              
               fontWeight: FontWeight.w600,
               color: _ink,
-              
             ),
           ),
         ),
@@ -64,11 +61,8 @@ class FocusCurrentTaskRow extends StatelessWidget {
                   child: Text(
                     expanded ? 'Ver menos ⌃' : 'Ver más ⌄',
                     style: EunoraTypography.captionStyle.copyWith(
-                      
-                      
                       fontWeight: FontWeight.w500,
                       color: _green,
-                      
                     ),
                   ),
                 ),

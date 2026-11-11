@@ -138,8 +138,6 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
                           'Ver mis intervenciones',
                           textAlign: TextAlign.center,
                           style: EunoraTypography.secondaryStyle.copyWith(
-                            
-                            
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -168,34 +166,30 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
                   color: EunoraTokens.purple50,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: Colors.white,
-                        child: Image.asset(
-                          _alertIcon,
-                          width: 22,
-                          height: 22,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Siempre puedes posponer o descartar una sugerencia.',
-                          style: EunoraTypography.secondaryStyle.copyWith(
-                            
-                            
-                            
-                            color: EunoraTokens.blue700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
 
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: Colors.white,
+                      child: Image.asset(
+                        _alertIcon,
+                        width: 22,
+                        height: 22,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Siempre puedes posponer o descartar una sugerencia.',
+                        style: EunoraTypography.secondaryStyle.copyWith(
+                          color: EunoraTokens.blue700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

@@ -156,7 +156,9 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
               Expanded(
                 child: Text(
                   area.label,
-                  style: EunoraTypography.captionStyle.copyWith(color: Colors.black),
+                  style: EunoraTypography.captionStyle.copyWith(
+                    color: Colors.black,
+                  ),
                 ),
               ),
               const SizedBox(width: 3),
@@ -184,7 +186,10 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
       color: const Color(0xFFEEE9FF),
       borderRadius: BorderRadius.circular(50),
     ),
-    child: Text('Actual', style: EunoraTypography.captionStyle.copyWith(color: _purpleDark)),
+    child: Text(
+      'Actual',
+      style: EunoraTypography.captionStyle.copyWith(color: _purpleDark),
+    ),
   );
 
   Widget _suggestionTile(int index) {
@@ -222,9 +227,9 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
                 child: Text(
                   title,
                   style: EunoraTypography.captionStyle.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: selected ? _purpleDark : const Color(0xFF2E446B),
-                    ),
+                    fontWeight: FontWeight.w500,
+                    color: selected ? _purpleDark : const Color(0xFF2E446B),
+                  ),
                 ),
               ),
               if (_isCurrentSuggestion(title)) ...[
@@ -256,11 +261,11 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
           ),
           padding: const EdgeInsets.all(8),
           child: Image.asset(
-              'assets/icons/features/compass.png',
-              fit: BoxFit.contain,
-              color: _teal,
-              colorBlendMode: BlendMode.srcIn,
-            ),
+            'assets/icons/features/compass.png',
+            fit: BoxFit.contain,
+            color: _teal,
+            colorBlendMode: BlendMode.srcIn,
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -280,7 +285,9 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
               Text(
                 'No es una meta que debas cumplir, sino una guía que ayuda a '
                 'Eunora a adaptar tus mensajes, intervenciones y consejos.',
-                style: EunoraTypography.captionStyle.copyWith(color: const Color(0xFF237E78)),
+                style: EunoraTypography.captionStyle.copyWith(
+                  color: const Color(0xFF237E78),
+                ),
               ),
             ],
           ),
@@ -344,7 +351,9 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
         Expanded(
           child: Text(
             'Eunora adaptará mensajes, intervenciones y consejos a esta elección.',
-            style: EunoraTypography.captionStyle.copyWith(color: const Color(0xFF26385A)),
+            style: EunoraTypography.captionStyle.copyWith(
+              color: const Color(0xFF26385A),
+            ),
           ),
         ),
       ],
@@ -405,12 +414,14 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
                                       children: [
                                         Text(
                                           'Mi intención',
-                                          style: EunoraTypography.pageTitleStyle.copyWith(color: _ink),
+                                          style: EunoraTypography.pageTitleStyle
+                                              .copyWith(color: _ink),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           'Elige la dirección que quieres cuidar.',
-                                          style: EunoraTypography.secondaryStyle.copyWith(color: _muted),
+                                          style: EunoraTypography.secondaryStyle
+                                              .copyWith(color: _muted),
                                         ),
                                       ],
                                     ),
@@ -422,19 +433,23 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
                               const SizedBox(height: 13),
                               Text(
                                 '¿Qué área quieres cuidar?',
-                                style: EunoraTypography.sectionTitleStyle.copyWith(color: _ink),
+                                style: EunoraTypography.sectionTitleStyle
+                                    .copyWith(color: _ink),
                               ),
                               const SizedBox(height: 10),
                               _areaChoices(),
                               const SizedBox(height: 14),
                               Text(
                                 'Elige la intención que más te represente',
-                                style: EunoraTypography.sectionTitleStyle.copyWith(color: _ink),
+                                style: EunoraTypography.sectionTitleStyle
+                                    .copyWith(color: _ink),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 'Selecciona una de las sugerencias de esta área.',
-                                style: EunoraTypography.captionStyle.copyWith(color: _muted),
+                                style: EunoraTypography.captionStyle.copyWith(
+                                  color: _muted,
+                                ),
                               ),
                               const SizedBox(height: 16),
                               for (
@@ -451,7 +466,9 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
                                 const SizedBox(height: 8),
                                 Text(
                                   _error!,
-                                  style: EunoraTypography.captionStyle.copyWith(color: Colors.red.shade700),
+                                  style: EunoraTypography.captionStyle.copyWith(
+                                    color: Colors.red.shade700,
+                                  ),
                                 ),
                               ],
                             ],
@@ -476,9 +493,9 @@ class _EunoraMiIntencionPageState extends State<EunoraMiIntencionPage> {
                       child: Text(
                         _saving ? 'Seleccionando…' : 'Elegir intención',
                         style: EunoraTypography.bodyStyle.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),

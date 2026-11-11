@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../domain/focus_session_progress.dart';
 
@@ -72,9 +71,6 @@ class FocusTaskList extends StatelessWidget {
                         key: ValueKey('focus_task_${step.id}'),
                         softWrap: true,
                         style: EunoraTypography.captionStyle.copyWith(
-                          
-                          
-                          
                           color: done
                               ? const Color(0xFF667980)
                               : const Color(0xFF102A31),

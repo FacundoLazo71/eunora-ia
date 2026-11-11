@@ -114,8 +114,6 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
             child: Text(
               'Editar',
               style: EunoraTypography.captionStyle.copyWith(
-                
-                
                 fontWeight: FontWeight.w500,
               ),
             ),

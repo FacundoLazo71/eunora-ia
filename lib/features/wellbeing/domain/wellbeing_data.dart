@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Registros de origen: nunca almacenar una conclusión o gráfico como imagen.
@@ -72,7 +73,6 @@ class WellbeingPattern {
   };
 }
 
-
 class WellbeingPatternColors {
   static const focus = Color(0xFFCA9540);
   static const rest = Color(0xFF456EAB);
@@ -89,7 +89,6 @@ class WellbeingPatternColors {
     _ => const Color(0xFF176B66),
   };
 }
-
 
 /// Las conclusiones son descriptivas, no causales; se omiten con evidencia insuficiente.
 class WellbeingAnalysis {
@@ -129,7 +128,6 @@ class WellbeingAnalysis {
   }
 
   List<WellbeingPattern> patterns(List<WellbeingRecord> period) {
-
     // Los registros horarios alimentan el gráfico de 24 horas. Para patrones
     // diarios se priorizan los resúmenes diarios y así no contar un mismo día
     // varias veces por tener varias observaciones horarias.

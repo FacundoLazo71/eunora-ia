@@ -16,7 +16,8 @@ class EunoraPauseScreenBreakPage extends StatefulWidget {
 class _EunoraPauseScreenBreakPageState
     extends State<EunoraPauseScreenBreakPage> {
   // Configuración fija y estado.
-  static const _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_desconnect.png';
+  static const _backgroundAsset =
+      'assets/images/backgrounds/05_botanical_background_desconnect.png';
   static const _iconAsset = 'assets/images/ilustration/no_screen.png';
   static const _totalSeconds = 120;
   static const _items = [
@@ -91,13 +92,13 @@ class _EunoraPauseScreenBreakPageState
                   const SizedBox(height: 14),
                   _iconPlaceholder(),
                   const SizedBox(height: 22),
-                 Text(
+                  Text(
                     _timeText,
                     style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraTokens.coral700,
-fontSize: 30,
-fontWeight: FontWeight.w800,
-),
+                      color: EunoraTokens.coral700,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -116,7 +117,7 @@ fontWeight: FontWeight.w800,
                     onPressed: _started
                         ? () => Navigator.of(context).pop()
                         : null,
-                    child:  Text(
+                    child: Text(
                       'Terminar antes',
                       style: EunoraTypography.bodyStyle.copyWith(
                         color: EunoraTokens.teal700,
@@ -160,9 +161,9 @@ fontWeight: FontWeight.w800,
     child: Text(
       text,
       style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.coral700,
-fontWeight: FontWeight.w700,
-),
+        color: EunoraTokens.coral700,
+        fontWeight: FontWeight.w700,
+      ),
     ),
   );
 
@@ -234,9 +235,9 @@ fontWeight: FontWeight.w700,
             child: Text(
               '$number',
               style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraTokens.coral700,
-fontWeight: FontWeight.w700,
-),
+                color: EunoraTokens.coral700,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -244,8 +245,8 @@ fontWeight: FontWeight.w700,
             child: Text(
               text,
               style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraTokens.coral700,
-),
+                color: EunoraTokens.coral700,
+              ),
             ),
           ),
         ],

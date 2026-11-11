@@ -172,7 +172,7 @@ class _EunoraAgendaEditorPageState extends State<EunoraAgendaEditorPage> {
                     ),
                     for (final goal in _goals)
                       ListTile(
-                        key: ValueKey('agenda_goal_${goal.id}'),                      
+                        key: ValueKey('agenda_goal_${goal.id}'),
                         leading: Image.asset(
                           'assets/icons/features/goal.png',
                           width: 28,

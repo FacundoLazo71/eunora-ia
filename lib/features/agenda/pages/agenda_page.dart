@@ -315,7 +315,6 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
 
   void _showFlexibleActivities() => setState(() => scheduled = false);
 
-  
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7FAF9),
@@ -396,9 +395,8 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
                               children: [
                                 Text(
                                   'Actividades sin horario',
-                                  style: EunoraTypography.sectionTitleStyle.copyWith(
-                                    color: _ink,
-                                  ),
+                                  style: EunoraTypography.sectionTitleStyle
+                                      .copyWith(color: _ink),
                                 ),
                                 const SizedBox(height: 5),
                                 Text(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../domain/auth_account_models.dart';
 import '../widgets/auth_account_widgets.dart';
@@ -149,7 +148,6 @@ class _EunoraOnboardingCreateAccountPageState
                     'Crear cuenta',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.pageTitleStyle.copyWith(
-                      
                       color: EunoraAccountColors.title,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
@@ -160,10 +158,7 @@ class _EunoraOnboardingCreateAccountPageState
                     'Guarda tu progreso y continúa en cualquier dispositivo.',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.sectionTitleStyle.copyWith(
-                      
                       color: EunoraAccountColors.secondary,
-                      
-                      
                     ),
                   ),
                   SizedBox(height: compact ? 20 : 32),
@@ -257,27 +252,26 @@ class _EunoraOnboardingCreateAccountPageState
                                   children: [
                                     TextSpan(
                                       text: 'política de privacidad',
-                                      style: EunoraTypography.bodyStyle.copyWith(
-                                        color: EunoraAccountColors.purple,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: EunoraTypography.bodyStyle
+                                          .copyWith(
+                                            color: EunoraAccountColors.purple,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     TextSpan(text: ' y los '),
                                     TextSpan(
                                       text: 'términos de uso',
-                                      style: EunoraTypography.bodyStyle.copyWith(
-                                        color: EunoraAccountColors.purple,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: EunoraTypography.bodyStyle
+                                          .copyWith(
+                                            color: EunoraAccountColors.purple,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     TextSpan(text: '.'),
                                   ],
                                 ),
                                 style: EunoraTypography.captionStyle.copyWith(
-                                  
                                   color: EunoraAccountColors.secondary,
-                                  
-                                  
                                 ),
                               ),
                             ),
@@ -293,9 +287,7 @@ class _EunoraOnboardingCreateAccountPageState
                       key: const Key('create-error'),
                       textAlign: TextAlign.center,
                       style: EunoraTypography.captionStyle.copyWith(
-                        
                         color: Color(0xFFC75C6B),
-                        
                       ),
                     ),
                   ],
@@ -317,9 +309,7 @@ class _EunoraOnboardingCreateAccountPageState
                         child: Text(
                           'o',
                           style: EunoraTypography.secondaryStyle.copyWith(
-                            
                             color: EunoraAccountColors.secondary,
-                            
                           ),
                         ),
                       ),
@@ -350,8 +340,6 @@ class _EunoraOnboardingCreateAccountPageState
                           borderRadius: BorderRadius.circular(10),
                         ),
                         textStyle: EunoraTypography.bodyStyle.copyWith(
-                          
-                          
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -366,9 +354,7 @@ class _EunoraOnboardingCreateAccountPageState
                       Text(
                         '¿Ya tienes una cuenta?',
                         style: EunoraTypography.secondaryStyle.copyWith(
-                          
                           color: EunoraAccountColors.secondary,
-                          
                         ),
                       ),
                       TextButton(
@@ -390,8 +376,6 @@ class _EunoraOnboardingCreateAccountPageState
                         foregroundColor: EunoraAccountColors.purple,
                         visualDensity: VisualDensity.compact,
                         textStyle: EunoraTypography.secondaryStyle.copyWith(
-                          
-                          
                           fontWeight: FontWeight.w600,
                         ),
                       ),

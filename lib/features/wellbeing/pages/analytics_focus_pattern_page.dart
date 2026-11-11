@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/wellbeing_data.dart';
@@ -34,7 +33,6 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
     Color color = _ink,
   }) {
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: size,
       color: color,
       fontWeight: weight,
@@ -193,7 +191,7 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
                   width: 28,
                   height: 28,
                 ),
-                
+
                 icon: Image.asset(
                   'assets/icons/actions/back.png',
                   width: 22,
@@ -203,7 +201,6 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
                   errorBuilder: (_, _, _) =>
                       const Icon(Icons.arrow_back, size: 22, color: _ink),
                 ),
-
               ),
               const SizedBox(width: 17),
               Expanded(

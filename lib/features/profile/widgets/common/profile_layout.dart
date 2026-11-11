@@ -216,11 +216,7 @@ class _PageHeading extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: EunoraTypography.pageTitleStyle.copyWith(
-          
           color: EunoraTokens.ink,
-          
-          
-          
         ),
       ),
       const SizedBox(height: 3),
@@ -228,12 +224,7 @@ class _PageHeading extends StatelessWidget {
         subtitle,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: EunoraTypography.bodyStyle.copyWith(
-          
-          color: EunoraTokens.muted,
-          
-          
-        ),
+        style: EunoraTypography.bodyStyle.copyWith(color: EunoraTokens.muted),
       ),
     ],
   );

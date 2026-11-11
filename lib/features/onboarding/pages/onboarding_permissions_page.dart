@@ -154,25 +154,23 @@ class _EunoraOnboardingPermissionsPageState
               details.title,
               textAlign: TextAlign.center,
               style: EunoraTypography.pageTitleStyle.copyWith(
-color: title,
+                color: title,
                 fontWeight: FontWeight.w700,
-                ),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               details.prompt,
               textAlign: TextAlign.center,
-              style: EunoraTypography.bodyStyle.copyWith(
-color: secondary,
-                ),
+              style: EunoraTypography.bodyStyle.copyWith(color: secondary),
             ),
             const SizedBox(height: 8),
             Text(
               'Por ahora esta elección es simulada y puedes cambiarla cuando quieras.',
               textAlign: TextAlign.center,
               style: EunoraTypography.captionStyle.copyWith(
-color: Color(0xFF9AA4B5),
-                ),
+                color: Color(0xFF9AA4B5),
+              ),
             ),
             const SizedBox(height: 22),
             SizedBox(
@@ -265,9 +263,9 @@ color: Color(0xFF9AA4B5),
                             'Tú tienes el control',
                             textAlign: TextAlign.center,
                             style: EunoraTypography.pageTitleStyle.copyWith(
-color: title,
+                              color: title,
                               fontWeight: FontWeight.w700,
-                              ),
+                            ),
                           ),
                           SizedBox(height: compact ? 8 : 10),
                           SizedBox(
@@ -277,8 +275,8 @@ color: title,
                               'Puedes cambiarlos después.',
                               textAlign: TextAlign.center,
                               style: EunoraTypography.bodyStyle.copyWith(
-color: secondary,
-                                ),
+                                color: secondary,
+                              ),
                             ),
                           ),
                           SizedBox(height: compact ? 12 : 18),
@@ -313,7 +311,8 @@ color: secondary,
                                 _statuses[EunoraPermissionType.notifications]!,
                             iconBackground: const Color(0xFFFFF0D4),
                             iconColor: EunoraTokens.amber600,
-                            iconPath: '$permissionsPath/features/notification.png',
+                            iconPath:
+                                '$permissionsPath/features/notification.png',
                             isBusy:
                                 _requestingPermission ==
                                 EunoraPermissionType.notifications,
@@ -354,8 +353,8 @@ color: secondary,
                         'Tus datos y permisos están bajo tu control.',
                         textAlign: TextAlign.center,
                         style: EunoraTypography.captionStyle.copyWith(
-                        color: secondary,
-                          ),
+                          color: secondary,
+                        ),
                       ),
                     ),
                     Positioned(
@@ -502,9 +501,9 @@ class _Header extends StatelessWidget {
           Text(
             'Eunora',
             style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraOnboardingPermissionsPage.purple,
+              color: EunoraOnboardingPermissionsPage.purple,
               fontWeight: FontWeight.w700,
-              ),
+            ),
           ),
         ],
       ),
@@ -602,20 +601,24 @@ class _PermissionCard extends StatelessWidget {
                         Text(
                           title,
                           style: EunoraTypography.bodyStyle.copyWith(
-fontSize: compact ? EunoraTypography.body : EunoraTypography.body,
+                            fontSize: compact
+                                ? EunoraTypography.body
+                                : EunoraTypography.body,
                             color: EunoraOnboardingPermissionsPage.title,
                             fontWeight: FontWeight.w700,
-                            ),
+                          ),
                         ),
                         Text(
                           description,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: EunoraTypography.secondaryStyle.copyWith(
-fontSize: compact ? EunoraTypography.caption : EunoraTypography.secondary,
+                            fontSize: compact
+                                ? EunoraTypography.caption
+                                : EunoraTypography.secondary,
                             color:
                                 EunoraOnboardingPermissionsPage.cardSecondary,
-                            ),
+                          ),
                         ),
                         Row(
                           children: [
@@ -645,9 +648,9 @@ fontSize: compact ? EunoraTypography.caption : EunoraTypography.secondary,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.right,
                                 style: EunoraTypography.captionStyle.copyWith(
-color: EunoraOnboardingPermissionsPage.title,
+                                  color: EunoraOnboardingPermissionsPage.title,
                                   fontWeight: FontWeight.w600,
-                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -708,10 +711,10 @@ class _StatusPill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EunoraTypography.captionStyle.copyWith(
-color: color,
+                color: color,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.1,
-                ),
+              ),
             ),
           ),
         ],
@@ -759,8 +762,8 @@ class _PermissionNote extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: EunoraTypography.cardTitleStyle.copyWith(
-color: EunoraOnboardingPermissionsPage.title,
-                    ),
+                    color: EunoraOnboardingPermissionsPage.title,
+                  ),
                 ),
                 SizedBox(height: 4),
                 Text(
@@ -768,8 +771,8 @@ color: EunoraOnboardingPermissionsPage.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: EunoraTypography.captionStyle.copyWith(
-color: EunoraOnboardingPermissionsPage.secondary,
-                    ),
+                    color: EunoraOnboardingPermissionsPage.secondary,
+                  ),
                 ),
               ],
             ),

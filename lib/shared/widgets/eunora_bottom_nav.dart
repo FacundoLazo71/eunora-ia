@@ -32,13 +32,7 @@ class EunoraBottomNav extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _item(
-                  0, 
-                  'Inicio', 
-                  '${_icons}home.png', 
-                  width: 28, 
-                  height: 28,
-                ),
+                _item(0, 'Inicio', '${_icons}home.png', width: 28, height: 28),
                 _item(
                   1,
                   'Enfoque',

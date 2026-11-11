@@ -1,6 +1,7 @@
 part of '../profile.dart';
 
-const _background = 'assets/images/backgrounds/03_botanical_background_profile.png';
+const _background =
+    'assets/images/backgrounds/03_botanical_background_profile.png';
 
 const _back = 'assets/icons/actions/back.png';
 

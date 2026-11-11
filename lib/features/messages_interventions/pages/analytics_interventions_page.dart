@@ -25,7 +25,6 @@ class _EunoraAnalyticsInterventionsPageState
       purple = Color(0xFF8B7ED8),
       border = Color(0xFFE4E9F0);
 
-  
   TextStyle _text(
     double size, {
     FontWeight weight = FontWeight.w400,
@@ -134,41 +133,42 @@ class _EunoraAnalyticsInterventionsPageState
         fit: StackFit.expand,
         children: [
           Positioned.fill(
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: 0.20,
-              child: Image.asset(
-                'assets/images/backgrounds/02_botanical_background_analytic.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-            ),
-          ),
-        ),
-        const Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.0, 0.55, 0.85, 1.0],
-                  colors: [
-                    Color(0x1AF7FAF9),
-                    Color(0x00F7FAF9),
-                    Color(0xD9F7FAF9),
-                    Color(0xFFF7FAF9),
-                  ],
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(
+                  'assets/images/backgrounds/02_botanical_background_analytic.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             ),
           ),
-        ),
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.0, 0.55, 0.85, 1.0],
+                    colors: [
+                      Color(0x1AF7FAF9),
+                      Color(0x00F7FAF9),
+                      Color(0xD9F7FAF9),
+                      Color(0xFFF7FAF9),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             child: Column(
               children: [
-                Expanded(child: Column(
+                Expanded(
+                  child: Column(
                     children: [
                       _header(),
                       Expanded(
@@ -219,7 +219,8 @@ class _EunoraAnalyticsInterventionsPageState
                               ),
                       ),
                     ],
-                  )),
+                  ),
+                ),
                 SizedBox(
                   height: 56,
                   child: EunoraBottomNav(
@@ -253,13 +254,7 @@ class _EunoraAnalyticsInterventionsPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Intervenciones',
-                style: _text(
-                  20,
-                  weight: FontWeight.w600,
-                ),
-              ),
+              Text('Intervenciones', style: _text(20, weight: FontWeight.w600)),
               Text(
                 'Pausas que Eunora te ha sugerido.',
                 style: _text(12, color: muted),
@@ -304,19 +299,15 @@ class _EunoraAnalyticsInterventionsPageState
       ),
       child: Row(
         children: [
-          
           Image.asset(
             'assets/icons/wellbeing/meditation.png',
             width: 35,
             height: 35,
             fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const Icon(
-              Icons.spa_outlined, size: 35, color: purple,
-            ),
-            
+            errorBuilder: (_, _, _) =>
+                const Icon(Icons.spa_outlined, size: 35, color: purple),
           ),
 
-          
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -325,25 +316,17 @@ class _EunoraAnalyticsInterventionsPageState
               children: [
                 Text(
                   '${weekItems.length} sugerencias esta semana',
-                  style: _text(
-                    13,
-                    weight: FontWeight.w600,
-                    color: ink,
-                  ),
+                  style: _text(13, weight: FontWeight.w600, color: ink),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$done realizadas · $post pospuestas · $rej descartadas',
-                  style: _text(
-                    10,
-                    color: muted,
-                  ),
+                  style: _text(10, color: muted),
                 ),
               ],
             ),
           ),
 
-          
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -364,23 +347,17 @@ class _EunoraAnalyticsInterventionsPageState
                     width: 19,
                     height: 19,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.eco_outlined, size: 19, color: purple,
-                    ),
-                    
+                    errorBuilder: (_, _, _) =>
+                        const Icon(Icons.eco_outlined, size: 19, color: purple),
                   ),
                 ],
               ),
               const Text(
                 'te ayudaron',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: muted,
-                ),
+                style: TextStyle(fontSize: 13, color: muted),
               ),
             ],
           ),
-
         ],
       ),
     );
@@ -459,7 +436,7 @@ class _EunoraAnalyticsInterventionsPageState
           child: Padding(
             padding: const EdgeInsets.fromLTRB(9, 9, 10, 8),
             child: Row(
-              children: [ 
+              children: [
                 Container(
                   width: 45,
                   height: 45,
@@ -473,7 +450,7 @@ class _EunoraAnalyticsInterventionsPageState
                     width: 25,
                     height: 25,
                     fit: BoxFit.contain,
-                    
+
                     errorBuilder: (_, _, _) => const Icon(
                       Icons.spa_outlined,
                       size: 24,
@@ -518,10 +495,7 @@ class _EunoraAnalyticsInterventionsPageState
                         ],
                       ),
                       const SizedBox(height: 7),
-                      Text(
-                        '$day, $time',
-                        style: _text(9, color: muted),
-                      ),
+                      Text('$day, $time', style: _text(9, color: muted)),
                     ],
                   ),
                 ),

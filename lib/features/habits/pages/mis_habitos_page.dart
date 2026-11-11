@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../domain/habit.dart';
@@ -58,7 +57,6 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
     if (oldWidget.repository != widget.repository) _load();
   }
 
-  
   Future<void> _load() async {
     final request = ++_request;
 
@@ -98,7 +96,6 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
       });
     }
   }
-
 
   DateTime get _today => habitDay(DateTime.now());
   List<Habit> get _active => _habits.where((h) => h.active).toList();
@@ -242,7 +239,6 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
     await _load();
   }
 
- 
   @override
   Widget build(BuildContext context) {
     const bg = Color(0xFFF7FAF9);
@@ -305,70 +301,64 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
                                     ),
                                   )
                                 : _failed
-                                    ? _state(
-                                        'No pudimos cargar tus hábitos.',
-                                        'Reintentar',
-                                        _load,
-                                      )
-                                    : _habits.isEmpty
-                                        ? _emptyState()
-                                        : SingleChildScrollView(
-                                            key: const ValueKey(
-                                              'habits_scroll',
-                                            ),
-                                            physics:
-                                                const ClampingScrollPhysics(),
-                                            padding: EdgeInsets.fromLTRB(
-                                              18,
-                                              0,
-                                              18,
-                                              constraints.maxHeight < 740
-                                                  ? 8
-                                                  : 14,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.stretch,
-                                              children: [
-                                                _weeklyCard(),
-                                                const SizedBox(height: 22),
+                                ? _state(
+                                    'No pudimos cargar tus hábitos.',
+                                    'Reintentar',
+                                    _load,
+                                  )
+                                : _habits.isEmpty
+                                ? _emptyState()
+                                : SingleChildScrollView(
+                                    key: const ValueKey('habits_scroll'),
+                                    physics: const ClampingScrollPhysics(),
+                                    padding: EdgeInsets.fromLTRB(
+                                      18,
+                                      0,
+                                      18,
+                                      constraints.maxHeight < 740 ? 8 : 14,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _weeklyCard(),
+                                        const SizedBox(height: 22),
 
-                                                _sectionTitle(
-                                                  'Hábitos de hoy',
-                                                  action: 'Ver todos',
-                                                  onAction: () => _showAll(),
-                                                ),
-                                                const SizedBox(height: 10),
+                                        _sectionTitle(
+                                          'Hábitos de hoy',
+                                          action: 'Ver todos',
+                                          onAction: () => _showAll(),
+                                        ),
+                                        const SizedBox(height: 10),
 
-                                                if (_todayHabits.isEmpty)
-                                                  _inlineEmpty(
-                                                    'No tienes hábitos programados para hoy.',
-                                                  )
-                                                else
-                                                  for (final habit
-                                                      in _todayHabits) ...[
-                                                    _habitCard(habit),
-                                                    const SizedBox(height: 8),
-                                                  ],
+                                        if (_todayHabits.isEmpty)
+                                          _inlineEmpty(
+                                            'No tienes hábitos programados para hoy.',
+                                          )
+                                        else
+                                          for (final habit in _todayHabits) ...[
+                                            _habitCard(habit),
+                                            const SizedBox(height: 8),
+                                          ],
 
-                                                if (_flexibleHabits.isNotEmpty) ...[
-                                                  const SizedBox(height: 8),
-                                                  _sectionTitle('Flexibles'),
-                                                  const SizedBox(height: 10),
-                                                  for (final habit
-                                                      in _flexibleHabits) ...[
-                                                    _habitCard(habit),
-                                                    const SizedBox(height: 8),
-                                                  ],
-                                                ],
+                                        if (_flexibleHabits.isNotEmpty) ...[
+                                          const SizedBox(height: 8),
+                                          _sectionTitle('Flexibles'),
+                                          const SizedBox(height: 10),
+                                          for (final habit
+                                              in _flexibleHabits) ...[
+                                            _habitCard(habit),
+                                            const SizedBox(height: 8),
+                                          ],
+                                        ],
 
-                                                const SizedBox(height: 8),
-                                                _addButton(),
-                                                const SizedBox(height: 8),
-                                                _encouragement(),
-                                              ],
-                                            ),
-                                          ),
+                                        const SizedBox(height: 8),
+                                        _addButton(),
+                                        const SizedBox(height: 8),
+                                        _encouragement(),
+                                      ],
+                                    ),
+                                  ),
                           ),
                         ],
                       );
@@ -380,8 +370,7 @@ class _EunoraMisHabitosPageState extends State<EunoraMisHabitosPage> {
                   height: 56,
                   child: EunoraBottomNav(
                     selectedIndex: 2,
-                    onDestinationSelected:
-                        widget.onTabSelected,
+                    onDestinationSelected: widget.onTabSelected,
                   ),
                 ),
               ],

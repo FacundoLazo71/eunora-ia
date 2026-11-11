@@ -42,9 +42,8 @@ class _SilentHoursRow extends StatelessWidget {
                   Text(
                     'No molestar',
                     style: EunoraTypography.bodyStyle.copyWith(
-                      
                       color: EunoraTokens.blue700,
-                      
+
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -52,9 +51,7 @@ class _SilentHoursRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: EunoraTypography.secondaryStyle.copyWith(
-                      
                       color: EunoraTokens.muted,
-                      
                     ),
                   ),
                 ],

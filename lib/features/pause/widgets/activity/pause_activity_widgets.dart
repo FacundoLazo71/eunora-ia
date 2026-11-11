@@ -44,7 +44,7 @@ class _HeroVisual extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: Colors.white,
                   ),
-                  
+
                   child: Center(
                     child: Image.asset(
                       spec.iconAsset,
@@ -53,14 +53,10 @@ class _HeroVisual extends StatelessWidget {
                       fit: BoxFit.contain,
                       color: spec.color,
                       colorBlendMode: BlendMode.srcIn,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.spa_outlined,
-                        size: 58,
-                        color: spec.color,
-                      ),
+                      errorBuilder: (_, _, _) =>
+                          Icon(Icons.spa_outlined, size: 58, color: spec.color),
                     ),
                   ),
-
                 ),
         ),
       ),

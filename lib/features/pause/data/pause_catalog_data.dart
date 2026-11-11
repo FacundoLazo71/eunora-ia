@@ -1,4 +1,3 @@
-
 import '../../../core/theme/eunora_tokens.dart';
 import '../models/pause_models.dart';
 
@@ -12,7 +11,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.purple700,
     softColor: EunoraTokens.purple100,
     iconAsset: 'assets/icons/wellbeing/breathe.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_calm_down.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_calm_down.png',
   ),
   PauseSpec(
     kind: PauseKind.meditation,
@@ -23,7 +23,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.purple700,
     softColor: EunoraTokens.purple100,
     iconAsset: 'assets/icons/wellbeing/meditation.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_calm_down.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_calm_down.png',
   ),
   PauseSpec(
     kind: PauseKind.sensory,
@@ -34,7 +35,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.teal700,
     softColor: EunoraTokens.teal100,
     iconAsset: 'assets/icons/wellbeing/sensory.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_clear.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_clear.png',
   ),
   PauseSpec(
     kind: PauseKind.mentalDump,
@@ -45,7 +47,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.teal700,
     softColor: EunoraTokens.teal100,
     iconAsset: 'assets/icons/wellbeing/dump.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_clear.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_clear.png',
   ),
   PauseSpec(
     kind: PauseKind.stretch,
@@ -56,7 +59,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.blue700,
     softColor: EunoraTokens.blue100,
     iconAsset: 'assets/icons/wellbeing/stretch.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_move.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_move.png',
   ),
   PauseSpec(
     kind: PauseKind.walk,
@@ -67,7 +71,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.blue700,
     softColor: EunoraTokens.blue100,
     iconAsset: 'assets/icons/wellbeing/walk.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_move.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_move.png',
   ),
   PauseSpec(
     kind: PauseKind.emotion,
@@ -78,7 +83,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.pink700,
     softColor: EunoraTokens.pink100,
     iconAsset: 'assets/icons/emotions/emotion.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_feel.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_feel.png',
   ),
   PauseSpec(
     kind: PauseKind.situation,
@@ -89,7 +95,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.pink700,
     softColor: EunoraTokens.pink100,
     iconAsset: 'assets/icons/wellbeing/situation.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_feel.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_feel.png',
   ),
   PauseSpec(
     kind: PauseKind.screenBreak,
@@ -100,7 +107,8 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.coral700,
     softColor: EunoraTokens.coral100,
     iconAsset: 'assets/icons/wellbeing/phone_pause.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_desconnect.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_desconnect.png',
   ),
   PauseSpec(
     kind: PauseKind.environment,
@@ -112,6 +120,7 @@ const pauseSpecs = <PauseSpec>[
     color: EunoraTokens.coral700,
     softColor: EunoraTokens.coral100,
     iconAsset: 'assets/icons/wellbeing/ambient.png',
-    backgroundAsset: 'assets/images/backgrounds/05_botanical_background_desconnect.png',
+    backgroundAsset:
+        'assets/images/backgrounds/05_botanical_background_desconnect.png',
   ),
 ];

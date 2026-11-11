@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../widgets/analytics_section_header.dart';
@@ -45,7 +44,6 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
   int _period = 1; // Figma comienza en «Esta semana».
   bool _excludeProductive = true;
 
-  
   TextStyle _style(
     double size, {
     FontWeight weight = FontWeight.w400,
@@ -66,14 +64,12 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
     }
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       fontWeight: weight,
       color: color,
       height: 1.30,
     );
   }
-
 
   void _notice(String message) {
     ScaffoldMessenger.of(context)
@@ -113,7 +109,6 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
 
   bool get _showWeeklyDemo => widget.isDemo && _period == 1;
 
-  
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7FAF9),
@@ -169,8 +164,7 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                       keyPrefix: 'times_tab',
                       backKey: const ValueKey('times_back'),
                       backIconAsset: 'assets/icons/actions/back.png',
-                      onBack: () =>
-                          Navigator.of(context).maybePop(),
+                      onBack: () => Navigator.of(context).maybePop(),
                       onSelectTab: (tab) {
                         if (tab == 'Resumen') {
                           if (widget.onSelectSection != null) {
@@ -184,27 +178,22 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                           } else {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    EunoraAnalyticsWellbeingPage(
+                                builder: (_) => EunoraAnalyticsWellbeingPage(
                                   repository: widget.isDemo
                                       ? DemoWellbeingRepository()
                                       : EmptyWellbeingRepository(),
-                                  onTabSelected:
-                                      widget.onTabSelected,
+                                  onTabSelected: widget.onTabSelected,
                                   onSelectSection: (nextTab) {
                                     if (nextTab == 'Tiempos') {
                                       Navigator.of(context).pop();
                                     } else if (nextTab == 'Resumen') {
-                                      Navigator.of(context).popUntil(
-                                        (route) => route.isFirst,
-                                      );
+                                      Navigator.of(context)
+                                          .popUntil((route) => route.isFirst);
                                     } else if (nextTab == 'Progreso') {
                                       Navigator.of(context).pop();
                                       _openProgress();
                                     } else {
-                                      _notice(
-                                        '$nextTab: pantalla pendiente.',
-                                      );
+                                      _notice('$nextTab: pantalla pendiente.');
                                     }
                                   },
                                 ),
@@ -226,13 +215,9 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
                         child: Align(
                           alignment: Alignment.topCenter,
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: 440,
-                            ),
+                            constraints: const BoxConstraints(maxWidth: 440),
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                16, 0, 16, 10,
-                              ),
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                               child: _content(),
                             ),
                           ),
@@ -256,5 +241,4 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
       ],
     ),
   );
-
 }

@@ -16,7 +16,8 @@ class EunoraPauseEnvironmentPage extends StatefulWidget {
 class _EunoraPauseEnvironmentPageState
     extends State<EunoraPauseEnvironmentPage> {
   // Configuración fija y recursos.
-  static const String _backgroundAsset = 'assets/images/backgrounds/05_botanical_background_desconnect.png';
+  static const String _backgroundAsset =
+      'assets/images/backgrounds/05_botanical_background_desconnect.png';
 
   static const String _environmentIcon =
       'assets/images/ilustration/ambient.png';
@@ -118,13 +119,13 @@ class _EunoraPauseEnvironmentPageState
 
                   const SizedBox(height: 12),
 
-                 Text(
+                  Text(
                     _formatTime(_remainingSeconds),
                     style: EunoraTypography.pageTitleStyle.copyWith(
-color: EunoraTokens.coral700,
-fontSize: 30,
-fontWeight: FontWeight.w800,
-),
+                      color: EunoraTokens.coral700,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
 
                   const SizedBox(height: 4),
@@ -173,7 +174,7 @@ fontWeight: FontWeight.w800,
                       _timer?.cancel();
                       Navigator.of(context).maybePop();
                     },
-                    child:  Text(
+                    child: Text(
                       'Terminar antes',
                       style: EunoraTypography.captionStyle.copyWith(
                         color: EunoraTokens.teal700,
@@ -228,9 +229,9 @@ fontWeight: FontWeight.w800,
       child: Text(
         text,
         style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.coral700,
-fontWeight: FontWeight.w700,
-),
+          color: EunoraTokens.coral700,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -344,9 +345,9 @@ fontWeight: FontWeight.w700,
             child: Text(
               '$number',
               style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.coral700,
-fontWeight: FontWeight.w700,
-),
+                color: EunoraTokens.coral700,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
 
@@ -356,8 +357,8 @@ fontWeight: FontWeight.w700,
             child: Text(
               text,
               style: EunoraTypography.captionStyle.copyWith(
-color: EunoraTokens.coral700,
-),
+                color: EunoraTokens.coral700,
+              ),
             ),
           ),
         ],
@@ -391,9 +392,8 @@ color: EunoraTokens.coral700,
         child: Text(
           text,
           style: EunoraTypography.secondaryStyle.copyWith(
-
-fontWeight: FontWeight.w700,
-),
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

@@ -163,21 +163,18 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
           height: 41,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-          
+
           child: Image.asset(
             icon,
             width: 29,
             height: 29,
             fit: BoxFit.contain,
             color: switch (icon) {
-              'assets/icons/features/goal.png' =>
-                const Color(0xFF7E581F),
+              'assets/icons/features/goal.png' => const Color(0xFF7E581F),
 
-              'assets/icons/features/clock.png' =>
-                const Color(0xFF456EAB),
+              'assets/icons/features/clock.png' => const Color(0xFF456EAB),
 
-              'assets/icons/decorative/lotus.png' =>
-                const Color(0xFF574B96),
+              'assets/icons/decorative/lotus.png' => const Color(0xFF574B96),
 
               _ => _EunoraAnalyticsPageState._teal,
             },
@@ -433,7 +430,6 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
         ),
       );
 
-  
   TextStyle _style(
     double size,
     FontWeight weight, {
@@ -454,7 +450,6 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
     }
 
     return EunoraTypography.bodyStyle.copyWith(
-      
       fontSize: fontSize,
       fontWeight: weight,
       height: 1.35,

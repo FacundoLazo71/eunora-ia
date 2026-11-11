@@ -43,9 +43,8 @@ class _InfoCard extends StatelessWidget {
                 Text(
                   title!,
                   style: EunoraTypography.bodyStyle.copyWith(
-                    
                     color: EunoraTokens.ink,
-                    
+
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -54,10 +53,7 @@ class _InfoCard extends StatelessWidget {
                 text,
                 textAlign: textAlign,
                 style: EunoraTypography.captionStyle.copyWith(
-                  
                   color: EunoraTokens.textSecondary,
-                  
-                  
                 ),
               ),
             ],
@@ -103,10 +99,8 @@ class _CardText extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: EunoraTypography.bodyStyle.copyWith(
-          
           color: EunoraTokens.ink,
-          
-          
+
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -116,10 +110,7 @@ class _CardText extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: EunoraTypography.captionStyle.copyWith(
-          
           color: EunoraTokens.muted,
-          
-          
         ),
       ),
     ],
@@ -159,12 +150,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: EunoraTypography.sectionTitleStyle.copyWith(
-      
-      color: EunoraTokens.ink,
-      
-      
-    ),
+    style: EunoraTypography.sectionTitleStyle.copyWith(color: EunoraTokens.ink),
   );
 }
 
@@ -229,15 +215,15 @@ Future<bool> _requestSimulatedPermission(
                 textAlign: TextAlign.center,
                 style: EunoraTypography.pageTitleStyle.copyWith(
                   color: EunoraTokens.blue700,
-                  
-                  
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: EunoraTypography.bodyStyle.copyWith(color: EunoraTokens.muted, ),
+                style: EunoraTypography.bodyStyle.copyWith(
+                  color: EunoraTokens.muted,
+                ),
               ),
               const SizedBox(height: 20),
               FilledButton(
