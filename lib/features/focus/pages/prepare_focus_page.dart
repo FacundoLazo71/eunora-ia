@@ -43,7 +43,8 @@ class EunoraPrepareFocusPage extends StatefulWidget {
   State<EunoraPrepareFocusPage> createState() => _EunoraPrepareFocusPageState();
 }
 
-class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
+class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage>
+    with WidgetsBindingObserver {
   static const _green = Color(0xFF176B66);
   static const _ink = Color(0xFF102A31);
   static const _secondary = Color(0xFF667980);
@@ -71,38 +72,73 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
   String _selectedPreset = 'Equilibrado';
   String? _message;
   int _requestVersion = 0;
+  bool _foreground = true;
+  bool _supportVisible = false;
 
   @override
   void initState() {
     super.initState();
+    _foreground =
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
     _activity = widget.selectedActivity;
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (foreground == _foreground) return;
+    _foreground = foreground;
+    if (foreground) {
+      _load(preserveUserChoices: true);
+    } else {
+      _requestVersion++;
+      setState(() => _supportVisible = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _requestVersion++;
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> _load({bool preserveUserChoices = false}) async {
+    if (!_foreground) return;
+    final preserve =
+        preserveUserChoices &&
+        _data != null &&
+        _data!.activity?.id == _activity?.id;
     final currentRequest = ++_requestVersion;
     setState(() {
-      _loading = true;
+      if (!preserve) _loading = true;
+      _supportVisible = false;
       _error = false;
     });
     try {
       final loaded = await widget.repository.load(activity: _activity);
-      if (!mounted || currentRequest != _requestVersion) return;
+      if (!mounted || !_foreground || currentRequest != _requestVersion) return;
       setState(() {
         _data = loaded;
         // La sugerencia de Eunora se muestra por separado. La duración
         // configurada por el usuario no se pierde al cambiar actividad.
-        final selectedDuration = _selectedPreset == 'Personalizado'
-            ? _customDuration ?? _presets['Equilibrado']!
-            : _presets[_selectedPreset]!;
-        _focusMinutes = selectedDuration.$1;
-        _breakMinutes = selectedDuration.$2;
-        _preferQuiet = loaded.preferQuietNotifications;
-        _message = loaded.personalMessage;
+        if (!preserve) {
+          final selectedDuration = _selectedPreset == 'Personalizado'
+              ? _customDuration ?? _presets['Equilibrado']!
+              : _presets[_selectedPreset]!;
+          _focusMinutes = selectedDuration.$1;
+          _breakMinutes = selectedDuration.$2;
+          _preferQuiet = loaded.preferQuietNotifications;
+          _message = loaded.personalMessage;
+        }
+        _supportVisible = true;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted || currentRequest != _requestVersion) return;
+      if (!mounted || !_foreground || currentRequest != _requestVersion) return;
       setState(() {
         _error = true;
         _loading = false;
@@ -114,7 +150,13 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
 
   Future<void> _startFocus() async {
     final preparation = _data;
-    if (preparation == null || _loading || _error || _starting) return;
+    if (preparation == null ||
+        !_foreground ||
+        _loading ||
+        _error ||
+        _starting) {
+      return;
+    }
     final plan = FocusSessionPlan(
       preparation: preparation,
       focusMinutes: _focusMinutes,
@@ -375,7 +417,10 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('No pudimos preparar la sesión.'),
-                TextButton(onPressed: _load, child: const Text('Reintentar')),
+                TextButton(
+                  onPressed: () => _load(preserveUserChoices: _data != null),
+                  child: const Text('Reintentar'),
+                ),
                 TextButton(onPressed: _back, child: const Text('Volver')),
               ],
             ),

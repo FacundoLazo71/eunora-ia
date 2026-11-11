@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'context_support.dart';
+
 enum EunoraMessageTrigger { home, intentionDrift, intervention }
 
 enum EunoraInterventionStatus {
@@ -143,6 +145,7 @@ class InterventionReply {
 }
 
 abstract class MessagesInterventionsRepository extends ChangeNotifier {
+  ContextSupportRepository? get contextSupport => null;
   bool get usesServerInterventions => false;
   Future<List<EunoraMessage>> loadMessages();
   Future<void> saveMessage(EunoraMessage message);

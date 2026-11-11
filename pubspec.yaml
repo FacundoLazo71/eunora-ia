@@ -27,7 +27,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/enfoque/
-    - assets/images/shared/
     - assets/images/analitica/
     - assets/icons/navigation/
     - assets/icons/actions/

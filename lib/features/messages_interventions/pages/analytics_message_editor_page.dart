@@ -268,7 +268,7 @@ class _EunoraAnalyticsMessageEditorPageState
 
                                   _triggerRow(
                                     EunoraMessageTrigger.home,
-                                    'En el inicio',
+                                    'En Inicio y al preparar enfoque',
                                     'assets/icons/navigation/home.png',
                                   ),
                                   const SizedBox(height: 8),
