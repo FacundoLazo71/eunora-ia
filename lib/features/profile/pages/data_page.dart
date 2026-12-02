@@ -75,8 +75,7 @@ class _EunoraDataPageState extends State<EunoraDataPage> {
                     _showMessage(
                       context,
                       entry.$1,
-                      'Esta revisión está simulada y lista '
-                      'para conectarse al backend.',
+                      'Puedes revisar esta información desde las secciones de Eunora.',
                     );
                   },
                 ),

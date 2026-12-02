@@ -1,9 +1,11 @@
 part of '../pages/home_page.dart';
 
 extension _HomeDashboardWidgets on _EunoraHomePageState {
-  Widget _homeCanvas(HomeDashboard dashboard, List<AgendaActivity> activities) {
+  Widget _homeCanvas(HomeDashboard dashboard, List<AgendaActivity> activities, LocalPauseSuggestion? suggestion) {
     final intention = dashboard.currentIntention;
     final metrics = dashboard.metrics;
+    final pauseOffset = suggestion == null ? 0.0 : 36.0;
+    final healthOffset = (_showHealthShortcut ? 60.0 : 0.0) + pauseOffset;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -158,75 +160,86 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
           tapKey: const ValueKey('home_metric_conscious_use'),
         ),
 
-        _at(
-          8,
-          359,
-          341,
-          50,
-          _card(
-            background: EunoraTokens.purple50,
-            border: EunoraTokens.purple300,
-            radius: 14,
-          ),
-        ),
-        _at(17, 369, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
-        _at(
-          20,
-          372,
-          22,
-          22,
-          Image.asset(
-            'assets/icons/decorative/lotus.png',
-            fit: BoxFit.contain,
-            color: EunoraTokens.purple700,
-            colorBlendMode: BlendMode.srcIn,
-          ),
-        ),
-        _text('Pausa consciente', 55, 367, 14, FontWeight.w600),
-        _text(
-          '¿Necesitas un momento?',
-          55,
-          386,
-          10,
-          FontWeight.w400,
-          color: _EunoraHomePageState._secondary,
-        ),
-        _at(
-          218,
-          372,
-          113,
-          22,
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: EunoraTokens.purple200,
-              borderRadius: BorderRadius.circular(12),
+        if (suggestion != null)
+          _at(8, 359, 341, 86, _contextualPauseCard(suggestion))
+        else ...[
+          _at(
+            8,
+            359,
+            341,
+            50,
+            _card(
+              background: EunoraTokens.purple50,
+              border: EunoraTokens.purple300,
+              radius: 14,
             ),
           ),
-        ),
-        _text(
-          'Reconectar contigo',
-          228,
-          377,
-          10,
-          FontWeight.w400,
-          color: EunoraTokens.purple700,
-        ),
-        _at(8, 359, 341, 50, _hitTarget(_openPause)),
+          _at(17, 369, 28, 28, _circle(EunoraTokens.purple100, radius: 14)),
+          _at(
+            20,
+            372,
+            22,
+            22,
+            Image.asset(
+              'assets/icons/decorative/lotus.png',
+              fit: BoxFit.contain,
+              color: EunoraTokens.purple700,
+              colorBlendMode: BlendMode.srcIn,
+            ),
+          ),
+          _text('Pausa consciente', 55, 367, 14, FontWeight.w600),
+          _text(
+            '¿Necesitas un momento?',
+            55,
+            386,
+            10,
+            FontWeight.w400,
+            color: _EunoraHomePageState._secondary,
+          ),
+          _at(
+            218,
+            372,
+            113,
+            22,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: EunoraTokens.purple200,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          _text(
+            'Reconectar contigo',
+            228,
+            377,
+            10,
+            FontWeight.w400,
+            color: EunoraTokens.purple700,
+          ),
+          _at(8, 359, 341, 50, _hitTarget(_openPause)),
+        ],
 
-        _text('Mi agenda de hoy', 17, 421, 14, FontWeight.w600),
+        if (_showHealthShortcut)
+          _at(8, 417 + pauseOffset, 341, 50, ValueListenableBuilder<int>(
+            valueListenable: AiMockup.changes,
+            builder: (context, _, child) => EunoraHealthShortcut(
+              onTap: _openHealth,
+            ),
+          )),
+        _text('Mi agenda de hoy', 17, 421 + healthOffset, 14, FontWeight.w600),
         _text(
           'Ver todo',
           289,
-          422,
+          422 + healthOffset,
           11,
           FontWeight.w500,
           color: _EunoraHomePageState._green,
         ),
-        _at(279, 415, 68, 27, _hitTarget(_openAgenda)),
+        _at(279, 415 + healthOffset, 68, 27, _hitTarget(_openAgenda)),
         if (activities.isEmpty)
           _at(
             17,
-            445,
+            445 + healthOffset,
             324,
             86,
             Material(
@@ -247,8 +260,59 @@ extension _HomeDashboardWidgets on _EunoraHomePageState {
             ),
           ),
         for (var i = 0; i < activities.length; i++)
-          _agendaRow(activities[i], 445 + i * 54.0),
+          _agendaRow(activities[i], 445 + healthOffset + i * 54.0),
       ],
+    );
+  }
+
+  Widget _contextualPauseCard(LocalPauseSuggestion suggestion) {
+    final spec = suggestion.spec;
+    return Container(
+      key: const ValueKey('home_pause_suggestion'),
+      decoration: BoxDecoration(
+        color: EunoraTokens.purple50,
+        border: Border.all(color: EunoraTokens.purple300),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      padding: const EdgeInsets.fromLTRB(9, 5, 9, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            CircleAvatar(radius: 14, backgroundColor: spec.softColor,
+              child: Image.asset(spec.iconAsset, width: 19, height: 19,
+                color: spec.color, colorBlendMode: BlendMode.srcIn)),
+            const SizedBox(width: 7),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Pausa recomendada', style: _style(11, FontWeight.w500, color: EunoraTokens.purple700)),
+              Text('${spec.title} · ${spec.duration}', maxLines: 1,
+                overflow: TextOverflow.ellipsis, style: _style(13, FontWeight.w600)),
+            ])),
+            SizedBox(width: 30, height: 30, child: IconButton(
+              tooltip: 'Ahora no', padding: EdgeInsets.zero,
+              onPressed: _dismissPauseSuggestion,
+              icon: const Icon(Icons.close, color: EunoraTokens.purple700, size: 17))),
+          ]),
+          Padding(padding: const EdgeInsets.only(left: 35), child: Text(
+            suggestion.reason, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: _style(10, FontWeight.w400, color: _EunoraHomePageState._secondary))),
+          const SizedBox(height: 3),
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            SizedBox(height: 27, child: TextButton(
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              onPressed: _chooseAnotherPause,
+              child: Text('Elegir otra pausa', style: _style(11, FontWeight.w500, color: EunoraTokens.purple700)))),
+            const SizedBox(width: 4),
+            SizedBox(height: 27, child: TextButton(
+              style: TextButton.styleFrom(backgroundColor: EunoraTokens.purple200,
+                padding: const EdgeInsets.symmetric(horizontal: 15), minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              onPressed: () => _startSuggestedPause(suggestion),
+              child: Text('Empezar', style: _style(11, FontWeight.w600, color: EunoraTokens.purple700)))),
+          ]),
+        ],
+      ),
     );
   }
 

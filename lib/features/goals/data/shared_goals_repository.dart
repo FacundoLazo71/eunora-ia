@@ -7,8 +7,20 @@ class SharedGoalsRepository extends GoalsRepository {
   SharedGoalsRepository({
     required this.taskCompletionStore,
     bool seedDemo = false,
+    List<EunoraGoal>? initialGoals,
+    List<String> initialCompletedStepIds = const [],
   }) {
-    if (seedDemo) _seed();
+    if (initialGoals != null) {
+      for (final goal in initialGoals) {
+        _goals[goal.id] = goal;
+        for (final step in goal.steps) {
+          taskCompletionStore.setCompleted(goal.id, step.id,
+              step.completed || initialCompletedStepIds.contains(step.id));
+        }
+      }
+    } else if (seedDemo) {
+      _seed();
+    }
   }
   final FocusTaskCompletionStore taskCompletionStore;
   final Map<String, EunoraGoal> _goals = {};
@@ -40,6 +52,18 @@ class SharedGoalsRepository extends GoalsRepository {
           GoalStep(id: 'paso-revision', title: 'Enviar a revisión'),
         ],
       ),
+      'demo-planificar': const EunoraGoal(
+        id: 'demo-planificar',
+        title: 'Planificar mi semana',
+        category: GoalCategory.personal,
+        duration: GoalDuration.thisWeek,
+        completed: true,
+        steps: [
+          GoalStep(id: 'planificar-1', title: 'Organizar mis tareas'),
+          GoalStep(id: 'planificar-2', title: 'Elegir mis prioridades'),
+          GoalStep(id: 'planificar-3', title: 'Reservar momentos de descanso'),
+        ],
+      ),
       'demo-leer': const EunoraGoal(
         id: 'demo-leer',
         title: 'Leer un libro',
@@ -54,10 +78,13 @@ class SharedGoalsRepository extends GoalsRepository {
     });
     // Datos explícitamente simulados de Figma; el proyecto permanece
     // pendiente al inicio para conservar las pruebas existentes de Enfoque.
-    for (final id in ['mental-1', 'mental-2', 'mental-3', 'mental-4']) {
+    for (final id in ['mental-1', 'mental-2', 'mental-3']) {
       taskCompletionStore.setCompleted('demo-mental', id, true);
     }
     taskCompletionStore.setCompleted('demo-leer', 'leer-1', true);
+    for (final id in ['planificar-1', 'planificar-2', 'planificar-3']) {
+      taskCompletionStore.setCompleted('demo-planificar', id, true);
+    }
   }
 
   EunoraGoal _state(EunoraGoal goal) => goal.copyWith(

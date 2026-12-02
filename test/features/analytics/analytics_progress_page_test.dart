@@ -125,7 +125,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('analytics_tab_progreso')));
     await tester.pumpAndSettle();
     expect(find.byType(EunoraAnalyticsProgressPage), findsOneWidget);
-    expect(find.text('3/5'), findsOneWidget);
+    expect(find.descendant(
+      of: find.byKey(const ValueKey('progress_goals_kpi')),
+      matching: find.text('1/4'),
+    ), findsOneWidget);
     final after = tester
         .getTopLeft(find.byKey(const ValueKey('progress_tab_progreso')))
         .dy;

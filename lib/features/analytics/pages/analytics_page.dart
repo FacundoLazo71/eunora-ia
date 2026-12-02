@@ -34,6 +34,8 @@ class EunoraAnalyticsPage extends StatefulWidget {
     this.messagesInterventionsRepository,
     this.wellbeingRepository,
     this.moodEnergyStore,
+    this.onReviewRest,
+    this.onReviewPlanning,
   });
 
   final AnalyticsRepository repository;
@@ -45,6 +47,8 @@ class EunoraAnalyticsPage extends StatefulWidget {
   final MessagesInterventionsRepository? messagesInterventionsRepository;
   final WellbeingRepository? wellbeingRepository;
   final MoodEnergyStore? moodEnergyStore;
+  final VoidCallback? onReviewRest;
+  final VoidCallback? onReviewPlanning;
 
   @override
   State<EunoraAnalyticsPage> createState() => _EunoraAnalyticsPageState();
@@ -169,6 +173,8 @@ class _EunoraAnalyticsPageState extends State<EunoraAnalyticsPage> {
         builder: (_) => EunoraAnalyticsWellbeingPage(
           repository: _wellbeingRepository,
           moodEnergyStore: widget.moodEnergyStore,
+          onReviewRest: widget.onReviewRest,
+          onReviewPlanning: widget.onReviewPlanning,
           onTabSelected: (index) {
             Navigator.of(context).popUntil((route) => route.isFirst);
             widget.onTabSelected(index);

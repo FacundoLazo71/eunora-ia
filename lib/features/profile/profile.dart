@@ -1,7 +1,11 @@
+import '../../core/demo/local_support_preferences.dart';
+import '../../core/demo/ai_mockup.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/eunora_typography.dart';
 import '../../core/theme/eunora_tokens.dart';
+import '../../core/demo/demo_story.dart';
+import '../../core/demo/demo_personas.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_settings.dart';
 import '../analytics/domain/analytics_report.dart';
@@ -16,6 +20,7 @@ part 'data/profile_defaults.dart';
 
 // Páginas.
 part 'pages/profile_page.dart';
+part 'pages/demo_health_page.dart';
 part 'pages/account_page.dart';
 part 'pages/anonymous_session_page.dart';
 part 'pages/privacy_page.dart';

@@ -134,7 +134,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
             builder: (sheetContext) => SafeArea(
               child: SwitchListTile(
                 title: const Text('Excluir aplicaciones productivas'),
-                subtitle: const Text('Preferencia local de vista previa.'),
+                subtitle: const Text('Elige las aplicaciones que quieres considerar.'),
                 value: _excludeProductive,
                 onChanged: (v) {
                   _setExcludeProductive(v);
@@ -177,9 +177,9 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
             _legend(
               _EunoraAnalyticsTimesPageState._blue,
               'Recreativo',
-              '14h 20m',
+              _persona?.recreationWeekShort ?? '14h 20m',
             ),
-            _legend(_EunoraAnalyticsTimesPageState._focus, 'Enfoque', '6h 20m'),
+            _legend(_EunoraAnalyticsTimesPageState._focus, 'Enfoque', _persona?.focusWeekShort ?? DemoStory.focusThisWeekShort),
           ],
         ),
         const SizedBox(height: 7),
@@ -206,8 +206,23 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
   );
 
   Widget _bars() {
-    const recreation = [28.0, 38, 30, 48, 58, 42, 36];
-    const focus = [14.0, 22, 18, 30, 37, 25, 29];
+    final persona = _persona;
+    final recreation = persona == null
+        ? <double>[43, 51, 40, 62, 55, 0, 0]
+        : <double>[
+            for (final daily in persona.socialMinutesThisWeek)
+              daily / 0.45 * 0.75,
+            for (var i = persona.socialMinutesThisWeek.length; i < 7; i++) 0,
+          ];
+    final focus = persona == null
+        ? <double>[28, 22, 25, 35, 37, 0, 0]
+        : <double>[
+            for (final daily in persona.focusMinutesThisWeek)
+              daily.toDouble(),
+            for (var i = persona.focusMinutesThisWeek.length; i < 7; i++) 0,
+          ];
+    final peak = [...recreation, ...focus].reduce((a, b) => a > b ? a : b);
+    final scale = peak == 0 ? 1.0 : 68.0 / peak;
     const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
     return Stack(
       children: [
@@ -239,12 +254,12 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           _bar(
-                            recreation[i].toDouble(),
+                            recreation[i] * scale,
                             _EunoraAnalyticsTimesPageState._blue,
                           ),
                           const SizedBox(width: 3),
                           _bar(
-                            focus[i].toDouble(),
+                            focus[i] * scale,
                             _EunoraAnalyticsTimesPageState._focus,
                           ),
                         ],
@@ -311,7 +326,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
         const Color(0xFFD1F2E7),
         _EunoraAnalyticsTimesPageState._teal,
         'Más tiempo de enfoque',
-        '+40% esta semana',
+        '${_persona?.focusChange ?? '+40%'} esta semana',
       ),
       const SizedBox(width: 9),
       _insight(
@@ -319,7 +334,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
         const Color(0xFFE1EEFF),
         const Color(0xFF3478B3),
         'Menos tiempo en redes',
-        '-35% esta semana',
+        '${_persona?.usageChange ?? '-35%'} esta semana',
       ),
       const SizedBox(width: 9),
       _insight(
@@ -397,7 +412,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
 
   Widget _categories() {
     // Categoría, tiempo, porcentaje, icono, color e icono oficial.
-    const rows = <(String, String, String, String, Color, bool)>[
+    const standardRows = <(String, String, String, String, Color, bool)>[
       (
         'Redes sociales',
         '6h 12m',
@@ -439,6 +454,20 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
         false,
       ),
     ];
+    final amounts = _persona?.screenCategoryMinutes;
+    final rows = amounts == null
+        ? standardRows
+        : <(String, String, String, String, Color, bool)>[
+            for (var i = 0; i < standardRows.length; i++)
+              (
+                standardRows[i].$1,
+                '${amounts[i] ~/ 60}h ${amounts[i] % 60}m',
+                '${(amounts[i] / amounts.fold(0, (a, b) => a + b) * 100).round()}%',
+                standardRows[i].$4,
+                standardRows[i].$5,
+                standardRows[i].$6,
+              ),
+          ];
 
     return Container(
       decoration: BoxDecoration(
@@ -533,7 +562,7 @@ extension _AnalyticsTimesPageWidgets on _EunoraAnalyticsTimesPageState {
         const SizedBox(height: 12),
         Text(
           widget.isDemo
-              ? 'Sin datos de demostración para este período.'
+              ? 'No hay registros de tiempo y enfoque para este período.'
               : 'Aún no hay datos de tiempo y enfoque.',
           textAlign: TextAlign.center,
           style: _style(12, color: _EunoraAnalyticsTimesPageState._secondary),

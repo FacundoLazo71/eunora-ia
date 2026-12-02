@@ -85,7 +85,11 @@ void main() {
     tester,
   ) async {
     await openPreparation(tester);
-    await tester.tap(find.text('Iniciar enfoque'));
+    final start = find.byKey(const ValueKey('prepare_start_focus'));
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    expect(start.hitTestable(), findsOneWidget);
+    await tester.tap(start);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

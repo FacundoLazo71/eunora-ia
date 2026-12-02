@@ -45,6 +45,7 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
   Route<EunoraOnboardingAccountResult> _signInRoute() =>
       MaterialPageRoute<EunoraOnboardingAccountResult>(
         builder: (pageContext) => EunoraOnboardingSignInPage(
+          allowGoogleSignIn: widget.sessions != null,
           onBack: () => Navigator.pop(pageContext),
           onFinished: (result) => Navigator.pop(pageContext, result),
         ),
@@ -53,13 +54,14 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
   Future<void> _openSignIn() async {
     final result = await Navigator.push(context, _signInRoute());
     if (!mounted || result == null) return;
+    // El flujo de acceso puede convertir una sesión anónima en registrada.
     _userStore.setHasAccount(true);
     final name = result.displayName?.trim();
     if (name != null && name.isNotEmpty) {
       _userStore.setDisplayName(name);
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sesión iniciada en modo demostración.')),
+      const SnackBar(content: Text('Has iniciado sesión correctamente.')),
     );
   }
 
@@ -68,6 +70,8 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
       context,
       MaterialPageRoute<EunoraOnboardingAccountResult>(
         builder: (pageContext) => EunoraOnboardingCreateAccountPage(
+          allowGoogleSignIn: widget.sessions != null,
+          allowAnonymous: widget.sessions != null,
           onBack: () => Navigator.pop(pageContext),
           onFinished: (account) => Navigator.pop(pageContext, account),
           onSignIn: () =>
@@ -83,7 +87,7 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
       _userStore.setDisplayName(name);
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Cuenta creada en modo demostración.')),
+      const SnackBar(content: Text('Tu cuenta se creó correctamente.')),
     );
   }
 
@@ -111,18 +115,26 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
 
     if (nextName != null && nextName.isNotEmpty && mounted) {
       _userStore.setDisplayName(nextName);
+      if (hasAccount) {
+        await LocalAccountStore.shared.updateDisplayName(_userStore.displayName);
+      } else {
+        await LocalAnonymousSessionStore.save(_userStore.displayName);
+      }
     }
   }
 
-  void _signOut() {
-    _userStore.setHasAccount(false);
+  Future<void> _signOut() async {
+    await LocalAccountStore.shared.signOut();
+    await LocalAnonymousSessionStore.clear();
+    if (!mounted) return;
+    _userStore.endLocalSession();
   }
 
   void _showAccountInfo() {
     _showMessage(
       context,
-      'Cuenta opcional',
-      'Una cuenta permite respaldar y sincronizar tu progreso.',
+      'Tu cuenta',
+      'Tu perfil y tus preferencias están disponibles en este dispositivo.',
     );
   }
 
@@ -135,10 +147,11 @@ class _EunoraAccountPageState extends State<EunoraAccountPage> {
         )
       : _ProfileSubpage(
           title: 'Cuenta y acceso',
-          subtitle: 'Tú eliges cómo usar Eunora.',
+          subtitle: 'Administra tus datos de acceso.',
           onTabSelected: widget.onTabSelected,
           child: _AccountContent(
             displayName: displayName,
+            email: LocalAccountStore.shared.activeEmail,
             hasAccount: hasAccount,
             onEditName: _editName,
             onCreateAccount: _openCreateAccount,

@@ -26,7 +26,8 @@ void main() {
 
       expect(result, isNotNull);
       expect(result!.bestHour, 9);
-      expect(result.daysWithFocus, 14);
+      // Two of the 14 daily samples have zero focus minutes.
+      expect(result.daysWithFocus, 12);
       expect(result.minutesForHour(9), greaterThan(result.minutesForHour(15)));
       expect(result.displayHours, [7, 8, 9, 10, 11]);
       expect(FocusHoursInsight.fromRecords([]), isNull);

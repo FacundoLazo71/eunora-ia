@@ -1,16 +1,23 @@
 import '../domain/wellbeing_data.dart';
+import '../../../core/demo/demo_personas.dart';
 
 /// Registros simulados para probar los gráficos y cálculos de patrones.
 /// No son estadísticas reales del dispositivo ni del usuario.
 class DemoWellbeingRepository implements WellbeingRepository {
+  DemoWellbeingRepository({this.persona});
+  final DemoPersona? persona;
   @override
   Future<List<WellbeingRecord>> loadRecords() async {
     final now = DateTime.now();
+    if (persona != null) return _personalized(now, persona!);
     final today = DateTime(now.year, now.month, now.day);
     final firstDay = today.subtract(const Duration(days: 13));
 
     const moodScores = [2, 3, 4, 3, 4, 3, 4, 4, 2, 5, 4, 3, 5, 4];
     const energyScores = [2, 3, 3, 4, 4, 3, 5, 3, 2, 4, 3, 3, 5, 4];
+    // En los dos últimos bloques de semana: 2 h 47 min y 3 h 53 min.
+    // Acumulado: 6 h 40 min; mejora de enfoque cercana al 40 %.
+    const dailyFocusMinutes = [0, 0, 30, 15, 32, 15, 33, 30, 12, 45, 35, 40, 55, 58];
 
     final dailyRecords = List.generate(14, (index) {
       final day = firstDay.add(Duration(days: index));
@@ -20,7 +27,7 @@ class DemoWellbeingRepository implements WellbeingRepository {
         day: day,
         mood: moodScores[index],
         energy: energyScores[index],
-        focusMinutes: upbeat ? 65 : 25,
+        focusMinutes: dailyFocusMinutes[index],
         focusStartHour: upbeat ? 9 : 15,
         socialMinutes: upbeat ? 38 : 115,
         usedScreensLate: index.isEven,
@@ -46,4 +53,35 @@ class DemoWellbeingRepository implements WellbeingRepository {
 
     return [...dailyRecords, ...hourlyRecords];
   }
+
+  List<WellbeingRecord> _personalized(DateTime now, DemoPersona p) {
+    final today = DateTime(now.year, now.month, now.day);
+    final first = today.subtract(Duration(days: p.dailyFocusMinutes.length - 1));
+    final daily = [
+      for (var i = 0; i < p.dailyFocusMinutes.length; i++)
+        WellbeingRecord(
+          day: first.add(Duration(days: i)),
+          mood: p.dailyMood[i],
+          energy: p.dailyEnergy[i],
+          focusMinutes: p.dailyFocusMinutes[i],
+          focusStartHour: p.focusHour,
+          socialMinutes: p.socialMinutes + (i % 3) * 8,
+          usedScreensLate: i.isEven,
+          meditated: i % 3 == 0,
+          goalsCompleted: i % 4 == 0 ? 1 : 0,
+        ),
+    ];
+    final hours = <int>[0, 4, 8, 12, 16, 20];
+    final hourly = [
+      for (var i = 0; i < hours.length; i++)
+        WellbeingRecord(
+          day: today,
+          recordedAt: DateTime(today.year, today.month, today.day, hours[i]),
+          mood: p.dailyMood.last,
+          energy: p.dailyEnergy.last,
+        ),
+    ];
+    return [...daily, ...hourly];
+  }
+
 }

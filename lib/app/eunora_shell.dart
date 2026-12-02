@@ -1,4 +1,7 @@
+import '../core/demo/ai_mockup.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 import '../features/analytics/domain/analytics_report.dart';
 
@@ -30,11 +33,50 @@ class EunoraShell extends StatefulWidget {
 
 class _EunoraShellState extends State<EunoraShell> {
   int _selectedIndex = 0;
+  static const _notifications = MethodChannel('eunora/demo_notifications');
+  bool _sendingNotice = false;
+  bool _openingNotice = false;
+  bool _openingRestAgenda = false;
+  bool get _nativeDemo => AiMockup.enabled && !kIsWeb && defaultTargetPlatform == TargetPlatform.android && widget.dependencies.messagesInterventionsRepository is DemoMessagesInterventionsRepository;
+
+  Future<void> _openNotice(String id) async {
+    if (!mounted || !_nativeDemo || _openingNotice) return;
+    _openingNotice = true;
+    try {
+      final repo = widget.dependencies.messagesInterventionsRepository;
+      final item = await repo.loadIntervention(id);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => EunoraAnalyticsInterventionDetailPage(intervention: item, repository: repo, onTabSelected: _selectTab)));
+    } catch (_) {
+      // A notification from a previous local session has no matching item.
+    } finally { _openingNotice = false; }
+  }
+
+  @override
+  void dispose() {
+    if (_nativeDemo) _notifications.setMethodCallHandler(null);
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     _loadWellbeing();
+    if (_nativeDemo) {
+      _notifications.setMethodCallHandler((call) async {
+        if (call.method == 'opened' && call.arguments is String) {
+          _openNotice(call.arguments as String);
+        }
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        try {
+          final id = await _notifications.invokeMethod<String>('takeOpened');
+          if (id != null && mounted) _openNotice(id);
+        } on PlatformException { /* No pending notification. */ }
+        on MissingPluginException { /* Android channel unavailable. */ }
+      });
+    }
   }
 
   Future<void> _loadWellbeing() async {
@@ -137,6 +179,8 @@ class _EunoraShellState extends State<EunoraShell> {
         builder: (_) => EunoraAnalyticsWellbeingPage(
           repository: widget.dependencies.wellbeingRepository,
           moodEnergyStore: widget.dependencies.moodEnergyStore,
+          onReviewRest: _openRestAgenda,
+          onReviewPlanning: () => _openAgenda(),
           onTabSelected: _selectTab,
           onSelectSection: _openAnalyticsSection,
         ),
@@ -165,7 +209,17 @@ class _EunoraShellState extends State<EunoraShell> {
     );
   }
 
-  Future<void> _openAgenda() async {
+  Future<void> _openRestAgenda() async {
+    if (_openingRestAgenda || !AiMockup.visibleRestRecommendation || widget.dependencies.agendaStore.usesServerData) return;
+    _openingRestAgenda = true;
+    try {
+      await _openAgenda(reviewRest: true);
+    } finally {
+      _openingRestAgenda = false;
+    }
+  }
+
+  Future<void> _openAgenda({bool reviewRest = false}) async {
     try {
       if (!widget.dependencies.agendaStore.usesServerData) {
         await widget.dependencies.agendaStore.load();
@@ -186,7 +240,10 @@ class _EunoraShellState extends State<EunoraShell> {
         builder: (_) => EunoraAgendaPage(
           onTabSelected: _selectTab,
           store: widget.dependencies.agendaStore,
+          moodEnergyStore: widget.dependencies.moodEnergyStore,
           goalsRepository: widget.dependencies.goalsRepository,
+          intentionRepository: widget.dependencies.intentionRepository,
+          reviewRestOnOpen: reviewRest,
         ),
       ),
     );
@@ -215,6 +272,38 @@ class _EunoraShellState extends State<EunoraShell> {
     );
   }
 
+  Future<void> _simulateIntervention() async {
+    if (_sendingNotice || !_nativeDemo) return;
+    final repo = widget.dependencies.messagesInterventionsRepository;
+    if (repo is! DemoMessagesInterventionsRepository) return;
+    _sendingNotice = true;
+    try {
+      final allowed = await _notifications.invokeMethod<bool>('requestPermission');
+      if (!mounted) return;
+      if (allowed != true) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Activa las notificaciones de Eunora en Android.')));
+        return;
+      }
+      final selection = await widget.dependencies.intentionRepository.loadSelection();
+      if (!mounted) return;
+      final today = await widget.dependencies.homeRepository.loadToday();
+      if (!mounted) return;
+      final next = today.activities.where((a) => !a.completed).firstOrNull;
+      final item = repo.simulateIntervention(
+        intention: selection?.title,
+        categoryId: selection?.categoryId,
+        activity: next?.title,
+      );
+      await _notifications.invokeMethod<void>('show', {
+        'id': item.id,
+        'title': item.title,
+        'body': item.reason,
+      });
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No pudimos mostrar la notificación. Revisa los permisos.')));
+    } finally { _sendingNotice = false; }
+  }
+
   @override
   Widget build(BuildContext context) => Stack(
     children: [
@@ -228,6 +317,7 @@ class _EunoraShellState extends State<EunoraShell> {
           right: 16,
           bottom: 76,
           child: InterventionInbox(
+            key: ObjectKey(widget.dependencies.messagesInterventionsRepository),
             pauseExecutions: widget.dependencies.pauseExecutions,
             repository: widget.dependencies.messagesInterventionsRepository,
             uploader: widget.dependencies.usageCapture?.uploader,
@@ -256,6 +346,8 @@ class _EunoraShellState extends State<EunoraShell> {
           widget.dependencies.messagesInterventionsRepository,
       wellbeingRepository: widget.dependencies.wellbeingRepository,
       moodEnergyStore: widget.dependencies.moodEnergyStore,
+      onReviewRest: _openRestAgenda,
+      onReviewPlanning: () => _openAgenda(),
       onTabSelected: _selectTab,
     ),
     3 => EunoraProfilePage(
@@ -270,6 +362,7 @@ class _EunoraShellState extends State<EunoraShell> {
       onTabSelected: _selectTab,
       userStore: widget.dependencies.userStore,
       onOpenInterventionsHistory: _openInterventionsHistory,
+      onSimulateIntervention: _nativeDemo ? _simulateIntervention : null,
     ),
     _ => EunoraHomePage(
       contextSupport: widget.dependencies.contextSupport,

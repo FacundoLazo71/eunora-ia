@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
 import '../domain/auth_account_models.dart';
+import '../data/local_account_store.dart';
 import '../widgets/auth_account_widgets.dart';
 
 class EunoraOnboardingCreateAccountPage extends StatefulWidget {
@@ -12,6 +13,9 @@ class EunoraOnboardingCreateAccountPage extends StatefulWidget {
     required this.onSignIn,
     required this.onAnonymous,
     this.onGoogleSignIn,
+    this.allowGoogleSignIn = true,
+    this.allowAnonymous = true,
+    this.accountStore,
   });
 
   final VoidCallback? onBack;
@@ -19,6 +23,9 @@ class EunoraOnboardingCreateAccountPage extends StatefulWidget {
   final VoidCallback onSignIn;
   final VoidCallback onAnonymous;
   final EunoraGoogleSignInHandler? onGoogleSignIn;
+  final bool allowGoogleSignIn;
+  final bool allowAnonymous;
+  final LocalAccountStore? accountStore;
 
   @override
   State<EunoraOnboardingCreateAccountPage> createState() =>
@@ -36,6 +43,7 @@ class _EunoraOnboardingCreateAccountPageState
   bool _showPassword = false;
   bool _showConfirmation = false;
   String? _error;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -46,7 +54,8 @@ class _EunoraOnboardingCreateAccountPageState
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_submitting) return;
     FocusScope.of(context).unfocus();
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
@@ -74,14 +83,28 @@ class _EunoraOnboardingCreateAccountPageState
       return;
     }
 
-    setState(() => _error = null);
-    widget.onFinished(
-      EunoraOnboardingAccountResult(
+    setState(() {
+      _error = null;
+      _submitting = true;
+    });
+    try {
+      final account = await (widget.accountStore ?? LocalAccountStore.shared)
+          .register(name, email, password);
+      if (!mounted) return;
+      widget.onFinished(EunoraOnboardingAccountResult(
         mode: EunoraAccountMode.email,
-        displayName: name,
-        email: email,
-      ),
-    );
+        displayName: account.displayName,
+        email: account.email,
+      ));
+    } on LocalAccountException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'No pudimos crear tu cuenta. Inténtalo de nuevo.');
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   Future<void> _finishWithGoogle() async {
@@ -105,8 +128,8 @@ class _EunoraOnboardingCreateAccountPageState
       builder: (dialogContext) => AlertDialog(
         title: const Text('Privacidad y términos'),
         content: const Text(
-          'Esta pantalla deja preparado el consentimiento para la integración '
-          'real. Por ahora la creación de cuenta se simula localmente.',
+          'Tus datos se guardan en este dispositivo y puedes gestionar '
+          'tu nombre, tus preferencias y el acceso a tu cuenta desde Perfil.',
         ),
         actions: [
           TextButton(
@@ -155,7 +178,7 @@ class _EunoraOnboardingCreateAccountPageState
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Guarda tu progreso y continúa en cualquier dispositivo.',
+                    'Organiza tus objetivos y sigue tu progreso personal.',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.sectionTitleStyle.copyWith(
                       color: EunoraAccountColors.secondary,
@@ -293,11 +316,12 @@ class _EunoraOnboardingCreateAccountPageState
                   ],
                   const SizedBox(height: 14),
                   EunoraAccountPrimaryButton(
-                    label: 'Crear cuenta',
+                    label: _submitting ? 'Creando cuenta...' : 'Crear cuenta',
                     buttonKey: const Key('create-submit'),
                     backgroundColor: EunoraAccountColors.tealButton,
-                    onPressed: _submit,
+                    onPressed: _submitting ? null : _submit,
                   ),
+                  if (widget.allowGoogleSignIn) ...[
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -346,6 +370,7 @@ class _EunoraOnboardingCreateAccountPageState
                     ),
                   ),
                   const SizedBox(height: 13),
+                  ],
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -368,7 +393,7 @@ class _EunoraOnboardingCreateAccountPageState
                       ),
                     ],
                   ),
-                  Center(
+                  if (widget.allowAnonymous) Center(
                     child: TextButton(
                       key: const Key('create-anonymous'),
                       onPressed: widget.onAnonymous,

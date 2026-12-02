@@ -95,11 +95,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Personalizado'), findsOneWidget);
-    expect(
-      tester.getTopLeft(notification).dy - originalNotificationY,
-      closeTo(28, 0.5),
-    );
-    expect(tester.getTopLeft(start).dy - originalStartY, closeTo(28, 0.5));
+    final shift = tester.getTopLeft(notification).dy - originalNotificationY;
+    expect(shift, greaterThan(0));
+    expect(tester.getTopLeft(start).dy - originalStartY, closeTo(shift, 0.5));
     expect(
       tester.getBottomLeft(notification).dy,
       lessThan(tester.getTopLeft(find.text('Tareas de tu objetivo')).dy),

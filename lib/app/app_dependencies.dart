@@ -27,6 +27,8 @@ import '../features/habits/habits.dart';
 import '../features/home/home.dart';
 import '../features/intentions/data/in_memory_intention_repository.dart';
 import '../features/intentions/domain/intention_repository.dart';
+import '../core/demo/demo_story.dart';
+import '../core/demo/demo_personas.dart';
 import '../features/messages_interventions/messages_interventions.dart';
 import '../features/wellbeing/wellbeing.dart';
 
@@ -131,32 +133,58 @@ class AppDependencies {
       case 'api':
         return AppDependencies.forApi();
       case 'demo':
+        // Los usuarios recién inscritos comienzan sin un historial inventado.
+        // Las cuentas preparadas permiten explorar el recorrido completo.
+        final account = LocalAccountStore.shared.activeAccount;
+        // En el onboarding la dependencia inicial conserva el escenario de
+        // referencia. Una sesión anónima activa empieza sin historial previo.
+        final prepared = account?.isPrepared ?? !LocalAnonymousSessionStore.isActive;
+        final persona = prepared ? DemoPersona.forEmail(account?.email) : null;
         final taskStore = InMemoryFocusTaskCompletionStore();
-        final agendaStore = AgendaSessionStore();
+        final agendaStore = AgendaSessionStore(
+          seedDemo: prepared && persona == null,
+          initialItems: persona?.createAgenda(),
+        );
         final moodEnergyStore = MoodEnergyStore(
-          persistenceKey: 'eunora.wellbeing.${AppConfig.dataMode}',
+          persistenceKey: 'eunora.wellbeing.${AppConfig.dataMode}.'
+              '${LocalAccountStore.shared.activeEmail ?? 'no-session'}',
         );
 
         final goals = SharedGoalsRepository(
           taskCompletionStore: taskStore,
-          seedDemo: true,
+          seedDemo: prepared && persona == null,
+          initialGoals: persona?.goals,
+          initialCompletedStepIds: persona?.completedSteps ?? const [],
         );
 
-        final habits = DemoHabitRepository();
-        final intentions = InMemoryIntentionRepository();
+        final habits = persona != null
+            ? InMemoryHabitRepository(persona.createHabits())
+            : prepared ? DemoHabitRepository() : EmptyHabitRepository();
+        final intentions = InMemoryIntentionRepository(
+          prepared
+              ? IntentionSelection(
+                  categoryId: persona?.intentionCategory ?? DemoStory.intentionCategory,
+                  title: persona?.intentionTitle ?? DemoStory.intentionTitle,
+                )
+              : null,
+        );
 
         final home = IntentionBackedHomeRepository(
-          baseRepository: DemoHomeRepository(
-            goalsRepository: goals,
-            habitRepository: habits,
-          ),
+          baseRepository: prepared
+              ? DemoHomeRepository(
+                  goalsRepository: goals,
+                  habitRepository: habits,
+                  persona: persona,
+                )
+              : EmptyHomeRepository(habitRepository: habits),
           intentionRepository: intentions,
         );
 
-        final messages = DemoMessagesInterventionsRepository();
+        final messages = DemoMessagesInterventionsRepository(persona: persona, seed: prepared,
+          accountKey: LocalAccountStore.shared.activeEmail);
 
         final wellbeing = MoodEnergyWellbeingRepository(
-          base: DemoWellbeingRepository(),
+          base: prepared ? DemoWellbeingRepository(persona: persona) : EmptyWellbeingRepository(),
           store: moodEnergyStore,
         );
 
@@ -173,14 +201,17 @@ class AppDependencies {
             homeRepository: home,
             goalsRepository: goals,
           ),
-          focusPreparationRepository: DemoFocusPreparationRepository(
-            goalsRepository: goals,
-          ),
-          analyticsRepository: DemoAnalyticsRepository(),
+          focusPreparationRepository: prepared
+              ? DemoFocusPreparationRepository(
+                  goalsRepository: goals, persona: persona, moodEnergyStore: moodEnergyStore)
+              : EmptyFocusPreparationRepository(),
+          analyticsRepository:
+              prepared ? DemoAnalyticsRepository(persona: persona) : EmptyAnalyticsRepository(),
           progressRepository: GoalsBackedProgressRepository(
             goalsRepository: goals,
             homeRepository: home,
-            baseRepository: DemoProgressRepository(),
+            baseRepository:
+                prepared ? DemoProgressRepository(persona: persona) : EmptyProgressRepository(),
             messagesRepository: messages,
           ),
           messagesInterventionsRepository: messages,

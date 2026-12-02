@@ -30,7 +30,13 @@ class IntentionBackedHomeRepository implements HomeRepository {
     return HomeDashboard(
       date: dashboard.date,
       displayName: dashboard.displayName,
-      currentIntention: selected.toActiveIntention(),
+      currentIntention: dashboard.currentIntention?.title == selected.title
+          ? ActiveIntention(
+              id: selected.toActiveIntention().id,
+              title: selected.title,
+              supportingMessage: dashboard.currentIntention?.supportingMessage,
+            )
+          : selected.toActiveIntention(),
       metrics: dashboard.metrics,
       activities: dashboard.activities,
     );

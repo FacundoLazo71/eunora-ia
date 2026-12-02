@@ -13,6 +13,9 @@ import '../../goals/domain/progress_data.dart';
 import '../../wellbeing/data/demo_wellbeing_repository.dart';
 import '../../wellbeing/domain/wellbeing_data.dart';
 import '../../../core/theme/eunora_tokens.dart';
+import '../../../core/demo/demo_story.dart';
+import '../../../core/demo/demo_personas.dart';
+import '../../auth/data/local_account_store.dart';
 
 part '../widgets/analytics_times_page_widgets.dart';
 
@@ -47,6 +50,8 @@ class _EunoraAnalyticsTimesPageState extends State<EunoraAnalyticsTimesPage> {
 
   int _period = 1; // Figma comienza en «Esta semana».
   bool _excludeProductive = true;
+  DemoPersona? get _persona =>
+      DemoPersona.forEmail(LocalAccountStore.shared.activeEmail);
 
   TextStyle _style(
     double size, {

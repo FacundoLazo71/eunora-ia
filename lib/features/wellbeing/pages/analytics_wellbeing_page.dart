@@ -1,6 +1,6 @@
+import '../../../core/demo/ai_mockup.dart';
+import '../../profile/profile.dart';
 import 'dart:math' as math;
-
-import 'wellbeing_history_page.dart';
 
 import 'package:flutter/material.dart';
 
@@ -28,12 +28,16 @@ class EunoraAnalyticsWellbeingPage extends StatefulWidget {
     required this.onTabSelected,
     this.onSelectSection,
     this.moodEnergyStore,
+    this.onReviewRest,
+    this.onReviewPlanning,
   });
 
   final WellbeingRepository repository;
   final ValueChanged<int> onTabSelected;
   final ValueChanged<String>? onSelectSection;
   final MoodEnergyStore? moodEnergyStore;
+  final VoidCallback? onReviewRest;
+  final VoidCallback? onReviewPlanning;
 
   @override
   State<EunoraAnalyticsWellbeingPage> createState() => _WellbeingState();

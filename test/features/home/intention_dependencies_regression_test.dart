@@ -22,14 +22,17 @@ void main() {
 
     final second = AppDependencies.forEnvironment();
     expect(second.intentionRepository, isNot(same(first.intentionRepository)));
-    expect(await second.intentionRepository.loadSelection(), isNull);
+    expect(
+      (await second.intentionRepository.loadSelection())?.title,
+      'Usar las redes con más conciencia',
+    );
   });
 
   test('Dependencias manuales funcionan sin plugins nativos', () async {
     final dependencies = AppDependencies(homeRepository: DemoHomeRepository());
     expect(
       (await dependencies.homeRepository.loadToday()).currentIntention?.title,
-      'Reducir mi tiempo en redes',
+      'Usar las redes con más conciencia',
     );
     await dependencies.intentionRepository.saveSelection(
       const IntentionSelection(
@@ -57,7 +60,7 @@ void main() {
 
     expect(find.text('Cargando tu día...'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('Reducir mi tiempo en redes'), findsWidgets);
+    expect(find.text('Usar las redes con más conciencia'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

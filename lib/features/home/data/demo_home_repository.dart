@@ -1,4 +1,7 @@
 import '../../goals/domain/goals_data.dart';
+import '../../../core/demo/demo_story.dart';
+import '../../../core/demo/demo_personas.dart';
+import '../../agenda/domain/agenda_item.dart';
 import '../../habits/domain/habit.dart';
 import '../../habits/domain/habit_repository.dart';
 import '../domain/home_dashboard.dart';
@@ -12,6 +15,7 @@ class DemoHomeRepository implements HomeRepository {
     DateTime Function()? clock,
     this.goalsRepository,
     this.habitRepository,
+    this.persona,
   }) : _dateOverride = date == null ? null : habitDay(date),
        _clock = clock ?? DateTime.now {
     _resetActivities(_today);
@@ -21,6 +25,16 @@ class DemoHomeRepository implements HomeRepository {
   final DateTime Function() _clock;
   final GoalsRepository? goalsRepository;
   final HabitRepository? habitRepository;
+  final DemoPersona? persona;
+  String? _linkedGoal(String activityId) {
+    if (persona != null) {
+      for (final item in persona!.schedule) {
+        if (item.id == activityId) return item.goalId;
+      }
+      return null;
+    }
+    return activityId == 'demo-proyecto' ? 'demo-proyecto' : null;
+  }
 
   late DateTime _activitiesDay;
   late List<AgendaActivity> _activities;
@@ -32,6 +46,26 @@ class DemoHomeRepository implements HomeRepository {
 
   void _resetActivities(DateTime day) {
     _activitiesDay = day;
+    if (persona != null) {
+      _activities = [
+        for (final item in persona!.schedule)
+          AgendaActivity(
+            id: item.id,
+            startsAt: _at(day, item.hour ?? 23,
+                item.hour == null ? 59 : item.minute),
+            title: item.title,
+            category: switch (item.kind) {
+              AgendaActivityKind.personal => AgendaCategory.personal,
+              AgendaActivityKind.study => AgendaCategory.study,
+              AgendaActivityKind.wellbeing => AgendaCategory.wellbeing,
+              AgendaActivityKind.work => AgendaCategory.other,
+            },
+            completed: item.completed,
+            hasFixedTime: item.hour != null,
+          ),
+      ];
+      return;
+    }
     _activities = [
       AgendaActivity(
         id: 'demo-rutina',
@@ -75,46 +109,37 @@ class DemoHomeRepository implements HomeRepository {
     final day = _today;
     _ensureActivitiesFor(day);
 
-    final project = await goalsRepository?.loadGoal('demo-proyecto');
     final habits = await habitRepository?.loadHabits();
     final dueHabits = habits
-        ?.where(
-          (habit) =>
-              habit.active &&
-              (_isScheduledToday(habit, day) ||
-                  habit.frequency == HabitFrequency.timesPerWeek),
-        )
+        ?.where((habit) => habit.active &&
+          (_isScheduledToday(habit, day) ||
+              habit.frequency == HabitFrequency.timesPerWeek))
         .toList();
 
-    final activities = [
-      for (final activity in _activities)
-        if (activity.id != 'demo-proyecto')
-          activity
-        else if (goalsRepository == null)
-          // Compatibilidad con el demo anterior, sin objetivos compartidos.
-          activity
-        else if (project != null)
-          // Si se eliminó el objetivo, su actividad no debe reaparecer.
-          AgendaActivity(
-            id: activity.id,
-            startsAt: activity.startsAt,
-            title: project.title,
-            category: activity.category,
-            completed: project.isCompleted,
-            hasFixedTime: activity.hasFixedTime,
-          ),
-      // Todos los hábitos vinculados a la agenda se reflejan aquí.
-      ..._agendaActivities(habits, day),
-    ];
+    final activities = <AgendaActivity>[];
+    for (final activity in _activities) {
+      final goalId = _linkedGoal(activity.id);
+      final goal = goalId == null ? null :
+          await goalsRepository?.loadGoal(goalId);
+      if (goalId != null && goalsRepository != null && goal == null) continue;
+      activities.add(goal == null ? activity : AgendaActivity(
+        id: activity.id,
+        startsAt: activity.startsAt,
+        title: goal.title,
+        category: activity.category,
+        completed: goal.isCompleted,
+        hasFixedTime: activity.hasFixedTime,
+      ));
+    }
+    activities.addAll(_agendaActivities(habits, day));
 
     return HomeDashboard(
       date: day,
       displayName: 'Alex',
-      currentIntention: const ActiveIntention(
+      currentIntention: ActiveIntention(
         id: 'demo-intencion',
-        title: 'Reducir mi tiempo en redes',
-        supportingMessage:
-            'No necesitas responder cada notificación inmediatamente',
+        title: persona?.intentionTitle ?? DemoStory.intentionTitle,
+        supportingMessage: persona?.intentionMessage ?? DemoStory.intentionMessage,
       ),
       metrics: HomeMetrics(
         completedHabits: dueHabits == null || dueHabits.isEmpty
@@ -123,9 +148,10 @@ class DemoHomeRepository implements HomeRepository {
         totalHabits: dueHabits == null || dueHabits.isEmpty
             ? null
             : dueHabits.length,
-        focusDuration: const Duration(minutes: 270),
-        energyLabel: 'Bien',
-        consciousUseLabel: 'En equilibrio',
+        focusDuration: Duration(
+            minutes: persona?.todayMinutes ?? DemoStory.minutesFocusedToday),
+        energyLabel: persona?.energyLabel ?? 'Bien',
+        consciousUseLabel: persona?.consciousUseLabel ?? 'En equilibrio',
       ),
       activities: activities,
     );
@@ -156,17 +182,16 @@ class DemoHomeRepository implements HomeRepository {
       throw StateError('Actividad no encontrada');
     }
 
-    final linked = activityId == 'demo-proyecto'
-        ? await goalsRepository?.loadGoal(activityId)
-        : null;
-    if (activityId == 'demo-proyecto' &&
-        goalsRepository != null &&
-        linked == null) {
+    final goalId = _linkedGoal(activityId);
+    final linked = goalId == null ? null :
+        await goalsRepository?.loadGoal(goalId);
+    if (goalId != null && goalsRepository != null && linked == null) {
       throw StateError('Actividad no encontrada');
     }
-
-    if (linked != null) {
-      await goalsRepository!.setGoalCompleted(activityId, completed);
+    // Completar una actividad de agenda no equivale a completar todo
+    // el objetivo vinculado (sus pasos siguen siendo independientes).
+    if (linked != null && persona == null) {
+      await goalsRepository!.setGoalCompleted(goalId!, completed);
     }
     _activities[index] = _activities[index].copyWith(completed: completed);
   }

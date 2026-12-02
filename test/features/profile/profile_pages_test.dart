@@ -25,28 +25,32 @@ void main() {
     expect(find.text('Privacidad y control'), findsOneWidget);
     expect(find.text('Preferencias'), findsOneWidget);
 
-    await tester.tap(find.text('Lo que Eunora conoce'));
-    await tester.pumpAndSettle();
+    // Routes retain their scroll position when returning from a child page.
+    // Make each target visible before tapping instead of tapping off-screen.
+    Future<void> tapVisible(Finder target) async {
+      expect(target, findsOneWidget);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tapVisible(find.text('Lo que Eunora conoce'));
     expect(find.text('Datos de Eunora'), findsOneWidget);
     expect(find.text('Información que puedes registrar'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('profile-back')));
-    await tester.pumpAndSettle();
+    await tapVisible(find.byKey(const Key('profile-back')));
 
-    await tester.tap(find.text('Cuenta y acceso'));
-    await tester.pumpAndSettle();
-    expect(find.text('Tú eliges cómo usar Eunora.'), findsOneWidget);
+    await tapVisible(find.text('Cuenta y acceso'));
+    expect(find.text('Estás usando Eunora sin cuenta'), findsOneWidget);
     expect(find.text('Crear cuenta'), findsOneWidget);
 
-    await tester.tap(find.text('Crear cuenta'));
-    await tester.pumpAndSettle();
+    await tapVisible(find.text('Crear cuenta'));
     expect(find.text('¿Ya tienes una cuenta?'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('account-back')));
-    await tester.pumpAndSettle();
+    await tapVisible(find.byKey(const Key('account-back')));
 
-    await tester.tap(find.byKey(const ValueKey('profile-back')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Notificaciones'));
-    await tester.pumpAndSettle();
+    await tapVisible(find.byKey(const ValueKey('profile-back')));
+    await tapVisible(find.text('Notificaciones'));
     expect(find.text('Qué quieres recibir'), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(5));
   });

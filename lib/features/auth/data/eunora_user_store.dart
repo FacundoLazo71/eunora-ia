@@ -15,7 +15,7 @@ class EunoraUserStore extends ChangeNotifier {
            ? null
            : initialDisplayName.trim(),
        _hasAccount = initialHasAccount {
-    if (persist) _restore();
+    ready = persist ? _restore() : Future<void>.value();
   }
 
   static final EunoraUserStore shared = EunoraUserStore();
@@ -24,13 +24,16 @@ class EunoraUserStore extends ChangeNotifier {
   static const _hasAccountKey = 'eunora.has_account';
 
   final bool persist;
+  late final Future<void> ready;
   String? _savedDisplayName;
   bool _hasAccount;
   int _revision = 0;
+  bool _sessionEnded = false;
 
   String get displayName => _savedDisplayName ?? 'Alex';
   String? get savedDisplayName => _savedDisplayName;
   bool get hasAccount => _hasAccount;
+  bool get sessionEnded => _sessionEnded;
 
   void setDisplayName(String value) {
     final normalized = _normalizeName(value);
@@ -58,8 +61,18 @@ class EunoraUserStore extends ChangeNotifier {
   }
 
   void setHasAccount(bool value) {
-    if (value == _hasAccount) return;
+    if (value == _hasAccount && !_sessionEnded) return;
+    _sessionEnded = false;
     _hasAccount = value;
+    _revision++;
+    notifyListeners();
+    _save();
+  }
+
+  /// Señala explícitamente la salida, incluso si se estaba usando sin cuenta.
+  void endLocalSession() {
+    _sessionEnded = true;
+    _hasAccount = false;
     _revision++;
     notifyListeners();
     _save();

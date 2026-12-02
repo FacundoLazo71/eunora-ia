@@ -1,90 +1,43 @@
 part of '../pages/agenda_preview_page.dart';
 
 class _PreviewRow extends StatelessWidget {
-  const _PreviewRow({required this.item});
-
+  const _PreviewRow({required this.item, this.before, this.reason});
   final AgendaItem item;
+  final AgendaItem? before;
+  final String? reason;
 
   static Color _categoryColor(AgendaActivityKind kind) => switch (kind) {
     AgendaActivityKind.personal => EunoraTokens.pink400,
     AgendaActivityKind.study => EunoraTokens.blue400,
-    AgendaActivityKind.wellbeing => EunoraTokens.purple500,
+    AgendaActivityKind.wellbeing => EunoraTokens.teal500,
     AgendaActivityKind.work => EunoraTokens.amber400,
   };
-
-  String _formattedTime(TimeOfDay? value) {
-    if (value == null) return '';
-
-    final hours = value.hour.toString().padLeft(2, '0');
-    final minutes = value.minute.toString().padLeft(2, '0');
-
-    return '$hours:$minutes';
-  }
+  String _time(TimeOfDay? time) => time == null ? 'Sin horario' :
+    '${time.hour.toString().padLeft(2,'0')}:${time.minute.toString().padLeft(2,'0')}';
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: SizedBox(
-      height: MediaQuery.sizeOf(context).width < 340 ? 72 : 64,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 46,
-            child: Text(
-              _formattedTime(item.time),
-              style: EunoraTypography.captionStyle.copyWith(
-                color: EunoraTokens.muted,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: EunoraTokens.border),
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(10),
-                  bottomRight: Radius.circular(10),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(width: 4, color: _categoryColor(item.kind)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: EunoraTypography.cardTitleStyle.copyWith(
-                            color: const Color(0xFF102A31),
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: EunoraTypography.captionStyle.copyWith(
-                            color: EunoraTokens.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final changed = before != null && (before!.time != item.time || before!.durationMinutes != item.durationMinutes);
+    final pause = item.id.startsWith('pause-replan-');
+    return Padding(padding: const EdgeInsets.only(bottom: 8), child: Container(
+      decoration: BoxDecoration(color: pause ? EunoraTokens.teal50 : Colors.white,
+        border: Border.all(color: reason != null ? EunoraTokens.purple300 : EunoraTokens.border),
+        borderRadius: BorderRadius.circular(12)),
+      child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(width: 4, decoration: BoxDecoration(color: _categoryColor(item.kind),
+          borderRadius: const BorderRadius.horizontal(left: Radius.circular(12)))),
+        Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [Expanded(child: Text(item.title, style: EunoraTypography.cardTitleStyle.copyWith(color: EunoraTokens.ink))),
+            if (item.completed) const Icon(Icons.check_circle_outline, color: EunoraTokens.teal600, size: 18)]),
+          const SizedBox(height: 4),
+          if (changed) Text('Antes: ${_time(before!.time)} · ${ContextualAgendaPlanner.duration(before!)} min',
+            style: EunoraTypography.captionStyle.copyWith(color: EunoraTokens.muted)),
+          Text('${changed ? 'Ahora: ' : ''}${_time(item.time)} · ${ContextualAgendaPlanner.duration(item)} min',
+            style: EunoraTypography.bodyStyle.copyWith(color: EunoraTokens.ink)),
+          if (reason != null) Padding(padding: const EdgeInsets.only(top: 5), child: Text(reason!,
+            style: EunoraTypography.captionStyle.copyWith(color: EunoraTokens.teal700))),
+        ]))),
+      ])),
+    ));
+  }
 }

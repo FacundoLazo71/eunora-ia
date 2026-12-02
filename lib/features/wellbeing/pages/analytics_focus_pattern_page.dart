@@ -148,6 +148,8 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
                                           ),
 
                                           const SizedBox(height: 16),
+                                          _actionCard(),
+                                          const SizedBox(height: 12),
                                           _note(),
                                         ],
                                       ),
@@ -494,6 +496,54 @@ class EunoraAnalyticsFocusPatternPage extends StatelessWidget {
                 Text(description, style: _style(10, color: _muted)),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _actionCard() {
+    return Container(
+      key: const ValueKey('focus_pattern_action_card'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F5FF),
+        border: Border.all(color: const Color(0xFFCFC2FF)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Qué puedes hacer ahora', style: _style(13, weight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(
+            'Aprovecha este horario para preparar una sesión o revisar tu día.',
+            style: _style(10, color: _muted),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            key: const ValueKey('focus_pattern_prepare_focus'),
+            onPressed: () => onTabSelected(1),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF8A78C7),
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(46),
+              shape: const StadiumBorder(),
+            ),
+            child: const Text('Preparar enfoque'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            key: const ValueKey('focus_pattern_review_day'),
+            onPressed: () => onTabSelected(0),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF574B96),
+              side: const BorderSide(color: Color(0xFFCFC2FF)),
+              minimumSize: const Size.fromHeight(44),
+              shape: const StadiumBorder(),
+            ),
+            child: const Text('Revisar mi día'),
           ),
         ],
       ),

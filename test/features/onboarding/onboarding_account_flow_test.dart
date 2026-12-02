@@ -2,8 +2,11 @@ import 'package:eunora/features/auth/auth.dart';
 import 'package:eunora/features/onboarding/onboarding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('la selección de cuenta expone las tres rutas', (tester) async {
     var selected = '';
     await tester.pumpWidget(
@@ -33,9 +36,11 @@ void main() {
     tester,
   ) async {
     EunoraOnboardingAccountResult? result;
+    final store = LocalAccountStore();
     await tester.pumpWidget(
       MaterialApp(
         home: EunoraOnboardingCreateAccountPage(
+          accountStore: store,
           onFinished: (value) => result = value,
           onSignIn: () {},
           onAnonymous: () {},
@@ -59,6 +64,7 @@ void main() {
     await tester.tap(find.byKey(const Key('create-consent')));
     await tester.ensureVisible(find.byKey(const Key('create-submit')));
     await tester.tap(find.byKey(const Key('create-submit')));
+    await tester.pumpAndSettle();
 
     expect(result?.mode, EunoraAccountMode.email);
     expect(result?.displayName, 'Tania');
@@ -71,23 +77,27 @@ void main() {
     EunoraOnboardingAccountResult? result;
     await tester.pumpWidget(
       MaterialApp(
-        home: EunoraOnboardingSignInPage(onFinished: (value) => result = value),
+        home: EunoraOnboardingSignInPage(
+          accountStore: LocalAccountStore(),
+          onFinished: (value) => result = value,
+        ),
       ),
     );
 
     await tester.enterText(
       find.byKey(const Key('sign-in-email-field')),
-      'cuenta@eunora.cl',
+      'camila.torres@eunora.cl',
     );
     await tester.enterText(
       find.byKey(const Key('sign-in-password-field')),
-      'eunora123',
+      'Eunora2026!',
     );
     await tester.tap(find.byKey(const Key('sign-in-submit')));
     await tester.pumpAndSettle();
 
     expect(result?.mode, EunoraAccountMode.email);
-    expect(result?.email, 'cuenta@eunora.cl');
+    expect(result?.email, 'camila.torres@eunora.cl');
+    expect(result?.displayName, 'Camila Torres');
   });
 
   testWidgets('Google confirma la sesión simulada antes de continuar', (

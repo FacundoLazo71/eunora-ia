@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../domain/agenda_item.dart';
 
 class AgendaSessionStore extends ChangeNotifier {
-  AgendaSessionStore({bool seedDemo = true})
-    : items = seedDemo ? _initialItems() : [];
+  AgendaSessionStore({bool seedDemo = true, List<AgendaItem>? initialItems})
+    : items = List.of(initialItems ?? (seedDemo ? _initialItems() : []));
 
   Future<void> load() async {}
   Future<void> loadDay(DateTime day) => load();
@@ -52,6 +52,7 @@ class AgendaSessionStore extends ChangeNotifier {
         id: 'book',
         title: 'Leer un libro',
         subtitle: 'Hábito · 20 min',
+        completed: const {1, 2, 3, 5}.contains(today.weekday),
         kind: AgendaActivityKind.wellbeing,
         scheduledDate: today,
       ),
@@ -73,6 +74,20 @@ class AgendaSessionStore extends ChangeNotifier {
   }
 
   final List<AgendaItem> items;
+  final Set<String> _dismissedOverload = {};
+  bool isOverloadDismissed(String signature) => _dismissedOverload.contains(signature);
+  void dismissOverload(String signature) {
+    if (_dismissedOverload.add(signature)) notifyListeners();
+  }
+
+  /// Apply an approved local proposal atomically, preserving other dates.
+  Future<void> replaceLocalDay(DateTime day, List<AgendaItem> replacement) async {
+    if (usesServerData) throw StateError('La agenda remota requiere su propio flujo.');
+    items.removeWhere((i) => DateUtils.isSameDay(i.scheduledDate ?? DateTime.now(), day));
+    items.addAll(replacement);
+    notifyListeners();
+  }
+
   // Agregar una actividad.
   Future<void> add(AgendaItem item) async {
     items.add(item);

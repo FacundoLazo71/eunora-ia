@@ -12,12 +12,14 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
     required this.onCreateAccount,
     required this.onSignIn,
     required this.onContinueWithoutAccount,
+    this.allowAnonymous = true,
   });
 
   final VoidCallback? onBack;
   final VoidCallback onCreateAccount;
   final VoidCallback onSignIn;
   final VoidCallback onContinueWithoutAccount;
+  final bool allowAnonymous;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +88,9 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Puedes comenzar sin cuenta y crear una más adelante.',
+                          allowAnonymous
+                              ? 'Puedes comenzar sin cuenta y crear una más adelante.'
+                              : 'Crea tu cuenta o ingresa para continuar tu recorrido.',
                           textAlign: TextAlign.center,
                           style: EunoraTypography.bodyStyle.copyWith(
                             color: EunoraAccountColors.secondary,
@@ -95,7 +99,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                         SizedBox(height: compact ? 13 : 18),
                         const _CloudIllustration(),
                         SizedBox(height: compact ? 12 : 15),
-                        _AccountOptionCard(
+                        if (allowAnonymous) _AccountOptionCard(
                           cardKey: const Key('account-choice-anonymous-card'),
                           onTap: onContinueWithoutAccount,
                           background: EunoraAccountColors.tealSurface,
@@ -118,7 +122,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                           iconPath: 'assets/icons/status/cloud.png',
                           iconColor: EunoraAccountColors.purple,
                           title: 'Crear una cuenta',
-                          description: 'Respalda tu progreso y accede desde otros dispositivos.',
+                          description: 'Crea tu espacio personal y guarda tus avances.',
                         ),
                         SizedBox(height: compact ? 12 : 15),
                         Center(
@@ -137,7 +141,7 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: compact ? 18 : 29),
-                        EunoraAccountPrimaryButton(
+                        if (allowAnonymous) EunoraAccountPrimaryButton(
                           label: 'Comenzar sin cuenta',
                           buttonKey: const Key('account-choice-anonymous'),
                           onPressed: onContinueWithoutAccount,
@@ -152,7 +156,9 @@ class EunoraOnboardingAccountChoicePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Puedes cambiar esta decisión más adelante desde Perfil.',
+                          allowAnonymous
+                              ? 'Puedes cambiar esta decisión más adelante desde Perfil.'
+                              : 'Tus preferencias se pueden modificar desde Perfil.',
                           textAlign: TextAlign.center,
                           style: EunoraTypography.captionStyle.copyWith(
                             color: EunoraAccountColors.secondary,

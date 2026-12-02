@@ -1,3 +1,4 @@
+import 'package:eunora/core/demo/demo_personas.dart';
 import 'package:eunora/core/theme/eunora_tokens.dart';
 import 'package:eunora/features/agenda/agenda.dart';
 import 'package:flutter/material.dart';
@@ -160,6 +161,58 @@ void main() {
     },
   );
 
+  testWidgets('Reorganizar permanece fijo fuera de la lista y sobre la navegación', (tester) async {
+    useViewport(tester, height: 640);
+    final store = AgendaSessionStore();
+    for (var index = 0; index < 6; index++) {
+      store.items.add(AgendaItem(
+        id: 'dock-extra-$index',
+        title: 'Actividad adicional $index',
+        subtitle: 'Trabajo',
+        kind: AgendaActivityKind.work,
+        time: TimeOfDay(hour: 14 + index, minute: 0),
+      ));
+    }
+    await openAgenda(tester, store: store);
+    final dock = find.byKey(const ValueKey('agenda_replan_notice'));
+    final scroll = find.byKey(const ValueKey('agenda_scroll'));
+    final nav = find.byKey(const ValueKey('nav_tab_0'));
+    final initial = tester.getRect(dock);
+    expect(initial.top, greaterThanOrEqualTo(tester.getRect(scroll).bottom));
+    expect(initial.bottom, lessThanOrEqualTo(tester.getRect(nav).top));
+    expect(find.descendant(of: scroll, matching: dock), findsNothing);
+    await tester.drag(scroll, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(dock), initial);
+    expect(find.byKey(const ValueKey('agenda_replan')).hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
+
+  testWidgets('El acceso fijo conserva icono y acciones en ambos estados', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = AgendaSessionStore(initialItems: DemoPersona.sebastian.createAgenda(today: DateUtils.dateOnly(DateTime.now())));
+    await openAgenda(tester, store: store);
+    final icon = find.byKey(const ValueKey('agenda_replan_icon'));
+    final dismiss = find.byKey(const ValueKey('agenda_overload_dismiss'));
+    expect(icon, findsOneWidget);
+    expect(dismiss.hitTestable(), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(dismiss), isA<OutlinedButton>());
+    expect(find.text('Hagamos espacio en tu día'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    expect(icon, findsOneWidget);
+    expect(find.byKey(const ValueKey('agenda_replan_hint')), findsOneWidget);
+    expect(find.byKey(const ValueKey('agenda_replan')).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
+
   testWidgets('05.1 conserva las actividades sin horario', (tester) async {
     useViewport(tester);
     await openAgenda(tester);
@@ -168,6 +221,7 @@ void main() {
     expect(find.text('Actividades sin horario'), findsOneWidget);
     expect(find.text('Leer un libro'), findsOneWidget);
     expect(find.text('Ordenar mi pieza'), findsOneWidget);
+    expect(find.byKey(const ValueKey('agenda_replan')).hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -245,6 +299,7 @@ void main() {
     expect(find.byKey(const ValueKey('agenda_add')), findsOneWidget);
     expect(find.byKey(const ValueKey('agenda_activity_morning')), findsNothing);
     expect(find.byKey(const ValueKey('agenda_activity_project')), findsNothing);
+    expect(find.byKey(const ValueKey('agenda_replan')).hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

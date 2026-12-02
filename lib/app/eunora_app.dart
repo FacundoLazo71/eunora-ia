@@ -31,14 +31,20 @@ class _EunoraAppState extends State<EunoraApp> {
   Future<bool>? _restoration;
   int _sessionRevision = 0;
   EunoraAccompanimentPreferences? _accompaniment;
+  AppDependencies? _localDataDependencies;
+  late final Future<void> _localRestoration;
+  bool _localAuthenticated = false;
+  String? _localIdentity;
+  bool _signedOutInThisLaunch = false;
 
   Widget _product() {
-    final base = EunoraShell(dependencies: dependencies);
-    final capture = dependencies.usageCapture;
+    final active = _localDataDependencies ?? dependencies;
+    final base = EunoraShell(dependencies: active);
+    final capture = active.usageCapture;
     final shell = capture == null
         ? base
         : UsageCaptureGate(controller: capture, child: base);
-    return dependencies.api == null
+    return active.api == null
         ? shell
         : ApiOnboardingGate(
             settings: ApiSettings(dependencies.api!),
@@ -50,6 +56,12 @@ class _EunoraAppState extends State<EunoraApp> {
   @override
   void initState() {
     super.initState();
+    _localRestoration = dependencies.api == null && widget.showOnboarding
+        ? _restoreLocalAccount()
+        : Future<void>.value();
+    if (dependencies.api == null && widget.showOnboarding) {
+      dependencies.userStore.addListener(_onLocalAccountChanged);
+    }
     _restoration = dependencies.api == null ? null : _restoreSession();
     dependencies.api?.sessions.addListener(_sessionChanged);
   }
@@ -57,7 +69,61 @@ class _EunoraAppState extends State<EunoraApp> {
   @override
   void dispose() {
     dependencies.api?.sessions.removeListener(_sessionChanged);
+    dependencies.userStore.removeListener(_onLocalAccountChanged);
     super.dispose();
+  }
+
+  Future<void> _restoreLocalAccount() async {
+    await dependencies.userStore.ready;
+    final account = await LocalAccountStore.shared.restore();
+    if (account != null) {
+      _localAuthenticated = true;
+      _localIdentity = account.email;
+      _localDataDependencies = AppDependencies.forEnvironment();
+      dependencies.userStore.setDisplayName(account.displayName);
+      dependencies.userStore.setHasAccount(true);
+      return;
+    }
+    // La sesión anónima se recupera solo si realmente se eligió entrar
+    // sin cuenta. Un nombre suelto de una sesión anterior no autentica.
+    final anonymousName = await LocalAnonymousSessionStore.restore();
+    if (anonymousName != null) {
+      _localAuthenticated = true;
+      _localIdentity = 'anonymous';
+      _localDataDependencies = AppDependencies.forEnvironment();
+      dependencies.userStore.setDisplayName(anonymousName);
+    } else {
+      _localAuthenticated = false;
+      _localIdentity = null;
+    }
+    dependencies.userStore.setHasAccount(false);
+  }
+
+  void _onLocalAccountChanged() {
+    if (!mounted || !_localAuthenticated) return;
+    final current = LocalAccountStore.shared.activeAccount;
+    if (current != null) {
+      // Pasar de acceso anónimo a cuenta desde Perfil: recargar repositorios
+      // de la nueva identidad sin mezclar agenda, hábitos ni estadísticas.
+      if (_localIdentity != current.email) {
+        setState(() {
+          _localIdentity = current.email;
+          _localDataDependencies = AppDependencies.forEnvironment();
+          _sessionRevision++;
+        });
+      }
+      return;
+    }
+    if (dependencies.userStore.sessionEnded ||
+        (_localIdentity != 'anonymous' && !dependencies.userStore.hasAccount)) {
+      setState(() {
+        _localAuthenticated = false;
+        _localIdentity = null;
+        _localDataDependencies = null;
+        _signedOutInThisLaunch = true;
+        _sessionRevision++;
+      });
+    }
   }
 
   void _sessionChanged() {
@@ -172,17 +238,30 @@ class _EunoraAppState extends State<EunoraApp> {
     },
   );
 
-  void _finishOnboarding(
+  Future<void> _finishOnboarding(
     BuildContext context,
     EunoraOnboardingAccountResult result,
-  ) {
-    final name = result.displayName?.trim();
-    if (name != null && name.isNotEmpty) {
-      dependencies.userStore.setDisplayName(name);
+  ) async {
+    if (dependencies.api == null) {
+      if (result.mode == EunoraAccountMode.anonymous) {
+        await LocalAccountStore.shared.signOut();
+        await LocalAnonymousSessionStore.save(result.displayName!);
+        _localIdentity = 'anonymous';
+      } else {
+        await LocalAnonymousSessionStore.clear();
+        _localIdentity = LocalAccountStore.shared.activeEmail;
+      }
+      _localAuthenticated = true;
+      _localDataDependencies = AppDependencies.forEnvironment();
     }
+    if (!mounted || !context.mounted) return;
+    final name = result.displayName?.trim();
     dependencies.userStore.setHasAccount(
       dependencies.api == null && result.mode != EunoraAccountMode.anonymous,
     );
+    if (name != null && name.isNotEmpty) {
+      dependencies.userStore.setDisplayName(name);
+    }
     Navigator.of(context).pushAndRemoveUntil(
       eunoraOnboardingRoute(builder: (_) => _product()),
       (route) => false,
@@ -192,6 +271,7 @@ class _EunoraAppState extends State<EunoraApp> {
   void _openSignIn(BuildContext context, {bool replace = false}) {
     final route = eunoraOnboardingRoute<void>(
       builder: (pageContext) => EunoraOnboardingSignInPage(
+        allowGoogleSignIn: dependencies.api != null,
         onBack: () => Navigator.of(pageContext).pop(),
         onFinished: (result) => _finishOnboarding(pageContext, result),
       ),
@@ -240,6 +320,8 @@ class _EunoraAppState extends State<EunoraApp> {
     Navigator.of(context).push(
       eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingCreateAccountPage(
+          allowGoogleSignIn: dependencies.api != null,
+          allowAnonymous: true,
           onBack: () => Navigator.of(pageContext).pop(),
           onFinished: (result) => _finishOnboarding(pageContext, result),
           onSignIn: () => _openSignIn(pageContext, replace: true),
@@ -257,6 +339,7 @@ class _EunoraAppState extends State<EunoraApp> {
     Navigator.of(context).push(
       eunoraOnboardingRoute<void>(
         builder: (pageContext) => EunoraOnboardingAccountChoicePage(
+          allowAnonymous: true,
           onBack: () => Navigator.of(pageContext).pop(),
           onCreateAccount: () => _openCreateAccount(pageContext),
           onSignIn: () => _openSignIn(pageContext),
@@ -368,7 +451,37 @@ class _EunoraAppState extends State<EunoraApp> {
       home: dependencies.api != null
           ? _sessionHome()
           : widget.showOnboarding
-          ? EunoraOnboardingWelcomePage(onFinished: _openFeatures)
+          ? FutureBuilder<void>(
+              future: _localRestoration,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return const Scaffold(
+                    body: Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('No pudimos abrir tus cuentas guardadas.'),
+                      ),
+                    ),
+                  );
+                }
+                if (_localAuthenticated) return _product();
+                if (_signedOutInThisLaunch) {
+                  return EunoraOnboardingAccountChoicePage(
+                    allowAnonymous: true,
+                    onBack: () => setState(() => _signedOutInThisLaunch = false),
+                    onCreateAccount: () => _openCreateAccount(context),
+                    onSignIn: () => _openSignIn(context),
+                    onContinueWithoutAccount: () => _openAnonymousProfile(context),
+                  );
+                }
+                return EunoraOnboardingWelcomePage(onFinished: _openFeatures);
+              },
+            )
           : EunoraShell(dependencies: dependencies),
     );
   }

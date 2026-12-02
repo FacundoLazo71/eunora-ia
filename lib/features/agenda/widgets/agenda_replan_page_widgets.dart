@@ -66,88 +66,30 @@ class _ConflictCard extends StatelessWidget {
   );
 }
 
-class _ReplanOption extends StatelessWidget {
-  const _ReplanOption({
-    required this.selected,
-    required this.iconPath,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final bool selected;
-  final String iconPath;
+class _ReplanSection extends StatelessWidget {
+  const _ReplanSection({required this.title, required this.children});
   final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
+  final List<Widget> children;
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(14),
-    child: Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: selected
-            ? EunoraTokens.purple50
-            : Colors.white.withValues(alpha: 0.85),
-        border: Border.all(
-          color: selected ? EunoraTokens.purple300 : EunoraTokens.border,
-        ),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 23,
-            backgroundColor: selected
-                ? EunoraTokens.purple200
-                : EunoraTokens.neutral200,
-            child: Opacity(
-              opacity: selected ? 1.0 : 0.40,
-              child: Image.asset(
-                iconPath,
-                width: 25,
-                height: 25,
-                fit: BoxFit.contain,
-                color: EunoraTokens.purple700,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.auto_awesome,
-                  color: EunoraTokens.purple700,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: EunoraTypography.cardTitleStyle.copyWith(
-                    color: EunoraTokens.ink,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: EunoraTypography.captionStyle.copyWith(
-                    color: EunoraTokens.muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            selected
-                ? Icons.radio_button_checked
-                : Icons.radio_button_unchecked,
-            color: selected ? EunoraTokens.purple500 : EunoraTokens.neutral400,
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: Colors.white,
+      borderRadius: BorderRadius.circular(16), border: Border.all(color: EunoraTokens.border)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: EunoraTypography.sectionTitleStyle.copyWith(color: EunoraTokens.ink)),
+      const SizedBox(height: 8), ...children,
+    ]),
   );
+}
+
+class _ContextLine extends StatelessWidget {
+  const _ContextLine({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, size: 20, color: EunoraTokens.purple600), const SizedBox(width: 10),
+      Expanded(child: Text(text, style: EunoraTypography.bodyStyle.copyWith(color: EunoraTokens.ink))),
+    ]));
 }

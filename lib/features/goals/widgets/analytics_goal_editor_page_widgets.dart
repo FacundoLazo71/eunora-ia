@@ -171,6 +171,11 @@ extension _GoalEditorPageWidgets on _EditorState {
       ),
       const SizedBox(height: 17),
       _label('Pasos para lograrlo'),
+      if (AiMockup.enabled) ...[
+        const SizedBox(height: 8),
+        AiSuggestionCard(title: 'Un objetivo, pequeños pasos', body: 'Divide tu objetivo en pasos que puedas realizar.', action: 'Ayúdame a dividirlo', onAction: _suggestSteps),
+        const SizedBox(height: 8),
+      ],
       Text(
         'Convierte tu objetivo en acciones pequeñas',
         style: _t(9, color: _EditorState._muted),

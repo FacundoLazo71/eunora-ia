@@ -203,14 +203,14 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          data.suggestionSource == 'rules'
+                          data.suggestionSource == 'rules' && widget.sessions != null
                               ? 'Sugerencia por reglas:'
                               : 'Eunora te sugiere:',
                           style: _style(12, FontWeight.w600),
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          data.suggestedFocusMinutes == null
+                          data.suggestedFocusMinutes == null || data.suggestedBreakMinutes == null
                               ? 'Sin sugerencia de duración basada en historial'
                               : '${data.suggestedFocusMinutes} min de enfoque + '
                                     '${data.suggestedBreakMinutes} min de descanso',
@@ -228,6 +228,50 @@ extension _PrepareFocusPageWidgets on _EunoraPrepareFocusPageState {
                           ),
                           softWrap: true,
                         ),
+                        if (data.suggestedFocusMinutes != null &&
+                            data.suggestedBreakMinutes != null) ...[
+                          const SizedBox(height: 4),
+                          if (_keepSuggestedDuration)
+                            Text('Duración mantenida',
+                              style: _style(11, FontWeight.w500,
+                                color: _EunoraPrepareFocusPageState._green))
+                          else if (_focusMinutes == data.suggestedFocusMinutes &&
+                              _breakMinutes == data.suggestedBreakMinutes)
+                            Text('Duración seleccionada',
+                              key: const ValueKey('focus_suggestion_selected'),
+                              style: _style(11, FontWeight.w500,
+                                color: _EunoraPrepareFocusPageState._green))
+                          else
+                            TextButton(
+                              key: const ValueKey('focus_use_suggestion'),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 36),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: _EunoraPrepareFocusPageState._green,
+                                textStyle: _style(11, FontWeight.w600),
+                              ),
+                              onPressed: () => _useSuggestedDuration(data),
+                              child: Text(data.suggestionSource == 'demo_history'
+                                  ? 'Ajustar sesión' : 'Usar sugerencia'),
+                            ),
+                          if (data.suggestionSource == 'demo_history' &&
+                              !_keepSuggestedDuration &&
+                              (_focusMinutes != data.suggestedFocusMinutes ||
+                                  _breakMinutes != data.suggestedBreakMinutes))
+                            TextButton(
+                              key: const ValueKey('focus_keep_duration'),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 36),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: _EunoraPrepareFocusPageState._secondary,
+                                textStyle: _style(11, FontWeight.w500),
+                              ),
+                              onPressed: _keepDuration,
+                              child: const Text('Mantener duración'),
+                            ),
+                        ],
                       ],
                     ),
                   ),

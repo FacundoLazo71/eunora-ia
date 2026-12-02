@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
 import '../domain/auth_account_models.dart';
+import '../data/local_account_store.dart';
 import '../widgets/auth_account_widgets.dart';
 
 class EunoraOnboardingSignInPage extends StatefulWidget {
@@ -10,11 +11,15 @@ class EunoraOnboardingSignInPage extends StatefulWidget {
     this.onBack,
     required this.onFinished,
     this.onGoogleSignIn,
+    this.allowGoogleSignIn = true,
+    this.accountStore,
   });
 
   final VoidCallback? onBack;
   final ValueChanged<EunoraOnboardingAccountResult> onFinished;
   final EunoraGoogleSignInHandler? onGoogleSignIn;
+  final bool allowGoogleSignIn;
+  final LocalAccountStore? accountStore;
 
   @override
   State<EunoraOnboardingSignInPage> createState() =>
@@ -27,6 +32,7 @@ class _EunoraOnboardingSignInPageState
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   String? _error;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -50,7 +56,8 @@ class _EunoraOnboardingSignInPageState
     if (mounted && shouldContinue) widget.onFinished(result);
   }
 
-  void _submitEmail() {
+  Future<void> _submitEmail() async {
+    if (_submitting) return;
     FocusScope.of(context).unfocus();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -60,19 +67,32 @@ class _EunoraOnboardingSignInPageState
       return;
     }
     if (password.length < 6) {
-      setState(
-        () => _error = 'La contraseña debe tener al menos 6 caracteres.',
-      );
+      setState(() => _error = 'La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
-    setState(() => _error = null);
-    widget.onFinished(
-      EunoraOnboardingAccountResult(
+    setState(() {
+      _error = null;
+      _submitting = true;
+    });
+    try {
+      final account = await (widget.accountStore ?? LocalAccountStore.shared)
+          .signIn(email, password);
+      if (!mounted) return;
+      widget.onFinished(EunoraOnboardingAccountResult(
         mode: EunoraAccountMode.email,
-        email: email,
-      ),
-    );
+        displayName: account.displayName,
+        email: account.email,
+      ));
+    } on LocalAccountException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'No pudimos iniciar sesión. Inténtalo de nuevo.');
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -112,13 +132,14 @@ class _EunoraOnboardingSignInPageState
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Guarda tu progreso y accede desde otros dispositivos.',
+                    'Continúa con tus objetivos y tus hábitos personales.',
                     textAlign: TextAlign.center,
                     style: EunoraTypography.sectionTitleStyle.copyWith(
                       color: EunoraAccountColors.secondary,
                     ),
                   ),
                   SizedBox(height: compact ? 25 : 42),
+                  if (widget.allowGoogleSignIn) ...[
                   SizedBox(
                     height: 50,
                     child: OutlinedButton(
@@ -156,7 +177,8 @@ class _EunoraOnboardingSignInPageState
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Row(
+                  ],
+                  if (widget.allowGoogleSignIn) Row(
                     children: [
                       const Expanded(
                         child: Divider(color: EunoraAccountColors.border),
@@ -216,10 +238,10 @@ class _EunoraOnboardingSignInPageState
                   ],
                   const SizedBox(height: 18),
                   EunoraAccountPrimaryButton(
-                    label: 'Iniciar sesión',
+                    label: _submitting ? 'Verificando...' : 'Iniciar sesión',
                     buttonKey: const Key('sign-in-submit'),
                     backgroundColor: EunoraAccountColors.tealButton,
-                    onPressed: _submitEmail,
+                    onPressed: _submitting ? null : _submitEmail,
                   ),
                 ],
               ),

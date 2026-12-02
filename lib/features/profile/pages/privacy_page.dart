@@ -94,10 +94,22 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
     if (result == true && context.mounted) {
       await _showMessage(
         context,
-        'Datos eliminados',
-        'La acción está simulada y queda preparada para el backend.',
+        'Acción no disponible',
+        'La eliminación completa del historial requiere la sincronización de datos.',
       );
     }
+  }
+
+  void _openHealthPermissions() {
+    final navigator = Navigator.of(context);
+    navigator.push<void>(MaterialPageRoute(
+      builder: (_) => EunoraHealthPage(
+        onTabSelected: (index) {
+          navigator.popUntil((route) => route.isFirst);
+          widget.onTabSelected?.call(index);
+        },
+      ),
+    ));
   }
 
   // Composición visual de la página.
@@ -117,6 +129,10 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
           onNotificationsChanged: _setNotificationsPermission,
           onCalendarChanged: _setCalendarPermission,
         ),
+        if (AiMockup.enabled && AiMockup.hasAccount) ...[
+          const SizedBox(height: 12),
+          _HealthPrivacyCard(onManage: _openHealthPermissions),
+        ],
         const SizedBox(height: 12),
         const _SectionTitle('Control de tus datos'),
         const SizedBox(height: 8),
@@ -141,7 +157,7 @@ class _EunoraPrivacyPageState extends State<EunoraPrivacyPage> {
           onTap: () => _showMessage(
             context,
             'Descargar mis datos',
-            'La acción quedará conectada al endpoint de datos de perfil.',
+            'La exportación de datos todavía no está disponible en este dispositivo.',
           ),
         ),
         _ControlRow(

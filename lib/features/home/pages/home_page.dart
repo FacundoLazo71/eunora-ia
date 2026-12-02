@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
+import '../../../core/demo/ai_mockup.dart';
+import '../../profile/profile.dart';
 import '../../../core/theme/eunora_tokens.dart';
 import '../../auth/auth.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
@@ -9,6 +13,8 @@ import '../domain/home_dashboard.dart';
 import '../domain/home_repository.dart';
 import '../presentation/home_formatters.dart';
 import '../../agenda/agenda.dart';
+import '../../pause/data/local_pause_suggestions.dart';
+import '../../pause/pages/pause_catalog_page.dart';
 import '../../messages_interventions/domain/context_support.dart';
 import '../../messages_interventions/widgets/context_support_card.dart';
 
@@ -65,6 +71,7 @@ class _EunoraHomePageState extends State<EunoraHomePage>
   bool _loading = true;
   bool _loadFailed = false;
   int _requestVersion = 0;
+  Timer? _pauseClock;
   final Set<String> _savingActivityIds = <String>{};
 
   String _homeIdForAgendaId(String id) {
@@ -171,6 +178,11 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     WidgetsBinding.instance.addObserver(this);
     widget.userStore?.addListener(_handleUserChanged);
     widget.agendaStore?.addListener(_handleAgendaChanged);
+    widget.moodEnergyStore?.addListener(_handleAgendaChanged);
+    AiMockup.changes.addListener(_handleAgendaChanged);
+    if (AiMockup.enabled && AiMockup.hasAccount && widget.agendaStore != null) {
+      _pauseClock = Timer.periodic(const Duration(minutes: 1), (_) => _handleAgendaChanged());
+    }
     _loadToday(showLoading: false);
   }
 
@@ -178,6 +190,9 @@ class _EunoraHomePageState extends State<EunoraHomePage>
   void dispose() {
     widget.userStore?.removeListener(_handleUserChanged);
     widget.agendaStore?.removeListener(_handleAgendaChanged);
+    widget.moodEnergyStore?.removeListener(_handleAgendaChanged);
+    AiMockup.changes.removeListener(_handleAgendaChanged);
+    _pauseClock?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -201,6 +216,10 @@ class _EunoraHomePageState extends State<EunoraHomePage>
       _loading = true;
       _loadFailed = false;
       _loadToday(showLoading: false);
+    }
+    if (oldWidget.moodEnergyStore != widget.moodEnergyStore) {
+      oldWidget.moodEnergyStore?.removeListener(_handleAgendaChanged);
+      widget.moodEnergyStore?.addListener(_handleAgendaChanged);
     }
     if (oldWidget.agendaStore != widget.agendaStore) {
       oldWidget.agendaStore?.removeListener(_handleAgendaChanged);
@@ -292,6 +311,34 @@ class _EunoraHomePageState extends State<EunoraHomePage>
 
   Future<void> _openPause() async {
     await widget.onOpenPause?.call();
+    if (mounted) setState(() {});
+  }
+
+  LocalPauseSuggestion? _pauseSuggestion() {
+    final store = widget.agendaStore;
+    if (store == null || store.usesServerData || widget.onOpenPause == null) return null;
+    return LocalPauseSuggestions.current(
+      items: store.items, latest: widget.moodEnergyStore?.latest,
+    );
+  }
+
+  void _dismissPauseSuggestion() {
+    LocalPauseSuggestions.dismiss();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _chooseAnotherPause() async {
+    _dismissPauseSuggestion();
+    await _openPause();
+  }
+
+  Future<void> _startSuggestedPause(LocalPauseSuggestion suggestion) async {
+    LocalPauseSuggestions.choose(suggestion.spec.kind);
+    if (mounted) setState(() {});
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => pauseActivityForKind(suggestion.spec.kind),
+    ));
+    if (mounted) setState(() {});
   }
 
   Future<void> _toggleActivity(AgendaActivity activity) async {
@@ -395,6 +442,15 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     }
   }
 
+  bool get _showHealthShortcut => AiMockup.enabled && AiMockup.hasAccount &&
+      widget.moodEnergyStore?.api == null;
+
+  Future<void> _openHealth() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => EunoraHealthPage(onTabSelected: _selectTab),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading && _dashboard == null) {
@@ -439,6 +495,8 @@ class _EunoraHomePageState extends State<EunoraHomePage>
     final dashboard = _dashboard;
     if (dashboard == null) return const SizedBox.shrink();
     final activities = _activitiesForHome(dashboard);
+    final pauseSuggestion = _pauseSuggestion();
+    final pauseOffset = pauseSuggestion == null ? 0.0 : 36.0;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF9),
@@ -465,9 +523,10 @@ class _EunoraHomePageState extends State<EunoraHomePage>
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
                 final scale = width / 360;
-                final canvasHeight = activities.isEmpty
+                final canvasHeight = (activities.isEmpty
                     ? 549.0
-                    : 445.0 + activities.length * 54.0 + 22.0;
+                    : 445.0 + activities.length * 54.0 + 22.0) +
+                    (_showHealthShortcut ? 60.0 : 0.0) + pauseOffset;
 
                 return Stack(
                   fit: StackFit.expand,
@@ -499,7 +558,7 @@ class _EunoraHomePageState extends State<EunoraHomePage>
                                     child: SizedBox(
                                       width: 360,
                                       height: canvasHeight,
-                                      child: _homeCanvas(dashboard, activities),
+                                      child: _homeCanvas(dashboard, activities, pauseSuggestion),
                                     ),
                                   ),
                                 ),

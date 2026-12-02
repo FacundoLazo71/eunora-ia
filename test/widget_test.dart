@@ -32,12 +32,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hola, Alex'), findsOneWidget);
-    expect(find.text('Reducir mi tiempo en redes'), findsOneWidget);
+    expect(find.text('Usar las redes con más conciencia'), findsOneWidget);
     expect(
       find.text('1/2'),
       findsOneWidget,
     ); // Incluye el hábito flexible, como el resumen API.
-    expect(find.text('4.5 h'), findsOneWidget);
+    expect(find.text('58 min'), findsOneWidget);
     expect(find.text('Rutina de mañana'), findsOneWidget);
     expect(find.text('Mi agenda de hoy'), findsOneWidget);
   });
@@ -57,9 +57,9 @@ void main() {
       find.text('No tienes actividades programadas para hoy'),
       findsOneWidget,
     );
-    expect(find.text('4.5 h'), findsNothing);
+    expect(find.text('58 min'), findsNothing);
     expect(find.text('3/3'), findsNothing);
-    expect(find.text('Reducir mi tiempo en redes'), findsNothing);
+    expect(find.text('Usar las redes con más conciencia'), findsNothing);
     expect(find.text('—'), findsNWidgets(4));
   });
 

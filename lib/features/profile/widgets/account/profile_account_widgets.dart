@@ -50,6 +50,7 @@ class _AccountNameCard extends StatelessWidget {
 class _AccountContent extends StatelessWidget {
   const _AccountContent({
     required this.displayName,
+    this.email,
     required this.hasAccount,
     required this.onEditName,
     required this.onCreateAccount,
@@ -59,6 +60,7 @@ class _AccountContent extends StatelessWidget {
   });
 
   final String displayName;
+  final String? email;
   final bool hasAccount;
   final VoidCallback onEditName;
   final VoidCallback onCreateAccount;
@@ -75,6 +77,20 @@ class _AccountContent extends StatelessWidget {
 
       // Tarjeta del nombre.
       _AccountNameCard(name: displayName, onEdit: onEditName),
+      if (hasAccount && email != null) ...[
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            email!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EunoraTypography.captionStyle.copyWith(
+              color: EunoraTokens.muted,
+            ),
+          ),
+        ),
+      ],
 
       const SizedBox(height: 18),
 
@@ -130,7 +146,7 @@ class _AccountContent extends StatelessWidget {
                     children: [
                       Text(
                         hasAccount
-                            ? 'Tu progreso está respaldado'
+                            ? 'Tu cuenta está activa'
                             : 'Estás usando Eunora sin cuenta',
                         style: EunoraTypography.bodyStyle.copyWith(
                           fontWeight: FontWeight.w600,
@@ -140,7 +156,7 @@ class _AccountContent extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         hasAccount
-                            ? 'La sesión está activa en modo demostración.'
+                            ? 'Has iniciado sesión con tu correo electrónico.'
                             : 'Tus datos se guardan en este dispositivo.',
                         style: EunoraTypography.captionStyle.copyWith(
                           color: EunoraTokens.muted,
@@ -197,7 +213,7 @@ class _AccountContent extends StatelessWidget {
                         ),
                         SizedBox(height: 5),
                         Text(
-                          'Crea una cuenta para conservar tus datos y acceder desde otros dispositivos.',
+                          'Crea una cuenta para organizar tu progreso y tus preferencias.',
                           style: EunoraTypography.captionStyle.copyWith(
                             color: EunoraTokens.muted,
                           ),
@@ -256,14 +272,12 @@ class _AccountContent extends StatelessWidget {
           ),
         ),
 
-      if (hasAccount) ...[
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: onSignOut,
-          icon: const Icon(Icons.logout_rounded),
-          label: const Text('Cerrar sesión de demostración'),
-        ),
-      ],
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        onPressed: onSignOut,
+        icon: const Icon(Icons.logout_rounded),
+        label: Text(hasAccount ? 'Cerrar sesión' : 'Finalizar sesión'),
+      ),
 
       const SizedBox(height: 18),
 
@@ -303,7 +317,7 @@ class _AccountContent extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Tu correo no es obligatorio. Puedes seguir usando Eunora sin registrarte.',
+                    'Puedes consultar tu información y ajustar tus preferencias cuando quieras.',
                     style: EunoraTypography.captionStyle.copyWith(
                       color: EunoraTokens.muted,
                     ),
@@ -327,7 +341,7 @@ class _AccountContent extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '¿Qué cambia al crear una cuenta?',
+                  'Información de tu cuenta',
                   style: EunoraTypography.captionStyle.copyWith(
                     color: Color(0xFF8C74D5),
                   ),

@@ -1,9 +1,11 @@
+import '../../../core/demo/ai_mockup.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
 import '../../../shared/widgets/eunora_bottom_nav.dart';
 import '../../goals/domain/goals_data.dart';
 import '../domain/habit.dart';
+import '../domain/habit_adjustment.dart';
 import '../domain/habit_repository.dart';
 
 part '../widgets/agregar_habito_page_widgets.dart';
@@ -61,6 +63,46 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
   TimeOfDay? _scheduledTime;
   bool _saving = false;
   String? _error;
+  bool _suggestionAnswered = false;
+  bool _acceptedAdjustment = false;
+  // Scoped to the repository/session (each local profile has its own repository).
+  static final _handledAdjustments = Expando<Set<String>>();
+  Set<String> get _handled => _handledAdjustments[widget.habitRepository] ??=
+      <String>{};
+  String? get _adjustmentKey {
+    final habit = widget.habit;
+    if (habit == null) return null;
+    final week = HabitAdjustment.weekStart(DateTime.now());
+    return '${habit.id}:${week.year}-${week.month}-${week.day}';
+  }
+
+  HabitAdjustment? get _adjustment {
+    if (!AiMockup.enabled || _suggestionAnswered || !_active) return null;
+    final habit = widget.habit;
+    if (habit == null) {
+      return HabitAdjustment.forNew(title: _titleController.text, target: _target);
+    }
+    if (_handled.contains(_adjustmentKey) || _frequency != habit.frequency ||
+        _target != habit.targetPerWeek ||
+        (_frequency == HabitFrequency.specificDays &&
+            !_days.containsAll(habit.scheduledDays))) {
+      return null;
+    }
+    return HabitAdjustment.forExisting(habit, DateTime.now());
+  }
+
+  void _applyAdjustment(HabitAdjustment adjustment) => setState(() {
+    _frequency = HabitFrequency.timesPerWeek;
+    _targetPerWeek = adjustment.suggestedTarget;
+    _suggestionAnswered = true;
+    _acceptedAdjustment = true;
+  });
+
+  void _keepAdjustment() => setState(() {
+    _suggestionAnswered = true;
+    final key = _adjustmentKey;
+    if (key != null) _handled.add(key);
+  });
 
   @override
   void initState() {
@@ -201,6 +243,8 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
 
       await widget.habitRepository.saveHabit(habit);
       if (!mounted) return;
+      final key = _adjustmentKey;
+      if (key != null && _acceptedAdjustment) _handled.add(key);
       Navigator.of(context).pop(true);
     } catch (_) {
       if (!mounted) return;
@@ -225,6 +269,7 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
     const bg = Color(0xFFF7FAF9);
 
     final horizontal = MediaQuery.sizeOf(context).width < 360 ? 14.0 : 18.0;
+    final adjustment = _adjustment;
 
     return Scaffold(
       backgroundColor: bg,
@@ -298,7 +343,22 @@ class _EunoraAgregarHabitoPageState extends State<EunoraAgregarHabitoPage> {
 
                             _frequencySection(),
                             const SizedBox(height: 18),
-
+                            if (adjustment != null) ...[
+                              AiSuggestionCard(
+                                key: const ValueKey('habit_adjustment'),
+                                title: widget.habit == null
+                                    ? 'Empieza a tu ritmo'
+                                    : 'Una rutina más sostenible',
+                                body: '${adjustment.reason}\n\n${adjustment.comparison}',
+                                action: 'Usar sugerencia',
+                                onAction: () => _applyAdjustment(adjustment),
+                                secondaryAction: widget.habit == null
+                                    ? 'Mantener frecuencia'
+                                    : 'Mantener mi hábito',
+                                onSecondary: _keepAdjustment,
+                              ),
+                              const SizedBox(height: 15),
+                            ],
                             _agendaSection(),
                             const SizedBox(height: 15),
 

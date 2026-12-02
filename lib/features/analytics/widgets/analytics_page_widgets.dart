@@ -24,8 +24,8 @@ extension _AnalyticsPageWidgets on _EunoraAnalyticsPageState {
             _messageState('No pudimos cargar tu progreso.', 'Reintentar', _load)
           else if (summary == null || !summary.hasData)
             _messageState(
-              'Aún no hay estadísticas disponibles. Cuando se integren tus '
-                  'datos de uso y enfoque, podrás ver tu progreso aquí.',
+              'Aún no hay estadísticas disponibles. Registra tus hábitos y utiliza '
+                  'Enfoque para comenzar a ver tu progreso aquí.',
               'Actualizar',
               _load,
             )

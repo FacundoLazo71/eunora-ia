@@ -13,11 +13,12 @@ class DemoHabitRepository extends InMemoryHabitRepository {
       Habit(
         id: 'demo-habit-reading',
         title: 'Leer un libro',
-        category: 'Estudio',
+        category: 'Personal',
         frequency: HabitFrequency.daily,
         targetPerWeek: 7,
         completedDates: {day(0), day(1), day(2), day(4)},
         scheduledTime: '20 min',
+        relatedGoalId: 'demo-leer',
       ),
       Habit(
         id: 'demo-habit-emotion',
@@ -28,6 +29,7 @@ class DemoHabitRepository extends InMemoryHabitRepository {
         completedDates: {day(1), day(3)},
         scheduledDays: const [2, 4, 7],
         scheduledTime: '20:00',
+        relatedGoalId: 'demo-mental',
       ),
       Habit(
         id: 'demo-habit-walk',

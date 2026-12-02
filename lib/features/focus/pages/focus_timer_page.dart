@@ -281,8 +281,7 @@ class _EunoraFocusTimerPageState extends State<EunoraFocusTimerPage>
         content: Text(
           widget.sessions != null
               ? 'La sesión se guardará como abandonada. Las tareas conservan su estado.'
-              : 'Se descartará esta sesión de demostración. '
-                    'No se registrará progreso en el backend.',
+              : 'La sesión actual finalizará sin guardar su duración.',
         ),
         actions: [
           TextButton(

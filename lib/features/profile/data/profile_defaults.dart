@@ -6,14 +6,13 @@ part of '../profile.dart';
 /// dentro de la composición visual de cada página.
 abstract final class _ProfileDefaults {
   // Resumen del recorrido.
-  static const journeyDays = '12';
-  static const focusTotal = '6 h 40 m';
-  static const reconnectionMoments = '10';
+  static const journeyDays = DemoStory.profileDays;
+  static const focusTotal = DemoStory.totalFocus;
+  static const reconnectionMoments = DemoStory.completedInterventions;
 
   // Resumen principal.
   static const activePermissions = '2 activos';
   static const dataStatus = 'Revisar';
-  static const accountStatus = 'Opcional';
   static const notificationsStatus = 'Activadas';
   static const focusRemindersStatus = 'Activados';
   static const interventionsStatus = 'Configurar';

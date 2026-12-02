@@ -22,7 +22,7 @@ void main() {
     );
     expect(
       (await home.loadToday()).currentIntention?.title,
-      'Reducir mi tiempo en redes',
+      'Usar las redes con más conciencia',
     );
     await intentions.saveSelection(
       const IntentionSelection(

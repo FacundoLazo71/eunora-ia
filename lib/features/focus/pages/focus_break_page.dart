@@ -173,8 +173,7 @@ class _EunoraFocusBreakPageState extends State<EunoraFocusBreakPage>
         content: Text(
           widget.sessions != null
               ? 'Finalizarás el descanso y guardarás la sesión.'
-              : 'Finalizarás el descanso y la sesión local. '
-                    'Todavía no se registra el progreso en el backend.',
+              : 'Finalizarás el descanso y regresarás a tu día.',
         ),
         actions: [
           TextButton(

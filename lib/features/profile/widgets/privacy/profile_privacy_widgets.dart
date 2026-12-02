@@ -225,3 +225,103 @@ class _PermissionItem extends StatelessWidget {
     ),
   );
 }
+
+
+/// Read-only summary of the same account-scoped consent used by HealthPage.
+/// Keep permission changes in one place, rather than maintaining a second copy.
+class _HealthPrivacyCard extends StatelessWidget {
+  const _HealthPrivacyCard({required this.onManage});
+
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: AiMockup.changes,
+    builder: (context, _, child) {
+      final permissions = AiMockup.permissions;
+      return _TappableCard(
+        child: Column(
+          key: const ValueKey('privacy_health_card'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              const _AssetIcon(
+                path: _healthWatchIcon,
+                background: EunoraTokens.teal100,
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: _CardText(
+                title: 'Datos de salud',
+                subtitle: AiMockup.connected
+                    ? 'Health Connect · Conectado'
+                    : 'Health Connect · Sin conexión',
+              )),
+            ]),
+            const SizedBox(height: 8),
+            for (final type in AiMockup.healthTypes) ...[
+              const Divider(height: 1, color: EunoraTokens.border),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(children: [
+                  _CompactAssetIcon(path: _healthIcon(type)),
+                  const SizedBox(width: 9),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(type, style: EunoraTypography.cardTitleStyle.copyWith(
+                        color: EunoraTokens.ink,
+                      )),
+                      const SizedBox(height: 3),
+                      Text(switch (type) {
+                        'Sueño' => 'Adaptar enfoque, agenda y descansos.',
+                        'Actividad física' => 'Mostrar tus pasos diarios.',
+                        _ => 'Mostrar tu pulso en reposo.',
+                      }, style: EunoraTypography.captionStyle.copyWith(
+                        color: EunoraTokens.textSecondary,
+                      )),
+                      const SizedBox(height: 3),
+                      Text(
+                        permissions.contains(type) ? 'Autorizado' : 'No autorizado',
+                        key: ValueKey('privacy_health_status_$type'),
+                        style: EunoraTypography.captionStyle.copyWith(
+                          color: permissions.contains(type)
+                              ? EunoraTokens.brandTeal : EunoraTokens.muted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  )),
+                  Icon(
+                    permissions.contains(type) ? Icons.check_circle_outline : Icons.lock_outline,
+                    color: permissions.contains(type)
+                        ? EunoraTokens.brandTeal : EunoraTokens.muted,
+                    size: 19,
+                  ),
+                ]),
+              ),
+            ],
+            const SizedBox(height: 6),
+            OutlinedButton(
+              key: const ValueKey('privacy_manage_health'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: EunoraTokens.brandTeal,
+                side: const BorderSide(color: EunoraTokens.teal300),
+                minimumSize: const Size.fromHeight(44),
+                shape: const StadiumBorder(),
+                textStyle: EunoraTypography.cardTitleStyle,
+              ),
+              onPressed: onManage,
+              child: const Text('Gestionar permisos de salud'),
+            ),
+            const SizedBox(height: 4),
+            Text('Puedes retirar el acceso en cualquier momento.',
+              style: EunoraTypography.captionStyle.copyWith(
+                color: EunoraTokens.muted,
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}

@@ -1,9 +1,10 @@
 part of '../profile.dart';
 
 class EunoraNotificationsPage extends StatefulWidget {
-  const EunoraNotificationsPage({super.key, this.onTabSelected});
+  const EunoraNotificationsPage({super.key, this.onTabSelected, this.onSimulateIntervention});
 
   final ValueChanged<int>? onTabSelected;
+  final Future<void> Function()? onSimulateIntervention;
 
   @override
   State<EunoraNotificationsPage> createState() =>
@@ -35,7 +36,7 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
     final allowed = await _requestSimulatedPermission(
       context,
       title: 'Permitir notificaciones',
-      text: 'Eunora usará avisos solo para los recordatorios que elijas. Este permiso está simulado por ahora.',
+      text: 'Eunora usará avisos solo para los recordatorios que elijas.',
     );
     if (allowed && mounted) setState(() => enabled = true);
   }
@@ -113,6 +114,15 @@ class _EunoraNotificationsPageState extends State<EunoraNotificationsPage> {
               : null,
           onEdit: enabled ? _chooseSilentHours : null,
         ),
+        if (widget.onSimulateIntervention != null) ...[
+          const SizedBox(height: 18),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: EunoraTokens.brandTeal, shape: const StadiumBorder()),
+            onPressed: enabled && interventions ? widget.onSimulateIntervention : null,
+            icon: const Icon(Icons.notifications_active_outlined, size: 18),
+            label: const Text('Simular intervención'),
+          ),
+        ],
         const SizedBox(height: 12),
         _InfoCard(
           iconPath: _alertIcon,

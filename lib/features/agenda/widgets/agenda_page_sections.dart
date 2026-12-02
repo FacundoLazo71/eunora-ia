@@ -261,89 +261,135 @@ extension _AgendaPageSections on _EunoraAgendaPageState {
     ),
   );
 
-  Widget _replanNotice({bool compact = false}) => Container(
-    key: const ValueKey('agenda_replan_notice'),
-    height: compact ? 100 : 120,
-    decoration: BoxDecoration(
-      color: EunoraTokens.blue100,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Stack(
-      children: [
-        Positioned(
-          top: compact ? 7 : 12,
-          left: 8,
-          right: 8,
-          child: Text(
-            '¿Se cruzó algo con tu agenda?',
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            style: TextStyle(
-              color: Color(0xFF102A31),
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+  // Fixed sibling of the scroll view: activities never sit behind the action.
+  Widget _replanNotice({AgendaOverload? overload}) {
+    final disabled = _busy || _loading || _loadError;
+    final hasOverload = overload != null;
+    final accent = hasOverload ? EunoraTokens.purple700 : EunoraTokens.blue700;
+    final buttonColor = hasOverload ? EunoraTokens.purple600 : EunoraTokens.blue600;
+    final borderColor = hasOverload ? EunoraTokens.purple300 : EunoraTokens.blue300;
+    final buttonText = EunoraTypography.captionStyle.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final rescheduleIcon = Container(
+      key: const ValueKey('agenda_replan_icon'),
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: hasOverload ? EunoraTokens.purple100 : EunoraTokens.blue200,
+        shape: BoxShape.circle,
+      ),
+      child: Image.asset(
+        'assets/icons/actions/reschedule.png',
+        width: 24,
+        height: 24,
+        fit: BoxFit.contain,
+        color: accent,
+        colorBlendMode: BlendMode.srcIn,
+        errorBuilder: (_, _, _) => Icon(
+          Icons.event_repeat_outlined, color: accent, size: 22,
         ),
-        Positioned(
-          top: compact ? 26 : 35,
-          left: 10,
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: Color(0xFFD8E8FF),
-              shape: BoxShape.circle,
+      ),
+    );
+    final action = FilledButton(
+      key: const ValueKey('agenda_replan'),
+      onPressed: disabled ? null : (hasOverload
+          ? () => _replan(null, reviewOverload: true) : _openReplan),
+      style: FilledButton.styleFrom(
+        backgroundColor: buttonColor,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+        shape: const StadiumBorder(),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        textStyle: buttonText,
+      ),
+      child: Text(hasOverload ? 'Revisar propuesta' : 'Reorganizar mi día',
+          textAlign: TextAlign.center),
+    );
+    return Container(
+      key: const ValueKey('agenda_replan_notice'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: (hasOverload ? EunoraTokens.purple50 : EunoraTokens.blue100)
+            .withValues(alpha: 0.92),
+        border: Border.all(color: borderColor),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: overload == null
+          ? Row(
+              children: [
+                rescheduleIcon,
+                const SizedBox(width: 6),
+                Expanded(
+                  flex: 4,
+                  child: Text(
+                    'Ajusta tus tareas y descansos.',
+                    key: const ValueKey('agenda_replan_hint'),
+                    style: EunoraTypography.captionStyle.copyWith(color: accent),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(flex: 5, child: action),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      rescheduleIcon,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Hagamos espacio en tu día',
+                                style: EunoraTypography.cardTitleStyle.copyWith(color: accent)),
+                            const SizedBox(height: 3),
+                            Text(overload.reason,
+                                style: EunoraTypography.captionStyle.copyWith(color: EunoraTokens.textSecondary)),
+                            Text(overload.kind == AgendaOverloadKind.capacity
+                                ? '${AgendaOverload.formatMinutes(overload.requiredMinutes)} de carga · ${AgendaOverload.formatMinutes(overload.availableMinutes)} disponibles'
+                                : overload.affected.take(2).map((i) => i.title).join(' · '),
+                              maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: EunoraTypography.captionStyle.copyWith(color: accent)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(flex: 3, child: action),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 2,
+                      child: OutlinedButton(
+                        key: const ValueKey('agenda_overload_dismiss'),
+                        onPressed: disabled ? null : () => _dismissOverload(overload),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: accent,
+                          side: BorderSide(color: borderColor),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          minimumSize: const Size(0, 40),
+                          shape: const StadiumBorder(),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                          textStyle: buttonText,
+                        ),
+                        child: const Text('Ahora no', textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-
-            child: Image.asset(
-              'assets/icons/actions/reschedule.png',
-              width: 39,
-              height: 39,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const Icon(
-                Icons.event_repeat_outlined,
-                color: EunoraTokens.blue700,
-                size: 30,
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: compact ? 30 : 38,
-          left: 79,
-          right: 12,
-          child: Text(
-            'Usa esta opción cuando una actividad nueva ocupe el horario de otra. Se ajustará solo lo necesario.',
-            maxLines: compact ? 2 : 3,
-            style: const TextStyle(
-              color: _EunoraAgendaPageState._subtle,
-              fontSize: 10,
-              height: 1.15,
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: compact ? 7 : 9,
-          left: 79,
-          right: 20,
-          height: 33,
-          child: FilledButton(
-            key: const ValueKey('agenda_replan'),
-            onPressed: () => _add(unexpected: true),
-            style: FilledButton.styleFrom(
-              backgroundColor: EunoraTokens.blue500,
-              padding: EdgeInsets.zero,
-              shape: const StadiumBorder(),
-            ),
-            child: const Text(
-              'Reorganizar mi día',
-              maxLines: 1,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }

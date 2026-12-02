@@ -74,6 +74,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage>
   int _requestVersion = 0;
   bool _foreground = true;
   bool _supportVisible = false;
+  bool _keepSuggestedDuration = false;
 
   @override
   void initState() {
@@ -126,6 +127,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage>
         // La sugerencia de Eunora se muestra por separado. La duración
         // configurada por el usuario no se pierde al cambiar actividad.
         if (!preserve) {
+          _keepSuggestedDuration = false;
           final selectedDuration = _selectedPreset == 'Personalizado'
               ? _customDuration ?? _presets['Equilibrado']!
               : _presets[_selectedPreset]!;
@@ -268,9 +270,34 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage>
     if (duration == null) return;
 
     setState(() {
+      _keepSuggestedDuration = false;
       _selectedPreset = preset;
       _focusMinutes = duration.$1;
       _breakMinutes = duration.$2;
+    });
+  }
+
+  void _keepDuration() => setState(() => _keepSuggestedDuration = true);
+
+  void _useSuggestedDuration(FocusPreparation data) {
+    final focus = data.suggestedFocusMinutes;
+    final rest = data.suggestedBreakMinutes;
+    if (focus == null || rest == null || focus < 1 || focus > 180 ||
+        rest < 0 || rest > 60) {
+      return;
+    }
+    for (final preset in _presets.entries) {
+      if (preset.value == (focus, rest)) {
+        _selectDuration(preset.key);
+        return;
+      }
+    }
+    setState(() {
+      _keepSuggestedDuration = false;
+      _customDuration = (focus, rest);
+      _selectedPreset = 'Personalizado';
+      _focusMinutes = focus;
+      _breakMinutes = rest;
     });
   }
 
@@ -344,6 +371,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage>
     if (!mounted || selection == null) return;
 
     setState(() {
+      _keepSuggestedDuration = false;
       _customDuration = (selection.$1, selection.$2);
       _selectedPreset = 'Personalizado';
       _focusMinutes = selection.$1;
@@ -393,8 +421,7 @@ class _EunoraPrepareFocusPageState extends State<EunoraPrepareFocusPage>
   void _toggleQuietPreference() {
     setState(() => _preferQuiet = !_preferQuiet);
     _notice(
-      'Preferencia de demostración: todavía no cambia '
-      'las notificaciones de Android.',
+      'Preferencia actualizada para esta sesión.',
     );
   }
 

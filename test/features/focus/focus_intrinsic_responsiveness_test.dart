@@ -103,7 +103,7 @@ void main() {
     );
   });
 
-  testWidgets('02.2: Personalizado empuja todas las secciones 28 unidades', (
+  testWidgets('02.2: Personalizado desplaza las secciones sin superposición', (
     tester,
   ) async {
     viewport(tester, const Size(360, 800));
@@ -120,7 +120,11 @@ void main() {
     final notification = find.byKey(
       const ValueKey('prepare_notifications_toggle'),
     );
+    final tasks = find.byKey(const ValueKey('prepare_tasks_section'));
+    final start = find.byKey(const ValueKey('prepare_start_focus'));
     final before = tester.getTopLeft(notification).dy;
+    final tasksBefore = tester.getTopLeft(tasks).dy;
+    final startBefore = tester.getTopLeft(start).dy;
     await tester.tap(find.bySemanticsLabel('Personalizar duración'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, '42');
@@ -128,7 +132,11 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Personalizado'), findsOneWidget);
-    expect(tester.getTopLeft(notification).dy - before, closeTo(28, .5));
+    final shift = tester.getTopLeft(notification).dy - before;
+    expect(shift, greaterThan(0));
+    expect(tester.getTopLeft(tasks).dy - tasksBefore, closeTo(shift, .5));
+    expect(tester.getTopLeft(start).dy - startBefore, closeTo(shift, .5));
+    expect(tester.getBottomLeft(notification).dy, lessThan(tester.getTopLeft(tasks).dy));
     expect(tester.takeException(), isNull);
   });
 

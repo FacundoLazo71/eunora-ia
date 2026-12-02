@@ -23,6 +23,23 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
   bool helpfulPattern = _ProfileDefaults.helpfulPattern;
   final selectedSupport = <String>{..._ProfileDefaults.selectedSupport};
 
+  LocalSupportPreferences? get _localSupport {
+    final account = LocalAccountStore.shared.activeEmail;
+    return AiMockup.enabled && account != null
+        ? LocalSupportPreferences.forAccount(account) : null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = _localSupport?.selected;
+    if (saved != null) {
+      selectedSupport
+        ..clear()
+        ..addAll(saved.map((kind) => kind.label));
+    }
+  }
+
   // Acciones del usuario.
   void _toggleSupport(String value) {
     setState(() {
@@ -32,6 +49,9 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
         selectedSupport.add(value);
       }
     });
+    _localSupport?.choose(LocalSupportKind.values
+        .where((kind) => selectedSupport.contains(kind.label)).toSet());
+    if (_localSupport != null) AiMockup.changes.value++;
   }
 
   Future<void> _openInterventionsHistory() async {
@@ -45,6 +65,15 @@ class _EunoraInterventionsPageState extends State<EunoraInterventionsPage> {
       return;
     }
     await openHistory();
+    if (!mounted) return;
+    final saved = _localSupport?.selected;
+    if (saved != null) {
+      setState(() {
+        selectedSupport
+          ..clear()
+          ..addAll(saved.map((kind) => kind.label));
+      });
+    }
   }
 
   // Composición visual de la página.

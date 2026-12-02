@@ -1,7 +1,12 @@
 part of '../pages/analytics_wellbeing_page.dart';
 
 extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
-  Widget _body() {
+  Widget _body() => ValueListenableBuilder<int>(
+    valueListenable: AiMockup.changes,
+    builder: (context, _, child) => _wellbeingContent(),
+  );
+
+  Widget _wellbeingContent() {
     final records = _records;
 
     // Los patrones son históricos: a diferencia del gráfico no cambian al
@@ -12,31 +17,35 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         .take(5)
         .toList();
 
+    final observation = !_loading && !_failed && AiMockup.enabled &&
+        AiMockup.visibleEnergyRecommendation && widget.moodEnergyStore?.api == null &&
+        widget.onReviewPlanning != null
+        ? _aiEnergyObservation(patternRecords) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.moodEnergyStore != null)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const ValueKey('wellbeing_manage'),
-              icon: const Icon(Icons.history),
-              label: const Text('Gestionar registros'),
-              onPressed: () async {
-                await Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        WellbeingHistoryPage(store: widget.moodEnergyStore!),
-                  ),
-                );
-                if (mounted) _load();
-              },
-            ),
-          ),
         if (widget.moodEnergyStore?.analyticsMessage != null)
           Text(widget.moodEnergyStore!.analyticsMessage!),
         if (widget.moodEnergyStore?.api != null)
           Text('Zona: ${widget.moodEnergyStore!.calendarTimeZone}'),
+        if (AiMockup.enabled && widget.moodEnergyStore?.api == null &&
+            AiMockup.hasAccount && (observation != null ||
+                (widget.onReviewRest != null && AiMockup.visibleRestRecommendation)))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: EunoraHealthSummary(
+              showMetrics: false,
+              onReviewDay: widget.onReviewRest,
+              beforeMetrics: observation == null ? null : AiSuggestionCard(
+                key: const ValueKey('wellbeing_energy_suggestion'),
+                compactTypography: true,
+                title: 'Energía y concentración',
+                body: observation,
+                action: 'Revisar planificación',
+                onAction: widget.onReviewPlanning,
+              ),
+            ),
+          ),
         _periodTabs(),
         const SizedBox(height: 14),
         if (_loading)
@@ -58,6 +67,14 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
             _chart(records),
             const SizedBox(height: 6),
             _metricSwitch(),
+          ],
+          if (AiMockup.enabled && widget.moodEnergyStore?.api == null &&
+              AiMockup.hasAccount && AiMockup.connected) ...[
+            const SizedBox(height: 12),
+            const EunoraHealthSummary(
+              key: ValueKey('wellbeing_health_metrics'),
+              showHeading: false,
+            ),
           ],
           const SizedBox(height: 16),
           Row(
@@ -100,6 +117,16 @@ extension _AnalyticsWellbeingPageWidgets on _WellbeingState {
         ],
       ],
     );
+  }
+
+  String? _aiEnergyObservation(List<WellbeingRecord> records) {
+    final low = records.where((r) => r.energy != null && r.energy! <= 3 && r.focusMinutes != null).toList();
+    final high = records.where((r) => r.energy != null && r.energy! > 3 && r.focusMinutes != null).toList();
+    if (low.length < 2 || high.length < 2) return null;
+    final a = low.fold<int>(0, (sum, r) => sum + r.focusMinutes!) / low.length;
+    final b = high.fold<int>(0, (sum, r) => sum + r.focusMinutes!) / high.length;
+    if (b - a < 5) return null;
+    return 'Con menos energía, promedias ${a.round()} min de enfoque; con más energía, ${b.round()} min. Ajusta tu día a tu ritmo.';
   }
 
   Widget _todayEntries() {

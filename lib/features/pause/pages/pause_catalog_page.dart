@@ -1,3 +1,4 @@
+import '../data/local_pause_suggestions.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_tokens.dart';
@@ -186,11 +187,12 @@ class _EunoraPauseCatalogPageState extends State<EunoraPauseCatalogPage> {
         (_loading || _error != null || _pending != null)) {
       return;
     }
+    if (widget.api == null) LocalPauseSuggestions.choose(kind);
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) {
-          final child = _activity(kind);
+          final child = pauseActivityForKind(kind);
           return widget.api == null
               ? child
               : RecordedPausePage(
@@ -209,40 +211,6 @@ class _EunoraPauseCatalogPageState extends State<EunoraPauseCatalogPage> {
       ),
     );
     if (mounted) await _load();
-  }
-
-  Widget _activity(PauseKind kind) {
-    if (kind == PauseKind.breathing) {
-      return const EunoraPauseBreathingPage();
-    }
-    if (kind == PauseKind.meditation) {
-      return const EunoraPauseMeditationPage();
-    }
-    if (kind == PauseKind.sensory) {
-      return const EunoraPauseSensoryPage();
-    }
-    if (kind == PauseKind.mentalDump) {
-      return const EunoraPauseMentalDumpPage();
-    }
-    if (kind == PauseKind.stretch) {
-      return const EunoraPauseStretchPage();
-    }
-    if (kind == PauseKind.walk) {
-      return const EunoraPauseWalkPage();
-    }
-    if (kind == PauseKind.screenBreak) {
-      return const EunoraPauseScreenBreakPage();
-    }
-    if (kind == PauseKind.environment) {
-      return const EunoraPauseEnvironmentPage();
-    }
-    if (kind == PauseKind.emotion) {
-      return const EunoraPauseEmotionPage();
-    }
-    if (kind == PauseKind.situation) {
-      return const EunoraPauseSituationPage();
-    }
-    return EunoraPauseActivityPage(kind: kind);
   }
 
   // Catálogo visual en el mismo orden que aparece en pantalla.
@@ -380,4 +348,39 @@ class _EunoraPauseCatalogPageState extends State<EunoraPauseCatalogPage> {
       ],
     ),
   );
+}
+
+/// Reuses the original activity screens for the contextual shortcut.
+Widget pauseActivityForKind(PauseKind kind) {
+  if (kind == PauseKind.breathing) {
+    return const EunoraPauseBreathingPage();
+  }
+  if (kind == PauseKind.meditation) {
+    return const EunoraPauseMeditationPage();
+  }
+  if (kind == PauseKind.sensory) {
+    return const EunoraPauseSensoryPage();
+  }
+  if (kind == PauseKind.mentalDump) {
+    return const EunoraPauseMentalDumpPage();
+  }
+  if (kind == PauseKind.stretch) {
+    return const EunoraPauseStretchPage();
+  }
+  if (kind == PauseKind.walk) {
+    return const EunoraPauseWalkPage();
+  }
+  if (kind == PauseKind.screenBreak) {
+    return const EunoraPauseScreenBreakPage();
+  }
+  if (kind == PauseKind.environment) {
+    return const EunoraPauseEnvironmentPage();
+  }
+  if (kind == PauseKind.emotion) {
+    return const EunoraPauseEmotionPage();
+  }
+  if (kind == PauseKind.situation) {
+    return const EunoraPauseSituationPage();
+  }
+  return EunoraPauseActivityPage(kind: kind);
 }

@@ -1,10 +1,11 @@
 part of '../../profile.dart';
 
 class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({required this.name, required this.onTap});
+  const _ProfileHero({required this.name, required this.onTap, this.hasAccount = true});
 
   final String name;
   final VoidCallback onTap;
+  final bool hasAccount;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -54,7 +55,7 @@ class _ProfileHero extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Modo sin cuenta',
+                  hasAccount ? 'Cuenta activa' : 'Sin cuenta',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EunoraTypography.captionStyle.copyWith(
@@ -73,9 +74,16 @@ class _ProfileHero extends StatelessWidget {
 }
 
 class _JourneyStats extends StatelessWidget {
-  const _JourneyStats({this.report, this.apiMode = false});
+  const _JourneyStats({
+    this.report,
+    this.apiMode = false,
+    this.hasHistory = true,
+    this.persona,
+  });
   final AnalyticsReportData? report;
   final bool apiMode;
+  final bool hasHistory;
+  final DemoPersona? persona;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -92,7 +100,8 @@ class _JourneyStats extends StatelessWidget {
           _Stat(
             value: apiMode
                 ? report?.data['days_since_profile_creation']?.toString() ?? '—'
-                : _ProfileDefaults.journeyDays,
+                : hasHistory ? (persona?.dailyFocusMinutes.length.toString() ??
+                    _ProfileDefaults.journeyDays) : '0',
             label: apiMode ? 'días desde el inicio' : 'días con Eunora',
           ),
           const VerticalDivider(
@@ -107,7 +116,7 @@ class _JourneyStats extends StatelessWidget {
                 ? report?.period['focus_effective_seconds'] == null
                       ? '—'
                       : '${(report!.period['focus_effective_seconds'] as int) ~/ 60} min'
-                : _ProfileDefaults.focusTotal,
+                : hasHistory ? (persona?.focusTotal ?? _ProfileDefaults.focusTotal) : '0 min',
             label: apiMode ? 'foco esta semana' : 'de foco total',
           ),
           const VerticalDivider(
@@ -120,7 +129,8 @@ class _JourneyStats extends StatelessWidget {
           _Stat(
             value: apiMode
                 ? report?.period['pauses_completed']?.toString() ?? '—'
-                : _ProfileDefaults.reconnectionMoments,
+                : hasHistory ? (persona?.interventionsCompleted.toString() ??
+                    _ProfileDefaults.reconnectionMoments) : '0',
             label: apiMode ? 'pausas esta semana' : 'momentos de reconexión',
           ),
         ],
@@ -173,7 +183,7 @@ class _SummaryRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final String value;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Padding(

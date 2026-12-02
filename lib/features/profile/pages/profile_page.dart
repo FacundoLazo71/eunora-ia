@@ -6,6 +6,7 @@ class EunoraProfilePage extends StatefulWidget {
     required this.onTabSelected,
     this.userStore,
     this.onOpenInterventionsHistory,
+    this.onSimulateIntervention,
     this.sessions,
     this.api,
     this.usageCapture,
@@ -15,6 +16,7 @@ class EunoraProfilePage extends StatefulWidget {
   final ValueChanged<int> onTabSelected;
   final EunoraUserStore? userStore;
   final Future<void> Function()? onOpenInterventionsHistory;
+  final Future<void> Function()? onSimulateIntervention;
   final AnonymousSessions? sessions;
   final ApiClient? api;
   final UsageCaptureController? usageCapture;
@@ -103,6 +105,11 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
     );
     if (result != null && mounted) {
       _userStore.setDisplayName(result);
+      if (widget.api == null && _userStore.hasAccount) {
+        await LocalAccountStore.shared.updateDisplayName(_userStore.displayName);
+      } else if (widget.api == null && !_userStore.hasAccount) {
+        await LocalAnonymousSessionStore.save(_userStore.displayName);
+      }
     }
   }
 
@@ -139,11 +146,20 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
             ),
           ),
         ),
-        _ProfileHero(name: name, onTap: _editName),
+        _ProfileHero(
+          name: name,
+          onTap: _editName,
+          hasAccount: _userStore.hasAccount,
+        ),
         const SizedBox(height: 9),
         const _SectionTitle('Tu recorrido'),
         const SizedBox(height: 11),
-        _JourneyStats(report: _report, apiMode: widget.api != null),
+        _JourneyStats(
+          report: _report,
+          apiMode: widget.api != null,
+          hasHistory: LocalAccountStore.shared.activeAccount?.isPrepared ?? false,
+          persona: DemoPersona.forEmail(LocalAccountStore.shared.activeEmail),
+        ),
         if (_statsFailed)
           TextButton(
             onPressed: _loadStats,
@@ -175,6 +191,12 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
                   ),
           ),
         ),
+        if (AiMockup.enabled && widget.api == null && LocalAccountStore.shared.activeEmail != null)
+          ValueListenableBuilder<int>(valueListenable: AiMockup.changes, builder: (context, _, child) => _SummaryRow(
+            iconPath: _moonIcon, title: 'Dispositivos y datos de salud', subtitle: 'Gestiona tu conexión y permisos',
+            value: AiMockup.connected ? 'Conectado' : 'Sin conexión',
+            onTap: () => _open(EunoraHealthPage(onTabSelected: widget.onTabSelected)),
+          )),
         _SummaryRow(
           iconPath: _eunoraknowledgeIcon,
           title: 'Lo que Eunora conoce',
@@ -187,11 +209,11 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
           iconPath: _accessIcon,
           title: 'Cuenta y acceso',
           subtitle: widget.sessions == null
-              ? 'Modo local en este dispositivo'
-              : 'Sesión anónima en este dispositivo',
+              ? LocalAccountStore.shared.activeEmail ?? 'Acceso solo con nombre'
+              : 'Sesión en este dispositivo',
           value: widget.sessions == null
-              ? _ProfileDefaults.accountStatus
-              : 'Anónima',
+              ? (_userStore.hasAccount ? 'Activa' : 'Sin cuenta')
+              : 'Activa',
           onTap: () => _open(
             EunoraAccountPage(
               onTabSelected: widget.onTabSelected,
@@ -216,7 +238,7 @@ class _EunoraProfilePageState extends State<EunoraProfilePage> {
                     settings: ApiSettings(widget.api!),
                     section: ApiSettingsSection.notifications,
                   )
-                : EunoraNotificationsPage(onTabSelected: widget.onTabSelected),
+                : EunoraNotificationsPage(onTabSelected: widget.onTabSelected, onSimulateIntervention: widget.onSimulateIntervention),
           ),
         ),
         _SummaryRow(

@@ -1,3 +1,4 @@
+import '../../../core/demo/ai_mockup.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eunora_typography.dart';
@@ -108,6 +109,29 @@ class _EditorState extends State<EunoraGoalEditorPage> {
       ),
     );
   });
+
+  Future<void> _suggestSteps() async {
+    final title = _title.text.trim();
+    if (title.isEmpty) { _toast('Escribe el nombre del objetivo primero.'); return; }
+    final lower = title.toLowerCase();
+    final tasks = lower.contains('presentaci') || lower.contains('proyecto')
+        ? ['Revisar requisitos y contenido (15 min)', 'Preparar material o diapositivas (30 min)', 'Revisar y ensayar el resultado (20 min)']
+        : lower.contains('descans') || lower.contains('dorm')
+        ? ['Definir un horario de descanso (10 min)', 'Preparar una rutina sin pantallas (15 min)', 'Revisar cómo funcionó la rutina (5 min)']
+        : ['Definir qué necesito para $title (10 min)', 'Realizar el primer avance (25 min)', 'Revisar el progreso y planear el siguiente paso (10 min)'];
+    final existing = _steps.where((s) => s.text.text.trim().isNotEmpty).map((s) => s.text.text.trim()).toSet();
+    final suggested = tasks.where((t) => !existing.contains(t)).toList();
+    if (suggested.isEmpty) { _toast('Estos pasos ya están en tu objetivo.'); return; }
+    final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Pasos sugeridos'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Elige estos pasos y edítalos antes de guardar.'),
+        const SizedBox(height: 12), for (var i = 0; i < suggested.length; i++) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${i + 1}. ${suggested[i]}')),
+      ])), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Agregar y editar'))],
+    ));
+    if (confirmed != true || !mounted) return;
+    setState(() { for (final task in suggested) { _next++; _steps.add(_EditableStep('$_draftId-ai-$_next', task, false)); } });
+  }
 
   void _selectCategory(GoalCategory category) =>
       setState(() => _category = category);

@@ -1,7 +1,11 @@
+import '../../../core/demo/ai_mockup.dart';
+import '../../../core/demo/local_support_preferences.dart';
+import '../data/demo_messages_interventions_repository.dart';
 import '../../pause/pages/pause_catalog_page.dart';
 import '../../../core/api/api_pause_executions.dart';
 
 import 'package:flutter/material.dart';
+import '../../../core/theme/eunora_tokens.dart';
 
 import '../../../core/api/api_client.dart' show ApiException;
 
@@ -52,6 +56,145 @@ class _EunoraAnalyticsInterventionDetailPageState
   EunoraIntervention? _current;
   EunoraIntervention get item => _current ?? widget.intervention;
   String get status => item.status.label;
+  bool get _simulated => item.id.startsWith('ai-mock-');
+  DemoMessagesInterventionsRepository? get _demoRepository =>
+      widget.repository is DemoMessagesInterventionsRepository
+          ? widget.repository as DemoMessagesInterventionsRepository : null;
+
+  Future<void> _editPersonalMessage(EunoraMessage message) async {
+    final repo = _demoRepository;
+    if (repo == null || busy) return;
+    var draft = message.text;
+    final formKey = GlobalKey<FormState>();
+    final value = await showDialog<String>(context: context, builder: (dialogContext) =>
+      AlertDialog(
+        title: Text('Editar mensaje', style: _text(18, weight: FontWeight.w600)),
+        content: Form(key: formKey, child: TextFormField(
+          initialValue: draft, minLines: 2, maxLines: 3, maxLength: 120,
+          textCapitalization: TextCapitalization.sentences,
+          style: _text(14), onChanged: (value) => draft = value,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'Escribe tu mensaje' : null,
+        )),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancelar')),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: EunoraTokens.brandPurple, foregroundColor: Colors.white), onPressed: () {
+            if (formKey.currentState!.validate()) Navigator.pop(dialogContext, draft.trim());
+          }, child: const Text('Guardar')),
+        ],
+      ));
+    if (!mounted || value == null) return;
+    await _act(() => repo.editPersonalMessage(item.id, value));
+  }
+
+  Widget? _personalMessage() {
+    const prefix = 'Tu mensaje: ';
+    final used = item.usedInformation.where((v) => v.startsWith(prefix)).firstOrNull;
+    if (used == null) return null;
+    final original = used.substring(prefix.length);
+    final message = _demoRepository?.personalMessageFor(item.id);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF6F7),
+        border: Border.all(color: const Color(0xFFEFAFBE)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 40,
+                width: 40,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFBE0E6),
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(
+                  'assets/icons/decorative/heart.png',
+                  width: 24,
+                  height: 24,
+                  fit: BoxFit.contain,
+                  color: const Color(0xFFC16A83),
+                  colorBlendMode: BlendMode.srcIn,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.favorite_border,
+                    color: Color(0xFFC16A83),
+                    size: 22,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Tu mensaje personal',
+                  style: _text(15, weight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '«$original»',
+            style: _text(13, color: const Color(0xFF8F4655)),
+          ),
+          if (message != null && message.text != original) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Próximo mensaje: «${message.text}»',
+              style: _text(12, color: teal),
+            ),
+          ],
+          if (message != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: busy ? null : () => _editPersonalMessage(message),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFC16A83),
+                  side: const BorderSide(color: Color(0xFFEFAFBE)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: Text('Editar mensaje', style: _text(12, color: const Color(0xFFC16A83))),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _supportChoices(DemoMessagesInterventionsRepository repo) => _section(
+    '¿Qué tipo de apoyo prefieres?', Column(crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          for (final kind in LocalSupportKind.values)
+            ChoiceChip(
+              key: Key('intervention-support-${kind.name}'),
+              label: Text(kind.label, style: _text(12)),
+              selected: repo.supportPreferences.selected?.contains(kind) ?? false,
+              selectedColor: EunoraTokens.brandTealSoft,
+              onSelected: busy ? null : (selected) {
+                if (!selected) return;
+                setState(() => repo.chooseSupport(kind));
+                AiMockup.changes.value++;
+              },
+            ),
+        ]),
+        if (repo.supportPreferences.selected?.isNotEmpty ?? false)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(
+            'Lo tendremos en cuenta para próximas sugerencias.', style: _text(12, color: teal))),
+      ],
+    ),
+  );
 
   @override
   void initState() {
@@ -244,6 +387,113 @@ class _EunoraAnalyticsInterventionDetailPageState
     );
   }
 
+  ButtonStyle get _primaryStyle => FilledButton.styleFrom(
+    backgroundColor: EunoraTokens.brandPurple, foregroundColor: Colors.white,
+    minimumSize: const Size.fromHeight(46), shape: const StadiumBorder(),
+  );
+  ButtonStyle get _outlineStyle => OutlinedButton.styleFrom(
+    foregroundColor: EunoraTokens.purple700,
+    side: const BorderSide(color: EunoraTokens.purple300),
+    minimumSize: const Size.fromHeight(44),
+    shape: const StadiumBorder(),
+  );
+  ButtonStyle get _secondaryOutlineStyle => OutlinedButton.styleFrom(
+    foregroundColor: teal,
+    side: const BorderSide(color: Color(0xFFBFE3DE)),
+    minimumSize: const Size.fromHeight(44),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+    textStyle: _text(12, weight: FontWeight.w500, color: teal),
+  );
+
+  Future<void> _respond(EunoraInterventionStatus action) => _act(() => widget.repository.updateIntervention(
+    item.copyWith(status: action, postponedUntil: action == EunoraInterventionStatus.postponed ? DateTime.now().add(const Duration(minutes: 10)) : null),
+  ));
+
+  List<Widget> _localContent() {
+    final canRespond = _simulated && item.canRespondAt(DateTime.now());
+    final personal = _personalMessage();
+    final repo = _demoRepository;
+    return [
+      _summary(),
+      const SizedBox(height: 12),
+      _section('¿Por qué apareció?', Text(item.reason, style: _text(14, color: muted)), iconAsset: 'assets/icons/features/compass.png'),
+      const SizedBox(height: 12),
+      if (personal != null) ...[personal, const SizedBox(height: 12)],
+      if (!canRespond) ...[
+        _section('Tu respuesta', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.response, style: _text(14, color: ink)), if (!_simulated && item.result.isNotEmpty) ...[const SizedBox(height: 4), Text(item.result, style: _text(13, color: muted))]])),
+        const SizedBox(height: 12),
+      ],
+      TextButton.icon(
+        key: const ValueKey('intervention_used_information'),
+        style: TextButton.styleFrom(foregroundColor: EunoraTokens.purple700),
+        onPressed: _information, icon: const Icon(Icons.info_outline, size: 18), label: const Text('Información utilizada'),
+      ),
+      const SizedBox(height: 8),
+      if (error != null) Text(error!, style: _text(13, color: muted)),
+      if (busy) const LinearProgressIndicator(),
+      if (canRespond) ...[
+        FilledButton(
+          key: const Key('intervention-action-accepted'),
+          style: _primaryStyle,
+          onPressed: busy ? null : () => _respond(EunoraInterventionStatus.accepted),
+          child: const Text('Aceptar sugerencia'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          key: const Key('intervention-action-postponed'),
+          style: _outlineStyle,
+          onPressed: busy ? null : () => _respond(EunoraInterventionStatus.postponed),
+          child: const Text('Posponer 10 minutos'),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('intervention-action-intentionalUse'),
+                style: _secondaryOutlineStyle,
+                onPressed: busy ? null : () => _respond(EunoraInterventionStatus.intentionalUse),
+                child: const Text('Mi uso es intencional', textAlign: TextAlign.center),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('intervention-action-dismissed'),
+                style: _secondaryOutlineStyle,
+                onPressed: busy ? null : () => _respond(EunoraInterventionStatus.dismissed),
+                child: const Text('Descartar', textAlign: TextAlign.center),
+              ),
+            ),
+          ],
+        ),
+      ] else if (_simulated) ...[
+        if (item.status == EunoraInterventionStatus.postponed && item.postponedUntil != null)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('Podrás responder a las ${TimeOfDay.fromDateTime(item.postponedUntil!.toLocal()).format(context)}.', style: _text(13, color: muted))),
+        _section('¿Te sirvió?', Wrap(spacing: 6, runSpacing: 4, children: [
+          for (final rating in ['useful', 'not_useful', 'incorrect'])
+            ChoiceChip(key: Key('intervention-feedback-$rating'), selected: item.feedbackRating == rating,
+              selectedColor: EunoraTokens.brandTealSoft, label: Text(switch (rating) {'useful' => 'Sí', 'not_useful' => 'No', _ => 'No correspondía'}),
+              onSelected: busy ? null : (selected) async {
+                if (!selected) return;
+                await _act(() => widget.repository.saveInterventionFeedback(item.id, rating, rating == 'incorrect'));
+                if (mounted && repo != null) AiMockup.changes.value++;
+              }),
+        ])),
+        const SizedBox(height: 12),
+        if (repo != null && item.feedbackRating != null) ...[
+          _supportChoices(repo), const SizedBox(height: 12),
+        ],
+        if (item.status == EunoraInterventionStatus.accepted)
+          FilledButton(style: _primaryStyle, onPressed: () => widget.onTabSelected(0), child: const Text('Ir a Inicio')),
+      ] else
+        FilledButton(key: const ValueKey('intervention_repeat'), style: _primaryStyle, onPressed: busy ? null : _repeat, child: const Text('Repetir actividad')),
+      const SizedBox(height: 8),
+      OutlinedButton(key: const ValueKey('intervention_back_to_list'), style: _outlineStyle, onPressed: () => Navigator.pop(context), child: const Text('Volver')),
+    ];
+  }
+
   Future<void> _repeat() async {
     if (busy) return;
     setState(() => busy = true);
@@ -267,8 +517,9 @@ class _EunoraAnalyticsInterventionDetailPageState
       context: context,
       showDragHandle: true,
       backgroundColor: const Color(0xFFF7FAF9),
+      isScrollControlled: true,
       builder: (_) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -309,7 +560,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                 ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -370,6 +621,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  if (!widget.repository.usesServerInterventions) ..._localContent() else ...[
                                   _summary(),
                                   if (!loading &&
                                       !failed &&
@@ -497,7 +749,7 @@ class _EunoraAnalyticsInterventionDetailPageState
                                     ),
                                   ),
                                   const SizedBox(height: 18),
-                                  if (widget.repository.usesServerInterventions)
+                                  if (widget.repository.usesServerInterventions || _simulated)
                                     _serverActions()
                                   else
                                     SizedBox(
@@ -546,10 +798,11 @@ class _EunoraAnalyticsInterventionDetailPageState
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Tu valoración se guarda. El detector no cambia automáticamente por una respuesta.',
+                                    'Tus respuestas ayudan a personalizar futuras sugerencias.',
                                     textAlign: TextAlign.center,
                                     style: _text(12, color: muted),
                                   ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -598,7 +851,7 @@ class _EunoraAnalyticsInterventionDetailPageState
               ),
               const SizedBox(height: 3),
               Text(
-                'Lo que ocurrió y cómo te ayudó.',
+                'Tu sugerencia y respuesta.',
                 style: _text(14, color: muted),
               ),
             ],

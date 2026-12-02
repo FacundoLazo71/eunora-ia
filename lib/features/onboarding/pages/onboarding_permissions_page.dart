@@ -166,7 +166,7 @@ class _EunoraOnboardingPermissionsPageState
             ),
             const SizedBox(height: 8),
             Text(
-              'Por ahora esta elección es simulada y puedes cambiarla cuando quieras.',
+              'Configura cada permiso según tus preferencias.',
               textAlign: TextAlign.center,
               style: EunoraTypography.captionStyle.copyWith(
                 color: Color(0xFF9AA4B5),

@@ -68,7 +68,8 @@ void main() {
         homeRepository: home,
         goalsRepository: goals,
       ).loadOverview();
-      expect(focusOverview.completedGoals, 1);
+      // The demo already includes a completed weekly planning goal.
+      expect(focusOverview.completedGoals, 2);
       expect(
         focusOverview.eligibleActivities.any((a) => a.id == 'demo-proyecto'),
         isFalse,

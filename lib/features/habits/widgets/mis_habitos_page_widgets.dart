@@ -268,11 +268,35 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
             ),
           ),
           const SizedBox(width: 6),
-          _statusButton(habit, completed),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _statusButton(habit, completed),
+              _editButton(habit),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  Widget _editButton(Habit habit, {VoidCallback? beforeAction}) => TextButton.icon(
+    key: ValueKey(beforeAction == null
+        ? 'habit_edit_${habit.id}' : 'habit_edit_all_${habit.id}'),
+    onPressed: () {
+      beforeAction?.call();
+      _editHabit(habit);
+    },
+    style: TextButton.styleFrom(
+      foregroundColor: _EunoraMisHabitosPageState._teal,
+      padding: const EdgeInsets.symmetric(horizontal: 7),
+      minimumSize: const Size(48, 40),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    icon: const Icon(Icons.edit_outlined, size: 15),
+    label: Text('Editar', style: _text(9, FontWeight.w600,
+        color: _EunoraMisHabitosPageState._teal)),
+  );
 
   Widget _statusButton(Habit habit, bool completed) => Material(
     color: completed ? const Color(0xFFE4F7F0) : const Color(0xFFEDE8FF),
@@ -478,13 +502,18 @@ extension _MisHabitosPageWidgets on _EunoraMisHabitosPageState {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    subtitle: Text(
-                      '${habit.category} · ${habit.active ? 'Activo' : 'Inactivo'}',
-                      style: _text(
-                        11,
-                        FontWeight.w400,
-                        color: _EunoraMisHabitosPageState._muted,
-                      ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${habit.category} · ${habit.active ? 'Activo' : 'Inactivo'}',
+                          style: _text(11, FontWeight.w400,
+                              color: _EunoraMisHabitosPageState._muted),
+                        ),
+                        _editButton(habit,
+                            beforeAction: () => Navigator.pop(sheetContext)),
+                      ],
                     ),
                     trailing: Switch.adaptive(
                       key: ValueKey('habit_active_toggle_${habit.id}'),

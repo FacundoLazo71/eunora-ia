@@ -1,3 +1,8 @@
+import '../../../core/demo/ai_mockup.dart';
+import '../../intentions/domain/intention_repository.dart';
+import '../domain/contextual_agenda_plan.dart';
+import '../domain/agenda_overload.dart';
+import '../../wellbeing/data/mood_energy_store.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/api/api_agenda_store.dart';
@@ -36,11 +41,17 @@ class EunoraAgendaPage extends StatefulWidget {
     this.onTabSelected,
     this.store,
     this.goalsRepository,
+    this.moodEnergyStore,
+    this.intentionRepository,
+    this.reviewRestOnOpen = false,
   });
 
   final ValueChanged<int>? onTabSelected;
   final AgendaSessionStore? store;
   final GoalsRepository? goalsRepository;
+  final MoodEnergyStore? moodEnergyStore;
+  final IntentionRepository? intentionRepository;
+  final bool reviewRestOnOpen;
 
   @override
   State<EunoraAgendaPage> createState() => _EunoraAgendaPageState();
@@ -66,7 +77,15 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
     _items = _store.items;
     _selectedDate = DateUtils.dateOnly(DateTime.now());
     _store.addListener(_storeChanged);
-    if (_store.usesServerData) _loadDay();
+    widget.moodEnergyStore?.addListener(_storeChanged);
+    AiMockup.changes.addListener(_storeChanged);
+    if (_store.usesServerData) {
+      _loadDay();
+    } else if (widget.reviewRestOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && AiMockup.visibleRestRecommendation) _replan(null);
+      });
+    }
   }
 
   void _storeChanged() {
@@ -76,6 +95,8 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
   @override
   void dispose() {
     _store.removeListener(_storeChanged);
+    widget.moodEnergyStore?.removeListener(_storeChanged);
+    AiMockup.changes.removeListener(_storeChanged);
     super.dispose();
   }
 
@@ -223,14 +244,7 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
     if (!mounted || item == null) return;
     if (_store.usesServerData) return;
     if (unexpected && _store.supportsLocalReplanning) {
-      final replanned = await Navigator.push<AgendaItem>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => EunoraAgendaReplanPage(newItem: item, items: _items),
-        ),
-      );
-      if (!mounted || replanned == null) return;
-      await _mutate(() => _store.add(replanned));
+      await _replan(item);
     } else {
       await _mutate(() => _store.add(item));
     }
@@ -309,6 +323,110 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _openReplan() async {
+    if (_busy || _loading || _loadError) return;
+    if (_store.usesServerData) { await _add(unexpected: true); return; }
+    final choice = await showModalBottomSheet<String>(
+      context: context, showDragHandle: true,
+      builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.auto_awesome, color: EunoraTokens.purple600),
+          title: const Text('Ajustar mi planificación'), subtitle: const Text('Organizar mis tareas y descansos'),
+          onTap: () => Navigator.pop(ctx, 'adjust')),
+        ListTile(leading: const Icon(Icons.event_available, color: EunoraTokens.purple600),
+          title: const Text('Agregar un imprevisto'), subtitle: const Text('Hacer espacio para una actividad nueva'),
+          onTap: () => Navigator.pop(ctx, 'unexpected')),
+      ])),
+    );
+    if (!mounted) return;
+    if (choice == 'unexpected') await _add(unexpected: true);
+    if (choice == 'adjust') await _replan(null);
+  }
+
+  AgendaPlanContext _contextFor(DateTime day, {IntentionSelection? intention, List<EunoraGoal> goals = const []}) {
+    final today = DateUtils.isSameDay(day, DateTime.now());
+    final persona = AiMockup.enabled ? AiMockup.persona : null;
+    final entry = widget.moodEnergyStore?.latest;
+    final energy = today ? (entry != null && DateUtils.isSameDay(entry.recordedAt.toLocal(), day)
+        ? entry.energy : persona?.dailyEnergy.last) : null;
+    return AgendaPlanContext(
+      intention: intention?.title, category: intention?.categoryId,
+      energy: energy, focusHour: persona?.focusHour,
+      sleepMinutes: today && AiMockup.enabled && AiMockup.permissions.contains('Sueño') ? AiMockup.sleepMinutes : null,
+      sleepAverageMinutes: today && AiMockup.enabled ? AiMockup.sleepAverageMinutes : null,
+      goals: goals,
+    );
+  }
+
+  AgendaOverload? get _visibleOverload {
+    if (!AiMockup.enabled || !_store.supportsLocalReplanning || _store.usesServerData) return null;
+    if (_loading || _loadError) return null;
+    final assessment = AgendaOverload.assess(items: _dayItems, day: _selectedDate, context: _contextFor(_selectedDate));
+    if (assessment == null || _store.isOverloadDismissed(assessment.signature(_dayItems, _selectedDate))) return null;
+    return assessment;
+  }
+
+  void _dismissOverload(AgendaOverload assessment) {
+    _store.dismissOverload(assessment.signature(_dayItems, _selectedDate));
+  }
+
+  Future<void> _replan(AgendaItem? item, {bool reviewOverload = false}) async {
+    if (_busy || _loading || _loadError) return;
+    final day = _selectedDate;
+    IntentionSelection? intention;
+    List<EunoraGoal> goals = const [];
+    try { intention = await widget.intentionRepository?.loadSelection(); } catch (_) {}
+    try { goals = await widget.goalsRepository?.loadGoals() ?? const []; } catch (_) {}
+    if (!mounted || !DateUtils.isSameDay(day, _selectedDate)) return;
+    final today = DateUtils.isSameDay(day, DateTime.now());
+    final planContext = _contextFor(day, intention: intention, goals: goals);
+    final overload = reviewOverload ? AgendaOverload.assess(items: _dayItems, day: day, context: planContext) : null;
+    final recommendationKey = today && AiMockup.enabled
+        ? AiMockup.restRecommendationKey(day: day) : null;
+    final result = await Navigator.push<ContextualAgendaPlan>(context, MaterialPageRoute(
+      builder: (_) => EunoraAgendaReplanPage(newItem: item, items: List.of(_items), day: day, planContext: planContext, overload: overload),
+    ));
+    if (!mounted || result == null || !result.canApply) return;
+    final currentDay = _items.where((i) => DateUtils.isSameDay(_dateOf(i), day)).toList();
+    if (currentDay.length != result.before.length || !result.before.every(currentDay.contains)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La agenda cambió. Revisa una nueva propuesta.')));
+      return;
+    }
+    // Compare scheduling content rather than object identity: the planner may
+    // recreate objects even when there is no effective change.
+    final changed = result.before.length != result.after.length ||
+        result.before.any((old) => !result.after.any((next) =>
+            next.id == old.id && next.time == old.time &&
+            next.durationMinutes == old.durationMinutes &&
+            next.title == old.title && next.completed == old.completed));
+    final restKey = changed && AiMockup.visibleRestRecommendation
+        ? recommendationKey : null;
+    final energyKey = changed && AiMockup.visibleEnergyRecommendation
+        ? recommendationKey : null;
+    var applied = false;
+    await _mutate(() async {
+      await _store.replaceLocalDay(day, result.after);
+      applied = true;
+      if (restKey != null) AiMockup.dismissRestRecommendation(key: restKey);
+      if (energyKey != null) AiMockup.dismissEnergyRecommendation(energyKey);
+    });
+    if (!mounted || !applied) return;
+    setState(() => scheduled = true);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: const Text('Agenda actualizada'),
+      action: SnackBarAction(label: 'Deshacer', onPressed: () {
+        // Do not overwrite later edits if the plan has already changed.
+        final current = _items.where((i) => DateUtils.isSameDay(_dateOf(i), day)).toList();
+        if (current.length == result.after.length && result.after.every(current.contains)) {
+          _mutate(() async {
+            await _store.replaceLocalDay(day, result.before);
+            if (restKey != null) AiMockup.restoreRestRecommendation(restKey);
+            if (energyKey != null) AiMockup.restoreEnergyRecommendation(energyKey);
+          });
+        }
+      }),
+    ));
   }
 
   void _showScheduledActivities() => setState(() => scheduled = true);
@@ -448,20 +566,16 @@ class _EunoraAgendaPageState extends State<EunoraAgendaPage> {
                           ),
                           const SizedBox(height: 18),
                         ],
-                        if (scheduled && _visible.isNotEmpty) ...[
-                          SizedBox(height: compact ? 3 : 12),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: _replanNotice(
-                              compact: compact && !_narrowScreen,
-                            ),
-                          ),
-                        ],
+                        const SizedBox(height: 8),
                       ],
                     ),
                   );
                 },
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
+              child: _replanNotice(overload: scheduled ? _visibleOverload : null),
             ),
             EunoraBottomNav(
               selectedIndex: 0,
